@@ -48,4 +48,39 @@ The gap is oQ4e fused decode minus oQ4h decode, at 1K and 8K, by median.
 
 ## Changes
 
-None yet.
+**2026-12-05, after the run.** The hook is now tracked as
+`scripts/no-routed-decode/sitecustomize.py`, so the control can be reproduced; it reaches
+the server through `PYTHONPATH` set in the launching shell (`scripts/fusion-control.sh`)
+rather than through `harness.server --env`, which would have written a machine path into
+the run records. It still edits nothing in oMLX. The server log of the off-mode processes
+carries the hook's own line, `control: qwen35_moe_routed_decode disabled` (Observed).
+
+## Result
+
+Recorded 2026-12-05. Source: `data/raw/fusion-control/`, 9 rows per arm (three rounds of
+1K/8K/32K, cold), all 256 output tokens, no reasoning tokens. Decode tok/s, median:
+
+| arm | 1K | 8K | 32K |
+|---|---|---|---|
+| oQ4e, fused | 117.6 | 105.9 | 104.0 |
+| oQ4e, routed-decode off | 103.5 | 94.9 | 92.3 |
+| oQ4h-hc8, fused server | 100.6 | 92.7 | 91.4 |
+| oQ4h-hc8, routed-decode-off server | 101.3 | 92.8 | 91.4 |
+
+- **Measured.** Disabling the routed-decode fusion slows oQ4e by 12% at 1K and 10% to 11%
+  at 8K and 32K. Prefill (TTFT) does not move.
+- **Derived.** That recovers 83% of the oQ4e-to-oQ4h gap at 1K (14.1 of 17.0 tok/s), 83%
+  at 8K (11.0 of 13.2) and 93% at 32K (11.7 of 12.6). That is above the two-thirds line,
+  so by the reading rule, block fusion is the main cause.
+- **Measured.** oQ4h-hc8 moves by at most 0.7% between the two server processes, inside
+  the 3% neutrality check: the hook and the restart did not disturb it.
+- **Derived.** The rest, 2.9 tok/s at 1K and under 1 tok/s at 32K, is the size of
+  everything else together, including the slower grouped expert call measured in isolation.
+- **Not established.** That a fused path for grouped oQh would recover the same amount.
+  The fused kernels already accept affine weights at group 32, 64 or 128 and 3 to 8 bits
+  (`_quantized_ok`, read from code), so group 128 is not the barrier. What differs is
+  that grouped oQh keeps its scales under other names and needs its input rotated first. Upstream, oMLX PR #5797 taught Hy4's fused decode kernel the oQh expert
+  layout and reported 9% to 14% faster decode; that is a different model and kernel.
+
+Next: make Qwen4's routed-decode plan accept grouped oQh experts, in the oMLX fork, and
+measure it against this table.
