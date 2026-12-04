@@ -43,3 +43,28 @@ than the table. A third arm isolates it: **oQ4h-hc8-t8x**, the published oQ4h-hc
 with only the n-gram table tensors (and their config entries) taken from the 8-bit
 build. Both are scored. The reading rule above applies to **t8x**; t8 is reported
 beside it as the size of the build drift.
+
+## Result
+
+Recorded 2026-12-05. Sources: `data/quality/kl-oq4h-hc8.jsonl`, `kl-oq4h-hc8-t8x.jsonl`,
+`kl-oq4h-hc8-t8.jsonl`; same 32,704 positions and BF16 reference.
+
+| arm | all | code | prose | tool_json | wikitext |
+|---|---|---|---|---|---|
+| oQ4h-hc8, 4-bit table | 0.0282 | 0.0073 | 0.0207 | 0.0120 | 0.0728 |
+| t8x, 8-bit table transplanted | 0.0273 | 0.0066 | 0.0213 | 0.0104 | 0.0709 |
+| t8, rebuilt with 8-bit table | 0.0274 | 0.0071 | 0.0207 | 0.0102 | 0.0716 |
+
+- **Measured.** Doubling the table's precision with every other byte fixed (t8x) lowers
+  mean KL by 3.2% and raises it on prose. That is inside the "within 10%" reading: the
+  4-bit table is not where oQ4h-hc8's remaining KL comes from.
+- **Measured.** The rebuild (t8) lands within 0.0001 of t8x overall but differs per
+  category by up to 0.0006 (prose) and 0.0007 (wikitext), the same order as the table
+  effect itself. Build drift is not negligible next to an effect this small.
+- **Not established.** That the 3.2% is real rather than estimator noise: the KL tool
+  reports no interval, and no repeat of one arm was scored.
+- **Not established.** That an 8-bit table is better than oQ4e in every category,
+  although t8x's numbers happen to sit below oQ4e's in all four; that was not the
+  question asked, and the margin on code (0.0066 vs 0.0070) is of the size above.
+
+No 8-bit-table variant is released.
