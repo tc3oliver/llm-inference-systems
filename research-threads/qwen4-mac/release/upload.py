@@ -13,7 +13,8 @@ from pathlib import Path
 
 
 def quality_section(readme: str) -> str | None:
-    m = re.search(r"^## Quality\n(.*?)(?=^## |\Z)", readme, flags=re.DOTALL | re.MULTILINE)
+    # level 2 or 3; the section ends at the next heading of any level up to 3
+    m = re.search(r"^###? Quality\n(.*?)(?=^###? |\Z)", readme, flags=re.DOTALL | re.MULTILINE)
     return m.group(1) if m else None
 
 
