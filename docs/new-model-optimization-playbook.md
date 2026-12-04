@@ -26,17 +26,33 @@ private infrastructure or employer data.
 Run a smoke test for load, generation, streaming, cache reuse, stop handling
 and relevant tool parsing. Record unsupported paths and failures; do not
 replace them with synthetic results. Establish the highest feasible reference
-precision and the documented deployment configuration as separate baselines.
-Disable optional optimizations individually where supported; architecture-native
-sparse attention cannot be assumed to have a dense-equivalent switch.
+precision for quality evaluation, the documented deployment recipe for
+operational comparison, and a matched control for each intervention.
+Record effective precision separately for weights by component, activations,
+accumulation, KV, indexer and recurrent state. A BF16 checkpoint requantized
+at load is not a BF16 execution baseline. If a high-precision reference does
+not fit, state the limitation. Disable optional optimizations individually
+where supported; native sparse attention need not have a dense-equivalent
+switch.
 
 Start with a small matrix: 1K/8K/32K prompt tokens, 128 output tokens,
 concurrency 1/4, cold and warm prefix, fixed workload seeds, at least three
-measured repeats after warmup. Expand context and concurrency geometrically
+measured repeats after warmup for screening (12 cells, 36 request groups
+per configuration). Cold means verified empty reusable state; warm means a
+defined priming request and observed cache hit. Record generation limits,
+reasoning mode, template, actual generated tokens and early stops. Expand context and concurrency geometrically
 only after correctness, memory and stability gates pass. Record actual token
 counts and effective settings. Separate OOM, unsupported and unmeasured cells
 from valid zero values. Use paired, interleaved trials where possible; retain
-all runs and report spread rather than the fastest run.
+all runs and report spread rather than the fastest run. Increase repetitions
+for confirmation based on pilot variance and minimum meaningful effect.
+Report sample count, median, spread and paired effect. Three repeats cannot
+establish p95/p99; use enough independent requests and report uncertainty,
+accounting for within-session correlation. Keep arrival process fixed, and
+distinguish client-side from server-side timing. TTFT ends at the first
+generated token; TPOT is elapsed time from first to last token divided by
+the number of subsequent tokens (null for fewer than two output tokens).
+Aggregate throughput uses workload wall time, not the sum of request times.
 
 Include isolated prefill/decode, mixed serving, and growing multi-turn sessions
 with fixed continuation traces. For real agent tasks, record success, elapsed
@@ -62,7 +78,9 @@ Identify the dominant bottleneck at each workload shape.
 | Serving | Continuous batching, scheduling, prefix policy, TP/EP, prefill/decode separation | Session latency, QoS, communication and resource costs |
 
 Screen cheap runtime settings first. Use profiles and evidence to prioritize
-changes; skip unsupported or irrelevant techniques explicitly. Do not launch a
+changes; skip unsupported or irrelevant techniques explicitly. Rank candidates
+by observed bottleneck, end-to-end impact, quality risk, effort and resource
+cost; reprioritize as evidence arrives. Do not launch a
 training campaign or quantize every component just because the model is new.
 Treat deployment of a smaller artifact as a separate question from whether a
 kernel makes the same model faster.
@@ -71,6 +89,9 @@ kernel makes the same model faster.
 
 Before a numbered experiment, define hypothesis, mechanism, control, one
 primary metric, workload, quality budget, stopping rule and resource budget.
+Use the existing [manifest schema](../schemas/manifest.schema.yaml) for
+completed experiments; planned protocols remain explicitly unmeasured.
+Do not assign a measured evidence level to a planned manifest.
 Change one factor at a time before testing interactions. Predeclare acceptance
 criteria per workload. A useful candidate improves an end-to-end objective
 without violating its correctness, quality or resource budget; a negative
@@ -109,7 +130,37 @@ Do not create unused framework directories or replace the research repository
 with a serving library. Runtime patches belong in the relevant upstream/fork;
 weight artifacts belong in a separately licensed artifact repository.
 
-## 6. Execution and publication
+## 6. Independent platform tracks
+
+A model intake can have multiple agents working on different platforms at
+the same time. Each owns its runtime-specific branch, pinned environment,
+baseline, profiles, interventions and regression tests. Use separate git
+worktrees or clones; do not share a mutable checkout or a results file.
+For Qwen4, the initial tracks are Apple Silicon (oMLX/MLX) and AMD (ROCm/vLLM).
+A blocked track does not block the other. Use only authorized test resources.
+
+- Share the workload definitions, seeds, metric definitions, quality tasks,
+  run schema and intake protocol; review shared changes in a separate PR.
+- Keep platform results in disjoint run namespaces (experiment, platform,
+  runtime, revision, configuration, seed and repeat); allocate numbered
+  experiment IDs through the research index to avoid collisions. Use
+  platform-specific subdirectories within the existing data layout when
+  needed; never rename existing datasets.
+- Each track compares an intervention against its own matched baseline.
+  Report absolute results with their configuration and relative changes
+  separately. Compare mechanisms or trends across tracks only when
+  measurement semantics match; differing quantization, runtime or hardware
+  cannot isolate a hardware effect.
+- Maintain separate upstream branches/PRs for each runtime. A reviewer checks
+  the protocol, sanitized data and regressions independently of implementation.
+  Integrate compatible research changes via reviewable PRs; do not wait for
+  unrelated platform PRs before running the next experiment.
+- Record blockers, failed runs and next tasks in the platform's research
+  thread. A coordinator reconciles shared protocol changes, experiment IDs
+  and evidence before combined reporting. Do not publish private platform
+  findings in the public repository, even in an anonymized aggregate.
+
+## 7. Execution and publication
 
 Parallelize independent work: architecture/source review, baseline and
 telemetry, profiling and hypotheses, quality/evidence review. Coordinate GPU

@@ -11,7 +11,9 @@ fields before running experiments. Unknown is not unsupported.
 - Precision and quantization formats, offload and memory requirements:
 - Runtime/hardware capability matrix (documented / smoke-tested / measured):
 - Authorized environment, resource and publication constraints:
-- Reference baseline, deployment baseline, effective settings:
+- Platform tracks, owners, isolated resources and branch/run namespaces:
+- Reference baseline, deployment baseline, matched controls, effective settings:
+- Shared workload revision, metric semantics and cross-platform parity limits:
 - Workload and metric definitions:
 - Quality/correctness checks and acceptance budget:
 - Hypotheses, controls, expected mechanism and priority:

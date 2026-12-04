@@ -45,7 +45,10 @@ second backend requires it. Preserve old run records and use nullable metrics
 for unsupported counters. Only use authorized, publication-safe environments;
 never import employer-internal results. Independent tasks may proceed in
 parallel, but timed comparisons need isolated resources and a reviewed
-baseline. Keep runtime changes in the corresponding fork, not this repository.
+baseline. Independent platform agents use separate branches/worktrees and
+run namespaces; coordinate experiment IDs, shared schemas and workload
+changes before merging. Do not block one platform on another's availability.
+Keep runtime changes in the corresponding fork, not this repository.
 
 ## Evidence discipline
 
