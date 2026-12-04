@@ -11,6 +11,8 @@ fidelity to BF16 for 3.4 GB less resident weight:
   109 tok/s against 94 to 105 with offload on (Speed below).
 - **64 GB Mac or larger.** Both fit comfortably. If memory is not tight, oQ4e is closer to BF16 (mean KL 0.031 vs
   0.063, top-1 agreement 87.9% vs 82.7%).
+  [tc3oliver/Qwen4-35B-A3B-oQ4h-hc8-mtp](https://huggingface.co/tc3oliver/Qwen4-35B-A3B-oQ4h-hc8-mtp) is oQ4e's
+  size with mean KL 0.028, but decodes 12% to 14% slower than oQ4e.
 
 Task scores are close to oQ4e's: tool calling 0.920 vs 0.955, HumanEval+ 0.890 vs 0.921, GSM8K 0.980 vs 0.970.
 Each is inside oQ4e's 95% interval at n = 200, 164 and 200, so this sample cannot tell the two apart on these tasks.

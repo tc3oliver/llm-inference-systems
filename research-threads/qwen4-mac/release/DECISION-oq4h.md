@@ -71,3 +71,7 @@ Recorded 2026-12-05. Sources: `../data/quality/kl-oq4h-hc8.jsonl`, `../data/qual
   MTP drafting (Observed).
 
 All four conditions of rule 1 hold: publish as `tc3oliver/Qwen4-35B-A3B-oQ4h-hc8-mtp`.
+
+Published 2026-12-05 as [tc3oliver/Qwen4-35B-A3B-oQ4h-hc8-mtp](https://huggingface.co/tc3oliver/Qwen4-35B-A3B-oQ4h-hc8-mtp)
+(commit `e8101ddc`). The speed pair run before publishing found it decodes 12% to 14% slower than oQ4e; speed was not
+a condition of this rule, and the card leads with it.
