@@ -47,6 +47,13 @@ def load_checkpoint(path: Path, ple_mode: str, mtp: bool):
     from omlx.patches.mlx_vlm_qwen4_exp_compat.ple_load_resources import ple_load_resources
     from mlx_vlm.utils import load
 
+    config = json.loads((path / "config.json").read_text())
+    # oQh (Hadamard) tensors need load_weights wrapped to swap in oQh modules first;
+    # a no-op for affine checkpoints.
+    from omlx.oqh import loading as oqh_loading
+
+    oqh_loading.require_native(config)
+    oqh_loading.install_load_hook()
     configure_qwen4_exp_runtime(str(path), mode=ple_mode, mtp_enabled=mtp)
     with _force_qwen4_exp_sanitize_on_load(path), ple_load_resources():
         model, _ = load(str(path), lazy=True, trust_remote_code=True)
@@ -54,7 +61,7 @@ def load_checkpoint(path: Path, ple_mode: str, mtp: bool):
     import mlx.core as mx
 
     mx.eval(mx_params)
-    return model.language_model, json.loads((path / "config.json").read_text())
+    return model.language_model, config
 
 
 def main(argv=None):

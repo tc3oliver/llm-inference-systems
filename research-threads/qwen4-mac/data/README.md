@@ -33,6 +33,13 @@ logged `PLE mode ... resident`), sampled at 21.2 GB, below its 35.2 GB of weight
 whose weights stay file-mapped looks smaller than one whose loader copies them (Inferred; not isolated). Within one
 checkpoint, offload on vs off, it still shows the table moving out (Observed).
 
+## profile/
+
+| file | rows | what |
+|---|---|---|
+| `oq4e.json`, `oq3.5h-hc8.json`, `oq4h-hc8.json` | 1 each | `tools/qwen4_profile`, table resident, contexts 1K/8K, run back to back (not interleaved). Read `unprofiled_ms_per_step` for step time; the component shares carry a 5-6x sync overhead (`measured_overhead_ratio`) and rank only. |
+| `expert-microbench.jsonl` | 12 | `../scripts/expert_microbench.py`: one layer's `switch_mlp` at the decode shape (1 token, 8 random experts per call, same seed across models), layers 0/1/2/20, 400 timed calls each, median and p10/p90 in microseconds, `mx.eval` inside the timer. |
+
 Evidence levels: task scores and KL are **Measured** (same prompts and the same BF16 reference for every
 arm; greedy, so not time-dependent); RSS is **Observed**; the ratios quoted in `../release/DECISION-first-release.md`
 are **Derived**.
