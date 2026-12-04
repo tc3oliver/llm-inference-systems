@@ -33,6 +33,21 @@ Same 32,704 positions and BF16 reference for both (top-64 plus a tail bucket, a 
 The release rule, written before this checkpoint was built, allowed publishing at a mean KL up to 1.10 x oQ4e's and
 allows the phrase "closer to BF16 than oQ4e" only if every category is lower. Code is not, so the card does not say it.
 
+## Speed against oQ4e
+
+Matched in time: three rounds alternating which model goes first, MTP off, table resident, cold cache, 256 output
+tokens, thinking off. Median of three.
+
+| prompt tokens | TTFT s, this | TTFT s, oQ4e | decode tok/s, this | decode tok/s, oQ4e |
+|---|---|---|---|---|
+| 1,133 | 0.71 | 0.70 | 101.2 | 117.7 |
+| 8,475 | 5.00 | 4.97 | 92.9 | 105.9 |
+| 33,460 | 20.08 | 20.0 | 91.4 | 104.0 |
+
+oQ3.5h-hc8, whose oQh weights carry one scale per row, decoded 1% to 5% slower than oQ4e in the same kind of pair;
+this checkpoint's grouped scales cost more. That the grouped kernel is the cause is a plausible mechanism, not one
+isolated here.
+
 ## MTP
 
 `{"mtp_enabled": true, "mtp_fixed_depth": 1}` loads and drafts on this checkpoint (acceptance 80% to 100% on three
