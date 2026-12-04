@@ -79,13 +79,13 @@ def test_cli_end_to_end(tmp_path):
     seen = []
     out = tmp_path / "s.jsonl"
     rc = run.main(["--base-url", "http://fake/v1", "--model", "m", "--tasks", "tools,needle",
-                   "--n", "5", "--no-thinking", "--needle-lengths", "1000", "--out", str(out)],
+                   "--n", "5", "--needle-n", "3", "--no-thinking", "--needle-lengths", "1000", "--out", str(out)],
                   transport=httpx.MockTransport(_server(seen)))
     assert rc == 0, out.read_text()
     lines = [json.loads(x) for x in out.read_text().splitlines()]
     summaries = {x["task"]: x for x in lines if x["kind"] == "summary"}
     assert summaries["tools"]["score"] == 1.0 and summaries["tools"]["ci_method"] == "wilson"
-    assert summaries["needle"]["score"] == 1.0 and summaries["needle"]["n"] == 5
+    assert summaries["needle"]["score"] == 1.0 and summaries["needle"]["n"] == 3
     assert all(b["chat_template_kwargs"] == {"enable_thinking": False} for b in seen if "messages" in b)
     assert lines[0]["settings"]["enable_thinking"] is False
     assert "fake" not in out.read_text() and "vault" not in out.read_text()
@@ -96,8 +96,8 @@ def test_ppl_and_failure_recorded(tmp_path, monkeypatch):
     monkeypatch.setattr(T, "fetch_rows", lambda *a, **k: rows)
     c = Client("http://fake/v1", "m", transport=httpx.MockTransport(_server([])))
     ref = tmp_path / "ref"
-    first = T.perplexity(c, 2, 0, ctx_tokens=64, ref_dir=ref)
-    second = T.perplexity(c, 2, 0, ctx_tokens=64, ref_dir=ref)
+    first = list(T.perplexity(c, 2, 0, ctx_tokens=64, ref_dir=ref))
+    second = list(T.perplexity(c, 2, 0, ctx_tokens=64, ref_dir=ref))
     assert abs(first[0]["score"] - 2.718281828) < 1e-6 and first[0]["kld"] is None
     assert second[0]["kld"] == 0.0
 
@@ -106,3 +106,20 @@ def test_ppl_and_failure_recorded(tmp_path, monkeypatch):
     rc = run.main(["--base-url", "http://fake", "--model", "m", "--tasks", "ppl", "--out", str(out)],
                   transport=httpx.MockTransport(_server([])))
     assert rc == 1 and "no echo" in out.read_text()
+
+
+def test_samples_written_incrementally_and_partial_failure_kept(tmp_path, monkeypatch):
+    out = tmp_path / "i.jsonl"
+    seen_on_disk = []
+
+    def gen(client, n, seed, **_):
+        yield {"score": 1.0}
+        seen_on_disk.append(out.read_text().count('"kind": "sample"'))  # first sample already flushed
+        raise RuntimeError("boom")
+
+    monkeypatch.setitem(T.TASKS, "needle", gen)
+    rc = run.main(["--base-url", "http://fake", "--model", "m", "--tasks", "needle", "--out", str(out)],
+                  transport=httpx.MockTransport(_server([])))
+    lines = [json.loads(x) for x in out.read_text().splitlines()]
+    assert seen_on_disk == [1] and rc == 1
+    assert lines[-1]["n"] == 1 and "boom" in lines[-1]["error"]

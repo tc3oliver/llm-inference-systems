@@ -1,5 +1,5 @@
-"""The five tasks. Each takes (client, n, seed, **opts) and returns a list of
-per-sample dicts holding only numbers: {"score": float|None, ...metrics}.
+"""The five tasks. Each takes (client, n, seed, **opts) and yields
+per-sample dicts as they complete holding only numbers: {"score": float|None, ...metrics}.
 Prompt and completion text stay in memory and are dropped."""
 
 from __future__ import annotations
@@ -37,16 +37,14 @@ def _same_number(a: str | None, b: str) -> bool:
 
 def gsm8k(client, n, seed, cache=DEFAULT_CACHE, **_):
     rows = sample(fetch_rows("openai/gsm8k", "main", "test", cache), n, seed)
-    out = []
     for row in rows:
         gold = row["answer"].split("####")[-1].strip().replace(",", "")
         msg, usage = client.chat([{"role": "user", "content": row["question"] +
             "\n\nSolve step by step, then end with the final number alone as: #### <number>"}])
         text = msg["content"]
         pred = text.split("####")[-1] if "####" in text else text
-        out.append({"score": float(_same_number(last_number(pred), gold)),
+        yield ({"score": float(_same_number(last_number(pred), gold)),
                     "completion_tokens": usage.get("completion_tokens")})
-    return out
 
 
 # --- HumanEval+ -------------------------------------------------------------
@@ -73,7 +71,6 @@ def run_program(src: str, timeout: float) -> bool:
 
 def humaneval(client, n, seed, cache=DEFAULT_CACHE, exec_timeout=30.0, **_):
     rows = sample(fetch_rows("evalplus/humanevalplus", "default", "test", cache), n, seed)
-    out = []
     for row in rows:
         msg, usage = client.chat([{"role": "user", "content":
             "Complete this Python function. Reply with the complete function in one "
@@ -81,9 +78,8 @@ def humaneval(client, n, seed, cache=DEFAULT_CACHE, exec_timeout=30.0, **_):
         code = extract_code(msg["content"])
         # The prompt supplies imports; the model's definition then overrides its stub.
         src = f"{row['prompt']}\n    pass\n\n{code}\n\n{row['test']}\n\ncheck({row['entry_point']})\n"
-        out.append({"score": float(run_program(src, exec_timeout)),
+        yield ({"score": float(run_program(src, exec_timeout)),
                     "completion_tokens": usage.get("completion_tokens")})
-    return out
 
 
 # --- Tool calling -----------------------------------------------------------
@@ -165,14 +161,12 @@ def _args_equal(got, want) -> bool:
 
 
 def tools(client, n, seed, **_):
-    out = []
     for case in tool_cases(n, seed):
         msg, usage = client.chat([{"role": "user", "content": case["prompt"]}], tools=case["tools"])
         name, args = parse_tool_call(msg)
-        out.append({"score": float(name == case["name"] and _args_equal(args, case["args"])),
+        yield ({"score": float(name == case["name"] and _args_equal(args, case["args"])),
                     "name_correct": float(name == case["name"]),
                     "completion_tokens": usage.get("completion_tokens")})
-    return out
 
 
 # --- Needle retrieval -------------------------------------------------------
@@ -191,14 +185,12 @@ def needle_case(target_tokens: int, depth: float, seed: int) -> tuple[str, str]:
 
 
 def needle(client, n, seed, lengths=(8192,), **_):
-    out = []
     for length in lengths:
         for i in range(n):
             prompt, code = needle_case(length, (i + 0.5) / n, seed * 1000 + i)
             msg, usage = client.chat([{"role": "user", "content": prompt}], max_tokens=256)
-            out.append({"score": float(code in msg["content"].replace(",", "")),
+            yield ({"score": float(code in msg["content"].replace(",", "")),
                         "context_tokens_target": length, "prompt_tokens": usage.get("prompt_tokens")})
-    return out
 
 
 # --- Perplexity and KLD -----------------------------------------------------
@@ -228,7 +220,6 @@ def perplexity(client, n, seed, cache=DEFAULT_CACHE, ctx_tokens=512, top_k=20, r
     """Perplexity per chunk. With `ref_dir`, the first run stores the top-k logprobs of
     the reference there; later runs also report truncated KLD(ref || this)."""
     rows = fetch_rows("Salesforce/wikitext", "wikitext-2-raw-v1", "test", cache)
-    out = []
     for i, chunk in enumerate(_chunks(rows, n, ctx_tokens * 4, seed)):
         lp = _echo(client, chunk, top_k)
         tl = lp["token_logprobs"][1:]
@@ -243,8 +234,7 @@ def perplexity(client, n, seed, cache=DEFAULT_CACHE, ctx_tokens=512, top_k=20, r
                 ref = json.loads(ref_path.read_text())
                 if len(ref) == len(top):
                     rec["kld"] = truncated_kld(ref, top)
-        out.append(rec)
-    return out
+        yield (rec)
 
 
 def truncated_kld(ref: list[dict], cand: list[dict]) -> float:

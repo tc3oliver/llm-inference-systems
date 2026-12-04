@@ -40,6 +40,7 @@ def main(argv=None, transport=None) -> int:
     p.add_argument("--revision", default=None, help="model revision label, recorded only")
     p.add_argument("--tasks", default="gsm8k,humaneval,tools,needle")
     p.add_argument("--n", type=int, default=50)
+    p.add_argument("--needle-n", type=int, default=20, help="samples per needle length (long prompts are slow)")
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--temperature", type=float, default=0.0)
     p.add_argument("--max-tokens", type=int, default=2048)
@@ -65,12 +66,17 @@ def main(argv=None, transport=None) -> int:
     with open(a.out, "a") as f:
         for name in names:
             t0 = time.time()
+            samples, err = [], None
+            n = a.needle_n if name == "needle" else a.n
             try:
-                samples = T.TASKS[name](client, a.n, a.seed, **opts)
-                err = None
+                for s in T.TASKS[name](client, n, a.seed, **opts):
+                    # Written as each sample completes so a long task is visible and survives a kill.
+                    f.write(json.dumps({"kind": "sample", "task": name, "i": len(samples), **s, **meta}) + "\n")
+                    f.flush()
+                    samples.append(s)
+                    print(f"[{name}] {len(samples)} done, last score {s.get('score')}", file=sys.stderr, flush=True)
             except Exception as e:  # noqa: BLE001 - one task failing must not lose the others
-                samples, err, status = [], f"{type(e).__name__}: {e}"[:200], 1
-            f.writelines(json.dumps({"kind": "sample", "task": name, "i": i, **s, **meta}) + "\n" for i, s in enumerate(samples))
+                err, status = f"{type(e).__name__}: {e}"[:200], 1
             f.write(json.dumps({"kind": "summary", "task": name, "error": err,
                                 "wall_s": round(time.time() - t0, 1),
                                 **summarize(name, samples), **meta}) + "\n")
