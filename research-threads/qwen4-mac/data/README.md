@@ -23,6 +23,13 @@ The `prose` category is generated word sequences, so its top-1 agreement says li
 |---|---|---|
 | `ple-oq3.5h-hc8.jsonl` | 36 | `harness.run` with `../config/03-ple-offload-grid.yaml` on oQ3.5h-hc8: `qwen4_ple_ssd_offload` off (`resident/*`) vs on (`ssd/*`), 1K/8K/32K prompts, cold and warm, 3 rounds with the arms alternating each round. TTFT and decode come from server timing; `peak_rss_gb` is the server process's RSS sampled every 250 ms (a lower bound on the peak). |
 | `mtp-oq3.5h-hc8.jsonl` | 60 | `../config/02-mtp-grid.yaml` on oQ3.5h-hc8: MTP off, adaptive (max depth 3), fixed depth 1/2/3; code and prose prompts at 1K/8K; 256 output tokens, warm cache, c1; 3 rounds with every arm once per round. Acceptance comes from the server's MTP log line (`mtp.*`). Two earlier attempts were discarded and are not here: one read the wrong server log (no acceptance), and one ran the adaptive arm with a fixed depth left set by the previous arm. |
+| `pair-Qwen4-35B-A3B-oQ4e-mtp.jsonl`, `pair-Qwen4-35B-A3B-oQ3.5h-hc8-mtp.jsonl` | 9 each | `../config/04-model-pair-grid.yaml` via `../scripts/model-pair.sh`: oQ4e and oQ3.5h-hc8 on one server, 1K/8K/32K cold, MTP off, table resident, 3 rounds with the model order alternating (A B, B A, A B). |
+
+**RSS is not comparable across checkpoints.** In the pair files oQ4e, with its n-gram table resident (the server
+logged `PLE mode ... resident`), sampled at 21.2 GB, below its 35.2 GB of weights; oQ3.5h-hc8 sampled at 30.1 GB.
+`peak_rss_gb` counts mapped pages only once touched, and a few requests touch few of 256 experts, so a checkpoint
+whose weights stay file-mapped looks smaller than one whose loader copies them (Inferred; not isolated). Within one
+checkpoint, offload on vs off, it still shows the table moving out (Observed).
 
 Evidence levels: task scores and KL are **Measured** (same prompts and the same BF16 reference for every
 arm; greedy, so not time-dependent); RSS is **Observed**; the ratios quoted in `../release/DECISION-first-release.md`

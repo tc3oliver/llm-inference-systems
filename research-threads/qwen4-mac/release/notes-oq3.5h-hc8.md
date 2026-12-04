@@ -35,6 +35,21 @@ decision rule written before measurement (in the repository below). Mean KL vs B
 oQ3.5h-hc8 is lower than oQ3.5e-hc8 in every text category and at least 10% lower overall, which is what the rule
 requires before shipping the oMLX-only Hadamard arm over the more portable one.
 
+## Speed against oQ4e
+
+Matched in time: three rounds alternating which model goes first, MTP off, table resident, cold cache, 256 output
+tokens, thinking off. Median of three.
+
+| prompt tokens | TTFT s, this | TTFT s, oQ4e | decode tok/s, this | decode tok/s, oQ4e |
+|---|---|---|---|---|
+| 1,133 | 0.71 | 0.72 | 111.4 | 117.5 |
+| 8,475 | 4.97 | 4.97 | 102.4 | 105.8 |
+| 33,460 | 20.0 | 20.0 | 102.7 | 104.0 |
+
+Prefill is the same; oQ4e decodes 1% to 5% faster, the gap narrowing as context grows. That oQh's rotated-code
+kernels cost the decode difference is a plausible mechanism, not one isolated here. With `mtp_fixed_depth: 1` (below)
+this checkpoint decoded faster than either model without MTP; oQ4e with MTP was not measured.
+
 ## MTP speed
 
 Decode tok/s, median of three rounds, every arm run once per round (matched in time). One request at a time, 256

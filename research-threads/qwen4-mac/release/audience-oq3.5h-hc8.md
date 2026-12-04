@@ -16,3 +16,5 @@ Task scores are close to oQ4e's: tool calling 0.920 vs 0.955, HumanEval+ 0.890 v
 Each is inside oQ4e's 95% interval at n = 200, 164 and 200, so this sample cannot tell the two apart on these tasks.
 In absolute terms the KL gap is largest on wikitext and prose and smallest on tool-call JSON and code; the
 per-category rows are in the linked repository. Whether it compounds over long agent sessions is not established.
+
+Prefill speed matches oQ4e's; decode is 1% to 5% slower at matched settings (Speed against oQ4e below).
