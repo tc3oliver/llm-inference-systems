@@ -9,7 +9,7 @@ oQ4h-hc8 decodes 12% to 14% slower than oQ4e at matched settings
 
 1. **Expert kernel.** Isolated, a grouped oQh `switch_mlp` call takes about 187 µs
    against about 175 µs for oQ4e's affine one (`data/profile/expert-microbench.jsonl`).
-   Over 40 layers that is about 0.5 ms of a step near 8.5 ms, roughly 4% (Derived).
+   Over 40 layers that is about 0.5 ms, 5% to 6% of an 8.5 to 9.9 ms step (Derived).
 2. **Block fusion.** The served oMLX build wraps the Qwen MoE block with a routed-decode
    path that runs gate+up/SwiGLU and down/weighted-sum in two launches. Its eligibility
    check accepts only the exact stock `QuantizedSwitchLinear` class
@@ -75,7 +75,8 @@ Recorded 2026-12-05. Source: `data/raw/fusion-control/`, 9 rows per arm (three r
 - **Measured.** oQ4h-hc8 moves by at most 0.7% between the two server processes, inside
   the 3% neutrality check: the hook and the restart did not disturb it.
 - **Derived.** The rest, 2.9 tok/s at 1K and under 1 tok/s at 32K, is the size of
-  everything else together, including the slower grouped expert call measured in isolation.
+  everything else together. That the slower grouped expert call measured in isolation is
+  part of it is **Inferred**; no control here isolates it.
 - **Not established.** That a fused path for grouped oQh would recover the same amount.
   The fused kernels already accept affine weights at group 32, 64 or 128 and 3 to 8 bits
   (`_quantized_ok`, read from code), so group 128 is not the barrier. What differs is
