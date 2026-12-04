@@ -44,9 +44,13 @@ tokens, thinking off. Median of three.
 | 8,475 | 5.00 | 4.97 | 92.9 | 105.9 |
 | 33,460 | 20.08 | 20.0 | 91.4 | 104.0 |
 
-oQ3.5h-hc8, whose oQh weights carry one scale per row, decoded 1% to 5% slower than oQ4e in the same kind of pair;
-this checkpoint's grouped scales cost more. That the grouped kernel is the cause is a plausible mechanism, not one
-isolated here.
+oQ3.5h-hc8, whose oQh weights carry one scale per row, decoded 1% to 5% slower than oQ4e in the same kind of pair
+(Measured, a separate session). That this checkpoint's grouped scales are what costs the rest is **Inferred** and not
+isolated. Timed alone, one layer's routed experts take 6% to 17% longer than oQ4e's (Measured, four layers,
+`data/profile/expert-microbench.jsonl`; its down projection is also 5-bit in three of them), which covers only part
+of a 12% to 14% gap. The served build also fuses oQ4e's routed-expert block into two launches and leaves oQh layers
+on the unfused path (read from the oMLX source); whether that accounts for the rest is the open question of
+`decode-fusion-control.md`.
 
 ## MTP
 
