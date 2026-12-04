@@ -542,6 +542,19 @@ def get_settings(cfg: settings_mod.Settings, model: str | None = None,
     raise SystemExit(f"model {model!r} not present in the admin models listing")
 
 
+def model_loaded(cfg: settings_mod.Settings, model: str | None = None,
+                 timeout_s: float = 60.0) -> bool:
+    """True while the server holds the model or is loading it."""
+    model = model or cfg.model
+    resp = httpx.get(f"{cfg.url}/admin/api/models", headers=cfg.headers(), timeout=timeout_s)
+    resp.raise_for_status()
+    body = resp.json()
+    for entry in (body.get("models", body) if isinstance(body, dict) else body) or []:
+        if isinstance(entry, dict) and entry.get("id") == model:
+            return bool(entry.get("loaded") or entry.get("is_loading"))
+    raise SystemExit(f"model {model!r} not present in the admin models listing")
+
+
 def load_model(cfg: settings_mod.Settings, model: str | None = None,
                timeout_s: float = 900.0) -> int:
     model = model or cfg.model
@@ -583,12 +596,15 @@ def reload_model(cfg: settings_mod.Settings, model: str | None = None,
                  wait_s: float = 300.0, sleep_fn=time.sleep) -> dict:
     """Unload then load, so a load-time setting takes effect.
 
-    An unload issued while a request is still draining is queued, and until it
-    completes the server answers 409 to load and to chat; so load is retried on
-    409 until it succeeds or `wait_s` passes.
+    An unload issued while a request is still draining is queued. Until it
+    completes, load returns at once (the model still counts as loaded) and chat
+    gets 409. So wait for the listing to show the model unloaded, then load,
+    retrying on 409, all within `wait_s`.
     """
     unloaded = unload_model(cfg, model=model)
     deadline = time.monotonic() + wait_s
+    while model_loaded(cfg, model=model) and time.monotonic() < deadline:
+        sleep_fn(1.0)
     loaded = load_model(cfg, model=model)
     while loaded == 409 and time.monotonic() < deadline:
         sleep_fn(1.0)

@@ -1741,6 +1741,31 @@ def test_reload_retries_load_while_unload_is_pending(monkeypatch):
     statuses = iter([409, 409, 200])
     monkeypatch.setattr(srv, "unload_model", lambda cfg, model=None: 200)
     monkeypatch.setattr(srv, "load_model", lambda cfg, model=None: next(statuses))
+    still_loaded = iter([True, True, False])  # the queued unload drains on the third poll
+    monkeypatch.setattr(srv, "model_loaded", lambda cfg, model=None: next(still_loaded))
     sleeps = []
     out = srv.reload_model(object(), model="m", sleep_fn=sleeps.append)
-    assert out == {"unload_status": 200, "load_status": 200} and len(sleeps) == 2
+    assert out == {"unload_status": 200, "load_status": 200} and len(sleeps) == 4
+
+
+def test_warmup_retries_409_but_measured_requests_do_not():
+    import httpx
+    from harness import run as run_mod
+    err = httpx.HTTPStatusError("busy", request=httpx.Request("POST", "http://x"),
+                                response=httpx.Response(409))
+    calls = iter([err, err, "ok"])
+
+    def call():
+        x = next(calls)
+        if isinstance(x, Exception):
+            raise x
+        return x
+    sleeps = []
+    assert run_mod._retry_on_409(call, sleeps.append) == "ok" and len(sleeps) == 2
+    other = httpx.HTTPStatusError("bad", request=err.request, response=httpx.Response(500))
+    try:
+        run_mod._retry_on_409(lambda: (_ for _ in ()).throw(other), sleeps.append)
+    except httpx.HTTPStatusError as e:
+        assert e.response.status_code == 500
+    else:
+        raise AssertionError("a non-409 error must propagate")

@@ -44,6 +44,7 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import functools
 import hashlib
 import json
 import pathlib
@@ -52,6 +53,7 @@ import time
 from concurrent import futures
 from typing import Any, Callable
 
+import httpx
 import yaml
 
 from . import client as client_mod
@@ -323,6 +325,24 @@ def _fill_route(record: dict, from_usage: dict) -> None:
             record["route"][key] = value
 
 
+def _retry_on_409(call, sleep_fn, wait_s: float = 300.0):
+    """Repeat an uncounted request while the server answers 409.
+
+    A settings change makes oMLX unload the model once in-flight work drains,
+    and until then chat gets 409. Only the warm-up goes through here: it is the
+    first request after any settings change and is not timed, so waiting inside
+    it cannot leak into a measurement.
+    """
+    deadline = time.monotonic() + wait_s
+    while True:
+        try:
+            return call()
+        except httpx.HTTPStatusError as err:
+            if err.response.status_code != 409 or time.monotonic() >= deadline:
+                raise
+            sleep_fn(1.0)
+
+
 def execute(config: dict, out_path: pathlib.Path,
             cfg: settings_mod.Settings | None = None,
             client_fn: ClientFn | None = None,
@@ -400,13 +420,13 @@ def execute(config: dict, out_path: pathlib.Path,
         # Warm-up requests are not counted and are never written out. They let
         # the runtime settle before the first measured repeat.
         for _ in range(warmup):
-            client_fn(
+            _retry_on_409(functools.partial(client_fn,
                 messages=([{"role": "system", "content": system}] if system else [])
                 + [{"role": "user", "content": turns[0]["text"]}],
                 max_tokens=int(turns[0]["output_max_tokens"]),
                 endpoint=endpoint, stream=True, extra_body=extra_body,
                 capture_text=False,
-            )
+            ), sleep_fn)
 
         for repeat in range(first, first + repeats):
             messages: list[dict] = []
