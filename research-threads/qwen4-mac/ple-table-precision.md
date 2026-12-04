@@ -31,3 +31,15 @@ Same KL corpus and BF16 reference as `data/quality/kl-*.jsonl`.
 
 Speed and memory are not part of this question. If the variant were ever released, its
 resident-mode memory and its offload-mode read cost would need their own measurement.
+
+## Changes
+
+**2026-12-05, after the build, before any KL score.** The byte-identity check failed:
+2,044 non-table tensors match, 951 differ in content with identical shapes and
+dtypes (Observed). Either oQe's rounding refinement, which runs forward passes that
+read the table, drifted with the table's precision, or the build is not
+deterministic; this run cannot tell which. The rebuilt arm therefore changes more
+than the table. A third arm isolates it: **oQ4h-hc8-t8x**, the published oQ4h-hc8
+with only the n-gram table tensors (and their config entries) taken from the 8-bit
+build. Both are scored. The reading rule above applies to **t8x**; t8 is reported
+beside it as the size of the build drift.
