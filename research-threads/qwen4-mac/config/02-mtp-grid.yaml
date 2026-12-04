@@ -1,0 +1,328 @@
+# MTP depth grid on Qwen4 oQ4e: off / adaptive (max 3) / fixed 1, 2, 3.
+#
+# Built to confirm or refute the claim in omlx#5924 (closed) that MTP is a net
+# loss on this model. That is a third-party claim, not a result here.
+#
+# Matched in time: the file lists one block per round, and inside a round every
+# arm runs once, so a slow minute on the machine lands on every arm rather than
+# on one. Each cell has `repeats: 1` and `repeat_offset: <round>`; the run's
+# repeat index is the round. Each arm switch is a model reload; the uncounted
+# warmup request after it absorbs the load. Acceptance comes from the server log
+# line (c1, so it is attributable). Decode-heavy: 256 output tokens, warm cache.
+# MTP acceptance depends on content, so a code and a prose prompt are both run.
+# Thinking is off (enable_thinking: false in the chat template), the deployment
+# mode compared under. Qwen4 thinks by default; with it on, nearly all of the
+# output tokens are reasoning. Each record carries enable_thinking and
+# reasoning_tokens, so a server-side override shows up as reasoning_tokens > 0.
+exp: qwen4-mac-mtp
+reload_on_change: true
+defaults:
+  endpoint: openai
+  max_tokens: 256
+  temperature: 0
+  chat_template_kwargs: {enable_thinking: false}
+  seed: 7
+  warmup: 1
+  record_output: false  # completion text stays out of the repository
+  sample_memory: true
+cells:
+  - name: off/code/1k
+    settings: {mtp_enabled: false, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 1024, kind: code, seed: 430, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    repeats: 1
+    repeat_offset: 0
+  - name: off/code/8k
+    settings: {mtp_enabled: false, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 8192, kind: code, seed: 431, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    repeats: 1
+    repeat_offset: 0
+  - name: off/prose/1k
+    settings: {mtp_enabled: false, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 1024, kind: prose, seed: 440, instruction: "Continue the text above at length, in the same voice, for at least four hundred words."}
+    repeats: 1
+    repeat_offset: 0
+  - name: off/prose/8k
+    settings: {mtp_enabled: false, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 8192, kind: prose, seed: 441, instruction: "Continue the text above at length, in the same voice, for at least four hundred words."}
+    repeats: 1
+    repeat_offset: 0
+  - name: adaptive3/code/1k
+    settings: {mtp_enabled: true, mtp_adaptive_max_depth: 3, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 1024, kind: code, seed: 430, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    repeats: 1
+    repeat_offset: 0
+  - name: adaptive3/code/8k
+    settings: {mtp_enabled: true, mtp_adaptive_max_depth: 3, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 8192, kind: code, seed: 431, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    repeats: 1
+    repeat_offset: 0
+  - name: adaptive3/prose/1k
+    settings: {mtp_enabled: true, mtp_adaptive_max_depth: 3, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 1024, kind: prose, seed: 440, instruction: "Continue the text above at length, in the same voice, for at least four hundred words."}
+    repeats: 1
+    repeat_offset: 0
+  - name: adaptive3/prose/8k
+    settings: {mtp_enabled: true, mtp_adaptive_max_depth: 3, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 8192, kind: prose, seed: 441, instruction: "Continue the text above at length, in the same voice, for at least four hundred words."}
+    repeats: 1
+    repeat_offset: 0
+  - name: fixed1/code/1k
+    settings: {mtp_enabled: true, mtp_fixed_depth: 1, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 1024, kind: code, seed: 430, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    repeats: 1
+    repeat_offset: 0
+  - name: fixed1/code/8k
+    settings: {mtp_enabled: true, mtp_fixed_depth: 1, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 8192, kind: code, seed: 431, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    repeats: 1
+    repeat_offset: 0
+  - name: fixed1/prose/1k
+    settings: {mtp_enabled: true, mtp_fixed_depth: 1, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 1024, kind: prose, seed: 440, instruction: "Continue the text above at length, in the same voice, for at least four hundred words."}
+    repeats: 1
+    repeat_offset: 0
+  - name: fixed1/prose/8k
+    settings: {mtp_enabled: true, mtp_fixed_depth: 1, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 8192, kind: prose, seed: 441, instruction: "Continue the text above at length, in the same voice, for at least four hundred words."}
+    repeats: 1
+    repeat_offset: 0
+  - name: fixed2/code/1k
+    settings: {mtp_enabled: true, mtp_fixed_depth: 2, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 1024, kind: code, seed: 430, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    repeats: 1
+    repeat_offset: 0
+  - name: fixed2/code/8k
+    settings: {mtp_enabled: true, mtp_fixed_depth: 2, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 8192, kind: code, seed: 431, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    repeats: 1
+    repeat_offset: 0
+  - name: fixed2/prose/1k
+    settings: {mtp_enabled: true, mtp_fixed_depth: 2, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 1024, kind: prose, seed: 440, instruction: "Continue the text above at length, in the same voice, for at least four hundred words."}
+    repeats: 1
+    repeat_offset: 0
+  - name: fixed2/prose/8k
+    settings: {mtp_enabled: true, mtp_fixed_depth: 2, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 8192, kind: prose, seed: 441, instruction: "Continue the text above at length, in the same voice, for at least four hundred words."}
+    repeats: 1
+    repeat_offset: 0
+  - name: fixed3/code/1k
+    settings: {mtp_enabled: true, mtp_fixed_depth: 3, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 1024, kind: code, seed: 430, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    repeats: 1
+    repeat_offset: 0
+  - name: fixed3/code/8k
+    settings: {mtp_enabled: true, mtp_fixed_depth: 3, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 8192, kind: code, seed: 431, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    repeats: 1
+    repeat_offset: 0
+  - name: fixed3/prose/1k
+    settings: {mtp_enabled: true, mtp_fixed_depth: 3, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 1024, kind: prose, seed: 440, instruction: "Continue the text above at length, in the same voice, for at least four hundred words."}
+    repeats: 1
+    repeat_offset: 0
+  - name: fixed3/prose/8k
+    settings: {mtp_enabled: true, mtp_fixed_depth: 3, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 8192, kind: prose, seed: 441, instruction: "Continue the text above at length, in the same voice, for at least four hundred words."}
+    repeats: 1
+    repeat_offset: 0
+  - name: off/code/1k
+    settings: {mtp_enabled: false, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 1024, kind: code, seed: 430, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    repeats: 1
+    repeat_offset: 1
+  - name: off/code/8k
+    settings: {mtp_enabled: false, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 8192, kind: code, seed: 431, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    repeats: 1
+    repeat_offset: 1
+  - name: off/prose/1k
+    settings: {mtp_enabled: false, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 1024, kind: prose, seed: 440, instruction: "Continue the text above at length, in the same voice, for at least four hundred words."}
+    repeats: 1
+    repeat_offset: 1
+  - name: off/prose/8k
+    settings: {mtp_enabled: false, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 8192, kind: prose, seed: 441, instruction: "Continue the text above at length, in the same voice, for at least four hundred words."}
+    repeats: 1
+    repeat_offset: 1
+  - name: adaptive3/code/1k
+    settings: {mtp_enabled: true, mtp_adaptive_max_depth: 3, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 1024, kind: code, seed: 430, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    repeats: 1
+    repeat_offset: 1
+  - name: adaptive3/code/8k
+    settings: {mtp_enabled: true, mtp_adaptive_max_depth: 3, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 8192, kind: code, seed: 431, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    repeats: 1
+    repeat_offset: 1
+  - name: adaptive3/prose/1k
+    settings: {mtp_enabled: true, mtp_adaptive_max_depth: 3, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 1024, kind: prose, seed: 440, instruction: "Continue the text above at length, in the same voice, for at least four hundred words."}
+    repeats: 1
+    repeat_offset: 1
+  - name: adaptive3/prose/8k
+    settings: {mtp_enabled: true, mtp_adaptive_max_depth: 3, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 8192, kind: prose, seed: 441, instruction: "Continue the text above at length, in the same voice, for at least four hundred words."}
+    repeats: 1
+    repeat_offset: 1
+  - name: fixed1/code/1k
+    settings: {mtp_enabled: true, mtp_fixed_depth: 1, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 1024, kind: code, seed: 430, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    repeats: 1
+    repeat_offset: 1
+  - name: fixed1/code/8k
+    settings: {mtp_enabled: true, mtp_fixed_depth: 1, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 8192, kind: code, seed: 431, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    repeats: 1
+    repeat_offset: 1
+  - name: fixed1/prose/1k
+    settings: {mtp_enabled: true, mtp_fixed_depth: 1, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 1024, kind: prose, seed: 440, instruction: "Continue the text above at length, in the same voice, for at least four hundred words."}
+    repeats: 1
+    repeat_offset: 1
+  - name: fixed1/prose/8k
+    settings: {mtp_enabled: true, mtp_fixed_depth: 1, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 8192, kind: prose, seed: 441, instruction: "Continue the text above at length, in the same voice, for at least four hundred words."}
+    repeats: 1
+    repeat_offset: 1
+  - name: fixed2/code/1k
+    settings: {mtp_enabled: true, mtp_fixed_depth: 2, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 1024, kind: code, seed: 430, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    repeats: 1
+    repeat_offset: 1
+  - name: fixed2/code/8k
+    settings: {mtp_enabled: true, mtp_fixed_depth: 2, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 8192, kind: code, seed: 431, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    repeats: 1
+    repeat_offset: 1
+  - name: fixed2/prose/1k
+    settings: {mtp_enabled: true, mtp_fixed_depth: 2, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 1024, kind: prose, seed: 440, instruction: "Continue the text above at length, in the same voice, for at least four hundred words."}
+    repeats: 1
+    repeat_offset: 1
+  - name: fixed2/prose/8k
+    settings: {mtp_enabled: true, mtp_fixed_depth: 2, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 8192, kind: prose, seed: 441, instruction: "Continue the text above at length, in the same voice, for at least four hundred words."}
+    repeats: 1
+    repeat_offset: 1
+  - name: fixed3/code/1k
+    settings: {mtp_enabled: true, mtp_fixed_depth: 3, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 1024, kind: code, seed: 430, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    repeats: 1
+    repeat_offset: 1
+  - name: fixed3/code/8k
+    settings: {mtp_enabled: true, mtp_fixed_depth: 3, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 8192, kind: code, seed: 431, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    repeats: 1
+    repeat_offset: 1
+  - name: fixed3/prose/1k
+    settings: {mtp_enabled: true, mtp_fixed_depth: 3, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 1024, kind: prose, seed: 440, instruction: "Continue the text above at length, in the same voice, for at least four hundred words."}
+    repeats: 1
+    repeat_offset: 1
+  - name: fixed3/prose/8k
+    settings: {mtp_enabled: true, mtp_fixed_depth: 3, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 8192, kind: prose, seed: 441, instruction: "Continue the text above at length, in the same voice, for at least four hundred words."}
+    repeats: 1
+    repeat_offset: 1
+  - name: off/code/1k
+    settings: {mtp_enabled: false, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 1024, kind: code, seed: 430, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    repeats: 1
+    repeat_offset: 2
+  - name: off/code/8k
+    settings: {mtp_enabled: false, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 8192, kind: code, seed: 431, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    repeats: 1
+    repeat_offset: 2
+  - name: off/prose/1k
+    settings: {mtp_enabled: false, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 1024, kind: prose, seed: 440, instruction: "Continue the text above at length, in the same voice, for at least four hundred words."}
+    repeats: 1
+    repeat_offset: 2
+  - name: off/prose/8k
+    settings: {mtp_enabled: false, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 8192, kind: prose, seed: 441, instruction: "Continue the text above at length, in the same voice, for at least four hundred words."}
+    repeats: 1
+    repeat_offset: 2
+  - name: adaptive3/code/1k
+    settings: {mtp_enabled: true, mtp_adaptive_max_depth: 3, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 1024, kind: code, seed: 430, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    repeats: 1
+    repeat_offset: 2
+  - name: adaptive3/code/8k
+    settings: {mtp_enabled: true, mtp_adaptive_max_depth: 3, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 8192, kind: code, seed: 431, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    repeats: 1
+    repeat_offset: 2
+  - name: adaptive3/prose/1k
+    settings: {mtp_enabled: true, mtp_adaptive_max_depth: 3, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 1024, kind: prose, seed: 440, instruction: "Continue the text above at length, in the same voice, for at least four hundred words."}
+    repeats: 1
+    repeat_offset: 2
+  - name: adaptive3/prose/8k
+    settings: {mtp_enabled: true, mtp_adaptive_max_depth: 3, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 8192, kind: prose, seed: 441, instruction: "Continue the text above at length, in the same voice, for at least four hundred words."}
+    repeats: 1
+    repeat_offset: 2
+  - name: fixed1/code/1k
+    settings: {mtp_enabled: true, mtp_fixed_depth: 1, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 1024, kind: code, seed: 430, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    repeats: 1
+    repeat_offset: 2
+  - name: fixed1/code/8k
+    settings: {mtp_enabled: true, mtp_fixed_depth: 1, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 8192, kind: code, seed: 431, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    repeats: 1
+    repeat_offset: 2
+  - name: fixed1/prose/1k
+    settings: {mtp_enabled: true, mtp_fixed_depth: 1, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 1024, kind: prose, seed: 440, instruction: "Continue the text above at length, in the same voice, for at least four hundred words."}
+    repeats: 1
+    repeat_offset: 2
+  - name: fixed1/prose/8k
+    settings: {mtp_enabled: true, mtp_fixed_depth: 1, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 8192, kind: prose, seed: 441, instruction: "Continue the text above at length, in the same voice, for at least four hundred words."}
+    repeats: 1
+    repeat_offset: 2
+  - name: fixed2/code/1k
+    settings: {mtp_enabled: true, mtp_fixed_depth: 2, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 1024, kind: code, seed: 430, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    repeats: 1
+    repeat_offset: 2
+  - name: fixed2/code/8k
+    settings: {mtp_enabled: true, mtp_fixed_depth: 2, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 8192, kind: code, seed: 431, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    repeats: 1
+    repeat_offset: 2
+  - name: fixed2/prose/1k
+    settings: {mtp_enabled: true, mtp_fixed_depth: 2, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 1024, kind: prose, seed: 440, instruction: "Continue the text above at length, in the same voice, for at least four hundred words."}
+    repeats: 1
+    repeat_offset: 2
+  - name: fixed2/prose/8k
+    settings: {mtp_enabled: true, mtp_fixed_depth: 2, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 8192, kind: prose, seed: 441, instruction: "Continue the text above at length, in the same voice, for at least four hundred words."}
+    repeats: 1
+    repeat_offset: 2
+  - name: fixed3/code/1k
+    settings: {mtp_enabled: true, mtp_fixed_depth: 3, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 1024, kind: code, seed: 430, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    repeats: 1
+    repeat_offset: 2
+  - name: fixed3/code/8k
+    settings: {mtp_enabled: true, mtp_fixed_depth: 3, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 8192, kind: code, seed: 431, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    repeats: 1
+    repeat_offset: 2
+  - name: fixed3/prose/1k
+    settings: {mtp_enabled: true, mtp_fixed_depth: 3, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 1024, kind: prose, seed: 440, instruction: "Continue the text above at length, in the same voice, for at least four hundred words."}
+    repeats: 1
+    repeat_offset: 2
+  - name: fixed3/prose/8k
+    settings: {mtp_enabled: true, mtp_fixed_depth: 3, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 8192, kind: prose, seed: 441, instruction: "Continue the text above at length, in the same voice, for at least four hundred words."}
+    repeats: 1
+    repeat_offset: 2

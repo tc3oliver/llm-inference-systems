@@ -117,6 +117,51 @@ def foreign_processes(process_name: str, own_pid: int | None) -> list[tuple[int,
     return found
 
 
+def process_rss_gb(pid: int) -> float | None:
+    """Resident set size of one process in GB, or None if it cannot be read."""
+    try:
+        out = subprocess.run(["ps", "-o", "rss=", "-p", str(pid)],
+                             capture_output=True, text=True, timeout=5).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return int(out) * 1024 / GB if out.isdigit() else None
+
+
+class PeakSampler:
+    """Poll `read_fn` in a thread and keep the maximum.
+
+    A sampled peak is a lower bound on the true peak: a spike shorter than the
+    interval can be missed. `peak` is None when nothing was ever read.
+    """
+
+    def __init__(self, read_fn, interval_s: float = 0.25):
+        import threading
+
+        self._read, self._interval = read_fn, interval_s
+        self._stop = threading.Event()
+        self._thread = threading.Thread(target=self._loop, daemon=True)
+        self.peak: float | None = None
+
+    def _sample(self) -> None:
+        value = self._read()
+        if value is not None and (self.peak is None or value > self.peak):
+            self.peak = value
+
+    def _loop(self) -> None:
+        while not self._stop.is_set():
+            self._sample()
+            self._stop.wait(self._interval)
+
+    def __enter__(self):
+        self._thread.start()
+        return self
+
+    def __exit__(self, *exc):
+        self._stop.set()
+        self._thread.join()
+        self._sample()
+
+
 def port_busy(host: str, port: int) -> bool:
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
         sock.settimeout(0.5)

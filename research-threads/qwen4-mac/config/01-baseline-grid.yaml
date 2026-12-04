@@ -20,16 +20,21 @@
 # early; the record carries the real count.
 #
 # Launch: see harness/README.md, "Qwen4 on omlx 0.8.x".
+# Thinking is off (enable_thinking: false in the chat template), the deployment
+# mode compared under. Qwen4 thinks by default; with it on, nearly all of the
+# output tokens are reasoning. Each record carries enable_thinking and
+# reasoning_tokens, so a server-side override shows up as reasoning_tokens > 0.
 exp: qwen4-mac-baseline
 reload_on_change: true
 defaults:
   endpoint: openai
   max_tokens: 128
   temperature: 0
+  chat_template_kwargs: {enable_thinking: false}
   seed: 7
   repeats: 3
   warmup: 1
-  record_output: true
+  record_output: false  # completion text stays out of the repository
 cells:
   - name: 1k/c1/cold
     settings: {mtp_enabled: false, specprefill_enabled: false, qwen4_ple_ssd_offload: false}

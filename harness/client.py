@@ -161,26 +161,31 @@ def server_timing_from_usage(raw_usage: dict | None) -> dict:
     }
 
 
-def _openai_delta(chunk: dict) -> str | None:
+def _openai_parts(chunk: dict) -> tuple[str | None, str | None]:
+    """(visible content, reasoning) carried by one chunk.
+
+    A thinking model streams its reasoning as `delta.reasoning_content` (some
+    servers say `reasoning`) before any `delta.content`. Both are generated
+    tokens; only the first is what a user sees.
+    """
+    content = reasoning = None
     for choice in chunk.get("choices") or ():
         delta = choice.get("delta") or {}
-        text = delta.get("content")
-        if text:
-            return text
-        message = choice.get("message") or {}
-        if message.get("content"):
-            return message["content"]
-    return None
+        content = content or delta.get("content") or \
+            (choice.get("message") or {}).get("content")
+        reasoning = reasoning or delta.get("reasoning_content") or delta.get("reasoning")
+    return content or None, reasoning or None
 
 
-def _anthropic_delta(chunk: dict) -> str | None:
+def _anthropic_parts(chunk: dict) -> tuple[str | None, str | None]:
     if chunk.get("type") == "content_block_delta":
         delta = chunk.get("delta") or {}
-        return delta.get("text") or delta.get("partial_json") or None
+        return (delta.get("text") or delta.get("partial_json") or None,
+                delta.get("thinking") or None)
     if chunk.get("type") == "content_block_start":
         block = chunk.get("content_block") or {}
-        return block.get("text") or None
-    return None
+        return block.get("text") or None, block.get("thinking") or None
+    return None, None
 
 
 def _messages_to_anthropic(messages: list[dict]) -> tuple[list[dict], str | None]:
@@ -254,6 +259,7 @@ def run_chat(messages: list[dict], max_tokens: int, endpoint: str = "openai",
 
     raw_usage: dict = {}
     first_delta_at: float | None = None
+    first_content_at: float | None = None
     last_delta_at: float | None = None
     text_chars = 0
     delta_count = 0
@@ -277,23 +283,30 @@ def run_chat(messages: list[dict], max_tokens: int, endpoint: str = "openai",
             response.raise_for_status()
             for chunk in _iter_sse(response):
                 _merge_usage(raw_usage, _dig_usage(chunk))
-                delta = (_anthropic_delta(chunk) if endpoint == "anthropic"
-                         else _openai_delta(chunk))
-                if delta:
+                content, reasoning = (_anthropic_parts(chunk) if endpoint == "anthropic"
+                                      else _openai_parts(chunk))
+                if content or reasoning:
+                    # Any generated token, on either channel, ends TTFT and
+                    # counts toward decode time.
                     now = time.monotonic()
                     if first_delta_at is None:
                         first_delta_at = now
                     last_delta_at = now
-                    text_chars += len(delta)
                     delta_count += 1
+                if content:
+                    if first_content_at is None:
+                        first_content_at = now
+                    text_chars += len(content)
                     if capture_text:
-                        pieces.append(delta)
+                        pieces.append(content)
         ended = time.monotonic()
 
     ttft = first_delta_at - started if first_delta_at is not None else None
     decode = (last_delta_at - first_delta_at
               if first_delta_at is not None and last_delta_at is not None else None)
+    visible = first_content_at - started if first_content_at is not None else None
     return _assemble(raw_usage, endpoint, ttft=ttft, decode=decode, e2e=ended - started,
+                     visible_ttft=visible,
                      text_chars=text_chars, delta_count=delta_count, streamed=True,
                      output_text="".join(pieces) if capture_text else None)
 
@@ -311,7 +324,7 @@ def _non_stream_text(payload: dict, endpoint: str) -> str | None:
 
 def _assemble(raw_usage: dict, endpoint: str, ttft, decode, e2e,
               text_chars, delta_count, streamed: bool,
-              output_text: str | None = None) -> dict:
+              output_text: str | None = None, visible_ttft=None) -> dict:
     prompt_tokens = _first(raw_usage, USAGE_PROMPT_KEYS)
     completion_tokens = _first(raw_usage, USAGE_COMPLETION_KEYS)
     cached_tokens = _first(raw_usage, USAGE_CACHED_KEYS)
@@ -336,8 +349,13 @@ def _assemble(raw_usage: dict, endpoint: str, ttft, decode, e2e,
     if output_tokens is not None and decode and output_tokens > 1 and decode > 0:
         decode_tps = (int(output_tokens) - 1) / decode
 
+    details = raw_usage.get("completion_tokens_details")
+    reasoning_tokens = details.get("reasoning_tokens") if isinstance(details, dict) else None
+
     return {
         "endpoint": endpoint,
+        "visible_ttft_s": visible_ttft,
+        "reasoning_tokens": reasoning_tokens,
         "prompt_tokens": int(prompt_tokens) if prompt_tokens is not None else None,
         "cached_tokens": int(cached_tokens) if cached_tokens is not None else None,
         "uncached_suffix_tokens": uncached,

@@ -189,7 +189,7 @@ there is no moment between simultaneous requests. The record carries
 
 `record_output: true` records `correctness.output_sha256` and
 `correctness.output_token_count`, and appends the completion to a sidecar file
-next to the run file, named `<out>.outputs.jsonl`, holding
+named `<out>.outputs.jsonl`, in `$OMLX_RESEARCH_BASE/outputs/` when that is set and next to the run file otherwise. It is refused anywhere inside this repository,, holding
 `{run_id, cell, repeat, text}`. That text is the model's answer to a synthetic
 prompt. The prompt itself is still never written anywhere.
 

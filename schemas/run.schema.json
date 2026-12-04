@@ -466,6 +466,22 @@
       "$ref": "#/$defs/nstr",
       "description": "Class of machine the run was measured on, e.g. apple-m4max. Optional: records written before this field existed omit it."
     },
+    "visible_ttft_s": {
+      "$ref": "#/$defs/nnum",
+      "description": "Request start to the first visible content delta, client-measured. ttft_s ends at the first generated token on any channel, reasoning included, so for a thinking model visible_ttft_s >= ttft_s. Optional."
+    },
+    "reasoning_tokens": {
+      "$ref": "#/$defs/nint",
+      "description": "completion_tokens_details.reasoning_tokens from the server's usage, a count of the reasoning share of output_tokens. Optional."
+    },
+    "enable_thinking": {
+      "$ref": "#/$defs/nbool",
+      "description": "The enable_thinking chat-template kwarg the request sent; null when the request did not set it, in which case the model's default applied. Optional."
+    },
+    "peak_rss_gb": {
+      "$ref": "#/$defs/nnum",
+      "description": "Peak resident set size of the server process, sampled every 250 ms while the request group ran, so a lower bound on the true peak. Includes touched file-backed (mmap) pages. Shared by every slot of a concurrent group. Optional."
+    },
     "model_settings": {
       "type": [
         "object",

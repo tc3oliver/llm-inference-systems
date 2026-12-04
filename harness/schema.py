@@ -138,6 +138,10 @@ def blank_run() -> dict:
         # still validate.
         "platform": None,
         "model_settings": None,
+        "peak_rss_gb": None,
+        "visible_ttft_s": None,
+        "reasoning_tokens": None,
+        "enable_thinking": None,
     }
 
 

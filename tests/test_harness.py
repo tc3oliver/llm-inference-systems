@@ -920,6 +920,55 @@ def test_qwen4_baseline_grid_plans_the_declared_matrix(tmp_path):
         assert cell["settings"]["specprefill_enabled"] is False
 
 
+def test_repeat_offset_numbers_repeats_and_keeps_ids_distinct(tmp_path, monkeypatch):
+    out = tmp_path / "runs.jsonl"
+    config = _one_cell(repeat_offset=2)
+    config["cells"].append({**config["cells"][0], "repeat_offset": 0})
+    written = _run(config, out, RecordingClient(), monkeypatch)
+    assert [r["repeat"] for r in written] == [2, 0]
+    assert len({r["run_id"] for r in written}) == 2
+    assert len(run_mod.plan(config, out)) == 2
+
+
+def test_sample_memory_records_the_sampled_peak(tmp_path, monkeypatch):
+    values = iter([3.0, 9.5, 7.0])
+    monkeypatch.setattr(run_mod.server_mod, "read_instance", lambda cfg: {"pid": 1})
+    monkeypatch.setattr(run_mod.server_mod, "process_rss_gb",
+                        lambda pid: next(values, 7.0))
+    config = _one_cell(sample_memory=True)
+    record = _run(config, tmp_path / "a.jsonl", RecordingClient(), monkeypatch)[0]
+    assert record["peak_rss_gb"] is not None and record["peak_rss_gb"] >= 3.0
+    schema.validate_run(record)
+    off = _run(_one_cell(), tmp_path / "b.jsonl", RecordingClient(), monkeypatch)[0]
+    assert off["peak_rss_gb"] is None
+
+
+def test_peak_sampler_keeps_the_maximum_and_none_when_unreadable():
+    from harness import server as server_mod
+
+    seq = iter([1.0, 4.0, 2.0])
+    with server_mod.PeakSampler(lambda: next(seq, 2.0), interval_s=0.01) as sampler:
+        pass
+    assert sampler.peak is not None
+    with server_mod.PeakSampler(lambda: None, interval_s=0.01) as empty:
+        pass
+    assert empty.peak is None
+
+
+def test_mtp_and_ple_grids_interleave_arms_within_each_round(tmp_path):
+    root = pathlib.Path(__file__).resolve().parent.parent / "research-threads/qwen4-mac/config"
+    for name, arms, per_arm in (("02-mtp-grid.yaml", 5, 4), ("03-ple-offload-grid.yaml", 2, 6)):
+        config = run_mod.load_config(root / name)
+        assert len(run_mod.plan(config, tmp_path / "r.jsonl")) == 3 * arms * per_arm
+        rounds = [c["repeat_offset"] for c in config["cells"]]
+        assert rounds == sorted(rounds)               # one block per round
+        for round_ in range(3):
+            block = [c["name"].split("/")[0] for c in config["cells"]
+                     if c["repeat_offset"] == round_]
+            assert len(set(block)) == arms            # every arm appears in each round
+        assert all(c["settings"]["trust_remote_code"] for c in config["cells"])
+
+
 def test_concurrency_issues_requests_simultaneously(tmp_path, monkeypatch):
     out = tmp_path / "runs.jsonl"
     client = RecordingClient(hold_s=0.05)
@@ -1592,3 +1641,96 @@ class TestRepeatTurn:
                 {"turns": [{"add_tokens": 50}, {"repeat": True, "reset": True}]},
                 seed=1, approx=True,
             )
+
+
+# ------------------------------------------- reasoning deltas and timing
+
+
+def _sse(*chunks) -> bytes:
+    return b"".join(b"data: " + json.dumps(c).encode() + b"\n\n" for c in chunks) + b"data: [DONE]\n\n"
+
+
+def _delta(**kw):
+    return {"choices": [{"delta": kw}]}
+
+
+def _stream_through_run_chat(monkeypatch, body: bytes, **kwargs):
+    import httpx
+
+    from harness import client as client_mod
+    from harness import settings as settings_mod
+
+    real = httpx.Client
+    handler = lambda request: httpx.Response(200, content=body)  # noqa: E731
+    monkeypatch.setattr(client_mod.httpx, "Client",
+                        lambda **kw: real(transport=httpx.MockTransport(handler), **kw))
+    cfg = settings_mod.load(host="127.0.0.1", port=1, model="m")
+    return client_mod.run_chat([{"role": "user", "content": "x"}], 8, cfg=cfg, **kwargs)
+
+
+def test_reasoning_deltas_end_ttft_and_count_toward_decode(monkeypatch):
+    usage = {"usage": {"prompt_tokens": 10, "completion_tokens": 5,
+                       "completion_tokens_details": {"reasoning_tokens": 3}},
+             "choices": []}
+    body = _sse(_delta(reasoning_content="a"), _delta(reasoning_content="b"),
+                _delta(reasoning_content="c"), _delta(content="d"), _delta(content="e"),
+                usage)
+    out = _stream_through_run_chat(monkeypatch, body, capture_text=True)
+    assert out["ttft_s"] is not None                 # first reasoning delta ends TTFT
+    assert out["visible_ttft_s"] >= out["ttft_s"]
+    assert out["decode_s"] is not None and out["decode_tps"] is not None
+    assert out["reasoning_tokens"] == 3
+    assert out["delta_count"] == 5
+    assert out["output_text"] == "de"                # reasoning is not the answer
+
+
+def test_a_reasoning_only_stream_still_has_a_ttft(monkeypatch):
+    body = _sse(_delta(reasoning_content="a"), _delta(reasoning="b"),
+                {"usage": {"completion_tokens": 2}, "choices": []})
+    out = _stream_through_run_chat(monkeypatch, body)
+    assert out["ttft_s"] is not None
+    assert out["visible_ttft_s"] is None
+
+
+def test_content_only_stream_is_unchanged(monkeypatch):
+    out = _stream_through_run_chat(monkeypatch, _sse(
+        _delta(content="a"), _delta(content="b"),
+        {"usage": {"completion_tokens": 2}, "choices": []}))
+    assert out["visible_ttft_s"] == pytest.approx(out["ttft_s"], abs=0.05)
+    assert out["reasoning_tokens"] is None
+
+
+def test_chat_template_kwargs_reach_the_request_and_the_record(tmp_path, monkeypatch):
+    client = RecordingClient()
+    config = _one_cell()
+    config["defaults"]["chat_template_kwargs"] = {"enable_thinking": False}
+    record = _run(config, tmp_path / "r.jsonl", client, monkeypatch)[0]
+    assert client.kwargs[0]["extra_body"]["chat_template_kwargs"] == {"enable_thinking": False}
+    assert record["enable_thinking"] is False
+    schema.validate_run(record)
+    unset = _run(_one_cell(), tmp_path / "s.jsonl", RecordingClient(), monkeypatch)[0]
+    assert unset["enable_thinking"] is None
+
+
+def test_qwen4_configs_run_with_thinking_off():
+    root = pathlib.Path(__file__).resolve().parent.parent / "research-threads/qwen4-mac/config"
+    for path in root.glob("*.yaml"):
+        config = run_mod.load_config(path)
+        assert config["defaults"]["chat_template_kwargs"] == {"enable_thinking": False}, path
+
+
+def test_output_sidecar_goes_to_the_research_base_and_never_into_the_repo(tmp_path, monkeypatch):
+    base = tmp_path / "base"
+    path = run_mod._sidecar_path(tmp_path / "runs.jsonl", base)
+    assert path == base / "outputs" / "runs.jsonl.outputs.jsonl"
+    inside = run_mod.REPO_ROOT / "research-threads" / "x" / "runs.jsonl"
+    with pytest.raises(SystemExit):
+        run_mod._sidecar_path(inside)
+    with pytest.raises(SystemExit):
+        run_mod._sidecar_path(inside, run_mod.REPO_ROOT / "scratch-base")
+
+
+def test_qwen4_configs_do_not_record_output():
+    root = pathlib.Path(__file__).resolve().parent.parent / "research-threads/qwen4-mac/config"
+    for path in root.glob("*.yaml"):
+        assert not run_mod.load_config(path)["defaults"].get("record_output"), path

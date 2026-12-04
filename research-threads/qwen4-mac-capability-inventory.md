@@ -222,11 +222,13 @@ that would settle it.
    Qwen4-35B-A3B has 8 query heads per KV head. `ready` admits any ratio >= 6
    and even, so 8 passes the gate; whether MLX's plan at ratio 8 matches the
    transcribed one is not shown, and the row-exact MTP verify claim (bits equal
-   to serial decode) rests on it. The gate also requires GPU class suffix `d`,
-   which this host's `mx.device_info()["architecture"]` has not been read for.
-   Check: run `tests/test_qwen4_verify_attention_rows.py` and a bitwise
-   comparison against `mx.fast.scaled_dot_product_attention` at ratio 8, and
-   record the architecture string.
+   to serial decode) rests on it. The gate also requires GPU class suffix `d`;
+   this host reports `applegpu_g16s` (read with `mx.device_info()` through the
+   profiler's tiny-model run, `attn_fused_rows_available` false), so the fused
+   dense-attention rows do not engage here and the ratio question is moot on this
+   machine.
+   Check, only if a `d` class GPU is used: run `tests/test_qwen4_verify_attention_rows.py` and a bitwise
+   comparison against `mx.fast.scaled_dot_product_attention` at ratio 8.
 2. **Thresholds measured elsewhere.** The row thresholds in `qsa_fast.py`
    (32/8/24 rows) and the 16-token gathered crossover are commented as measured
    on M5 and M3 Ultra with the Flash-Next model, not on M4 Max or this

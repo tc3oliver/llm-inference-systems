@@ -34,11 +34,16 @@ Config shape:
         settings: {mtp_enabled: true, mtp_fixed_depth: 3}  # omlx 0.8.x; older: mtp_num_draft_tokens
         workload: {shape: workloads/shapes/read.yaml, seed: 2}
         repeats: 1
+
+A cell may set `repeat_offset: N` so its repeats are numbered N, N+1, ...; listing
+the same arm once per round (repeats: 1, offset = round) interleaves arms within
+each repeat. `sample_memory: true` records the server process's sampled peak RSS.
 """
 
 from __future__ import annotations
 
 import argparse
+import contextlib
 import hashlib
 import json
 import pathlib
@@ -178,13 +183,14 @@ def plan(config: dict, out_path: pathlib.Path) -> list[dict]:
     for cell in config["cells"]:
         digest = schema.settings_hash(cell.get("settings"))
         repeats = int(_merged(cell, defaults, "repeats", 1))
+        first = int(cell.get("repeat_offset", 0))
         turn_count = 1
         workload = _workload(cell, defaults)
         if workload.get("shape"):
             shape = yaml.safe_load(pathlib.Path(workload["shape"]).read_text())
             turn_count = len(shape.get("turns") or [])
         concurrency = max(1, int(_merged(cell, defaults, "concurrency", 1)))
-        for repeat in range(repeats):
+        for repeat in range(first, first + repeats):
             for turn in range(turn_count):
                 for slot in range(concurrency):
                     rid = run_identifier(config["exp"], cell["name"], repeat, turn,
@@ -222,21 +228,43 @@ def _request_overrides(cell: dict, defaults: dict) -> dict:
         value = _merged(cell, defaults, key, None)
         if value is not None:
             body[key] = value
+    template_kwargs = _merged(cell, defaults, "chat_template_kwargs", None)
+    if template_kwargs:
+        # e.g. {enable_thinking: false}; a per-model `forced_ct_kwargs` on the
+        # server can still override it, which the usage reasoning_tokens shows.
+        body["chat_template_kwargs"] = dict(template_kwargs)
     return body or None
 
 
-def _sidecar_path(out_path: pathlib.Path) -> pathlib.Path:
-    return out_path.with_name(out_path.name + ".outputs.jsonl")
+REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
+
+
+def _sidecar_path(out_path: pathlib.Path,
+                  base_path: pathlib.Path | None = None) -> pathlib.Path:
+    """Where completion text goes.
+
+    With a research base path it goes under `<base>/outputs`, outside any
+    repository; without one it sits next to the run file. Either way it may
+    never land inside this repository: DATA_POLICY forbids completion text here.
+    """
+    name = out_path.name + ".outputs.jsonl"
+    path = (pathlib.Path(base_path) / "outputs" / name if base_path
+            else out_path.with_name(name))
+    if REPO_ROOT in path.resolve().parents:
+        raise SystemExit(
+            "record_output would write completion text inside the repository "
+            f"({path.name}); set OMLX_RESEARCH_BASE so the sidecar goes outside it")
+    return path
 
 
 def _append_output(out_path: pathlib.Path, run_id: str, cell: str, repeat: int,
-                   text: str) -> None:
+                   text: str, base_path: pathlib.Path | None = None) -> None:
     """Append a completion to the sidecar file.
 
     This is the model's answer to a synthetic prompt. The prompt is not written
     here or anywhere else.
     """
-    path = _sidecar_path(out_path)
+    path = _sidecar_path(out_path, base_path)
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("a") as fh:
         fh.write(json.dumps({"run_id": run_id, "cell": cell, "repeat": repeat,
@@ -304,6 +332,7 @@ def execute(config: dict, out_path: pathlib.Path,
             server_sha: str | None = None,
             server_env: dict | None = None,
             log_tail: mtp_log.MTPLogTail | None = None,
+            rss_fn: Callable[[], float | None] | None = None,
             sleep_fn: Callable[[float], None] = time.sleep) -> list[dict]:
     """Run the grid. Injectable callables let tests drive this without a server."""
     cfg = cfg or settings_mod.load()
@@ -326,6 +355,9 @@ def execute(config: dict, out_path: pathlib.Path,
         instance = server_mod.read_instance(cfg) or {}
         server_env = instance.get("server_env") or {}
     server_env_note = server_mod.format_env(server_env)
+    if rss_fn is None:
+        pid = (server_mod.read_instance(cfg) or {}).get("pid")
+        rss_fn = (lambda: server_mod.process_rss_gb(pid)) if pid else (lambda: None)
 
     done = existing_run_ids(out_path)
     written: list[dict] = []
@@ -335,6 +367,7 @@ def execute(config: dict, out_path: pathlib.Path,
         cell_settings = cell.get("settings") or {}
         digest = schema.settings_hash(cell_settings)
         repeats = int(_merged(cell, defaults, "repeats", 1))
+        first = int(cell.get("repeat_offset", 0))
         endpoint = _merged(cell, defaults, "endpoint", "openai")
         system = _merged(cell, defaults, "system", None)
         extra_body = _request_overrides(cell, defaults)
@@ -342,13 +375,14 @@ def execute(config: dict, out_path: pathlib.Path,
         warmup = max(0, int(_merged(cell, defaults, "warmup", 0)))
         cache_clear = bool(_merged(cell, defaults, "cache_clear", False))
         record_output = bool(_merged(cell, defaults, "record_output", False))
+        sample_memory = bool(_merged(cell, defaults, "sample_memory", False))
 
         turns = _turns_for_cell(cell, defaults, model_dir=cfg.model_dir)
         turn_count = len(turns)
         cell_ids = [
             run_identifier(config["exp"], cell["name"], repeat, turn, turn_count,
                            digest, slot, concurrency)
-            for repeat in range(repeats)
+            for repeat in range(first, first + repeats)
             for turn in range(turn_count)
             for slot in range(concurrency)
         ]
@@ -374,7 +408,7 @@ def execute(config: dict, out_path: pathlib.Path,
                 capture_text=False,
             )
 
-        for repeat in range(repeats):
+        for repeat in range(first, first + repeats):
             messages: list[dict] = []
             if system:
                 messages.append({"role": "system", "content": system})
@@ -420,18 +454,21 @@ def execute(config: dict, out_path: pathlib.Path,
                     extra_body=extra_body,
                     capture_text=record_output,
                 )
+                sampler = (server_mod.PeakSampler(rss_fn) if sample_memory
+                           else contextlib.nullcontext())
                 group_started = time.monotonic()
-                if concurrency == 1:
-                    results = {slots[0]: client_fn(**payload)}
-                else:
-                    with futures.ThreadPoolExecutor(max_workers=len(slots)) as pool:
-                        submitted = {
-                            pool.submit(client_fn, **payload): slot for slot in slots
-                        }
-                        results = {
-                            slot: future.result()
-                            for future, slot in submitted.items()
-                        }
+                with sampler:
+                    if concurrency == 1:
+                        results = {slots[0]: client_fn(**payload)}
+                    else:
+                        with futures.ThreadPoolExecutor(max_workers=len(slots)) as pool:
+                            submitted = {
+                                pool.submit(client_fn, **payload): slot for slot in slots
+                            }
+                            results = {
+                                slot: future.result()
+                                for future, slot in submitted.items()
+                            }
                 group_wall_s = time.monotonic() - group_started
 
                 observed_lines = log_tail.collect() if log_tail else []
@@ -457,9 +494,13 @@ def execute(config: dict, out_path: pathlib.Path,
                         "model_revision": config.get("model_revision") or cfg.model_revision,
                         "platform": config.get("platform") or cfg.platform,
                         "model_settings": dict(cell_settings) or None,
+                        "peak_rss_gb": getattr(sampler, "peak", None),
                         "endpoint": endpoint,
                     })
-                    for key in ("prompt_tokens", "cached_tokens",
+                    record["enable_thinking"] = ((extra_body or {}).get(
+                        "chat_template_kwargs") or {}).get("enable_thinking")
+                    for key in ("visible_ttft_s", "reasoning_tokens",
+                                "prompt_tokens", "cached_tokens",
                                 "uncached_suffix_tokens", "output_tokens", "ttft_s",
                                 "prefill_s", "decode_s", "e2e_s", "decode_tps",
                                 "raw_usage", "server_timing"):
@@ -483,7 +524,8 @@ def execute(config: dict, out_path: pathlib.Path,
                             text.encode()).hexdigest()
                         record["correctness"]["output_token_count"] = \
                             record["output_tokens"]
-                        _append_output(out_path, rid, cell["name"], repeat, text)
+                        _append_output(out_path, rid, cell["name"], repeat, text,
+                                       base_path=cfg.base_path)
 
                     notes = []
                     if turn.get("approx"):

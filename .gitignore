@@ -6,3 +6,6 @@ __pycache__/
 # Agent orchestration scratch state: session logs, checkpoints, HUD caches.
 # Regenerated per session and meaningless to anyone reading this repository.
 .omc/
+
+# Harness record_output sidecars hold generated text; DATA_POLICY keeps them out of the repo.
+*.outputs.jsonl
