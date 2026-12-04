@@ -204,6 +204,7 @@ def build(a) -> str:
     models = {a.name: a.name, a.compare_name: a.compare_name, a.ref_name: a.ref_name}
     size = dir_size_gb(a.model_dir)
     speed, memory = speed_and_memory(perf, a.name)
+    notes = Path(a.notes).read_text() if a.notes else ""
     compare = None
     if a.compare_dir:
         cr = bit_rows(a.compare_dir)
@@ -218,7 +219,9 @@ def build(a) -> str:
         audience=Path(a.audience).read_text().strip() if a.audience else NM,
         hadamard_note=" (Hadamard-rotated codes, oMLX only)" if a.hadamard else "",
         memory=memory, speed=speed, weights=weights_section(a.model_dir, compare), compat=compat_table(a.hadamard),
-        notes=("\n" + Path(a.notes).read_text().strip() + "\n") if a.notes else "",
+        notes=("\n" + notes.strip() + "\n") if notes else "",
+        mtp_line=("Depth matters; see MTP speed below for the measured settings." if "## MTP speed" in notes
+                  else "Its speed effect on this checkpoint is not measured."),
         quality=quality_section(models, evals, kl, a.ref_name))
 
 

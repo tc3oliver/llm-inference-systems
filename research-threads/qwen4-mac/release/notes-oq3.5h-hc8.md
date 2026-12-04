@@ -34,3 +34,25 @@ decision rule written before measurement (in the repository below). Mean KL vs B
 
 oQ3.5h-hc8 is lower than oQ3.5e-hc8 in every text category and at least 10% lower overall, which is what the rule
 requires before shipping the oMLX-only Hadamard arm over the more portable one.
+
+## MTP speed
+
+Decode tok/s, median of three rounds, every arm run once per round (matched in time). One request at a time, 256
+output tokens, greedy, thinking off, table resident, warm prefix cache. Ratio is against MTP off in the same row.
+
+| MTP setting | code 1K | code 8K | prose 1K | prose 8K |
+|---|---|---|---|---|
+| off | 109.0 | 102.1 | 109.2 | 102.4 |
+| `mtp_fixed_depth: 1` | 133.7 (1.23x) | 122.0 (1.20x) | 119.5 (1.09x) | 110.5 (1.08x) |
+| `mtp_fixed_depth: 2` | 148.6 (1.36x) | 121.7 (1.19x) | 118.4 (1.08x) | 106.3 (1.04x) |
+| `mtp_fixed_depth: 3` | 127.9 (1.17x) | 106.1 (1.04x) | 99.5 (0.91x) | 97.9 (0.96x) |
+| `mtp_adaptive_max_depth: 3` | 131.4 (1.21x) | 99.9 (0.98x) | 117.2 (1.07x) | 108.9 (1.06x) |
+
+- **Recommended: `{"mtp_enabled": true, "mtp_fixed_depth": 1}`.** It was faster than MTP off in all four cases.
+  Depth 2 was fastest on short code and no better elsewhere; depth 3 was slower than off on prose.
+- The adaptive setting moved between rounds (0.98x to 1.21x on the same prompt), unlike the fixed depths, which
+  repeated their acceptance exactly.
+- oMLX merges settings updates, so a depth set earlier stays set. Fixed depth overrides adaptive; send
+  `"mtp_adaptive_max_depth": null` or `"mtp_fixed_depth": null` to clear the one you are not using.
+- MTP on adds about 0.3 to 0.6 GB of sampled RSS over off.
+- Measured on this checkpoint only, at concurrency 1. Batched serving and longer outputs are not measured.

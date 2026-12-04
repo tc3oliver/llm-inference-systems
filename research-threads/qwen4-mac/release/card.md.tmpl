@@ -79,7 +79,7 @@ curl -X PUT http://127.0.0.1:8000/admin/api/models/$name/settings \
 - `trust_remote_code` (Trust Remote Code): required, see the warning above.
 - `qwen4_ple_ssd_offload` (SSD N-gram Offload): maps the n-gram embedding table from SSD instead of keeping it
   resident. Memory and Speed above show the measured effect.
-- `mtp_enabled`: uses the bundled MTP head for speculative decoding. Its speed effect on this checkpoint is not measured.
+- `mtp_enabled`: uses the bundled MTP head for speculative decoding. $mtp_line
 
 The server speaks the OpenAI API. Qwen4 thinks by default; every score and timing on this card was taken with
 thinking off:
