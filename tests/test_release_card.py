@@ -115,14 +115,19 @@ def test_bit_rows_counts_affine_oqh_and_ngram(tmp_path):
         "a.weight": ("U32", [8, 16], 512), "a.scales": ("BF16", [8, 2], 32), "a.biases": ("BF16", [8, 2], 32),
         "h.weight": ("U32", [4, 32], 512), "h.rscale": ("BF16", [4], 8), "h.oqh_signs": ("U8", [8], 8),
         "ngram_embedding.weight": ("U32", [2, 4], 32), "ngram_embedding.scales": ("BF16", [2, 1], 4),
-        "ngram_embedding.biases": ("BF16", [2, 1], 4), "norm.weight": ("BF16", [8], 16)})
+        "ngram_embedding.biases": ("BF16", [2, 1], 4), "norm.weight": ("BF16", [8], 16),
+        "g.weight": ("U32", [4, 16], 256), "g.oqh_scales": ("BF16", [4, 4], 32), "g.oqh_biases": ("BF16", [4, 4], 32),
+        "g.oqh_signs": ("BF16", [2, 256], 1024)})
     (tmp_path / "config.json").write_text(json.dumps({
         "quantization": {"bits": 4, "group_size": 64, "mode": "affine",
                          "ngram_embedding": {"bits": 4, "group_size": 32, "mode": "affine"}},
-        "omlx_oqh": {"tensors": {"h": {"bits": 3, "block": 256}}}}))
+        "omlx_oqh": {"tensors": {"h": {"bits": 3, "block": 256},
+                                 "g": {"bits": 4, "block": 256, "group_size": 32}}}}))
     rows = {r["format"]: r for r in mc.bit_rows(str(tmp_path))}
     assert rows["Affine 4-bit, group 64"]["logical"] == 8 * 128 and rows["Affine 4-bit, group 64"]["bytes"] == 576
-    assert rows["oQh Hadamard 3-bit, block 256"]["logical"] == 4 * 32 * 32 // 3
-    assert rows["oQh Hadamard 3-bit, block 256"]["bytes"] == 528
+    assert rows["oQh Hadamard 3-bit, block 256, per-row scale"]["logical"] == 4 * 32 * 32 // 3
+    assert rows["oQh Hadamard 3-bit, block 256, per-row scale"]["bytes"] == 528
+    assert rows["oQh Hadamard 4-bit, block 256, group 32"]["bytes"] == 256 + 32 + 32 + 1024
+    assert rows["BF16"]["logical"] == 8  # grouped oQh scales are not standalone BF16
     assert rows["N-gram affine 4-bit, group 32"]["ngram"] and rows["N-gram affine 4-bit, group 32"]["bytes"] == 40
     assert rows["BF16"]["logical"] == 8

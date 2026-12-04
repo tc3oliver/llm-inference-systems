@@ -12,7 +12,7 @@ or back-filled. An unmeasured field is `null`.
 | `oq4e-incumbent.jsonl` | 567 | `evals/` on mlx-community/Qwen4-35B-A3B-oQ4e-mtp (`1818a053`): 564 per-sample scores, 3 summaries (tools n=200, GSM8K n=200, HumanEval+ n=164); greedy, thinking off. |
 | `oq3.5e.jsonl` | 567 | Same tasks and settings, oQ3.5e. |
 | `oq3.5h-hc8.jsonl` | 567 | Same tasks and settings, oQ3.5h-hc8 (the published arm). |
-| `kl-oq4e.jsonl`, `kl-oq3.5e.jsonl`, `kl-oq3.5h.jsonl`, `kl-oq3.5e-hc8.jsonl`, `kl-oq3.5h-hc8.jsonl` | 5 each | `tools/quant_kl` against the streamed BF16 reference: one row per category (code, prose, tool_json, wikitext, 8,176 positions each) plus `all` (32,704). Top-64 plus a tail bucket, so a lower bound on full-vocabulary KL. All five read the same reference cache. |
+| `kl-oq4e.jsonl`, `kl-oq3.5e.jsonl`, `kl-oq3.5h.jsonl`, `kl-oq3.5e-hc8.jsonl`, `kl-oq3.5h-hc8.jsonl`, `kl-oq4h-hc8.jsonl` | 5 each | `tools/quant_kl` against the streamed BF16 reference: one row per category (code, prose, tool_json, wikitext, 8,176 positions each) plus `all` (32,704). Top-64 plus a tail bucket, so a lower bound on full-vocabulary KL. All five read the same reference cache. |
 
 Summary rows carry Wilson 95% intervals. Per-sample rows hold scores only, not completions.
 The `prose` category is generated word sequences, so its top-1 agreement says little.

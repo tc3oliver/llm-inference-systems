@@ -46,6 +46,8 @@ def dir_size_gb(path: str | None) -> float | None:
     return sum(f.stat().st_size for f in Path(path).rglob("*") if f.is_file()) / 1e9
 
 
+# tensors stored beside a quantized weight; oQh is per-row (rscale) or grouped (oqh_scales/oqh_biases)
+SIBLINGS = ("scales", "biases", "rscale", "oqh_scales", "oqh_biases", "oqh_signs")
 DTYPE_BITS = {"BF16": 16, "F16": 16, "F32": 32, "I64": 64, "I32": 32, "U32": 32, "U8": 8, "BOOL": 8}
 
 
@@ -80,18 +82,21 @@ def bit_rows(model_dir: str) -> list[dict]:
     for k, v in hdr.items():
         mod, _, leaf = k.rpartition(".")
         if leaf != "weight" or not (mod in oqh or f"{mod}.scales" in hdr):
-            if leaf in ("scales", "biases", "rscale", "oqh_signs") and (mod in oqh or f"{mod}.scales" in hdr):
+            if leaf in SIBLINGS and (mod in oqh or f"{mod}.scales" in hdr):
                 continue  # counted with its weight
             add(v["dtype"], math.prod(v["shape"]), nbytes[k])
             continue
         if mod in oqh:
-            bits, label = oqh[mod]["bits"], f"oQh Hadamard {oqh[mod]['bits']}-bit, block {oqh[mod]['block']}"
+            e = oqh[mod]
+            bits = e["bits"]
+            label = (f"oQh Hadamard {bits}-bit, block {e['block']}"
+                     + (f", group {e['group_size']}" if e.get("group_size") else ", per-row scale"))
         else:
             e = q.get(mod) if isinstance(q.get(mod), dict) else q
             bits = e["bits"]
             label = ("N-gram affine" if "ngram" in mod else "Affine") + f" {bits}-bit, group {e['group_size']}"
         logical = math.prod(v["shape"][:-1]) * v["shape"][-1] * 32 // bits
-        stored = sum(nbytes.get(f"{mod}.{x}", 0) for x in ("weight", "scales", "biases", "rscale", "oqh_signs"))
+        stored = sum(nbytes.get(f"{mod}.{x}", 0) for x in ("weight",) + SIBLINGS)
         add(label, logical, stored)
     return [{"format": f, "logical": lg, "bytes": b, "ngram": f.startswith("N-gram")}
             for f, (lg, b) in sorted(rows.items(), key=lambda kv: (kv[0].startswith("N-gram"), kv[0]))]
