@@ -138,6 +138,12 @@ def score(a):
     maybe_apply_pre_load_patches(str(model_dir), for_vlm=True)
     from mlx_vlm.utils import load_model
 
+    # oQh tensors need load_weights wrapped to swap in oQh modules first.
+    from omlx.oqh import loading as oqh_loading
+
+    oqh_loading.require_native(config)
+    oqh_loading.install_load_hook()
+
     _, layer_cls = oq._streamed_text_args(model_dir, config)
     sys.modules[layer_cls.__module__].configure_ple_runtime(model_dir, mode=a.ple_mode)
     lm = load_model(model_dir, lazy=True, strict=False).language_model
