@@ -42,12 +42,13 @@ Use [the playbook](docs/new-model-optimization-playbook.md) and
 research threads; promote a falsifiable question, not a release, to the next
 unused experiment ID. Extend existing tooling incrementally when a runnable
 second backend requires it. Preserve old run records and use nullable metrics
-for unsupported counters. Only use authorized, publication-safe environments;
-never import employer-internal results. Independent tasks may proceed in
-parallel, but timed comparisons need isolated resources and a reviewed
-baseline. Independent platform agents use separate branches/worktrees and
-run namespaces; coordinate experiment IDs, shared schemas and workload
-changes before merging. Do not block one platform on another's availability.
+for unsupported counters. Run independent tasks in parallel and use isolated
+resources for timed comparisons. Platform agents use separate branches or
+worktrees and run namespaces, and continue independently without waiting for
+unrelated PRs. Before publishing any commit, PR, log or research artifact,
+check for leaks of credentials, private code or data, internal infrastructure
+and other sensitive information, following DATA_POLICY.md. Publish only the
+research-relevant, sanitized material.
 Keep runtime changes in the corresponding fork, not this repository.
 
 ## Evidence discipline

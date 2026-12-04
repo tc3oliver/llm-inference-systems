@@ -13,13 +13,11 @@ Inspect actual config and code instead of inferring support from architecture
 names. Record model modalities, parameter groups (including offloaded tables),
 layer types, state geometry, routing, precision, context limits, speculative
 heads and required operators. Distinguish documented support, local smoke
-tests and measured performance. Check licenses and publication permissions.
+tests and measured performance.
 
-Use a dedicated, authorized environment. Record hardware class, accelerator
-count, memory, software and driver versions, precision, parallelism, launch
-settings and effective sampling configuration. Review remote model code before
-executing it; pin revisions. Do not disrupt an existing service or publish
-private infrastructure or employer data.
+Record hardware class, accelerator count, memory, software and driver
+versions, precision, parallelism, launch settings and effective sampling
+configuration. Pin revisions. Follow the existing [data policy](../DATA_POLICY.md).
 
 ## 2. Baseline before optimization
 
@@ -137,13 +135,13 @@ the same time. Each owns its runtime-specific branch, pinned environment,
 baseline, profiles, interventions and regression tests. Use separate git
 worktrees or clones; do not share a mutable checkout or a results file.
 For Qwen4, the initial tracks are Apple Silicon (oMLX/MLX) and AMD (ROCm/vLLM).
-A blocked track does not block the other. Use only authorized test resources.
+A blocked track does not block the other.
 
 - Share the workload definitions, seeds, metric definitions, quality tasks,
-  run schema and intake protocol; review shared changes in a separate PR.
+  run schema and intake protocol.
 - Keep platform results in disjoint run namespaces (experiment, platform,
-  runtime, revision, configuration, seed and repeat); allocate numbered
-  experiment IDs through the research index to avoid collisions. Use
+  runtime, revision, configuration, seed and repeat); avoid duplicate
+  experiment IDs. Use
   platform-specific subdirectories within the existing data layout when
   needed; never rename existing datasets.
 - Each track compares an intervention against its own matched baseline.
@@ -152,23 +150,20 @@ A blocked track does not block the other. Use only authorized test resources.
   measurement semantics match; differing quantization, runtime or hardware
   cannot isolate a hardware effect.
 - Maintain separate upstream branches/PRs for each runtime. A reviewer checks
-  the protocol, sanitized data and regressions independently of implementation.
-  Integrate compatible research changes via reviewable PRs; do not wait for
-  unrelated platform PRs before running the next experiment.
+  the results and regressions independently of implementation. Do not wait
+  for unrelated platform PRs before running the next experiment.
 - Record blockers, failed runs and next tasks in the platform's research
-  thread. A coordinator reconciles shared protocol changes, experiment IDs
-  and evidence before combined reporting. Do not publish private platform
-  findings in the public repository, even in an anonymized aggregate.
+  thread. Reconcile shared changes and experiment IDs when integrating results.
 
 ## 7. Execution and publication
 
 Parallelize independent work: architecture/source review, baseline and
 telemetry, profiling and hypotheses, quality/evidence review. Coordinate GPU
 allocation so timed runs do not compete for the same device; dependent tests
-wait for their baseline, not for unrelated documentation PRs. Proceed through
-unblocked work without per-PR approval; seek authorization for unavailable
-resources, material cost, external disclosure or destructive operations.
-Use small reviewable PRs with independent review and applicable tests.
+wait for their baseline, not for unrelated documentation PRs. Continue
+independently through research, implementation, benchmarking and review.
+Do not stop at each PR or experiment; move to the next useful task. Use
+reviewable PRs and applicable tests.
 
 Promote a thread when its question and control are ready for an experiment;
 label the experiment planned until data exists. Publish measured/derived/

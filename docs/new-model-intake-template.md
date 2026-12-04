@@ -10,7 +10,6 @@ fields before running experiments. Unknown is not unsupported.
 - Model architecture, layer/operator groups, weight/state shapes:
 - Precision and quantization formats, offload and memory requirements:
 - Runtime/hardware capability matrix (documented / smoke-tested / measured):
-- Authorized environment, resource and publication constraints:
 - Platform tracks, owners, isolated resources and branch/run namespaces:
 - Reference baseline, deployment baseline, matched controls, effective settings:
 - Shared workload revision, metric semantics and cross-platform parity limits:

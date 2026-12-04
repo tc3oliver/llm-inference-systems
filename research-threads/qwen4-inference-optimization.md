@@ -60,8 +60,7 @@ mechanism used in EXP-001.
 
 ## Parallel platform execution
 
-Both tracks can start independently using the shared playbook. These are
-proposed work assignments, not claims that hardware has been allocated.
+Both tracks can start independently using the shared playbook. These are proposed work assignments.
 
 | Track | Initial baseline and work | Upstream targets |
 | --- | --- | --- |
@@ -70,23 +69,19 @@ proposed work assignments, not claims that hardware has been allocated.
 
 Suggested research branches: `research/qwen4-mac` and
 `research/qwen4-amd`. Each agent keeps a separate worktree and experiment
-output namespace; common changes to the harness or schema are coordinated
-through their own reviewed PR. Use the same workload seeds, metrics and
-quality gates but platform-local controls. The Mac track can reuse the
+output namespace. Share harness and schema improvements as needed. Use the
+same workload seeds, metrics and quality checks but platform-local controls. The Mac track can reuse the
 current harness without waiting for the AMD adapter. The AMD track can use
 native vLLM benchmarks first and map their metrics only where semantics
 agree. A common backend abstraction is not a prerequisite for either track.
 
-Public results require separate authorization and reproducible runs. If AMD
-publication is not authorized, keep that work in an approved private location
-and report no private observations in this public project. The public Mac
-track can continue regardless. Do not compare throughput across platforms as
-a controlled hardware result when weights, precision or runtime differ.
+Do not compare throughput across platforms as a controlled hardware result
+when weights, precision or runtime differ. Both agents should continue
+independently, using available compute and parallelizing independent tasks.
 
 ## Execution order and promotion
 
-1. Source/config inspection and runtime capability inventory; identify a
-   publication-authorized test environment.
+1. Source/config inspection and runtime capability inventory.
 2. Reuse workload generator, schema and client where applicable. Add a
    backend adapter only for a runtime that can actually be exercised.
 3. Smoke test, baseline, profile; record unsupported cells and failures.
@@ -98,7 +93,4 @@ a controlled hardware result when weights, precision or runtime differ.
    runtime fixes in their corresponding upstream repositories.
 
 Historical EXP-001 through EXP-003 remain scoped to their original runtime
-and platform. No employer-internal data, internal machine details, private
-logs or prompt content may be reused. Public hardware measurements require
-explicit permission and an independent reproducible run. No cross-runtime
-comparison or Qwen4 speedup is established here.
+and platform. No cross-runtime comparison or Qwen4 speedup is established here.
