@@ -1,0 +1,46 @@
+# Second release candidate: oQ4h-hc8, predeclared decision rule
+
+Written 2026-12-04, before either arm below was built or measured.
+
+## Why
+
+In the first release, oQh 4-bit routed experts stored 4.02 effective bits/weight against
+4.50 for oQ4e's affine 4-bit/group 64 (Derived, from tensor headers), and at level 3.5
+Hadamard lowered mean KL by 14% over affine at matched HC setting (Measured). If both
+carry over to level 4, an oQ4h checkpoint is smaller than oQ4e and closer to BF16. That
+is the hypothesis; neither half is established at level 4.
+
+The first release's imatrix used 128 x 512 calibration tokens; oQ4e's used 1024 x 512.
+Part of the KL gap may come from that, so calibration size is a second variable here,
+and it gets its own control arm.
+
+## Arms
+
+Same base revision (`849378c8`), oMLX `46a31ded` with the same two local patches as the
+first release (refine tokenizer fix, HC 8-bit/g64 floor), MTP and vision kept:
+
+- **oQ4h-hc8-i1024**: level 4, Hadamard, imatrix from 1024 x 512 tokens. The candidate.
+- **oQ3.5h-hc8-i1024**: the published recipe with only the imatrix changed. A control
+  for calibration size; KL only, unless rule 3 below is met.
+
+Comparison set: oQ4e (`1818a053`), published oQ3.5h-hc8 (128-sample imatrix). Same KL
+corpus and BF16 reference cache as `../data/quality/kl-*.jsonl`.
+
+## Rule
+
+1. **Publish oQ4h-hc8-i1024** as `tc3oliver/Qwen4-35B-A3B-oQ4h-hc8-mtp` only if all hold:
+   - weights resident with `qwen4_ple_ssd_offload` on are below oQ4e's 22.4 GB;
+   - mean KL vs BF16 is at most 1.10 x oQ4e's (0.0308), i.e. at most 0.0339;
+   - the quality floor of the first release (GSM8K, HumanEval+, tools inside oQ4e's
+     Wilson 95% interval or above, same n, greedy, thinking off);
+   - the function checks of the first release (MTP on/off, offload on/off, tool call, image).
+2. **Wording.** The card says "closer to BF16 than oQ4e" only if mean KL is lower than
+   oQ4e's in the pooled set *and* in every category. Otherwise it says how far behind.
+3. **Calibration control.** If oQ3.5h-hc8-i1024's mean KL is at least 10% below the
+   published oQ3.5h-hc8's (0.0630) and it passes the quality floor, the published repo
+   gets it as a new revision with a changelog entry; otherwise the published weights stay.
+4. Numbers on any card come only from runs recorded under `research-threads/qwen4-mac/data/`.
+
+Any change to this rule after measurement starts is recorded below with its reason.
+
+## Changes
