@@ -41,4 +41,16 @@ reason, not edited in place.
 
 ## Changes
 
-(none)
+**2026-12-04, before any HC8 arm was built or measured.** The first oQ3.5e
+build left 115 of 240 decoder hyper-connection (HC) projections at 3-bit,
+because oQ's always-on ladder raises them only while budget remains, and the
+fused HC kernels require 4/5/6/8-bit with group 32/64. The server log says the
+fused kernels were not used for that model (Observed); the incumbent oQ4e
+keeps every HC projection at 8-bit/g64. HC is 0.625% of the checkpoint's
+parameters, so an 8-bit/g64 floor costs about +0.2 GB (Derived). Two arms are
+added, built from the same imatrix and sensitivity map: **oQ3.5e-hc8** and
+**oQ3.5h-hc8**. The rule above applies unchanged across the four arms: e vs h
+is decided within each HC setting, and an HC8 arm replaces its non-HC8 twin
+only if its mean KL is lower and its task scores are no worse (within the
+Wilson 95% interval). Measured so far, before this change: oQ3.5e mean KL
+0.0764 vs oQ4e 0.0308 (top-64 + tail bound, same 32,704 positions).
