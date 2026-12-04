@@ -1,0 +1,74 @@
+# Decode and prefill speed, oQ4e vs oQ3.5h-hc8, matched in time.
+#
+# harness.run takes one model per config, so `scripts/model-pair.sh` runs this
+# file one round at a time, filtered by repeat_offset, alternating the model
+# order each round (A B, B A, A B). Each record's model_id names its arm and
+# each arm writes its own file. Every model switch is a reload; the uncounted
+# warmup absorbs it. Offload off, MTP off, thinking off, 256 output tokens,
+# cold cache: the two checkpoints' own speed, nothing else.
+exp: qwen4-mac-pair
+reload_on_change: true
+defaults:
+  endpoint: openai
+  max_tokens: 256
+  temperature: 0
+  chat_template_kwargs: {enable_thinking: false}
+  seed: 7
+  warmup: 1
+  record_output: false  # completion text stays out of the repository
+  sample_memory: true
+cells:
+  - name: 1k/cold
+    settings: {trust_remote_code: true, mtp_enabled: false, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 1024, kind: code, seed: 451, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    repeats: 1
+    repeat_offset: 0
+  - name: 8k/cold
+    settings: {trust_remote_code: true, mtp_enabled: false, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 8192, kind: code, seed: 452, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    repeats: 1
+    repeat_offset: 0
+  - name: 32k/cold
+    settings: {trust_remote_code: true, mtp_enabled: false, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 32768, kind: code, seed: 453, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    repeats: 1
+    repeat_offset: 0
+  - name: 1k/cold
+    settings: {trust_remote_code: true, mtp_enabled: false, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 1024, kind: code, seed: 451, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    repeats: 1
+    repeat_offset: 1
+  - name: 8k/cold
+    settings: {trust_remote_code: true, mtp_enabled: false, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 8192, kind: code, seed: 452, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    repeats: 1
+    repeat_offset: 1
+  - name: 32k/cold
+    settings: {trust_remote_code: true, mtp_enabled: false, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 32768, kind: code, seed: 453, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    repeats: 1
+    repeat_offset: 1
+  - name: 1k/cold
+    settings: {trust_remote_code: true, mtp_enabled: false, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 1024, kind: code, seed: 451, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    repeats: 1
+    repeat_offset: 2
+  - name: 8k/cold
+    settings: {trust_remote_code: true, mtp_enabled: false, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 8192, kind: code, seed: 452, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    repeats: 1
+    repeat_offset: 2
+  - name: 32k/cold
+    settings: {trust_remote_code: true, mtp_enabled: false, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 32768, kind: code, seed: 453, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    repeats: 1
+    repeat_offset: 2

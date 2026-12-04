@@ -579,10 +579,20 @@ def clear_caches(cfg: settings_mod.Settings, timeout_s: float = 120.0) -> dict:
     return results
 
 
-def reload_model(cfg: settings_mod.Settings, model: str | None = None) -> dict:
-    """Unload then load, so a load-time setting takes effect."""
+def reload_model(cfg: settings_mod.Settings, model: str | None = None,
+                 wait_s: float = 300.0, sleep_fn=time.sleep) -> dict:
+    """Unload then load, so a load-time setting takes effect.
+
+    An unload issued while a request is still draining is queued, and until it
+    completes the server answers 409 to load and to chat; so load is retried on
+    409 until it succeeds or `wait_s` passes.
+    """
     unloaded = unload_model(cfg, model=model)
+    deadline = time.monotonic() + wait_s
     loaded = load_model(cfg, model=model)
+    while loaded == 409 and time.monotonic() < deadline:
+        sleep_fn(1.0)
+        loaded = load_model(cfg, model=model)
     return {"unload_status": unloaded, "load_status": loaded}
 
 

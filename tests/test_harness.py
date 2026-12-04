@@ -1734,3 +1734,13 @@ def test_qwen4_configs_do_not_record_output():
     root = pathlib.Path(__file__).resolve().parent.parent / "research-threads/qwen4-mac/config"
     for path in root.glob("*.yaml"):
         assert not run_mod.load_config(path)["defaults"].get("record_output"), path
+
+
+def test_reload_retries_load_while_unload_is_pending(monkeypatch):
+    from harness import server as srv
+    statuses = iter([409, 409, 200])
+    monkeypatch.setattr(srv, "unload_model", lambda cfg, model=None: 200)
+    monkeypatch.setattr(srv, "load_model", lambda cfg, model=None: next(statuses))
+    sleeps = []
+    out = srv.reload_model(object(), model="m", sleep_fn=sleeps.append)
+    assert out == {"unload_status": 200, "load_status": 200} and len(sleeps) == 2
