@@ -47,8 +47,8 @@ tokens, thinking off. Median of three.
 | 33,460 | 20.0 | 20.0 | 102.7 | 104.0 |
 
 Prefill is the same; oQ4e decodes 1% to 5% faster, the gap narrowing as context grows. That oQh's rotated-code
-kernels cost the decode difference is a plausible mechanism, not one isolated here. With `mtp_fixed_depth: 1` (below)
-this checkpoint decoded faster than either model without MTP; oQ4e with MTP was not measured.
+kernels cost the decode difference is a plausible mechanism, not one isolated here. MTP was off in both arms; whether MTP closes the
+gap against oQ4e with MTP is not measured.
 
 ## MTP speed
 
