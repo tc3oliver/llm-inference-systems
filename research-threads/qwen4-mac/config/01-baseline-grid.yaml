@@ -1,0 +1,93 @@
+# Qwen4 baseline grid on Apple Silicon: prompt length x concurrency x cold/warm.
+#
+# Baseline arm: MTP off, SpecPrefill off, PLE SSD offload explicitly off. The
+# runtime may force offload on when the table cannot fit; the readback of the
+# model's settings (harness.server settings) says whether it did. Per-run
+# toggles are the cell `settings` keys, which are the runtime's own names:
+#   mtp_enabled, mtp_fixed_depth / mtp_adaptive_max_depth,
+#   qwen4_ple_ssd_offload, specprefill_enabled.
+#
+# cold: the hot and SSD prefix caches are cleared before every request group.
+# warm: no clearing; the uncounted warmup request primes the prefix cache, so
+#       the measured repeats should report cached_tokens close to the prompt.
+# concurrency 4 sends four identical prompts at once, one record each, so in a
+# cold cell the slots are free to share a prefix once one of them has stored
+# it. Whether the scheduler does that is not established here; read
+# cached_tokens per slot before comparing c1 with c4.
+#
+# The prompt is generated from a seed (workloads/generator.py) and never
+# written to disk. `output_tokens` can fall short of 128 if the model stops
+# early; the record carries the real count.
+#
+# Launch: see harness/README.md, "Qwen4 on omlx 0.8.x".
+exp: qwen4-mac-baseline
+reload_on_change: true
+defaults:
+  endpoint: openai
+  max_tokens: 128
+  temperature: 0
+  seed: 7
+  repeats: 3
+  warmup: 1
+  record_output: true
+cells:
+  - name: 1k/c1/cold
+    settings: {mtp_enabled: false, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 1024, kind: code, seed: 411, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    concurrency: 1
+    cache_clear: true
+  - name: 1k/c1/warm
+    settings: {mtp_enabled: false, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 1024, kind: code, seed: 411, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    concurrency: 1
+    cache_clear: false
+  - name: 1k/c4/cold
+    settings: {mtp_enabled: false, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 1024, kind: code, seed: 411, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    concurrency: 4
+    cache_clear: true
+  - name: 1k/c4/warm
+    settings: {mtp_enabled: false, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 1024, kind: code, seed: 411, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    concurrency: 4
+    cache_clear: false
+  - name: 8k/c1/cold
+    settings: {mtp_enabled: false, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 8192, kind: code, seed: 412, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    concurrency: 1
+    cache_clear: true
+  - name: 8k/c1/warm
+    settings: {mtp_enabled: false, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 8192, kind: code, seed: 412, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    concurrency: 1
+    cache_clear: false
+  - name: 8k/c4/cold
+    settings: {mtp_enabled: false, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 8192, kind: code, seed: 412, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    concurrency: 4
+    cache_clear: true
+  - name: 8k/c4/warm
+    settings: {mtp_enabled: false, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 8192, kind: code, seed: 412, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    concurrency: 4
+    cache_clear: false
+  - name: 32k/c1/cold
+    settings: {mtp_enabled: false, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 32768, kind: code, seed: 413, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    concurrency: 1
+    cache_clear: true
+  - name: 32k/c1/warm
+    settings: {mtp_enabled: false, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 32768, kind: code, seed: 413, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    concurrency: 1
+    cache_clear: false
+  - name: 32k/c4/cold
+    settings: {mtp_enabled: false, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 32768, kind: code, seed: 413, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    concurrency: 4
+    cache_clear: true
+  - name: 32k/c4/warm
+    settings: {mtp_enabled: false, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 32768, kind: code, seed: 413, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    concurrency: 4
+    cache_clear: false

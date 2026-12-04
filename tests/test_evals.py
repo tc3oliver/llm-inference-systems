@@ -1,0 +1,108 @@
+"""Evals tests: a MockTransport stands in for the endpoint; no network."""
+
+import json
+import re
+
+import httpx
+
+from evals import run
+from evals import tasks as T
+from evals.common import Client, strip_think, wilson
+
+
+def test_strip_think_variants():
+    assert strip_think("<think>a</think>42") == "42"
+    assert strip_think("reasoning</think>42") == "42"
+    assert strip_think("42<think>cut off") == "42"
+
+
+def test_wilson():
+    lo, hi = wilson(5, 10)
+    assert 0.23 < lo < 0.24 and 0.76 < hi < 0.77
+    assert wilson(0, 0) == (None, None)
+
+
+def test_last_number():
+    assert T.last_number("so 1,234.") == "1234"
+    assert T.last_number("\\boxed{12} done 3") == "12"
+
+
+def test_tool_cases_deterministic_and_scored():
+    assert T.tool_cases(5, 1) == T.tool_cases(5, 1)
+    assert T.tool_cases(5, 1) != T.tool_cases(5, 2)
+    case = T.tool_cases(1, 1)[0]
+    msg = {"tool_calls": [{"function": {"name": case["name"], "arguments": json.dumps(case["args"])}}]}
+    name, args = T.parse_tool_call(msg)
+    assert name == case["name"] and T._args_equal(args, case["args"])
+    assert not T._args_equal({**args, "extra": 1}, case["args"])
+
+
+def test_needle_case():
+    prompt, code = T.needle_case(2000, 0.5, 3)
+    assert code in prompt and len(prompt) > 8000
+
+
+def test_run_program():
+    assert T.run_program("assert 1 + 1 == 2", 5)
+    assert not T.run_program("assert False", 5)
+    assert not T.run_program("while True: pass", 1)
+
+
+def test_truncated_kld_zero_for_identical():
+    top = [{"a": -0.5, "b": -1.2}]
+    assert abs(T.truncated_kld(top, top)) < 1e-9
+    assert T.truncated_kld(top, [{"a": -2.0, "b": -1.2}]) > 0
+
+
+def _server(seen):
+    def handler(req: httpx.Request) -> httpx.Response:
+        body = json.loads(req.content)
+        seen.append(body)
+        if req.url.path.endswith("/v1/completions"):
+            n = 6
+            return httpx.Response(200, json={"choices": [{"logprobs": {
+                "token_logprobs": [None] + [-1.0] * (n - 1),
+                "top_logprobs": [None] + [{"x": -1.0, "y": -2.0}] * (n - 1)}}]})
+        text = body["messages"][0]["content"]
+        if body.get("tools"):
+            case = next(c for c in T.tool_cases(5, 0) if c["prompt"] == text)
+            msg = {"content": "", "tool_calls": [{"function": {
+                "name": case["name"], "arguments": json.dumps(case["args"])}}]}
+        else:
+            m = re.search(r"code is (\d+)", text)
+            msg = {"content": "<think>hmm</think>" + (m.group(1) if m else "x")}
+        return httpx.Response(200, json={"choices": [{"message": msg}], "usage": {"prompt_tokens": 7}})
+    return handler
+
+
+def test_cli_end_to_end(tmp_path):
+    seen = []
+    out = tmp_path / "s.jsonl"
+    rc = run.main(["--base-url", "http://fake/v1", "--model", "m", "--tasks", "tools,needle",
+                   "--n", "5", "--no-thinking", "--needle-lengths", "1000", "--out", str(out)],
+                  transport=httpx.MockTransport(_server(seen)))
+    assert rc == 0, out.read_text()
+    lines = [json.loads(x) for x in out.read_text().splitlines()]
+    summaries = {x["task"]: x for x in lines if x["kind"] == "summary"}
+    assert summaries["tools"]["score"] == 1.0 and summaries["tools"]["ci_method"] == "wilson"
+    assert summaries["needle"]["score"] == 1.0 and summaries["needle"]["n"] == 5
+    assert all(b["chat_template_kwargs"] == {"enable_thinking": False} for b in seen if "messages" in b)
+    assert lines[0]["settings"]["enable_thinking"] is False
+    assert "fake" not in out.read_text() and "vault" not in out.read_text()
+
+
+def test_ppl_and_failure_recorded(tmp_path, monkeypatch):
+    rows = [{"text": "word " * 5000}]
+    monkeypatch.setattr(T, "fetch_rows", lambda *a, **k: rows)
+    c = Client("http://fake/v1", "m", transport=httpx.MockTransport(_server([])))
+    ref = tmp_path / "ref"
+    first = T.perplexity(c, 2, 0, ctx_tokens=64, ref_dir=ref)
+    second = T.perplexity(c, 2, 0, ctx_tokens=64, ref_dir=ref)
+    assert abs(first[0]["score"] - 2.718281828) < 1e-6 and first[0]["kld"] is None
+    assert second[0]["kld"] == 0.0
+
+    out = tmp_path / "e.jsonl"
+    monkeypatch.setitem(T.TASKS, "ppl", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("no echo")))
+    rc = run.main(["--base-url", "http://fake", "--model", "m", "--tasks", "ppl", "--out", str(out)],
+                  transport=httpx.MockTransport(_server([])))
+    assert rc == 1 and "no echo" in out.read_text()

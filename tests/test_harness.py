@@ -148,6 +148,46 @@ def test_parses_a_line_carrying_a_derived_tok_per_cycle_field():
     assert record.depth_accepted == [111, 77, 19]
 
 
+# The format string of omlx 0.8.5 (`_log_mtp_stats`), filled in. A sequence
+# that left the speculative path prints `copy=` after `d0=`, and a sequence
+# with no drafts prints `(n/a)` instead of a percentage.
+V085_COPY_LINE = (
+    "MTP[7] finish=stop tokens=128 cycles=40 tok/cycle=3.20 accept=88/120 "
+    "(73.3%) depth[d1=38/40,d2=32/40,d3=18/40] d0=2 copy=5/9 in 3 "
+    "emits[init=1,draft=88,bonus=30,verify=9] "
+    "timing[backbone=2100.0ms mtp=96.5ms sample=0.9ms cache=4.2ms]"
+)
+V085_NO_DRAFT_LINE = (
+    "MTP[8] finish=length tokens=16 cycles=0 tok/cycle=0.00 accept=0/0 (n/a) "
+    "emits[init=1,draft=0,bonus=0,verify=15] "
+    "timing[backbone=300.0ms mtp=0.0ms sample=0.1ms cache=0.2ms]"
+)
+
+
+def test_parses_the_omlx_085_line_with_copy_and_depth_before_emits():
+    record = mtp_log.parse_line(V085_COPY_LINE)
+    assert record is not None
+    assert (record.cycles, record.accepted, record.drafted) == (40, 88, 120)
+    assert record.accept_rate == pytest.approx(0.733)
+    assert record.depth_accepted == [38, 32, 18]
+    assert record.emits["verify"] == 9
+    assert record.backbone_ms == pytest.approx(2100.0)
+
+
+def test_parses_the_omlx_085_line_with_no_drafts():
+    record = mtp_log.parse_line(V085_NO_DRAFT_LINE)
+    assert record is not None
+    assert (record.accepted, record.drafted) == (0, 0)
+    assert record.accept_rate is None
+    assert record.depth_accepted is None
+
+
+def test_ignores_the_085_reentry_lines():
+    assert mtp_log.parse_line("MTP[7] re-entry probe succeeded") is None
+    assert mtp_log.parse_line(
+        "MTP[7] parked for 32 standard tokens before re-entry probe") is None
+
+
 def test_ignores_an_unrelated_line():
     assert mtp_log.parse_line("INFO model loaded in 12.4s") is None
 
@@ -844,6 +884,40 @@ def _one_cell(**cell) -> dict:
     base.update(cell)
     return {"exp": "exp-test", "model": "m", "defaults": {"max_tokens": 16},
             "cells": [base]}
+
+
+def test_record_carries_platform_revision_and_applied_settings(tmp_path, monkeypatch):
+    out = tmp_path / "runs.jsonl"
+    config = _one_cell(settings={"mtp_enabled": True, "mtp_fixed_depth": 2,
+                                 "qwen4_ple_ssd_offload": False})
+    config.update(platform="apple-m4max", model_revision="rev1")
+    record = _run(config, out, RecordingClient(), monkeypatch)[0]
+    assert record["platform"] == "apple-m4max"
+    assert record["model_revision"] == "rev1"
+    assert record["server_git_sha"] == "sha"
+    assert record["mtp"]["draft_tokens"] == 2
+    assert record["model_settings"]["qwen4_ple_ssd_offload"] is False
+    schema.validate_run(record)
+
+
+def test_record_without_platform_fields_still_validates():
+    record = schema.blank_run()
+    record.update({"run_id": "r", "exp": "e", "cell": "c", "model_id": "m",
+                   "timestamp": "t"})
+    del record["platform"], record["model_settings"]
+    schema.validate_run(record)
+
+
+def test_qwen4_baseline_grid_plans_the_declared_matrix(tmp_path):
+    config = run_mod.load_config(
+        pathlib.Path(__file__).resolve().parent.parent
+        / "research-threads/qwen4-mac/config/01-baseline-grid.yaml")
+    entries = run_mod.plan(config, tmp_path / "runs.jsonl")
+    # 3 lengths x cold/warm x 3 repeats x (1 slot at c1 + 4 slots at c4)
+    assert len(entries) == 3 * 2 * 3 * (1 + 4)
+    for cell in config["cells"]:
+        assert cell["settings"]["mtp_enabled"] is False
+        assert cell["settings"]["specprefill_enabled"] is False
 
 
 def test_concurrency_issues_requests_simultaneously(tmp_path, monkeypatch):

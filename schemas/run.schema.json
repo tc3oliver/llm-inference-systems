@@ -462,6 +462,17 @@
     "notes": {
       "$ref": "#/$defs/nstr"
     },
+    "platform": {
+      "$ref": "#/$defs/nstr",
+      "description": "Class of machine the run was measured on, e.g. apple-m4max. Optional: records written before this field existed omit it."
+    },
+    "model_settings": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "The per-model server settings the cell applied (not the server's readback), e.g. mtp_enabled, mtp_fixed_depth, qwen4_ple_ssd_offload, specprefill_enabled. Optional: records written before this field existed omit it."
+    },
     "server_timing": {
       "type": [
         "object",

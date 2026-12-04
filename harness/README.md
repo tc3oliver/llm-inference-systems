@@ -40,6 +40,8 @@ difference is exactly what an analysis has to see.
 | `OMLX_SSD_CACHE_DIR` | paged SSD cache directory | `<base>/ssd-cache` |
 | `OMLX_API_KEY` | bearer token, if the server requires one | unset |
 | `MODEL` | model id to serve and measure | required |
+| `MODEL_REVISION` | immutable checkpoint revision, written to every record | unset (`null`) |
+| `RESEARCH_PLATFORM` | platform class label, e.g. `apple-m4max`, written to every record | unset (`null`) |
 | `OMLX_MIN_FREE_PCT` | preflight system-wide free-memory floor, percent | `60` |
 | `OMLX_MAX_WIRED_GB` | preflight wired-plus-compressor ceiling | `24` |
 | `OMLX_MAX_FOREIGN_RSS_GB` | preflight foreign-process ceiling | `20` |
@@ -210,6 +212,35 @@ streams on either side of a reset share a real prefix instead of nothing at
 all — a compaction is not a cache reset, and the surviving prefix is the thing
 worth measuring. `workloads/shapes/compact-discontinuity-48k.yaml` is the shape
 built out of the pair.
+
+## Qwen4 on omlx 0.8.x
+
+Per-model setting names changed between builds, and the settings route rejects
+unknown keys (HTTP 422), so a cell must use the runtime's own names:
+
+| Toggle | Key | Note |
+| --- | --- | --- |
+| MTP | `mtp_enabled` | needs embedded `mtp.*` tensors in the checkpoint |
+| MTP depth | `mtp_fixed_depth` or `mtp_adaptive_max_depth` | replaces `mtp_num_draft_tokens`; neither set means the adaptive default |
+| PLE n-gram table on SSD | `qwen4_ple_ssd_offload` | the runtime may force it on when resident loading cannot fit |
+| SpecPrefill | `specprefill_enabled` | off by default |
+
+The 0.8.x server reports no `mtp_` usage counters, so acceptance comes from the
+log line, which the parser reads as printed (`tok/cycle=`, `d0=`, `copy=`,
+`(n/a)`). Each record carries `platform`, `model_revision`, `server_git_sha` and
+`model_settings` (the settings the cell applied; not the server's readback).
+The latter two are optional in the schema, so earlier records still validate.
+
+```sh
+export OMLX_BIN=<path to the built omlx binary> OMLX_MODEL_DIR=<model dir> \
+       OMLX_RESEARCH_BASE=<scratch base> MODEL=<model id> \
+       MODEL_REVISION=<checkpoint revision> RESEARCH_PLATFORM=apple-m4max
+uv run python -m harness.server init-base
+uv run python -m harness.server start
+uv run python -m harness.run --config research-threads/qwen4-mac/config/01-baseline-grid.yaml \
+    --out research-threads/qwen4-mac/data/raw/runs.jsonl
+uv run python -m harness.server stop
+```
 
 ## Timing
 

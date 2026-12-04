@@ -31,7 +31,7 @@ Config shape:
         workload: {prompt_tokens: 512, kind: code, seed: 1}
         repeats: 3
       - name: session
-        settings: {mtp_enabled: true, mtp_num_draft_tokens: 3}
+        settings: {mtp_enabled: true, mtp_fixed_depth: 3}  # omlx 0.8.x; older: mtp_num_draft_tokens
         workload: {shape: workloads/shapes/read.yaml, seed: 2}
         repeats: 1
 """
@@ -253,7 +253,10 @@ def _fill_mtp(record: dict, cell_settings: dict, observed, from_usage: dict,
     is matched only by position and time window.
     """
     record["mtp"]["enabled"] = cell_settings.get("mtp_enabled")
-    record["mtp"]["draft_tokens"] = cell_settings.get("mtp_num_draft_tokens")
+    # 0.8.x names the fixed depth `mtp_fixed_depth`; older builds used
+    # `mtp_num_draft_tokens`. Adaptive depth (neither set) stays null.
+    record["mtp"]["draft_tokens"] = cell_settings.get(
+        "mtp_fixed_depth", cell_settings.get("mtp_num_draft_tokens"))
     sources = []
     if observed is not None and not ambiguous:
         record["mtp"].update(observed.as_run_fields(
@@ -451,7 +454,9 @@ def execute(config: dict, out_path: pathlib.Path,
                         "server_git_sha": server_sha,
                         "server_settings_hash": digest,
                         "model_id": model,
-                        "model_revision": config.get("model_revision"),
+                        "model_revision": config.get("model_revision") or cfg.model_revision,
+                        "platform": config.get("platform") or cfg.platform,
+                        "model_settings": dict(cell_settings) or None,
                         "endpoint": endpoint,
                     })
                     for key in ("prompt_tokens", "cached_tokens",

@@ -134,6 +134,10 @@ def blank_run() -> dict:
         },
         "raw_usage": None,
         "notes": None,
+        # Optional in the schema, so records written before they existed
+        # still validate.
+        "platform": None,
+        "model_settings": None,
     }
 
 

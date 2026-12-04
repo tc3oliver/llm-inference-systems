@@ -14,6 +14,8 @@ No machine-specific value is committed to this repository.
     OMLX_SSD_CACHE_DIR  paged SSD cache directory  (default <base>/ssd-cache)
     OMLX_API_KEY        bearer token, only if the server requires one
     MODEL               model id served by the instance
+    MODEL_REVISION      immutable checkpoint revision, recorded in every run
+    RESEARCH_PLATFORM   platform class label, e.g. apple-m4max, recorded in every run
     OMLX_MIN_FREE_PCT   preflight system-wide free-memory floor, percent (default 60)
     OMLX_MAX_WIRED_GB   preflight wired+compressor ceiling in GB (default 24)
     OMLX_MAX_FOREIGN_RSS_GB preflight foreign-process RSS ceiling in GB (default 20)
@@ -60,6 +62,8 @@ class Settings:
     min_free_pct: float
     max_wired_gb: float
     max_foreign_rss_gb: float
+    model_revision: str | None = None
+    platform: str | None = None
 
     @property
     def url(self) -> str:
@@ -98,6 +102,8 @@ def load(**overrides) -> Settings:
         "ssd_cache_dir": cache,
         "api_key": os.environ.get("OMLX_API_KEY") or None,
         "model": os.environ.get("MODEL") or None,
+        "model_revision": os.environ.get("MODEL_REVISION") or None,
+        "platform": os.environ.get("RESEARCH_PLATFORM") or None,
         "min_free_pct": _env_float("OMLX_MIN_FREE_PCT", DEFAULT_MIN_FREE_PCT),
         "max_wired_gb": _env_float("OMLX_MAX_WIRED_GB", DEFAULT_MAX_WIRED_GB),
         "max_foreign_rss_gb": _env_float(
