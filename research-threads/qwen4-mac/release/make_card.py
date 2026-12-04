@@ -17,7 +17,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import statistics
+import struct
 from pathlib import Path
 from string import Template
 
@@ -42,6 +44,79 @@ def dir_size_gb(path: str | None) -> float | None:
     if not path or not Path(path).is_dir():
         return None
     return sum(f.stat().st_size for f in Path(path).rglob("*") if f.is_file()) / 1e9
+
+
+DTYPE_BITS = {"BF16": 16, "F16": 16, "F32": 32, "I64": 64, "I32": 32, "U32": 32, "U8": 8, "BOOL": 8}
+
+
+def tensor_headers(model_dir: str) -> dict[str, dict]:
+    out = {}
+    for f in sorted(Path(model_dir).glob("*.safetensors")):
+        with open(f, "rb") as fh:
+            h = json.loads(fh.read(struct.unpack("<Q", fh.read(8))[0]))
+        out.update({k: v for k, v in h.items() if k != "__metadata__"})
+    return out
+
+
+def bit_rows(model_dir: str) -> list[dict]:
+    """One row per storage format: logical weights, stored bytes, effective bits/weight.
+
+    A module is quantized when it has `.scales` (affine) or appears in config `omlx_oqh` (Hadamard);
+    its scales, biases, rscale and signs count toward its storage. Logical size of a packed uint32
+    weight is rows x packed_cols x 32 / bits.
+    """
+    cfg = json.loads((Path(model_dir) / "config.json").read_text())
+    q = cfg.get("quantization") or {}
+    oqh = (cfg.get("omlx_oqh") or {}).get("tensors", {})
+    hdr = tensor_headers(model_dir)
+    nbytes = {k: v["data_offsets"][1] - v["data_offsets"][0] for k, v in hdr.items()}
+    rows: dict[str, list] = {}
+
+    def add(label, logical, stored):
+        r = rows.setdefault(label, [0, 0])
+        r[0] += logical
+        r[1] += stored
+
+    for k, v in hdr.items():
+        mod, _, leaf = k.rpartition(".")
+        if leaf != "weight" or not (mod in oqh or f"{mod}.scales" in hdr):
+            if leaf in ("scales", "biases", "rscale", "oqh_signs") and (mod in oqh or f"{mod}.scales" in hdr):
+                continue  # counted with its weight
+            add(v["dtype"], math.prod(v["shape"]), nbytes[k])
+            continue
+        if mod in oqh:
+            bits, label = oqh[mod]["bits"], f"oQh Hadamard {oqh[mod]['bits']}-bit, block {oqh[mod]['block']}"
+        else:
+            e = q.get(mod) if isinstance(q.get(mod), dict) else q
+            bits = e["bits"]
+            label = ("N-gram affine" if "ngram" in mod else "Affine") + f" {bits}-bit, group {e['group_size']}"
+        logical = math.prod(v["shape"][:-1]) * v["shape"][-1] * 32 // bits
+        stored = sum(nbytes.get(f"{mod}.{x}", 0) for x in ("weight", "scales", "biases", "rscale", "oqh_signs"))
+        add(label, logical, stored)
+    return [{"format": f, "logical": lg, "bytes": b, "ngram": f.startswith("N-gram")}
+            for f, (lg, b) in sorted(rows.items(), key=lambda kv: (kv[0].startswith("N-gram"), kv[0]))]
+
+
+def gb_str(b: int) -> str:
+    return f"{b / 1e9:.1f} GB / {b / 2**30:.1f} GiB"
+
+
+def weights_section(model_dir: str | None, compare: dict | None) -> str:
+    if not model_dir or not (Path(model_dir) / "config.json").exists():
+        return NM
+    rows = bit_rows(model_dir)
+    tot_l, tot_b = sum(r["logical"] for r in rows), sum(r["bytes"] for r in rows)
+    ng = sum(r["bytes"] for r in rows if r["ngram"])
+    head = ["Loading mode", "Weights in memory"] + ([f"`{compare['name']}`"] if compare else [])
+    mem = [["N-gram table resident (default)", gb_str(tot_b)] + ([compare["resident"]] if compare else []),
+           ["`qwen4_ple_ssd_offload` on", gb_str(tot_b - ng)] + ([compare["offload"]] if compare else [])]
+    bits = [[r["format"], f"{r['logical'] / 1e9:.3f}B", f"{100 * r['logical'] / tot_l:.2f}%",
+             f"{r['bytes'] / 2**30:.3f} GiB", f"{8 * r['bytes'] / r['logical']:.2f}"] for r in rows]
+    bits.append(["**Total**", f"**{tot_l / 1e9:.3f}B**", "**100%**", f"**{tot_b / 2**30:.3f} GiB**",
+                 f"**{8 * tot_b / tot_l:.3f}**"])
+    return (table(head, mem) + "\n\nWeights only, from the tensor files (Derived); KV cache and runtime buffers come on top."
+            + "\n\n### Storage formats\n\n"
+            + table(["Storage format", "Logical weights", "Share", "Tensor storage", "Effective bits/weight"], bits))
 
 
 def quality_section(models: dict[str, str], evals, kl, ref: str) -> str:
@@ -112,7 +187,7 @@ def speed_and_memory(perf, model: str) -> tuple[str, str]:
         if c["peak"] is not None:
             peaks[c["offload"]] = max(peaks.get(c["offload"], 0), c["peak"])
     mem = "; ".join(f"offload {show(o)}: {p:.1f} GB" for o, p in peaks.items()) or NM
-    return speed, (f"Measured server-process RSS, sampled every 250 ms during cold requests up to the largest prompt above "
+    return speed, (f"Measured server-process RSS, sampled every 250 ms during cold requests up to the largest prompt in Speed "
                    f"(a lower bound on the peak; mmap pages count once touched): {mem}. "
                    f"Memory tiers other than the test machine's: {NM}.")
 
@@ -129,12 +204,20 @@ def build(a) -> str:
     models = {a.name: a.name, a.compare_name: a.compare_name, a.ref_name: a.ref_name}
     size = dir_size_gb(a.model_dir)
     speed, memory = speed_and_memory(perf, a.name)
+    compare = None
+    if a.compare_dir:
+        cr = bit_rows(a.compare_dir)
+        cb, cn = sum(r["bytes"] for r in cr), sum(r["bytes"] for r in cr if r["ngram"])
+        compare = {"name": a.compare_name, "resident": gb_str(cb), "offload": gb_str(cb - cn)}
     return Template((HERE / "card.md.tmpl").read_text()).substitute(
         name=a.name, variant=a.variant, base_model=a.base_model, base_rev=a.base_rev,
         omlx_commit=a.omlx_commit, machine=a.machine, repo=a.repo, ref_name=a.ref_name,
         compare_name=a.compare_name, size=NM if size is None else f"{size:.1f} GB",
+        hadamard_tags="\n  - oqh\n  - hadamard" if a.hadamard else "",
+        repo_id=a.repo_id or f"<user>/{a.name}",
+        audience=Path(a.audience).read_text().strip() if a.audience else NM,
         hadamard_note=" (Hadamard-rotated codes, oMLX only)" if a.hadamard else "",
-        memory=memory, speed=speed, compat=compat_table(a.hadamard),
+        memory=memory, speed=speed, weights=weights_section(a.model_dir, compare), compat=compat_table(a.hadamard),
         notes=("\n" + Path(a.notes).read_text().strip() + "\n") if a.notes else "",
         quality=quality_section(models, evals, kl, a.ref_name))
 
@@ -154,6 +237,9 @@ def main(argv=None) -> int:
     p.add_argument("--hadamard", action="store_true", help="oQh variant: oMLX-only loader")
     for k in ("evals", "kl", "perf"):
         p.add_argument(f"--{k}", nargs="*", default=[])
+    p.add_argument("--compare-dir", help="the comparison model's directory; its weight sizes are computed the same way")
+    p.add_argument("--repo-id", help="the Hugging Face repo, for the download command")
+    p.add_argument("--audience", help="markdown file: who the model is for (prose, numbers from data/ only)")
     p.add_argument("--notes", help="markdown file appended after the run instructions (recipe, local patches)")
     p.add_argument("--out", required=True)
     a = p.parse_args(argv)

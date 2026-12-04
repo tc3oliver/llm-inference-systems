@@ -5,6 +5,9 @@
 - Calibration: oMLX's bundled `oqe_code_multilingual` set, 128 samples of 512 tokens; one imatrix shared by every arm
   compared in the selection below.
 - The MTP head and the vision tower are kept.
+- Most of the size saving over oQ4e is not from 3-bit codes: 46% of the logical weights are oQh 4-bit at 4.02
+  effective bits/weight, against 4.50 for affine 4-bit/group 64, because oQh stores one scale per row instead of a
+  scale and bias per group of 64. Only 10% are at 3-bit (Derived, Storage formats table above).
 - The comparison model `Qwen4-35B-A3B-oQ4e-mtp` in the tables is
   [mlx-community/Qwen4-35B-A3B-oQ4e-mtp](https://huggingface.co/mlx-community/Qwen4-35B-A3B-oQ4e-mtp), revision `1818a053`.
 - Two local changes to oMLX `46a31ded` were applied for the build; the served model needs neither:
@@ -29,10 +32,3 @@ decision rule written before measurement (in the repository below). Mean KL vs B
 
 oQ3.5h-hc8 is lower than oQ3.5e-hc8 in every text category and at least 10% lower overall, which is what the rule
 requires before shipping the oMLX-only Hadamard arm over the more portable one.
-
-## Memory budget
-
-The release rule's budget for a 32 GB Mac is 75% of its memory, 24 GB. With `qwen4_ple_ssd_offload` on, the
-sampled server RSS during cold 32K-token prompts (33,460 tokens) was 20.5 GB (median of three runs; highest 20.8 GB),
-against 29.9 GB (highest 30.1 GB) with the table resident. RSS sampling can miss the true peak and counts mmap pages only once touched. The model has not been
-run on a 32 GB Mac.

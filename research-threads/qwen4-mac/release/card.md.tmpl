@@ -3,27 +3,43 @@ license: apache-2.0
 base_model: $base_model
 base_model_relation: quantized
 library_name: mlx
+pipeline_tag: image-text-to-text
 tags:
   - mlx
   - omlx
+  - oq
   - quantized
+  - qwen4_moe
+  - mtp$hadamard_tags
 ---
 
 # $name
 
+> [!WARNING]
+> This model needs **Trust Remote Code**. Its tokenizer and chat rendering run the Python files shipped in this
+> repository (`tokenization_qwen4.py`, `processing_qwen4.py`, `encoding_qwen4.py`, `qwen4_detector.py`), which come
+> from the base model. Turn on Trust Remote Code for this model in oMLX before loading it.
+
 $variant quantization of [$base_model](https://huggingface.co/$base_model) (revision `$base_rev`),
-made with the oMLX oQ quantizer (omlx commit `$omlx_commit`). License: Apache-2.0, inherited from the base model.
+made with the oMLX oQ quantizer (omlx commit `$omlx_commit`). It keeps the language model, the n-gram embedding,
+the vision encoder and the multi-token prediction (MTP) head. License: Apache-2.0, inherited from the base model.
 
 ## Summary
 
 - On-disk size: $size
 - Quantizer: oMLX oQ, $variant$hadamard_note
-- Everything below is measured on one machine ($machine) unless it says "not measured".
+- Everything below is measured on one machine ($machine) unless it says "not measured" or "Derived".
   A cell that says "not measured" was not measured; it is not zero and not a guess.
 
 ## Who it is for
 
+$audience
+
 $memory
+
+## Memory
+
+$weights
 
 ## Quality
 
@@ -44,16 +60,42 @@ $speed
 
 ## How to run in oMLX
 
-Serve the directory with oMLX at or after commit `$omlx_commit`. Settings that matter for this model:
+Use oMLX at or after commit `$omlx_commit`.
 
-- `trust_remote_code`: required; the checkpoint's config ships Qwen's custom model code.
-- `qwen4_ple_ssd_offload`: maps the per-layer n-gram embedding table from SSD instead of keeping it resident (Speed and memory above show the measured effect).
-- `mtp_enabled`: uses the bundled multi-token-prediction head for speculative decoding. Its speed effect on this checkpoint is not measured.
-$notes
+```bash
+hf download $repo_id --local-dir ~/.omlx/models/$name
+omlx serve   # serves ~/.omlx/models on port 8000 by default
+```
+
+Then set the model's settings, in the admin dashboard's model settings or over the admin API
+(add `-H "Authorization: Bearer <key>"` if the server has an API key):
+
+```bash
+curl -X PUT http://127.0.0.1:8000/admin/api/models/$name/settings \
+  -H "Content-Type: application/json" \
+  -d '{"trust_remote_code": true, "qwen4_ple_ssd_offload": true}'
+```
+
+- `trust_remote_code` (Trust Remote Code): required, see the warning above.
+- `qwen4_ple_ssd_offload` (SSD N-gram Offload): maps the n-gram embedding table from SSD instead of keeping it
+  resident. Memory and Speed above show the measured effect.
+- `mtp_enabled`: uses the bundled MTP head for speculative decoding. Its speed effect on this checkpoint is not measured.
+
+The server speaks the OpenAI API. Qwen4 thinks by default; every score and timing on this card was taken with
+thinking off:
+
+```bash
+curl http://127.0.0.1:8000/v1/chat/completions -H "Content-Type: application/json" -d '{
+  "model": "$name",
+  "messages": [{"role": "user", "content": "Write a Python function that reverses a linked list."}],
+  "chat_template_kwargs": {"enable_thinking": false}
+}'
+```
+
 ## Compatibility
 
 $compat
-
+$notes
 ## Limitations
 
 - Measured on one machine ($machine); other chips and memory sizes are not measured.

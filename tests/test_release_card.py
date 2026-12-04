@@ -96,3 +96,33 @@ def test_reference_without_task_scores_does_not_block(tmp_path):
     mc.main(args)
     assert "not run: BF16 does not fit" in (tmp_path / "README.md").read_text()
     assert up.check(tmp_path) == []
+
+
+def _safetensors(path, tensors):
+    import struct
+    hdr, off = {}, 0
+    for name, (dtype, shape, nbytes) in tensors.items():
+        hdr[name] = {"dtype": dtype, "shape": shape, "data_offsets": [off, off + nbytes]}
+        off += nbytes
+    h = json.dumps(hdr).encode()
+    path.write_bytes(struct.pack("<Q", len(h)) + h + b"\0" * off)
+
+
+def test_bit_rows_counts_affine_oqh_and_ngram(tmp_path):
+    # affine 4-bit g64: 8 rows x 128 inputs -> packed 8x16 u32 (512 B) + scales/biases 8x2 bf16 (32 B each)
+    # oQh 3-bit: 4 rows x 32 packed u32 -> 4 x 341 logical (rounded down), rscale 4 bf16, signs 8 B
+    _safetensors(tmp_path / "model.safetensors", {
+        "a.weight": ("U32", [8, 16], 512), "a.scales": ("BF16", [8, 2], 32), "a.biases": ("BF16", [8, 2], 32),
+        "h.weight": ("U32", [4, 32], 512), "h.rscale": ("BF16", [4], 8), "h.oqh_signs": ("U8", [8], 8),
+        "ngram_embedding.weight": ("U32", [2, 4], 32), "ngram_embedding.scales": ("BF16", [2, 1], 4),
+        "ngram_embedding.biases": ("BF16", [2, 1], 4), "norm.weight": ("BF16", [8], 16)})
+    (tmp_path / "config.json").write_text(json.dumps({
+        "quantization": {"bits": 4, "group_size": 64, "mode": "affine",
+                         "ngram_embedding": {"bits": 4, "group_size": 32, "mode": "affine"}},
+        "omlx_oqh": {"tensors": {"h": {"bits": 3, "block": 256}}}}))
+    rows = {r["format"]: r for r in mc.bit_rows(str(tmp_path))}
+    assert rows["Affine 4-bit, group 64"]["logical"] == 8 * 128 and rows["Affine 4-bit, group 64"]["bytes"] == 576
+    assert rows["oQh Hadamard 3-bit, block 256"]["logical"] == 4 * 32 * 32 // 3
+    assert rows["oQh Hadamard 3-bit, block 256"]["bytes"] == 528
+    assert rows["N-gram affine 4-bit, group 32"]["ngram"] and rows["N-gram affine 4-bit, group 32"]["bytes"] == 40
+    assert rows["BF16"]["logical"] == 8
