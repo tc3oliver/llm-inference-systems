@@ -52,12 +52,27 @@ of a 12% to 14% gap. The served build also fuses oQ4e's routed-expert block into
 on the unfused path (read from the oMLX source); whether that accounts for the rest is the open question of
 `decode-fusion-control.md`.
 
-## MTP
+## MTP speed
 
-`{"mtp_enabled": true, "mtp_fixed_depth": 1}` loads and drafts on this checkpoint (acceptance 80% to 100% on three
-short function-check requests). Its speed effect here is not measured; on oQ3.5h-hc8, fixed depth 1 was faster than
-MTP off on every prompt tested. oMLX merges settings updates, so send `"mtp_adaptive_max_depth": null` alongside a
-fixed depth.
+Decode tok/s, median of three rounds, every arm run once per round (matched in time). One request at a time, 256
+output tokens, greedy, thinking off, table resident, warm prefix cache. Ratio is against MTP off in the same row.
+
+| MTP setting | code 1K | code 8K | prose 1K | prose 8K |
+|---|---|---|---|---|
+| off | 100.7 | 95.2 | 100.9 | 95.7 |
+| `mtp_fixed_depth: 1` | 131.7 (1.31x) | 126.9 (1.33x) | 117.9 (1.17x) | 108.6 (1.13x) |
+| `mtp_fixed_depth: 2` | 142.3 (1.41x) | 130.5 (1.37x) | 111.8 (1.11x) | 103.8 (1.08x) |
+| `mtp_fixed_depth: 3` | 125.9 (1.25x) | 116.2 (1.22x) | 96.7 (0.96x) | 88.7 (0.93x) |
+| `mtp_adaptive_max_depth: 3` | 130.4 (1.30x) | 128.6 (1.35x) | 110.9 (1.10x) | 107.0 (1.12x) |
+
+- **Recommended: `{"mtp_enabled": true, "mtp_fixed_depth": 1}`.** It was faster than MTP off in all four cases, by
+  13% to 33%. Depth 2 was fastest on code and slower than depth 1 on prose; depth 3 was slower than off on prose.
+- Acceptance at depth 1 was 0.80 to 0.82 on code and 0.66 to 0.67 on prose (server MTP log).
+- oMLX merges settings updates, so a depth set earlier stays set. Fixed depth overrides adaptive; send
+  `"mtp_adaptive_max_depth": null` or `"mtp_fixed_depth": null` to clear the one you are not using.
+- MTP on adds about 0.2 GB of sampled RSS over off.
+- Measured on this checkpoint only, at concurrency 1, in its own session: the oQ4e and oQ3.5h-hc8 MTP figures come
+  from other sessions and are not a matched comparison. Batched serving and longer outputs are not measured.
 
 ## Memory tiers
 

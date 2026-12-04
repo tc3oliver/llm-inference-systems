@@ -22,4 +22,5 @@ head kept.
 **The trade-off, up front.** It decodes 12% to 14% slower than oQ4e at matched settings (101 vs 118 tok/s at a 1K
 prompt on an M4 Max); prefill is the same. The cause is not established: isolated, its routed-expert block takes 6% to
 17% longer per call than oQ4e's (four layers), too little on its own to explain the gap. Pick it when the fidelity
-matters more than the decode speed.
+matters more than the decode speed, and turn on MTP: `mtp_fixed_depth: 1` decoded 13% to 33% faster than MTP off
+on this checkpoint (MTP speed below).
