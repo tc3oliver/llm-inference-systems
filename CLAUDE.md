@@ -9,8 +9,8 @@ than about code style.
 This repository holds measurement: experiments, their data, their figures, and
 the prose that grades them. Three kinds of work do **not** belong here.
 
-- **Runtime changes and upstream pull requests** go to the `omlx` fork. Nothing
-  in this repository patches the inference server. When a finding produces a
+- **Runtime changes and upstream pull requests** go to the relevant runtime fork (the `omlx` fork for the existing oMLX
+  studies). Nothing in this repository patches the inference server. When a finding produces a
   pull request, this repository records its number and its state, and says it is
   open at the time of writing until that stops being true.
 - **The portfolio narrative** lives on `meowcoder.com`, which summarizes the
@@ -34,6 +34,22 @@ article, the portfolio page and a pull request body all restate numbers that
 live in `data/`. Changing one here changes them there in the same commit, not
 as a follow-up. Quote a row only after reading its entry in `data/README.md`,
 which is where the aggregation and the evidence level are written down.
+
+## New-model research
+
+Use [the playbook](docs/new-model-optimization-playbook.md) and
+[intake template](docs/new-model-intake-template.md). Start new models as
+research threads; promote a falsifiable question, not a release, to the next
+unused experiment ID. Extend existing tooling incrementally when a runnable
+second backend requires it. Preserve old run records and use nullable metrics
+for unsupported counters. Run independent tasks in parallel and use isolated
+resources for timed comparisons. Platform agents use separate branches or
+worktrees and run namespaces, and continue independently without waiting for
+unrelated PRs. Before publishing any commit, PR, log or research artifact,
+check for leaks of credentials, private code or data, internal infrastructure
+and other sensitive information, following DATA_POLICY.md. Publish only the
+research-relevant, sanitized material.
+Keep runtime changes in the corresponding fork, not this repository.
 
 ## Evidence discipline
 

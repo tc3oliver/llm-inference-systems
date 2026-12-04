@@ -320,6 +320,14 @@ from every PCSR claim to its dataset and its regression test.
 Each thread ends with the specific thing that would promote it to an
 experiment. None of those things was run in order to write these pages.
 
+## New-model research
+
+The [new-model optimization playbook](docs/new-model-optimization-playbook.md)
+defines a repeatable intake, baseline, profiling and validation procedure for
+new architectures. [Qwen4](research-threads/qwen4-inference-optimization.md)
+is the first proposed intake, not a measured study. The three completed
+experiments retain their original scope and evidence.
+
 ## How to read the rest
 
 [`ENGINEERING.md`](ENGINEERING.md) is the system as it evolved.

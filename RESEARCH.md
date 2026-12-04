@@ -38,11 +38,21 @@ same reason: reporting the 15-second row without it would be selective.
 CSV in `data/`. A claim I could not trace to a file was cut rather than
 estimated, and the cuts are recorded in the experiment's `LIMITATIONS.md`.
 
+## New-model research
+
+The [playbook](docs/new-model-optimization-playbook.md) and
+[intake template](docs/new-model-intake-template.md) define how to extend this
+program across models and runtimes without weakening the evidence ladder.
+[Qwen4 inference optimization](research-threads/qwen4-inference-optimization.md)
+is a proposed intake with no local measurements. New runtime and hardware
+claims require independent evidence; historical measurements do
+not establish them. Weight-changing methods enter only as distinct,
+inference-motivated experiments with quality controls.
+
 ## What exists
 
-Three completed studies, nine pages under `research-threads/` in six
-different states, and a set of questions that would need work nobody has done
-yet. The categories are kept separate on purpose, because the difference
+Three completed studies, research threads in different states, and a set of
+questions that would need work nobody has done yet. The categories are kept separate on purpose, because the difference
 between them is the difference between a finding and an anecdote.
 
 ### Completed studies
