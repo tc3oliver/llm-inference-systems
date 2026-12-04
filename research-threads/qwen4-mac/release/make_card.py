@@ -5,9 +5,8 @@ Inputs (all JSONL, one record per line):
   --kl     rows from `python -m tools.quant_kl` (fields model, category, kl_mean, kl_p99,
            top1_agreement, ppl_ref, ppl_cand, peak_gb); each row is KL against BF16
   --perf   harness run records: model_id, prompt_tokens, ttft_s, decode_tps,
-           model_settings.qwen4_ple_ssd_offload, and optionally peak_mem_gb
-           (resident memory, GB). The harness does not record memory today; a
-           separate probe may append records carrying `peak_mem_gb`.
+           model_settings.qwen4_ple_ssd_offload, peak_rss_gb (or peak_mem_gb from a
+           separate probe). Warm (prefix-cached) rows are skipped.
   --model-dir  sizes come from the files here.
 
 Usage: python make_card.py --name NAME --variant oQ4h-mtp --model-dir DIR --ref-name BF16 \
@@ -66,7 +65,10 @@ def quality_section(models: dict[str, str], evals, kl, ref: str) -> str:
         cells = []
         for c in cols:
             r = ev.get((models[c], t))
-            if not r or r.get("score") is None:
+            if (not r or r.get("score") is None) and models[c] == ref:
+                # the gate still blocks a missing candidate or comparison score
+                cells.append("not run: BF16 does not fit the test machine")
+            elif not r or r.get("score") is None:
                 cells.append(NM)
             else:
                 cells.append(f"{r['score']:.3f} [{fmt(r.get('ci_low'), 3)}, {fmt(r.get('ci_high'), 3)}] n={r['n']}")
@@ -77,7 +79,8 @@ def quality_section(models: dict[str, str], evals, kl, ref: str) -> str:
 def perf_cells(perf, model: str) -> list[dict]:
     groups: dict[tuple, list[dict]] = {}
     for r in perf:
-        if r.get("model_id") != model:
+        # warm rows hit the prefix cache, so their TTFT is not prefill; the card reports cold only
+        if r.get("model_id") != model or (r.get("cached_tokens") or 0) > 0 or str(r.get("cell", "")).endswith("/warm"):
             continue
         off = (r.get("model_settings") or {}).get("qwen4_ple_ssd_offload")
         groups.setdefault((off, r.get("prompt_tokens")), []).append(r)
@@ -89,7 +92,7 @@ def perf_cells(perf, model: str) -> list[dict]:
 
         tps = med("decode_tps")
         out.append({"offload": off, "prompt_tokens": ptok, "n": len(rs), "ttft_s": med("ttft_s"),
-                    "tpot_ms": 1000 / tps if tps else None, "decode_tps": tps, "peak": med("peak_mem_gb")})
+                    "tpot_ms": 1000 / tps if tps else None, "decode_tps": tps, "peak": med("peak_mem_gb") or med("peak_rss_gb")})
     return out
 
 
@@ -109,7 +112,9 @@ def speed_and_memory(perf, model: str) -> tuple[str, str]:
         if c["peak"] is not None:
             peaks[c["offload"]] = max(peaks.get(c["offload"], 0), c["peak"])
     mem = "; ".join(f"offload {show(o)}: {p:.1f} GB" for o, p in peaks.items()) or NM
-    return speed, f"Measured resident memory (peak): {mem}. Memory tiers other than the test machine's: {NM}."
+    return speed, (f"Measured server-process RSS, sampled every 250 ms during cold requests up to the largest prompt above "
+                   f"(a lower bound on the peak; mmap pages count once touched): {mem}. "
+                   f"Memory tiers other than the test machine's: {NM}.")
 
 
 def compat_table(hadamard: bool) -> str:
@@ -130,6 +135,7 @@ def build(a) -> str:
         compare_name=a.compare_name, size=NM if size is None else f"{size:.1f} GB",
         hadamard_note=" (Hadamard-rotated codes, oMLX only)" if a.hadamard else "",
         memory=memory, speed=speed, compat=compat_table(a.hadamard),
+        notes=("\n" + Path(a.notes).read_text().strip() + "\n") if a.notes else "",
         quality=quality_section(models, evals, kl, a.ref_name))
 
 
@@ -148,6 +154,7 @@ def main(argv=None) -> int:
     p.add_argument("--hadamard", action="store_true", help="oQh variant: oMLX-only loader")
     for k in ("evals", "kl", "perf"):
         p.add_argument(f"--{k}", nargs="*", default=[])
+    p.add_argument("--notes", help="markdown file appended after the run instructions (recipe, local patches)")
     p.add_argument("--out", required=True)
     a = p.parse_args(argv)
     Path(a.out).write_text(build(a))

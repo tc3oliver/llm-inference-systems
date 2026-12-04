@@ -46,9 +46,10 @@ $speed
 
 Serve the directory with oMLX at or after commit `$omlx_commit`. Settings that matter for this model:
 
-- `qwen4_ple_ssd_offload`: keeps the per-layer embedding table on SSD, lowering resident memory at a speed cost (see Speed).
-- `mtp_enabled`: uses the bundled multi-token-prediction head for speculative decoding.
-
+- `trust_remote_code`: required; the checkpoint's config ships Qwen's custom model code.
+- `qwen4_ple_ssd_offload`: maps the per-layer n-gram embedding table from SSD instead of keeping it resident (Speed and memory above show the measured effect).
+- `mtp_enabled`: uses the bundled multi-token-prediction head for speculative decoding. Its speed effect on this checkpoint is not measured.
+$notes
 ## Compatibility
 
 $compat

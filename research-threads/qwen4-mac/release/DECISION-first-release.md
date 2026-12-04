@@ -54,3 +54,25 @@ is decided within each HC setting, and an HC8 arm replaces its non-HC8 twin
 only if its mean KL is lower and its task scores are no worse (within the
 Wilson 95% interval). Measured so far, before this change: oQ3.5e mean KL
 0.0764 vs oQ4e 0.0308 (top-64 + tail bound, same 32,704 positions).
+
+## Outcome
+
+Recorded 2026-12-04, after measurement. Sources: `../data/quality/kl-*.jsonl`
+and `../data/quality/oq*.jsonl`.
+
+- **Rule 1.** Within the HC8 pair, oQ3.5h-hc8's mean KL (0.0630) is 13.7%
+  lower than oQ3.5e-hc8's (0.0730) and lower in all four categories (Derived).
+  Within the plain pair, oQ3.5h fails the every-category clause on
+  `tool_json` (0.0257 vs 0.0256).
+- **HC8 replacement.** oQ3.5h-hc8's mean KL is lower than oQ3.5h's (0.0630 vs
+  0.0660). oQ3.5h's task scores were not measured, so "no worse than its twin"
+  was not checked directly; oQ3.5h-hc8 was instead held to rule 2 against
+  oQ4e. This is a gap in how the HC8 change was applied, not a pass.
+- **Rule 2.** oQ3.5h-hc8: tools 0.920, GSM8K 0.980, HumanEval+ 0.890; each is
+  inside oQ4e's Wilson 95% interval or above it (Measured, n = 200/200/164).
+- **Rule 3.** Smoke, tool call, image input, MTP on and PLE offload on and off
+  load and answer (Observed).
+- **Rule 4 and the shipped arm**: see the PLE offload grid,
+  `../data/raw/ple-oq3.5h-hc8.jsonl`.
+
+Shipped arm: **oQ3.5h-hc8**.
