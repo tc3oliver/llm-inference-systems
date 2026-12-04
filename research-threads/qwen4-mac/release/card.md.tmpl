@@ -1,0 +1,67 @@
+---
+license: apache-2.0
+base_model: $base_model
+base_model_relation: quantized
+library_name: mlx
+tags:
+  - mlx
+  - omlx
+  - quantized
+---
+
+# $name
+
+$variant quantization of [$base_model](https://huggingface.co/$base_model) (revision `$base_rev`),
+made with the oMLX oQ quantizer (omlx commit `$omlx_commit`). License: Apache-2.0, inherited from the base model.
+
+## Summary
+
+- On-disk size: $size
+- Quantizer: oMLX oQ, $variant$hadamard_note
+- Everything below is measured on one machine ($machine) unless it says "not measured".
+  A cell that says "not measured" was not measured; it is not zero and not a guess.
+
+## Who it is for
+
+$memory
+
+## Quality
+
+Quality against the BF16 reference (`$ref_name`) and against `$compare_name`.
+KL is measured on the BF16 reference's own top-k distribution over a generated corpus
+(`tools/quant_kl`); task scores come from `evals/` in the repository linked below.
+Task scores are Wilson intervals for proportions at the stated n, so differences
+smaller than the interval are not distinguishable at this sample size.
+
+$quality
+
+## Speed
+
+Single machine: $machine. TTFT is time to first token, TPOT is the inverse of decode tokens per second.
+The offload column is oMLX's `qwen4_ple_ssd_offload` setting.
+
+$speed
+
+## How to run in oMLX
+
+Serve the directory with oMLX at or after commit `$omlx_commit`. Settings that matter for this model:
+
+- `qwen4_ple_ssd_offload`: keeps the per-layer embedding table on SSD, lowering resident memory at a speed cost (see Speed).
+- `mtp_enabled`: uses the bundled multi-token-prediction head for speculative decoding.
+
+## Compatibility
+
+$compat
+
+## Limitations
+
+- Measured on one machine ($machine); other chips and memory sizes are not measured.
+- Scores are from sampled subsets at the stated n, not full benchmark runs, and not comparable to published leaderboards.
+- KL is truncated to the reference's top-k support and is a lower bound on full-vocabulary KL.
+- The quantized weights are lossy; do not assume the BF16 model's safety or accuracy behaviour carries over unchanged.
+
+## Provenance
+
+- Base model: [$base_model](https://huggingface.co/$base_model), revision `$base_rev`, Apache-2.0.
+- Quantizer: oMLX oQ at commit `$omlx_commit`.
+- Measurement code and data: $repo
