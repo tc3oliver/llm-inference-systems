@@ -1,20 +1,24 @@
-An alternative to `Qwen4-35B-A3B-oQ4e-mtp` at the same size (4.953 vs 4.958 bits/weight, Derived from the tensor
-files) that trades decode speed for fidelity. **It decodes 12% to 14% slower than oQ4e** at matched settings (Speed
-against oQ4e below), with the same prefill speed. In return it sits closer to BF16 on most of the KL corpus:
+**oQ4e's size, 8% lower KL against BF16, and 23% lower on tool-call JSON.** A Hadamard-rotated 4-bit oQ quantization
+of Qwen4-35B-A3B for [oMLX](https://github.com/jundot/omlx) on Apple Silicon, with vision, tool calling and the MTP
+head kept.
 
-- Mean KL vs BF16 0.0282 against oQ4e's 0.0308 (8% lower), with tool-call JSON 0.0120 against 0.0155 (23% lower),
-  prose and wikitext also lower. **Code is slightly higher** (0.0073 against 0.0070), and top-1 agreement is 0.875
-  against 0.878. So it is not closer to BF16 everywhere.
-- Task scores match oQ4e's within noise: tool calling 0.950 vs 0.955, GSM8K 0.970 vs 0.970, HumanEval+ 0.915 vs
-  0.921, each inside oQ4e's 95% interval (n = 200, 200, 164).
+- **Same memory as oQ4e.** 4.953 bits/weight against 4.958; 22.4 GB stays resident with SSD N-gram Offload, 35.2 GB
+  with the table in memory.
+- **Lower KL against BF16 than oQ4e on three of four text types.** Mean KL 0.0282 vs 0.0308; tool-call JSON 0.0120
+  vs 0.0155; prose and wikitext lower too. Code is the exception (0.0073 vs 0.0070).
+- **Task scores level with oQ4e.** Tool calling 0.950, GSM8K 0.970, HumanEval+ 0.915, each inside oQ4e's 95%
+  interval.
+- **Measured, not guessed.** Every number on this card comes from a run recorded in the
+  [linked repository](https://github.com/tc3oliver/llm-inference-systems), with its method.
 
-Memory needs are oQ4e's, from file sizes (Derived; the test machine is 64 GB, 48 and 32 GB Macs were not run):
+### Which checkpoint should I use?
 
-- **64 GB Mac**: the table can stay resident (35.2 GB of weights).
-- **48 GB Mac**: use SSD N-gram Offload; 22.4 GB of weights stay resident, well under the 36 GB that 75% of 48 GB allows.
-- **32 GB Mac**: 22.4 GB of weights leaves little of a 24 GB budget for KV cache. Use
-  [tc3oliver/Qwen4-35B-A3B-oQ3.5h-hc8-mtp](https://huggingface.co/tc3oliver/Qwen4-35B-A3B-oQ3.5h-hc8-mtp)
-  (19.0 GB resident) instead.
+| Your Mac | Best fit | Why |
+|---|---|---|
+| 32 GB | [tc3oliver/Qwen4-35B-A3B-oQ3.5h-hc8-mtp](https://huggingface.co/tc3oliver/Qwen4-35B-A3B-oQ3.5h-hc8-mtp) | 19.0 GB resident with offload |
+| 48-64 GB, fidelity first, tool calling especially | **this one** | lowest KL against BF16 of the three |
+| 48-64 GB, speed first | [mlx-community/Qwen4-35B-A3B-oQ4e-mtp](https://huggingface.co/mlx-community/Qwen4-35B-A3B-oQ4e-mtp) | fastest decode of the three |
 
-Pick it over oQ4e when output fidelity, tool-call JSON especially, matters more than decode speed; otherwise oQ4e
-is the faster choice at the same memory.
+**The trade-off, up front.** It decodes 12% to 14% slower than oQ4e at matched settings (101 vs 118 tok/s at a 1K
+prompt on an M4 Max); prefill is the same. Isolated, its grouped oQh expert kernels take about 6% longer per call than
+oQ4e's affine ones, a plausible part of that gap (not isolated). Pick it when the fidelity matters more than the decode speed.

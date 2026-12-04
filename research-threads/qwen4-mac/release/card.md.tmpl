@@ -15,50 +15,14 @@ tags:
 
 # $name
 
-> [!WARNING]
-> This model needs **Trust Remote Code**. Its tokenizer and chat rendering run the Python files shipped in this
-> repository (`tokenization_qwen4.py`, `processing_qwen4.py`, `encoding_qwen4.py`, `qwen4_detector.py`), which come
-> from the base model. Turn on Trust Remote Code for this model in oMLX before loading it.
-
-$variant quantization of [$base_model](https://huggingface.co/$base_model) (revision `$base_rev`),
-made with the oMLX oQ quantizer (omlx commit `$omlx_commit`). It keeps the language model, the n-gram embedding,
-the vision encoder and the multi-token prediction (MTP) head. License: Apache-2.0, inherited from the base model.
-
-## Summary
-
-- On-disk size: $size
-- Quantizer: oMLX oQ, $variant$hadamard_note
-- Everything below is measured on one machine ($machine) unless it says "not measured" or "Derived".
-  A cell that says "not measured" was not measured; it is not zero and not a guess.
-
-## Who it is for
-
 $audience
 
-$memory
+> [!IMPORTANT]
+> Needs **oMLX** and **Trust Remote Code**: the tokenizer and chat template run Python files shipped in this
+> repository (`tokenization_qwen4.py`, `processing_qwen4.py`, `encoding_qwen4.py`, `qwen4_detector.py`), which come
+> from the base model.
 
-## Memory
-
-$weights
-
-## Quality
-
-Quality against the BF16 reference (`$ref_name`) and against `$compare_name`.
-KL is measured on the BF16 reference's own top-k distribution over a generated corpus
-(`tools/quant_kl`); task scores come from `evals/` in the repository linked below.
-Task scores are Wilson intervals for proportions at the stated n, so differences
-smaller than the interval are not distinguishable at this sample size.
-
-$quality
-
-## Speed
-
-Single machine: $machine. TTFT is time to first token, TPOT is the inverse of decode tokens per second.
-The offload column is oMLX's `qwen4_ple_ssd_offload` setting.
-
-$speed
-
-## How to run in oMLX
+## Quick start
 
 Use oMLX at or after commit `$omlx_commit`.
 
@@ -76,9 +40,9 @@ curl -X PUT http://127.0.0.1:8000/admin/api/models/$name/settings \
   -d '{"trust_remote_code": true, "qwen4_ple_ssd_offload": true}'
 ```
 
-- `trust_remote_code` (Trust Remote Code): required, see the warning above.
+- `trust_remote_code` (Trust Remote Code): required, see the note above.
 - `qwen4_ple_ssd_offload` (SSD N-gram Offload): maps the n-gram embedding table from SSD instead of keeping it
-  resident. Memory and Speed above show the measured effect.
+  resident. Memory and Speed below show the measured effect.
 - `mtp_enabled`: uses the bundled MTP head for speculative decoding. $mtp_line
 
 The server speaks the OpenAI API. Qwen4 thinks by default; every score and timing on this card was taken with
@@ -91,6 +55,42 @@ curl http://127.0.0.1:8000/v1/chat/completions -H "Content-Type: application/jso
   "chat_template_kwargs": {"enable_thinking": false}
 }'
 ```
+
+## Details
+
+$variant quantization of [$base_model](https://huggingface.co/$base_model) (revision `$base_rev`),
+made with the oMLX oQ quantizer (omlx commit `$omlx_commit`). It keeps the language model, the n-gram embedding,
+the vision encoder and the multi-token prediction (MTP) head. License: Apache-2.0, inherited from the base model.
+
+### At a glance
+
+- On-disk size: $size
+- Quantizer: oMLX oQ, $variant$hadamard_note
+- Everything below is measured on one machine ($machine) unless it says "not measured" or "Derived".
+  A cell that says "not measured" was not measured; it is not zero and not a guess.
+
+$memory
+
+### Memory
+
+$weights
+
+### Quality
+
+Quality against the BF16 reference (`$ref_name`) and against `$compare_name`.
+KL is measured on the BF16 reference's own top-k distribution over a generated corpus
+(`tools/quant_kl`); task scores come from `evals/` in the repository linked below.
+Task scores are Wilson intervals for proportions at the stated n, so differences
+smaller than the interval are not distinguishable at this sample size.
+
+$quality
+
+### Speed
+
+Single machine: $machine. TTFT is time to first token, TPOT is the inverse of decode tokens per second.
+The offload column is oMLX's `qwen4_ple_ssd_offload` setting.
+
+$speed
 
 ## Compatibility
 

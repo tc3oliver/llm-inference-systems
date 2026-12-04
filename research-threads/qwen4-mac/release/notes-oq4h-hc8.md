@@ -54,3 +54,13 @@ isolated here.
 short function-check requests). Its speed effect here is not measured; on oQ3.5h-hc8, fixed depth 1 was faster than
 MTP off on every prompt tested. oMLX merges settings updates, so send `"mtp_adaptive_max_depth": null` alongside a
 fixed depth.
+
+## Memory tiers
+
+Memory needs are oQ4e's, from file sizes (Derived; the test machine is 64 GB, 48 and 32 GB Macs were not run):
+
+- **64 GB Mac**: the table can stay resident (35.2 GB of weights).
+- **48 GB Mac**: use SSD N-gram Offload; 22.4 GB of weights stay resident, well under the 36 GB that 75% of 48 GB allows.
+- **32 GB Mac**: 22.4 GB of weights leaves little of a 24 GB budget for KV cache. Use
+  [tc3oliver/Qwen4-35B-A3B-oQ3.5h-hc8-mtp](https://huggingface.co/tc3oliver/Qwen4-35B-A3B-oQ3.5h-hc8-mtp)
+  (19.0 GB resident) instead.

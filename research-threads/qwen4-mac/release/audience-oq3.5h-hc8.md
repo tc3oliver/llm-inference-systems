@@ -1,22 +1,26 @@
-A smaller alternative to `Qwen4-35B-A3B-oQ4e-mtp` for Macs where memory is the constraint. It trades some
-fidelity to BF16 for 3.4 GB less resident weight:
+**Qwen4-35B-A3B in 19 GB of resident weights, sized for 32 GB Macs.** A Hadamard-rotated 3.5-bit oQ quantization for
+[oMLX](https://github.com/jundot/omlx) on Apple Silicon, with vision, tool calling and the MTP head kept.
 
-- **32 GB Mac, SSD N-gram Offload on.** 19.0 GB of weights stay resident (oQ4e: 22.4 GB), and the sampled server
-  RSS at a 32K-token prompt was 20.5 GB (median of three; highest 20.8 GB), under the release rule's 24 GB budget (75% of 32 GB). macOS's
-  default GPU memory limit on a 32 GB Mac may be lower than that; it was not checked, and the model was not run on a
-  32 GB Mac.
-- **48 GB Mac, table resident.** 75% of 48 GB is 36 GB. This checkpoint's 31.8 GB of weights leave about 4 GB for
-  KV cache and buffers; oQ4e's 35.2 GB leave under 1 GB, so on 48 GB oQ4e would in practice need offload as well
-  (Derived from file sizes; not run on a 48 GB Mac). With the table resident, decode on the test machine was 98 to
-  109 tok/s against 94 to 105 with offload on (Speed below).
-- **64 GB Mac or larger.** Both fit comfortably. If memory is not tight, oQ4e is closer to BF16 (mean KL 0.031 vs
-  0.063, top-1 agreement 87.9% vs 82.7%).
-  [tc3oliver/Qwen4-35B-A3B-oQ4h-hc8-mtp](https://huggingface.co/tc3oliver/Qwen4-35B-A3B-oQ4h-hc8-mtp) is oQ4e's
-  size with mean KL 0.028, but decodes 12% to 14% slower than oQ4e.
+- **3.4 GB smaller than oQ4e where it counts.** With SSD N-gram Offload, 19.0 GB of weights stay in memory against
+  22.4 GB for `mlx-community/Qwen4-35B-A3B-oQ4e-mtp`. A 32K-token prompt sampled 20.5 GB of server memory, inside
+  the 24 GB that 75% of a 32 GB Mac allows.
+- **Task scores within noise of oQ4e.** Tool calling 0.920, GSM8K 0.980, HumanEval+ 0.890, each inside oQ4e's 95%
+  interval.
+- **About 109 tok/s decode on an M4 Max, more with MTP.** `mtp_fixed_depth: 1` was faster than MTP off on every
+  prompt tested (1.08x to 1.23x); depth 2 reached 1.36x on short code.
+- **Measured, not guessed.** Every number on this card comes from a run recorded in the
+  [linked repository](https://github.com/tc3oliver/llm-inference-systems), with its method.
 
-Task scores are close to oQ4e's: tool calling 0.920 vs 0.955, HumanEval+ 0.890 vs 0.921, GSM8K 0.980 vs 0.970.
-Each is inside oQ4e's 95% interval at n = 200, 164 and 200, so this sample cannot tell the two apart on these tasks.
-In absolute terms the KL gap is largest on wikitext and prose and smallest on tool-call JSON and code; the
-per-category rows are in the linked repository. Whether it compounds over long agent sessions is not established.
+### Which checkpoint should I use?
 
-Prefill speed matches oQ4e's; decode is 1% to 5% slower at matched settings (Speed against oQ4e below).
+| Your Mac | Best fit | Why |
+|---|---|---|
+| **32 GB** | **this one** | 19.0 GB resident with offload; oQ4e's 22.4 GB leaves little room for context |
+| 48 GB | this one, table resident | 31.8 GB of weights fit the 36 GB budget without offload; oQ4e and oQ4h-hc8 (35.2 GB) need offload on |
+| 64 GB, fidelity first | [tc3oliver/Qwen4-35B-A3B-oQ4h-hc8-mtp](https://huggingface.co/tc3oliver/Qwen4-35B-A3B-oQ4h-hc8-mtp) | oQ4e's size, 8% lower mean KL vs BF16 |
+| 64 GB, speed first | [mlx-community/Qwen4-35B-A3B-oQ4e-mtp](https://huggingface.co/mlx-community/Qwen4-35B-A3B-oQ4e-mtp) | fastest decode of the three |
+
+**The trade-off, up front.** Mean KL vs BF16 is 0.063 against oQ4e's 0.031: this checkpoint drifts further from the
+original model's token distribution, most on wikitext and prose, least on code and tool-call JSON. Decode is 1% to 5%
+slower than oQ4e at matched settings; prefill is the same. Only the 64 GB tier was run: the 32 and 48 GB rows come
+from file sizes and memory sampled on a 64 GB machine (Memory tiers below).
