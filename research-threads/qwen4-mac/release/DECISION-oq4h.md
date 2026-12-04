@@ -44,3 +44,12 @@ corpus and BF16 reference cache as `../data/quality/kl-*.jsonl`.
 Any change to this rule after measurement starts is recorded below with its reason.
 
 ## Changes
+
+**2026-12-04, before any arm was built.** The premise of the calibration control
+is wrong. The first release's imatrix metadata records 128 samples *requested* and
+1024 *processed*: coverage of routed experts stayed below oMLX's threshold, so the
+adaptive collection grew in steps of 128 to its 1024 cap (12 of 31,488 experts
+still saw no token). Its calibration size already equals oQ4e's. The
+oQ3.5h-hc8-i1024 arm and rule 3 are dropped, and oQ4h-hc8 is built from the same
+imatrix cache as the first release, so the only variable against oQ3.5h-hc8 is
+the level. The "128 samples" line on the published card was corrected the same day.

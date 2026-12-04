@@ -2,8 +2,10 @@
 
 - oMLX `quantize_oq_streaming`, level 3.5, enhanced (imatrix + least-squares refit + rounding refinement),
   Hadamard-rotated routed experts. The BF16 source is streamed one layer at a time.
-- Calibration: oMLX's bundled `oqe_code_multilingual` set, 128 samples of 512 tokens; one imatrix shared by every arm
-  compared in the selection below.
+- Calibration: oMLX's bundled `oqe_code_multilingual` set, 1024 samples of 512 tokens, the same count as oQ4e. 128
+  were requested; expert-routing coverage stayed below oMLX's threshold, so its adaptive collection grew to its
+  1024 cap. 12 of 31,488 routed experts received no calibration token. One imatrix is shared by every arm compared
+  in the selection below.
 - The MTP head and the vision tower are kept.
 - Most of the size saving over oQ4e is not from 3-bit codes: 46% of the logical weights are oQh 4-bit at 4.02
   effective bits/weight, against 4.50 for affine 4-bit/group 64, because oQh stores one scale per row instead of a
