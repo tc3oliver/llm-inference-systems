@@ -53,3 +53,21 @@ still saw no token). Its calibration size already equals oQ4e's. The
 oQ3.5h-hc8-i1024 arm and rule 3 are dropped, and oQ4h-hc8 is built from the same
 imatrix cache as the first release, so the only variable against oQ3.5h-hc8 is
 the level. The "128 samples" line on the published card was corrected the same day.
+
+## Outcome
+
+Recorded 2026-12-05. Sources: `../data/quality/kl-oq4h-hc8.jsonl`, `../data/quality/oq4h-hc8.jsonl`.
+
+- **Size.** Weights resident with offload on: 20.8 GiB against oQ4e's 20.9 GiB (Derived,
+  tensor headers); 4.953 vs 4.958 bits/weight. Below, by 0.1%: the condition is met in
+  the letter, and the card calls the two the same size.
+- **KL.** Mean 0.0282 against oQ4e's 0.0308, under the 0.0339 limit (Measured). Lower
+  on prose, tool_json and wikitext; higher on code (0.0073 vs 0.0070), so rule 2's
+  wording does not apply.
+- **Quality floor.** tools 0.950, GSM8K 0.970, HumanEval+ 0.915, each inside oQ4e's
+  Wilson 95% interval (Measured).
+- **Function.** Generation, tool call, streaming and image input answered with offload
+  on / MTP off and offload off / MTP fixed depth 1; the server logged both PLE modes and
+  MTP drafting (Observed).
+
+All four conditions of rule 1 hold: publish as `tc3oliver/Qwen4-35B-A3B-oQ4h-hc8-mtp`.

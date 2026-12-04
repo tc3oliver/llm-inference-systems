@@ -1,0 +1,41 @@
+## How it was made
+
+- oMLX `quantize_oq_streaming`, level 4, enhanced (imatrix + least-squares refit + rounding refinement),
+  Hadamard-rotated routed experts. The BF16 source is streamed one layer at a time.
+- Calibration: oMLX's bundled `oqe_code_multilingual` set, 1024 samples of 512 tokens (the same count as oQ4e), from
+  the same imatrix cache as
+  [tc3oliver/Qwen4-35B-A3B-oQ3.5h-hc8-mtp](https://huggingface.co/tc3oliver/Qwen4-35B-A3B-oQ3.5h-hc8-mtp).
+- The MTP head and the vision tower are kept.
+- The size matches oQ4e's because the bits are spent differently, not saved: at level 4 oQh stores a scale and bias
+  per group of 128 (4.25 effective bits/weight at 4-bit), and the budget that leaves over oQ4e's affine 4-bit/group 64
+  (4.50) moves 13.7% of the weights to 5-bit (Derived, Storage formats table above).
+- The comparison model `Qwen4-35B-A3B-oQ4e-mtp` in the tables is
+  [mlx-community/Qwen4-35B-A3B-oQ4e-mtp](https://huggingface.co/mlx-community/Qwen4-35B-A3B-oQ4e-mtp), revision `1818a053`.
+- Two local changes to oMLX `46a31ded` were applied for the build; the served model needs neither:
+  1. The streamed refinement step loaded the tokenizer without `trust_remote_code`, so every Qwen4 oQe/oQh build
+     failed at its last step. Submitted upstream as
+     [jundot/omlx#5930](https://github.com/jundot/omlx/pull/5930), open at the time of writing.
+  2. Decoder hyper-connection projections are held at 8-bit, group 64 (the `hc8` in the name), the widths oMLX's
+     fused hyper-connection kernels accept. They are 0.6% of the parameters.
+
+## KL by category
+
+Same 32,704 positions and BF16 reference for both (top-64 plus a tail bucket, a lower bound on full KL).
+
+| category | this | oQ4e |
+|---|---|---|
+| code | 0.0073 | 0.0070 |
+| prose (generated word sequences) | 0.0207 | 0.0227 |
+| tool-call JSON | 0.0120 | 0.0155 |
+| wikitext | 0.0728 | 0.0778 |
+| **all** | **0.0282** | **0.0308** |
+
+The release rule, written before this checkpoint was built, allowed publishing at a mean KL up to 1.10 x oQ4e's and
+allows the phrase "closer to BF16 than oQ4e" only if every category is lower. Code is not, so the card does not say it.
+
+## MTP
+
+`{"mtp_enabled": true, "mtp_fixed_depth": 1}` loads and drafts on this checkpoint (acceptance 80% to 100% on three
+short function-check requests). Its speed effect here is not measured; on oQ3.5h-hc8, fixed depth 1 was faster than
+MTP off on every prompt tested. oMLX merges settings updates, so send `"mtp_adaptive_max_depth": null` alongside a
+fixed depth.
