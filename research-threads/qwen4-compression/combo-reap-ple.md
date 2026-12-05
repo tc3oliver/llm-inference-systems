@@ -216,3 +216,24 @@ therefore not run for either arm.
   control, which this thread has no route to (decode reads 8 experts per token whatever the expert count).
 - Not measured: a vision check with image-aware calibration, the MTP head pruned, and the uniform-GDN arm (not built).
 
+**Decision (2026-12-06, lead): the pruned 26.7 GB checkpoint is not a release candidate.** Speed fails, MTP does not
+load, and vision is lower.
+
+## Correction and a code-read on the decode gap (source read only, no run)
+
+- **Correction.** The amendment above says the pruned arm's config declares 192 experts. P19 prunes 48 of 256, so it
+  declares **208** (192 is P25, which was not carried forward); the load error quoted above shows 208.
+- **What the source shows (Observed in code, research fork `46a31ded`).** Qwen4's MoE layer is the mlx-vlm
+  `Qwen3_5MoeSparseMoeBlock` (`omlx/patches/mlx_vlm_qwen4_exp_compat/vendor/mlx_vlm/models/qwen4_exp/language.py:4814`).
+  The fork wraps that class so decode uses a fused router top-k and a fused combine
+  (`omlx/patches/qwen35_moe_router.py:779-799`), and the routed-decode patch wraps the same router-fused class
+  (`omlx/patches/qwen35_moe_routed_decode.py:1009-1025`). Both take the fused path only when
+  `router_eligible(x, num_experts)` holds, which requires `num_experts % 32 == 0`
+  (`omlx/patches/qwen35_moe_router.py:690-698`). 256 and 192 satisfy it; **208 does not** (208 = 6.5 x 32), so every
+  MoE layer of the P19 arms would fall back to the unfused softmax, top-k and sum.
+- **Inferred, not established.** That fallback is a mechanism consistent with the pruned arm decoding below its
+  unpruned base despite storing fewer experts. No run here toggled it: an arm with the same expert count rounded to a
+  multiple of 32 (for example 192 kept, i.e. P25) decoded against P19 would isolate it, and was not built for speed. How
+  much of the 0.88 to 0.91 gap against the control it explains is **cause not established**: most of that gap also
+  appears between the unpruned oQ4h-hc8 and oQ3.5h-hc8 (above).
+
