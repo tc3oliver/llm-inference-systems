@@ -1,0 +1,48 @@
+== Qwen4-35B-A3B-oQ4h-hc8-ple2-mtp offload=true mtp=true
+"mtp_enabled": true "qwen4_ple_ssd_offload": true 
+gen '391' True
+tool [('get_weather', '{"city": "Taipei", "unit": "c"}')] tool_calls
+stream chunks 7
+image 'red blue' True
+== Qwen4-35B-A3B-oQ4h-hc8-ple2-mtp offload=true mtp=false
+"mtp_enabled": false "qwen4_ple_ssd_offload": true 
+gen '391' True
+tool [('get_weather', '{"city": "Taipei", "unit": "c"}')] tool_calls
+stream chunks 7
+image 'red blue' True
+== Qwen4-35B-A3B-oQ4h-hc8-ple2-mtp offload=false mtp=true
+"mtp_enabled": true "qwen4_ple_ssd_offload": false 
+gen '391' True
+tool [('get_weather', '{"city": "Taipei", "unit": "c"}')] tool_calls
+stream chunks 6
+image 'red blue' True
+== Qwen4-35B-A3B-oQ4h-hc8-ple2-mtp offload=false mtp=false
+"mtp_enabled": false "qwen4_ple_ssd_offload": false 
+gen '391' True
+tool [('get_weather', '{"city": "Taipei", "unit": "c"}')] tool_calls
+stream chunks 7
+image 'red blue' True
+== Qwen4-35B-A3B-oQ3.5h-hc8-ple2-mtp offload=true mtp=true
+"mtp_enabled": true "qwen4_ple_ssd_offload": true 
+gen '391' True
+tool [('get_weather', '{"city": "Taipei", "unit": "c"}')] tool_calls
+stream chunks 7
+image 'the background is red and the square is blue.' True
+== Qwen4-35B-A3B-oQ3.5h-hc8-ple2-mtp offload=true mtp=false
+"mtp_enabled": false "qwen4_ple_ssd_offload": true 
+gen '391' True
+tool [('get_weather', '{"city": "Taipei", "unit": "c"}')] tool_calls
+stream chunks 7
+image 'the background is red and the square is blue.' True
+== Qwen4-35B-A3B-oQ3.5h-hc8-ple2-mtp offload=false mtp=true
+"mtp_enabled": true "qwen4_ple_ssd_offload": false 
+gen '391' True
+tool [('get_weather', '{"city": "Taipei", "unit": "c"}')] tool_calls
+stream chunks 6
+image 'the background is red and the square is blue.' True
+== Qwen4-35B-A3B-oQ3.5h-hc8-ple2-mtp offload=false mtp=false
+"mtp_enabled": false "qwen4_ple_ssd_offload": false 
+gen '391' True
+tool [('get_weather', '{"city": "Taipei", "unit": "c"}')] tool_calls
+stream chunks 6
+image 'the background is red and the square is blue.' True

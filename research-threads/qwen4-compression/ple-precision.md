@@ -256,3 +256,28 @@ stated on the card.
 checkpoints every non-table tensor is byte-identical to the checkpoint it was made from
 (2,875 tensors for oQ4h-hc8, 2,995 for oQ3.5h-hc8, none different, no tensor present in only
 one), so the KL, task and speed differences above come from the table alone.
+
+### Memory-cap and function checks (2026-12-06, `data/raw/memcap/`, `data/raw/function-checks-ple2.txt`)
+
+One 32K-token cold request, 256 output tokens, MTP off; TTFT s in the repeats, median decode tok/s.
+
+| checkpoint | cap | offload on | offload off |
+|---|---|---|---|
+| oQ4h-hc8-ple2 | 32 GB | 3/3, TTFT 20, 83.4 tok/s | 3/3, TTFT 58/47/47, 91.2 tok/s |
+| oQ4h-hc8-ple2 | 21 GB | refused (does not fit) | refused |
+| oQ3.5h-hc8-ple2 | 32 GB | 3/3, TTFT 20, 95.6 tok/s | 3/3, TTFT 20, 103.7 tok/s |
+| oQ3.5h-hc8-ple2 | 21 GB | 3/3, TTFT 61/80/48, 94.8 tok/s | 3/3, TTFT 56/81/66, 94.8 tok/s |
+
+- **Measured.** The oQ3.5h-hc8 control under the same caps (`qwen4-mac/data/raw/memcap/`,
+  earlier session): 21 GB, offload on 2/3 completed (TTFT 49-60 s, 95.2 tok/s); 32 GB, offload
+  on 3/3 (TTFT 20 s, 87.4 tok/s). oQ4h-hc8 at 32 GB: offload on 3/3 (TTFT 20-24 s, 75.8 tok/s).
+- **Measured.** oQ4h-hc8-ple2 at a 32 GB cap with the table resident is 2.3 to 2.9 times slower
+  to first token (47 to 58 s against 20 s): the resident table fits but leaves little room;
+  with offload on it behaves like the 4-bit-table build and decodes faster than it did
+  (83.4 vs 75.8 tok/s, different sessions, not a matched pair).
+- Under the 21 GB cap oQ3.5h-hc8-ple2 completes 6 of 6, all with TTFT of 48 to 81 s; the
+  cap leaves it under memory pressure, as it left the control.
+- **Observed.** All four offload x MTP combinations pass the four function checks (answer,
+  tool call, stream, image) on both checkpoints, with the setting read back each time.
+- **Not established.** Output equality between offload on and off (the run does not store
+  outputs); whether the 2.3-2.9x TTFT is pressure or paging (RSS and TTFT only).
