@@ -83,7 +83,7 @@ change.
 ## Arms
 
 oQ4h-hc8 only, one server build, table resident, thinking off, 256 output tokens, warm cache, 1K prompts of
-kind code and prose (`config/11-mtp-tuning.yaml`; prompts and seeds as in `02-mtp-grid.yaml`). Five rounds, every
+kind code and prose (`config/11-mtp-tuning.yaml`; prompts and seeds as in `02-mtp-grid.yaml`). Four rounds, every
 arm once per round, arm order rotated one place per round, so each arm holds each position once.
 
 | arm | change from the one above it in this list |
@@ -92,10 +92,8 @@ arm once per round, arm order rotated one place per round, so each arm holds eac
 | `fixed1` | `mtp_fixed_depth: 1` (the recommendation on the card) |
 | `adapt2` | adaptive controller, ceiling 2 |
 | `adapt3` | adaptive controller, ceiling 3 (the erratic one) |
-| `fixed1-t6` | `fixed1` with request `temperature: 0.6`, the only sampling knob that exists |
 
-One factor each: depth policy (`fixed1`, `adapt2`, `adapt3`), and request temperature (`fixed1` against
-`fixed1-t6`). Depth 2 and 3 fixed were already measured in the earlier grid and are not repeated. The controller
+One factor: the depth policy (`fixed1`, `adapt2`, `adapt3`). Depth 2 and 3 fixed were already measured in the earlier grid and are not repeated. The controller
 constants cannot be varied from a config; they are listed above as candidate runtime changes.
 
 ## Reading the result
@@ -104,21 +102,30 @@ Primary metric: decode tok/s, as a ratio to `off` in the same round; acceptance 
 logged for every cell and reported beside it.
 
 - **Controller instability.** For each `adapt*` cell, take the spread of acceptance and of decode ratio across
-  the five rounds. If the acceptance spread is more than 0.05 while `fixed1`'s is below 0.01, the swing comes
+  the four rounds. If the acceptance spread is more than 0.05 while `fixed1`'s is below 0.01, the swing comes
   from the controller (it changes which depth runs) and not from the machine. If `fixed1`'s decode ratio spreads
   as widely as the adaptive one, the machine is the cause and the earlier reading was noise.
 - **Does any setting beat `fixed1` on prose?** Only if its median ratio is at least 3% higher *and* it is higher
-  in at least four of five rounds. 3% is the size of the controller's own hysteresis and about the round-to-round
+  in at least three of four rounds. 3% is the size of the controller's own hysteresis and about the round-to-round
   spread of `fixed1` in the existing data. Anything inside that is reported as level.
-- **Temperature.** Report acceptance and decode at 0.6 next to greedy. Its ratio is against a greedy `off`, so it
-  is indicative of speed only; sampled output is a different text. If acceptance falls by more than 0.10 on
-  prose, sampled use will see a smaller gain than the card states, and the card needs the sampled number.
 - If no arm beats `fixed1` on prose, the card's recommendation stands and the 0.66 acceptance is a property of the
   head on this content, which only a head-side change (not a setting) could move.
 
 ## Not covered
 
+- Request temperature: the draft sampler follows it (see above), so sampled prose may accept differently from
+  the greedy 0.66. That is a separate question and not run here.
 - Controller constants, the draft head's weights and the verify path: runtime or checkpoint changes, in the fork.
 - Other prompt lengths, thinking on, concurrent requests: the 8K behaviour was not erratic at this scale.
 - A second model: oQ3.5h-hc8 showed the swing, oQ4h-hc8 less so. This screen runs oQ4h-hc8 because the card's
   recommendation concerns it; the instability reading is the part least likely to transfer.
+
+## Changes
+
+**2026-12-05, before any run.** Reload cost. The depth keys are read once when the engine is built and are part
+of the engine's settings signature, so changing them reloads the model
+(`omlx/engine_pool.py:1345-1351`, `omlx/admin/routes.py:3832`); the harness reloads whenever consecutive cells
+differ in settings (`harness/run.py:413`). The first design (five arms, five rounds) needed 24 reloads. Now: the
+`fixed1-t6` arm is dropped (temperature is not a load-time setting, but it is a separate question) and there are
+four rounds, which keeps the Latin square balanced (4 arms, 4 rounds) and needs 15 reloads. The "at least four of
+five rounds" requirement became "at least three of four".
