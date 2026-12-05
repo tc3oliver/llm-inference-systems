@@ -185,7 +185,8 @@ As of 2026-12-05 both paths are one commit, `ffee47d2`, on branch
 oMLX main with review fixes. The served numbers above were taken on `fc488a1d` and
 `6aabc25e`, the same change on 46a31ded, and are not re-measured on `ffee47d2`. Both
 measured commits stay reachable on the fork as branches `perf/qwen4-oqh-routed-decode` and
-`perf/qwen4-oqh-verify-window`. No upstream pull request is open yet.
+`perf/qwen4-oqh-verify-window`. Opened upstream 2026-12-05 as [jundot/omlx#5998](https://github.com/jundot/omlx/pull/5998),
+head `ffee47d2`, open at the time of writing.
 
 The change lives in the oMLX fork, not here. It goes upstream as a pull request, and this
 section records its number and state once one exists.
