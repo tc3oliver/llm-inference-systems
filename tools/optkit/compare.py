@@ -112,9 +112,9 @@ def compare(arms: dict[str, pathlib.Path], out_dir: pathlib.Path, rounds: int, p
             max_tokens: int, kl_cache: str | None, eval_tasks: str | None, eval_n: int,
             run=_run) -> list[dict]:
     names = list(arms)
-    parents = {p.resolve().parent for p in arms.values()}
+    parents = {p.parent for p in arms.values()}  # not resolved: symlinked arms may live elsewhere
     if len(parents) != 1:
-        raise SystemExit("both model dirs must share a parent directory (OMLX_MODEL_DIR)")
+        raise SystemExit("both model dirs must share a parent directory (OMLX_MODEL_DIR); symlink them into one dir")
     base_env = {"OMLX_MODEL_DIR": str(parents.pop())}
     cfg = settings_mod.load()
     if cfg.port == PROD_PORT:
