@@ -22,6 +22,7 @@ head kept.
 **The trade-off, up front.** It decodes 12% to 14% slower than oQ4e at matched settings (101 vs 118 tok/s at a 1K
 prompt on an M4 Max); prefill is the same. Most of that gap is the serving path: per the oMLX source, it fuses oQ4e's
 routed-expert block into two launches and skips fusing this checkpoint's, and disabling that fusion on oQ4e recovers
-83% to 93% of the gap (matched control in the linked repository). Pick it when the fidelity
-matters more than the decode speed, and turn on MTP: `mtp_fixed_depth: 1` decoded 13% to 33% faster than MTP off
-on this checkpoint (MTP speed below).
+83% to 93% of the gap (matched control in the linked repository). Turn on MTP: `mtp_fixed_depth: 1` decoded 13%
+to 33% faster than MTP off on this checkpoint, but oQ4e gains from MTP too, and with both at depth 1 this checkpoint
+still decoded 9% to 14% slower (134 vs 153 tok/s on code at 1K). Pick it when the fidelity matters more than the
+decode speed.

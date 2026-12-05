@@ -47,11 +47,13 @@ tokens, thinking off. Median of three.
 oQ3.5h-hc8, whose oQh weights carry one scale per row, decoded 1% to 5% slower than oQ4e in the same kind of pair
 (Measured, a separate session). That this checkpoint's grouped scales are what costs the rest is **Inferred** and not
 isolated. Timed alone, one layer's routed experts take 6% to 17% longer than oQ4e's (Measured, four layers,
-`data/profile/expert-microbench.jsonl`; its down projection is also 5-bit in three of them), which covers only part
+[`expert-microbench.jsonl`](https://github.com/tc3oliver/llm-inference-systems/blob/research/qwen4-mac/research-threads/qwen4-mac/data/profile/expert-microbench.jsonl); its down projection is also 5-bit in three of them), which covers only part
 of a 12% to 14% gap. The served build also fuses oQ4e's routed-expert block into two launches and leaves oQh layers
 on the unfused path (read from the oMLX source). In a matched control, oQ4e with that fusion disabled recovered
-83% to 93% of the gap, and this checkpoint did not move (Measured, `decode-fusion-control.md`): the fusion is the
-main cause.
+83% to 93% of the gap, and this checkpoint did not move (Measured,
+[`decode-fusion-control.md`](https://github.com/tc3oliver/llm-inference-systems/blob/research/qwen4-mac/research-threads/qwen4-mac/decode-fusion-control.md)): the skipped fusion accounts for most of the gap on
+oQ4e's side. Not reconciled: oQ3.5h-hc8 skips the same fusion and trails oQ4e by only 1% to 5%; its smaller weights
+and per-row scales are plausible reasons, and no control here separates them.
 
 ## MTP speed
 
@@ -72,8 +74,11 @@ output tokens, greedy, thinking off, table resident, warm prefix cache. Ratio is
 - oMLX merges settings updates, so a depth set earlier stays set. Fixed depth overrides adaptive; send
   `"mtp_adaptive_max_depth": null` or `"mtp_fixed_depth": null` to clear the one you are not using.
 - MTP on adds about 0.2 GB of sampled RSS over off.
-- Measured on this checkpoint only, at concurrency 1, in its own session: the oQ4e and oQ3.5h-hc8 MTP figures come
-  from other sessions and are not a matched comparison. Batched serving and longer outputs are not measured.
+- Against oQ4e, matched in time, both at `mtp_fixed_depth: 1` (Measured,
+  [`oqh-fusion-fix.md`](https://github.com/tc3oliver/llm-inference-systems/blob/research/qwen4-mac/research-threads/qwen4-mac/oqh-fusion-fix.md), stock rows): this checkpoint decoded 134.4 vs 152.9 tok/s on code
+  at 1K, 128.7 vs 140.8 on code at 8K, 118.8 vs 135.9 on prose at 1K and 109.1 vs 127.5 on prose at 8K, 9% to 14%
+  slower. MTP does not close the gap to oQ4e.
+- Concurrency 1 only. Batched serving and longer outputs are not measured.
 
 ## Memory tiers
 
