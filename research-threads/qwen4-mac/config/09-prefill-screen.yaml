@@ -1,0 +1,133 @@
+# Prefill screen, one factor at a time against the default (prefill-screen.md).
+#
+# Arms: default (MoE expert offload off); moe-f1.0 and moe-f0.5 (moe_expert_offload_enabled with
+# moe_expert_offload_resident_fraction 1.0 and 0.5). All other settings are pinned to the default: MTP off,
+# SpecPrefill off, qwen4_ple_ssd_offload false, thinking off. The settings readback must show the arm's values.
+#
+# max_tokens is 32, not the 128 or 256 of the other grids: the primary metric is TTFT and the screen should be
+# cheap. The decode_tps of these records is over 31 tokens and is not comparable with the other grids.
+#
+# Cold cache before every request (cache_clear), 8K and 32K prompts, c1. Arms rotate in a Latin square over
+# three rounds; `repeat_offset` is the round, so each cell is one repeat and a (arm, length) cell has three,
+# numbered 0..2. Each arm switch is a model reload. The same prompts as 03-ple-offload-grid.yaml (seeds 452
+# and 453), so the default arm can be read against data/raw/ple-oq4h-hc8.jsonl.
+exp: qwen4-mac-prefill-screen
+reload_on_change: true
+defaults:
+  endpoint: openai
+  max_tokens: 32
+  temperature: 0
+  chat_template_kwargs: {enable_thinking: false}
+  seed: 7
+  warmup: 1
+  record_output: false
+  sample_memory: true
+cells:
+  - name: default/8k/cold
+    settings: {trust_remote_code: true, mtp_enabled: false, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, specprefill_enabled: false, qwen4_ple_ssd_offload: false, moe_expert_offload_enabled: false}
+    workload: {prompt_tokens: 8192, kind: code, seed: 452, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    repeats: 1
+    repeat_offset: 0
+  - name: default/32k/cold
+    settings: {trust_remote_code: true, mtp_enabled: false, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, specprefill_enabled: false, qwen4_ple_ssd_offload: false, moe_expert_offload_enabled: false}
+    workload: {prompt_tokens: 32768, kind: code, seed: 453, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    repeats: 1
+    repeat_offset: 0
+  - name: moe-f1.0/8k/cold
+    settings: {trust_remote_code: true, mtp_enabled: false, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, specprefill_enabled: false, qwen4_ple_ssd_offload: false, moe_expert_offload_enabled: true, moe_expert_offload_resident_fraction: 1.0}
+    workload: {prompt_tokens: 8192, kind: code, seed: 452, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    repeats: 1
+    repeat_offset: 0
+  - name: moe-f1.0/32k/cold
+    settings: {trust_remote_code: true, mtp_enabled: false, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, specprefill_enabled: false, qwen4_ple_ssd_offload: false, moe_expert_offload_enabled: true, moe_expert_offload_resident_fraction: 1.0}
+    workload: {prompt_tokens: 32768, kind: code, seed: 453, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    repeats: 1
+    repeat_offset: 0
+  - name: moe-f0.5/8k/cold
+    settings: {trust_remote_code: true, mtp_enabled: false, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, specprefill_enabled: false, qwen4_ple_ssd_offload: false, moe_expert_offload_enabled: true, moe_expert_offload_resident_fraction: 0.5}
+    workload: {prompt_tokens: 8192, kind: code, seed: 452, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    repeats: 1
+    repeat_offset: 0
+  - name: moe-f0.5/32k/cold
+    settings: {trust_remote_code: true, mtp_enabled: false, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, specprefill_enabled: false, qwen4_ple_ssd_offload: false, moe_expert_offload_enabled: true, moe_expert_offload_resident_fraction: 0.5}
+    workload: {prompt_tokens: 32768, kind: code, seed: 453, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    repeats: 1
+    repeat_offset: 0
+  - name: moe-f0.5/8k/cold
+    settings: {trust_remote_code: true, mtp_enabled: false, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, specprefill_enabled: false, qwen4_ple_ssd_offload: false, moe_expert_offload_enabled: true, moe_expert_offload_resident_fraction: 0.5}
+    workload: {prompt_tokens: 8192, kind: code, seed: 452, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    repeats: 1
+    repeat_offset: 1
+  - name: moe-f0.5/32k/cold
+    settings: {trust_remote_code: true, mtp_enabled: false, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, specprefill_enabled: false, qwen4_ple_ssd_offload: false, moe_expert_offload_enabled: true, moe_expert_offload_resident_fraction: 0.5}
+    workload: {prompt_tokens: 32768, kind: code, seed: 453, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    repeats: 1
+    repeat_offset: 1
+  - name: default/8k/cold
+    settings: {trust_remote_code: true, mtp_enabled: false, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, specprefill_enabled: false, qwen4_ple_ssd_offload: false, moe_expert_offload_enabled: false}
+    workload: {prompt_tokens: 8192, kind: code, seed: 452, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    repeats: 1
+    repeat_offset: 1
+  - name: default/32k/cold
+    settings: {trust_remote_code: true, mtp_enabled: false, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, specprefill_enabled: false, qwen4_ple_ssd_offload: false, moe_expert_offload_enabled: false}
+    workload: {prompt_tokens: 32768, kind: code, seed: 453, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    repeats: 1
+    repeat_offset: 1
+  - name: moe-f1.0/8k/cold
+    settings: {trust_remote_code: true, mtp_enabled: false, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, specprefill_enabled: false, qwen4_ple_ssd_offload: false, moe_expert_offload_enabled: true, moe_expert_offload_resident_fraction: 1.0}
+    workload: {prompt_tokens: 8192, kind: code, seed: 452, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    repeats: 1
+    repeat_offset: 1
+  - name: moe-f1.0/32k/cold
+    settings: {trust_remote_code: true, mtp_enabled: false, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, specprefill_enabled: false, qwen4_ple_ssd_offload: false, moe_expert_offload_enabled: true, moe_expert_offload_resident_fraction: 1.0}
+    workload: {prompt_tokens: 32768, kind: code, seed: 453, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    repeats: 1
+    repeat_offset: 1
+  - name: moe-f1.0/8k/cold
+    settings: {trust_remote_code: true, mtp_enabled: false, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, specprefill_enabled: false, qwen4_ple_ssd_offload: false, moe_expert_offload_enabled: true, moe_expert_offload_resident_fraction: 1.0}
+    workload: {prompt_tokens: 8192, kind: code, seed: 452, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    repeats: 1
+    repeat_offset: 2
+  - name: moe-f1.0/32k/cold
+    settings: {trust_remote_code: true, mtp_enabled: false, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, specprefill_enabled: false, qwen4_ple_ssd_offload: false, moe_expert_offload_enabled: true, moe_expert_offload_resident_fraction: 1.0}
+    workload: {prompt_tokens: 32768, kind: code, seed: 453, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    repeats: 1
+    repeat_offset: 2
+  - name: moe-f0.5/8k/cold
+    settings: {trust_remote_code: true, mtp_enabled: false, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, specprefill_enabled: false, qwen4_ple_ssd_offload: false, moe_expert_offload_enabled: true, moe_expert_offload_resident_fraction: 0.5}
+    workload: {prompt_tokens: 8192, kind: code, seed: 452, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    repeats: 1
+    repeat_offset: 2
+  - name: moe-f0.5/32k/cold
+    settings: {trust_remote_code: true, mtp_enabled: false, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, specprefill_enabled: false, qwen4_ple_ssd_offload: false, moe_expert_offload_enabled: true, moe_expert_offload_resident_fraction: 0.5}
+    workload: {prompt_tokens: 32768, kind: code, seed: 453, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    repeats: 1
+    repeat_offset: 2
+  - name: default/8k/cold
+    settings: {trust_remote_code: true, mtp_enabled: false, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, specprefill_enabled: false, qwen4_ple_ssd_offload: false, moe_expert_offload_enabled: false}
+    workload: {prompt_tokens: 8192, kind: code, seed: 452, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    repeats: 1
+    repeat_offset: 2
+  - name: default/32k/cold
+    settings: {trust_remote_code: true, mtp_enabled: false, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, specprefill_enabled: false, qwen4_ple_ssd_offload: false, moe_expert_offload_enabled: false}
+    workload: {prompt_tokens: 32768, kind: code, seed: 453, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    repeats: 1
+    repeat_offset: 2
