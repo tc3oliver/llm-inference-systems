@@ -61,3 +61,9 @@ def test_under_one_gb_does_not_pass():
 def test_missing_free_arm_is_invalid():
     rows = {("m", "pressure"): [row(50.0)]}
     assert g.grade(rows, samples(1.0))[0]["verdict"] == "invalid: missing arm"
+
+
+def test_null_decode_tps_is_left_out_not_counted_as_zero():
+    rows = {("m", "free"): [row(100.0), row(None, 30)], ("m", "pressure"): [row(90.0, 60), row(None, 90)]}
+    r = g.grade(rows, samples(1.0))[0]
+    assert r["n_free"] == 1 and r["n_pressure"] == 1 and r["ratio"] == pytest.approx(0.9)

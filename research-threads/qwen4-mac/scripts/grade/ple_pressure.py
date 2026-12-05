@@ -60,7 +60,9 @@ def verdict(ratio):
 
 
 def grade(rows_by_arm, samples):
-    """rows_by_arm: {(model, arm): [rows]}. Returns one dict per (model, cell)."""
+    """rows_by_arm: {(model, arm): [rows]}. Returns one dict per (model, cell). A request with a null decode_tps
+    (no output token count) is left out; null is not zero."""
+    rows_by_arm = {k: [r for r in v if r["decode_tps"] is not None] for k, v in rows_by_arm.items()}
     out = []
     cells = sorted({(m, r["cell"]) for (m, _), rows in rows_by_arm.items() for r in rows})
     for model, cell in cells:

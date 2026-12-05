@@ -40,3 +40,29 @@ The ratio is pressure decode over free decode, per model and prompt length, by m
 
 The machine also runs other services. Their memory is part of the background in both arms and is not
 controlled; the result is a smaller-Mac approximation, not a run on one.
+
+## Result
+
+Written 2026-12-05, after the run (`data/raw/ple-pressure/`, graded by `scripts/grade/ple_pressure.py`
+with the rule above and no other threshold). Three rounds per arm, arm order alternating; 24 requests, one
+(oQ3.5h-hc8, 32K, pressure) has a null decode rate and is left out, not counted as zero.
+
+- **Observed.** The validity condition failed in all four cells. Page-ins during the pressure requests' decode
+  were 0.00 to 0.03 GB per request (narrowest window); even the widest bracket of the one-second `vm_stat` samples
+  reaches at most 0.16 GB, against the 1 GB the rule requires. No cell has a counted pressure request, so no
+  ratio is graded.
+- **Verdict by the predeclared rule: the run does not answer the question.** Neither "offload stays cheap" (0.85)
+  nor "oMLX's factor stands" (0.5) can be claimed from it, and the card's offload cost does not change on this
+  evidence.
+- **Observed, not graded.** The pressure arm did move memory: the server's sampled RSS peak was 1.2 to 4.2 GB
+  in pressure requests against 15 to 23 GB in the free arm, and system swap-ins during the pressure requests of
+  oQ3.5h-hc8 were up to 2.1 GB and of oQ4h-hc8 up to 0.96 GB, against at most 0.19 GB in free requests. Decode
+  rate medians, pressure over free, for orientation only: oQ3.5h-hc8 1K 1.00, 32K 0.90 (two requests);
+  oQ4h-hc8 1K 0.98, 32K 0.65. The 0.65 sits between the two thresholds, but no pressure request there passed the
+  gate, so it is not a ratio under the rule.
+- **Not established.** That the SSD table was not read under pressure. The rule counts the `Pageins` counter, and the
+  data show swap activity instead; where the table's pages are accounted when memory is squeezed was not
+  separated here. Decode lasts only about 3 s (256 tokens), so one-second samples leave one or two samples inside
+  the narrowest window, which can miss short bursts but cannot invent them.
+- **Next.** An answer needs a new predeclaration that names which counter shows the table being read (for
+  example swap-ins plus page-ins) and what to measure it over; this section does not change the rule above.
