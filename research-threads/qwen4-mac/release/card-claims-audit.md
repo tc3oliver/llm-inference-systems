@@ -28,6 +28,12 @@ choice. A row stays on a card only if its cell passed (every repeat completed wi
 tokens and the server log shows the pinned ceiling). The card then says it was emulated with a
 memory cap on a 64 GB Mac, and names the cap.
 
+**2026-12-05, HC floor speed on the oQ3.5h card.** The notes now give the floor's decode effect,
+measured on the oQ3.5e build: 16.1% to 18.9% faster with MTP off (`data/raw/hc-floor-pair/`,
+medians at 1K, 8K and 32K) and 8.1% to 12.5% faster with MTP depth 1 (`data/raw/hc-floor-mtp1/`,
+1K and 8K). Both are matched pairs, run in separate sessions. They are not timed on oQ3.5h-hc8 itself, so the card
+attributes them to the oQ3.5e build.
+
 ## Memory-cap result
 
 Recorded 2026-12-05. Source: `data/raw/memcap/`, one 32K-token cold request per repeat,
