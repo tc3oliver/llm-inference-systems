@@ -17,7 +17,6 @@ Predeclared rules, as implemented:
 import json
 import statistics
 import sys
-from collections import defaultdict
 
 EXP = "qwen4-mac-mtp-tuning"
 ARMS = ("off", "fixed1", "adapt2", "adapt3")
