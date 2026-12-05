@@ -34,6 +34,11 @@ medians at 1K, 8K and 32K) and 8.1% to 12.5% faster with MTP depth 1 (`data/raw/
 1K and 8K). Both are matched pairs, run in separate sessions. They are not timed on oQ3.5h-hc8 itself, so the card
 attributes them to the oQ3.5e build.
 
+**2026-12-05, offload cost with MTP on (oQ4h-hc8 card).** The headline now adds the cost with MTP depth 1:
+2.5% to 3.4% (`data/raw/mtp-offload-oq4h-hc8.jsonl`, `mtp-offload.md`, matched arms in one session, medians of three,
+code and prose at 1K and 8K), next to the 7% to 8% with MTP off from the PLE grid. Not measured on oQ3.5h-hc8, so
+that card is unchanged.
+
 ## Memory-cap result
 
 Recorded 2026-12-05. Source: `data/raw/memcap/`, one 32K-token cold request per repeat,
