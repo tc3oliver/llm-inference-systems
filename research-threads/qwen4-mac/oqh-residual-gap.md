@@ -425,6 +425,41 @@ and elementwise-SwiGLU arms give wrong values; they say what the kernel costs, n
 replacement would produce. The run needs the GPU alone for about ten minutes plus two
 checkpoint loads.
 
+## Result: E2, chained-graph timing of the oQh block
+
+Recorded 2026-12-05, after the run (`data/raw/oqh-block-chain/`, fold build `ef61171b`, the report from
+`python -m tools.qwen4_profile.block_chain report`). Same code and thresholds as the predeclaration above; nothing
+was changed after the run.
+
+**E2 answers nothing: the method is invalid by its own validity check.** Failed checks:
+
+- **The method does not reproduce the served fold gain.** Forty times the shared-fold term is 0.27 ms; the check
+  needs 0.050 ms within 0.07 (Observed). The fusion check passed (0.75 ms against 0.92 within 0.30), so one of the
+  two known effects is seen and the other is not.
+- **Chains are not stable.** 17 of the 60 rows have a chain spread above 5% of their median: 9 of 36 on oQ4h-hc8
+  (up to 20.6%, `no-shared-fold` at layer 5) and 8 of 24 on oQ4e (up to 18.4%, `no-shared-fold` at layer 5; the
+  `chain-only` arm reaches 16.6% at layer 20). The chain-only baseline, which every term subtracts, is among the
+  unstable rows.
+- **The affine reference is broken.** On oQ4e the fused plan was not engaged in the `fused` and `no-shared-fold`
+  arms at any of the six layers (12 rows), and the shared expert was not folded in the `fused` arm at any layer
+  (6 rows). So the oQ4e `fused` arm ran the composed block, and the isolated gap against it (reported as
+  -22.2 us per call, oQh faster) compares oQh with a path that is not the stock fused path. That number is
+  meaningless and is not read. Why the plan did not engage on oQ4e was not investigated.
+
+By the predeclared rule none of the reading rule applies: no verdict on the gap being in the block, on the 5-bit
+down term, or on the share the oQh-only terms account for.
+
+**Observed, not graded.** The terms the tool printed, medians over the six layers of oQ4h-hc8, in us per call:
+shared fold 6.8, fusion (composed minus no-shared-fold) 18.8, rotation 0.3, `act_split_had` -7.8, 5-bit down minus
+4-bit down 3.6. The negative `act_split_had` term means the SwiGLU replacement arm ran slower than the kernel it
+replaced, so that arm is not a lower bound on anything. These numbers come from a run that failed its own validity
+check and are not evidence for or against any candidate in the ranked table.
+
+**Not established.** Whether the isolated oQh block is slower than the oQ4e block, which term carries the
+0.42 ms-per-step residual, and whether launch structure or kernel work is the cause. The residual after #5998 stays
+unexplained. No follow-up experiment is predeclared: the optimization program stopped here on the owner's decision
+of 2026-12-05.
+
 ## Limits
 
 - No profile in `data/` resolves a single launch at this scale: the profiler's own sync
