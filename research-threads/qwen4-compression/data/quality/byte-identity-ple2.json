@@ -1,0 +1,18 @@
+{
+ "oQ4h-hc8-ple2 vs oQ4h-hc8": {
+  "non_table_identical": 2995,
+  "non_table_different": 0,
+  "only_in_one": 0,
+  "table_tensors_a": 385,
+  "table_tensors_b": 385,
+  "bad_sample": []
+ },
+ "oQ3.5h-hc8-ple2 vs oQ3.5h-hc8": {
+  "non_table_identical": 2875,
+  "non_table_different": 0,
+  "only_in_one": 0,
+  "table_tensors_a": 385,
+  "table_tensors_b": 385,
+  "bad_sample": []
+ }
+}

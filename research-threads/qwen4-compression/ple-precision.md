@@ -251,3 +251,8 @@ turns = 100 scored turns per arm).
 
 **Both gates pass; release of both checkpoints proceeds** with the `tool_json` tail
 stated on the card.
+
+**Byte identity (Measured, `data/quality/byte-identity-ple2.json`).** In both 2-bit-table
+checkpoints every non-table tensor is byte-identical to the checkpoint it was made from
+(2,875 tensors for oQ4h-hc8, 2,995 for oQ3.5h-hc8, none different, no tensor present in only
+one), so the KL, task and speed differences above come from the table alone.
