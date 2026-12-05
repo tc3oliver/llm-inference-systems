@@ -119,6 +119,26 @@ def build_corpus(tokenizer, n_tokens, seq_len, seed):
     return out
 
 
+def natural_corpus(tokenizer, n_tokens, seq_len, seed):
+    """[(category, ids)]: this repository's own Python source and streamed wikitext, half each.
+
+    Text is read at run time and only token ids are kept in memory; nothing is written."""
+    from tools.quant_kl import corpus
+
+    root = Path(__file__).resolve().parents[2]
+    files = sorted(p for d in ("tools", "harness", "workloads", "evals") for p in (root / d).rglob("*.py"))
+    random.Random(seed).shuffle(files)
+    src = tokenizer.encode("\n\n".join(p.read_text() for p in files))
+    n_seq = max(2, round(n_tokens / seq_len / 2))
+    out = [("source", src[i * seq_len : (i + 1) * seq_len]) for i in range(n_seq)]
+    out += [("wikitext", tokenizer.encode(t)[:seq_len]) for t in corpus._wikitext(n_seq, seed)]
+    # shortcut: the public slice has about 1.3K tokens per paragraph group, so wikitext rows run
+    # shorter than seq_len; stats take any length, the row's `tokens` says how many.
+    if any(len(i) < seq_len for c, i in out if c == "source"):
+        raise RuntimeError("repository source gave fewer than n_seq full sequences")
+    return out
+
+
 def hash_seed(s):
     return int.from_bytes(__import__("hashlib").sha256(s.encode()).digest()[:8], "big")
 
@@ -126,6 +146,7 @@ def hash_seed(s):
 def run(a):
     import mlx.core as mx
     import mlx.nn as nn
+
 
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
     from tools.quant_kl.cli import _oq
@@ -137,7 +158,7 @@ def run(a):
     from mlx_lm.tokenizer_utils import load as load_tok
 
     tok = load_tok(model_dir, {"trust_remote_code": True})
-    corpus = build_corpus(tok, a.n_tokens, a.seq_len, a.seed)
+    corpus = (natural_corpus if a.corpus == "natural" else build_corpus)(tok, a.n_tokens, a.seq_len, a.seed)
 
     from omlx.utils.model_loading import maybe_apply_pre_load_patches
     maybe_apply_pre_load_patches(str(model_dir), for_vlm=True)
@@ -204,6 +225,7 @@ def main():
     p.add_argument("--out", required=True)
     p.add_argument("--n-tokens", type=int, default=65536)
     p.add_argument("--seq-len", type=int, default=2048)
+    p.add_argument("--corpus", choices=("synthetic", "natural"), default="synthetic")
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--ple-mode", default="mmap")
     run(p.parse_args())

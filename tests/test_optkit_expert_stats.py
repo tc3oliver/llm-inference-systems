@@ -32,3 +32,23 @@ def test_unnormalized_uses_softmax_weights_and_accumulates_calls():
 
 def test_multilingual_is_seeded():
     assert multilingual_text(1, 50) == multilingual_text(1, 50) != multilingual_text(2, 50)
+
+
+def test_topk_arm_edits_only_config(tmp_path):
+    import json
+
+    import pytest
+
+    from tools.optkit.topk_arm import make_arm
+
+    src = tmp_path / "src"
+    src.mkdir()
+    (src / "config.json").write_text(json.dumps({"text_config": {"num_experts_per_tok": 8, "x": 1}}))
+    (src / "m.safetensors").write_bytes(b"w")
+    make_arm(src, tmp_path / "k6", 6)
+    cfg = json.loads((tmp_path / "k6" / "config.json").read_text())
+    assert cfg["text_config"] == {"num_experts_per_tok": 6, "x": 1}
+    assert (tmp_path / "k6" / "m.safetensors").is_symlink()
+    assert json.loads((src / "config.json").read_text())["text_config"]["num_experts_per_tok"] == 8
+    with pytest.raises(SystemExit):
+        make_arm(src, tmp_path / "k9", 9)
