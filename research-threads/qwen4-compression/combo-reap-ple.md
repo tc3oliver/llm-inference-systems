@@ -153,3 +153,66 @@ MTP off for the quality tasks. A third arm (uniform-GDN PLE2) was not built when
 
 Not part of the gates: KL (graded above), SSD-offload, and anything about the model's behaviour outside these tasks.
 
+## Result: release-decision gates (2026-12-06)
+
+Sources: `data/speed/gate-reap19-ple2.jsonl` and `gate-reap-control-oQ3.5h-hc8-ple2.jsonl`; `data/evals/toolslong-*-gates.jsonl`
+and `vision-*-gates.jsonl`. One research-server session, so the pair is matched in time. Control is oQ3.5h-hc8-ple2.
+
+**What the MTP probe showed.** The pruned checkpoint does not load with MTP on. The server refused with HTTP 409:
+"Expected shape (208, 2048) but received shape (256, 2048) for parameter mtp.layers.0.mlp.gate.weight". (The 208 is
+the 256 minus 48 experts the config now declares; the MTP head still holds 256.) With MTP off it loads and serves, as
+all other rows show. So P19+PLE2 as built cannot serve MTP at all. Fixing it means pruning the MTP head's own
+experts, which was never scored (the saliency pass tapped the 40 main layers only); not attempted. The MTP cells were
+therefore not run for either arm.
+
+**Gate 1, speed (MTP off only), medians of 3 rounds, pruned / control, ratio.**
+
+| cell | TTFT s | decode tok/s |
+|---|---|---|
+| 1K | 0.703 / 0.709 (0.990) | 94.7 / 107.7 (0.879) |
+| 8K | 4.968 / 4.980 (0.998) | 88.4 / 97.3 (0.909) |
+| 32K | 20.055 / 20.016 (1.002) | 86.6 / 98.5 (0.879) |
+
+- **Fail.** The gate needs decode >= 0.95 of the control; all three cells are 0.88 to 0.91. TTFT is at parity. The MTP
+  part cannot be graded, because MTP does not run. Measured.
+- Context, from rows recorded in an earlier session and not matched in time with these: the unpruned oQ4h-hc8
+  decodes 99.5 / 93.4 / 90.6 against oQ3.5h-hc8's 106.6 / 102.4 / 98.4 (ratio 0.93 / 0.91 / 0.92). So most of the
+  gap resembles the 4-bit-versus-3.5-bit expert difference, not something pruning added; pruning removes experts from
+  storage but the router still reads 8 per token, so no decode gain was expected. That reading is Inferred; the
+  pruned arm's decode is also about 5% under the unpruned oQ4h-hc8's earlier rows (94.7 vs 99.5 at 1K), which no
+  control here isolates.
+
+**Gate 2, `tools_long`** (25 cases x 4 turns, about 57K-token prompts, 100 scored turns per arm).
+
+| arm | score [Wilson 95%] | no parsable call | turn 1 / 2 / 3 / 4 |
+|---|---|---|---|
+| P19+PLE2 | 0.950 [0.888, 0.978] | 0.02 | 0.80 / 1.00 / 1.00 / 1.00 |
+| oQ3.5h-hc8-ple2 | 0.990 [0.946, 0.998] | 0.00 | 0.96 / 1.00 / 1.00 / 1.00 |
+
+- **Pass.** Score is 0.040 below the control's (the allowance is 0.05), the no-parsable-call share is 0.02 above it
+  (the allowance is 0.03), and the control scores above 0.70. Both margins are close to their limits, and all five of
+  the pruned arm's misses are turn 1, where the filler is uncached; the two unparsable turns are in that group.
+  The intervals overlap, and the gate cannot resolve under about 7 points.
+
+**Vision (reported, not a gate).**
+
+| arm | score [Wilson 95%] | count | number | colour |
+|---|---|---|---|---|
+| P19+PLE2 | 0.700 [0.575, 0.801] | 0.50 | 0.60 | 1.00 |
+| oQ3.5h-hc8-ple2 | 0.833 [0.720, 0.907] | 0.90 | 0.60 | 1.00 |
+
+- The pruned arm is 13 points lower, almost all in the counting sub-task (0.50 vs 0.90, 20 samples each). The
+  intervals overlap, so this is not a resolved loss at n = 60, but it is the largest single drop in this thread. The
+  saliency calibration saw only text; that image-token routing is among the experts removed is **Inferred**, with no
+  control that isolates it.
+
+## Outcome for the owner's decision
+
+- **P19+PLE2 as built does not clear the PLE2 release gates.** Gate 1 fails on decode speed (0.88 to 0.91 of the
+  control) and the checkpoint cannot serve MTP at all; gate 2 passes narrowly. Vision is lower by 13 points
+  (unresolved at n = 60). Against that, it is 0.04 GB smaller than the control, and its KL is 17% lower
+  (`## Result: combination`) with a worse `tool_json` tail.
+- What would have to change for it to be worth releasing: a pruned MTP head, and a decode speed that matches the
+  control, which this thread has no route to (decode reads 8 experts per token whatever the expert count).
+- Not measured: a vision check with image-aware calibration, the MTP head pruned, and the uniform-GDN arm (not built).
+
