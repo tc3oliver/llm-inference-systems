@@ -95,3 +95,22 @@ def test_accounted_share_counts_only_positive_terms():
     assert r["accounted_us"] == pytest.approx(7.725)
     assert r["accounted_share"] == pytest.approx(0.7725)
     assert r["accounted_enough"] is False
+
+
+@pytest.mark.parametrize("extra", [{"no-shared-fold": 1.25}, {"composed": 24.25}])
+def test_a_run_with_only_one_served_check_is_invalid(extra):
+    rows = model("h", LAYERS, 100.0, extra)
+    assert not bc.report(rows, "h")["method_valid"]
+
+
+def test_missing_four_or_five_bit_layers_is_invalid():
+    only4 = model("h", {5: 4, 8: 4}, 100.0, {"no-shared-fold": 1.25, "composed": 24.25})
+    r = bc.report(only4, "h")
+    assert not r["method_valid"] and any("4-bit and 5-bit" in p for p in r["validity_problems"])
+    nobits = model("h", {5: None, 4: None}, 100.0, {"no-shared-fold": 1.25, "composed": 24.25})
+    assert not bc.report(nobits, "h")["method_valid"]
+
+
+def test_gap_of_exactly_three_us_is_not_in_the_block():
+    rows = model("h", LAYERS, 103.0, {"no-shared-fold": 1.25, "composed": 24.25}) + model("e", LAYERS, 100.0)
+    assert bc.report(rows, "h", "e")["gap_verdict"] == "gap is not in the block"

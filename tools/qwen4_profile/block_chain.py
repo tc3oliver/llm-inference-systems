@@ -120,9 +120,11 @@ def report(rows, oqh_label, affine_label=None):
         checks["fold_gain_ms"] = ms
         checks["fold_matches_served"] = abs(ms - SERVED_FOLD_GAIN_MS) <= SERVED_FOLD_TOL_MS
     res["method_checks"] = checks
+    if "down5_minus_down4" not in o:  # also what a missing down_bits key (global fallback) looks like
+        res["validity_problems"].append(f"{oqh_label}: measured layers do not include both 4-bit and 5-bit down")
     method_valid = not res["validity_problems"] and all(
-        v for k, v in checks.items() if k.endswith("matches_served")
-    ) and bool(checks)
+        checks.get(k) is True for k in ("fusion_matches_served", "fold_matches_served")
+    )
     res["method_valid"] = method_valid
     d = o.get("down5_minus_down4")
     if d is not None:
@@ -138,7 +140,7 @@ def report(rows, oqh_label, affine_label=None):
             res["isolated_gap_us"] = g
             res["gap_verdict"] = (
                 "gap is in the block" if g >= GAP_IN_BLOCK_US
-                else "gap is not in the block" if g < GAP_NOT_IN_BLOCK_US else "partial")
+                else "gap is not in the block" if g <= GAP_NOT_IN_BLOCK_US else "partial")
             parts = [o.get("rotation"), o.get("act_split_had")]
             five_share = None
             if d is not None:
