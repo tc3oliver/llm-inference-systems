@@ -20,9 +20,16 @@ Written 2026-12-06, before any image was sent. Step 1 (source reading) is done; 
 
 ## Training-free pruning methods and whether a hook is cheap here
 
-Recalled from the literature, **not re-read for this document** (labelled Inferred): ToMe merges similar tokens inside a ViT;
-FastV drops image tokens after an early LLM layer by attention score; VisionZip keeps the vision encoder's dominant tokens
-(by CLS attention) plus merged contextual tokens; PruneVid does the same idea for video.
+One web search (2026-12-06) returned only later papers that describe these methods; none of the four primary papers was
+opened, so every line below is **not verified against the source paper** (Inferred, from secondary descriptions):
+- ToMe (Bolya et al., ICLR 2023): merges similar tokens by similarity inside a ViT.
+- FastV: ranks visual tokens by the attention they receive at a chosen LLM layer and drops low scorers in later layers;
+  training-free.
+- VisionZip: selects dominant tokens by visual attention at the vision encoder's output and merges the rest into their most
+  similar targets by hard assignment; a secondary paper reports it conflicts with the pooling that some VLMs apply.
+- PruneVid (2024): splits a video into segments, separates static from dynamic tokens, and prunes both at the input and at
+  an LLM layer (a secondary source says layer 10).
+My earlier wording that VisionZip ranks by CLS attention is dropped: the secondary sources say only "visual attention".
 
 No pruning arm is run. Reason (Inferred from the source layout, not tested): the processor expands one placeholder per
 merged token before embedding, the 3-axis rotary positions are built from that grid, and the prefix cache keys on the
