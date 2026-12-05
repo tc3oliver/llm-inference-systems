@@ -41,3 +41,36 @@ resident.
 - Separately, if `ssd-mtp1` decodes slower than `res-off` in any cell, the cards say so for that kind and length.
 
 Peak resident memory (`peak_rss_gb`) is recorded and reported as a lower bound, not read as a result here.
+
+## Result (2026-12-05)
+
+Data: `data/raw/mtp-offload-oq4h-hc8.jsonl`, 48 rows (12 per arm), oMLX 46a31ded, oQ4h-hc8, 256 output tokens and
+`reasoning_tokens` 0 on every row, `accept_rate` populated on every MTP row, three rounds with the arm order
+reversed in round 1. Graded by `scripts/grade/mtp_offload.py` (Measured; the arms alternate within every round).
+
+| Cell | res-off | res-mtp1 | ssd-off | ssd-mtp1 | R | Reading |
+| --- | --- | --- | --- | --- | --- | --- |
+| code 1K | 99.5 | 133.5 | 93.0 | 129.0 | 1.034 | stands |
+| code 8K | 94.1 | 127.2 | 86.9 | 123.3 | 1.050 | stands |
+| prose 1K | 99.4 | 117.1 | 93.0 | 113.8 | 1.039 | stands |
+| prose 8K | 95.2 | 108.2 | 87.9 | 105.5 | 1.055 | stands |
+
+Median decode tok/s of three. R is at or above 0.95 in all four cells, so by the rule offload does not erode the
+MTP gain, and the cards' combined recommendation stands. `ssd-mtp1` is not slower than `res-off` in any cell
+(1.11 to 1.31 times faster). Re-grading without round 0 gives R of 1.032, 1.041, 1.042 and 1.053, with the same
+reading in every cell.
+
+Pooled acceptance is identical with the table resident and on SSD, as it should be for greedy decoding: code
+0.798 (1K) and 0.821 (8K), prose 0.671 and 0.660.
+
+R above 1 means the MTP speedup was a little larger with offload on, not smaller (Derived): the offload cost is
+6.4% to 7.7% without MTP and 2.5% to 3.4% with it. The run does not explain why (Not established); MTP verifies
+several tokens per step, so a step's fixed offload cost may be spread over more tokens, but nothing here isolates
+that. Three repeats cannot separate an R of 1.03 from 1.00; the claim is only that the gain is not eroded.
+
+Peak resident memory (sampled, a lower bound): about 32 GB with the table resident and about 21 GB with it on SSD,
+with MTP adding about 0.2 GB. The four round-0 `res-off` rows show about 2.8 GB, the same unexplained low
+sample noted for `ple-oq4h-hc8.jsonl`; they are not quoted.
+
+Not established: that this holds on oQ3.5h-hc8 or other lengths, under memory pressure (`ple-memory-pressure.md`
+tests that for MTP off), or at concurrency above 1.

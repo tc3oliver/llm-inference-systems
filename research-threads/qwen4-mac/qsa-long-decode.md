@@ -70,3 +70,51 @@ The patch itself would go to the oMLX fork, not here. A step would show that the
 switch costs time. It would not show that the four separate projections cause it, because
 the gathered arm also adds indexer, pooling and gather work. Only the patch's own matched
 pair can attribute it.
+
+## Result
+
+Recorded 2026-12-05. Source: `data/raw/context-sweep/`, 18 rows per model (three rounds of six
+lengths), every row 256 output tokens, served by oMLX 46a31ded. Its gathered decode
+(`_gathered_text_decode`) is the same code as at 020e17c5, at the same lines. Graded by
+`scripts/grade/context_sweep.py`. Every boundary row is valid: 1.5K is 1,631 + 256 tokens, and
+2.5K starts at 2,747. Decode tok/s, median:
+
+| model | 1K | 1.5K | 2.5K | 4K | 8K | 32K | step 1.5K/2.5K | drop 2.5K/4K | verdict |
+|---|---|---|---|---|---|---|---|---|---|
+| oQ4e | 117.1 | 116.1 | 112.2 | 109.1 | 108.6 | 97.7 | 3.4% | 2.9% | step |
+| oQ4h-hc8 | 101.1 | 100.0 | 96.8 | 94.5 | 94.4 | 86.2 | 3.2% | 2.4% | step |
+
+- **Measured.** By the rule as written, both models take a step at the QSA block budget:
+  3.4% for oQ4e and 3.2% for oQ4h-hc8. Each is above 3% and larger than the drop over the next
+  1.5K tokens on the same arm.
+- **Derived.** The step accounts for 20% of the 1K-to-32K drop on oQ4e (3.9 of 19.4 tok/s) and
+  21% on oQ4h-hc8 (3.2 of 14.9).
+- **The margin is thin for oQ4e.** Its step exceeds the comparison drop by 0.5 points.
+  Without round 0, a diagnostic and not part of the predeclared rule, the oQ4e step is 3.3%
+  against a 3.5% drop, which would read as smooth. For oQ4h-hc8 the verdict does not change
+  without round 0 (3.3%).
+- **Round 0 (Observed).** In all six oQ4h-hc8 cells, round 0 is the slowest repeat, below the next-slowest by at most 1.7 tok/s. Every cell's three repeats are within 1.9 tok/s of each other, and the oQ4h-hc8
+  verdict holds without round 0, so this does not decide the oQ4h-hc8 result.
+- **Observed, not explained.** The decline is not smooth beyond the step. Decode is flat from 4K
+  to 8K (109.1 to 108.6 on oQ4e) and falls 10% from 8K to 32K. In `decode-fusion-control.md`,
+  another session, oQ4e fell only 1.8% from 8K to 32K, ending at 104.0 against 97.7 here. The
+  step test compares cells within one session, so this does not affect the verdict. It does mean
+  the 1K-to-32K drop, and so the step's share of it, differ between sessions.
+- **Not established.** That the four separate projections cause the step. The gathered arm also
+  adds indexer normalization, pooling and the sparse gather.
+
+**Next, by the reading rule.** Build the fork patch: in `_gathered_text_decode`
+(`V/language.py:2117`), replace the four separate `q_proj`, `k_proj`, `v_proj` and
+`index_qk_proj` calls with the grouped launch that `_fused_prologue` already uses
+(`row_exact_qmv.quantized_linears_tiled`, `V/language.py:2926`). Then measure it as a matched
+pair at 2.5K and 32K.
+
+The expected gain is Inferred and probably small. The step is about 0.3 ms per token at oQ4e's
+speed (1/112.2 − 1/116.1 s). The patch removes three launches in each of 10 QSA layers, 30 per
+token. The shared-expert fold run (`oqh-residual-gap.md`) gained a net 0.4 to 1 µs per removed
+launch. At that rate, 30 launches are 0.01 to 0.03 ms, a tenth of the step or less. That fold
+also added work inside its fused launches, so its figure is not a bound on launch cost, and no
+per-launch cost was measured. Even so, the four projections are unlikely to be most of the step.
+The rest of the gathered arm (indexer normalization, pooling, the sparse gather) is the more
+likely source, also Inferred. The patch is cheap to build and measure, but it should not be
+expected to remove the step.
