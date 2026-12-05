@@ -87,3 +87,37 @@ Task quality (tool-call validity, runaway rate, GSM8K) is not measured: KL on 32
 distance, and the pruning literature reports hard failures that KL can understate (2611.12240). A pass here is a
 reason to run the task suite, not a result. One seed and one calibration mix. The 32 GB-cap load check is a separate
 question. Saliency from oQ4e transferring to oQ4h-hc8 is Inferred.
+
+## Result
+
+Recorded 2026-12-06. Sources: `data/quality/kl-oq4h-hc8-reap25.jsonl`, `kl-oq4h-hc8-reap19.jsonl`; the control row is
+qwen4-mac `kl-oq3.5h-hc8.jsonl`; saliency and plans in `data/raw/expert-saliency/`. Sizes are adapter measurements.
+Calibration: natural mix, 53,342 tokens. The scan flagged 28 Super Experts in the whole model; 33 of the pruned
+experts per arm were never routed to in calibration.
+
+| arm | stored GB | mean KL | top-1 | p99 KL | tool_json mean KL | tool_json p99 |
+|---|---|---|---|---|---|---|
+| oQ3.5h-hc8 (control) | 31.82 | 0.0630 | 0.8268 | 0.780 | 0.0230 | 0.294 |
+| P25 (64 pruned) | 30.65 | 0.0628 | 0.8093 | 0.786 | 0.0235 | 0.471 |
+| P19 (48 pruned) | 31.78 | 0.0502 | 0.8537 | 0.637 | 0.0200 | 0.310 |
+| oQ4h-hc8 (unpruned, for scale) | 35.18 | 0.0282 | 0.8749 | 0.369 | 0.0120 | 0.142 |
+
+- **P25 loses.** Mean KL is 0.0002 below the control's, inside the 0.001 the rule does not read, and its
+  top-1, p99 and tool_json p99 are all worse.
+- **P19: mean KL 0.0128 lower than the control's (20%) at 0.04 GB less, with higher top-1 and a lower all-position p99.**
+  Its tool_json mean KL is lower (0.0200 vs 0.0230), but its tool_json p99 is higher (0.310 vs 0.294, +5%).
+  The rule says "neither the tool_json category mean KL nor the p99 is worse". That "the p99" could mean the
+  all-position p99 or the tool_json one; the text does not say. Read as all-position, P19 wins; read as the
+  tool_json p99, it is **mixed**. The weaker reading is the verdict: **mixed**, with the mean-KL win stated.
+- Pruning's mean-KL win over the control is positive in every category (code, prose, tool_json, wikitext), but the
+  wikitext gap is the largest (0.123 vs 0.158) and calibration also drew on wikitext; whether any paragraph is shared
+  with the KL corpus was not checked, so that category is read with the caveat from the design.
+- Context outside the predeclared rule: PLE2 (`ple-precision.md`: 30.06 GB, mean KL 0.0423, top-1 0.8624) is smaller
+  and lower in KL than both pruned arms, so for reaching this size tier the n-gram table route is ahead of expert
+  pruning. P19 costs 0.022 KL for 3.4 GB against oQ4h-hc8; PLE2 costs 0.014 for 5.1 GB.
+- The survey's prediction from REAP's Table A5 (quantization wins at 4 bits and up) is **not** what P19's mean KL
+  shows against oQ3.5h-hc8 at this size. Mean KL is one distance measure on 32,704 positions; it does not show that
+  P19 would match oQ3.5h-hc8 on tool-call validity or runaway rate, which the design says is where pruning fails.
+
+Next, if pursued: the task-level suite (tool-call validity, runaway rate) on P19 against oQ3.5h-hc8 and PLE2; no decode
+run was made, and none is warranted for a mixed verdict.
