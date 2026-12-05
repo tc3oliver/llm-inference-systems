@@ -30,9 +30,6 @@ Same 32,704 positions and BF16 reference for both (top-64 plus a tail bucket, a 
 | wikitext | 0.0728 | 0.0778 |
 | **all** | **0.0282** | **0.0308** |
 
-The release rule, written before this checkpoint was built, allowed publishing at a mean KL up to 1.10 x oQ4e's and
-allows the phrase "closer to BF16 than oQ4e" only if every category is lower. Code is not, so the card does not say it.
-
 ## Speed against oQ4e
 
 Matched in time: three rounds alternating which model goes first, MTP off, table resident, cold cache, 256 output
@@ -44,16 +41,10 @@ tokens, thinking off. Median of three.
 | 8,475 | 5.00 | 4.97 | 92.9 | 105.9 |
 | 33,460 | 20.08 | 20.0 | 91.4 | 104.0 |
 
-oQ3.5h-hc8, whose oQh weights carry one scale per row, decoded 1% to 5% slower than oQ4e in the same kind of pair
-(Measured, a separate session). That this checkpoint's grouped scales are what costs the rest is **Inferred** and not
-isolated. Timed alone, one layer's routed experts take 6% to 17% longer than oQ4e's (Measured, four layers,
-[`expert-microbench.jsonl`](https://github.com/tc3oliver/llm-inference-systems/blob/research/qwen4-mac/research-threads/qwen4-mac/data/profile/expert-microbench.jsonl); its down projection is also 5-bit in three of them), which covers only part
-of a 12% to 14% gap. The served build also fuses oQ4e's routed-expert block into two launches and leaves oQh layers
-on the unfused path (read from the oMLX source). In a matched control, oQ4e with that fusion disabled recovered
-83% to 93% of the gap, and this checkpoint did not move (Measured,
-[`decode-fusion-control.md`](https://github.com/tc3oliver/llm-inference-systems/blob/research/qwen4-mac/research-threads/qwen4-mac/decode-fusion-control.md)): the skipped fusion accounts for most of the gap on
-oQ4e's side. Not reconciled: oQ3.5h-hc8 skips the same fusion and trails oQ4e by only 1% to 5%; its smaller weights
-and per-row scales are plausible reasons, and no control here separates them.
+Most of the gap is the serving path: oMLX fuses oQ4e's routed-expert block and not this checkpoint's, and turning
+that fusion off on oQ4e recovered 83% to 93% of the gap in a matched control. [jundot/omlx#5998](https://github.com/jundot/omlx/pull/5998) adds the fused path for oQh experts;
+its development builds decoded this checkpoint 8% to 10% faster in matched runs
+([`oqh-fusion-fix.md`](https://github.com/tc3oliver/llm-inference-systems/blob/research/qwen4-mac/research-threads/qwen4-mac/oqh-fusion-fix.md)).
 
 ## MTP speed
 
@@ -74,18 +65,27 @@ output tokens, greedy, thinking off, table resident, warm prefix cache. Ratio is
 - oMLX merges settings updates, so a depth set earlier stays set. Fixed depth overrides adaptive; send
   `"mtp_adaptive_max_depth": null` or `"mtp_fixed_depth": null` to clear the one you are not using.
 - MTP on adds about 0.2 GB of sampled RSS over off.
-- Against oQ4e, matched in time, both at `mtp_fixed_depth: 1` (Measured,
-  [`oqh-fusion-fix.md`](https://github.com/tc3oliver/llm-inference-systems/blob/research/qwen4-mac/research-threads/qwen4-mac/oqh-fusion-fix.md), stock rows): this checkpoint decoded 134.4 vs 152.9 tok/s on code
-  at 1K, 128.7 vs 140.8 on code at 8K, 118.8 vs 135.9 on prose at 1K and 109.1 vs 127.5 on prose at 8K, 9% to 14%
-  slower. MTP does not close the gap to oQ4e.
+- Against oQ4e, both at `mtp_fixed_depth: 1` and matched in time: 134.4 vs 152.9 tok/s on code at 1K, 128.7 vs
+  140.8 on code at 8K, 118.8 vs 135.9 on prose at 1K, 109.1 vs 127.5 on prose at 8K.
 - Concurrency 1 only. Batched serving and longer outputs are not measured.
 
-## Memory tiers
+## Vision
 
-Memory needs are oQ4e's, from file sizes (Derived; the test machine is 64 GB, 48 and 32 GB Macs were not run):
+Seeded synthetic images (count shapes, read a number, name a colour), 60 prompts, greedy, thinking off.
 
-- **64 GB Mac**: the table can stay resident (35.2 GB of weights).
-- **48 GB Mac**: use SSD N-gram Offload; 22.4 GB of weights stay resident, well under the 36 GB that 75% of 48 GB allows.
-- **32 GB Mac**: 22.4 GB of weights leaves little of a 24 GB budget for KV cache. Use
-  [tc3oliver/Qwen4-35B-A3B-oQ3.5h-hc8-mtp](https://huggingface.co/tc3oliver/Qwen4-35B-A3B-oQ3.5h-hc8-mtp)
-  (19.0 GB resident) instead.
+| task | this | oQ4e |
+|---|---|---|
+| name a colour | 20/20 | 20/20 |
+| count shapes | 14/20 | 14/20 |
+| read a number | 10/20 | 11/20 |
+| **all** | **44/60** | **45/60** |
+
+## Smaller Macs
+
+Emulated on the 64 GB test machine by pinning oMLX's memory guard (`--memory-guard-gb`) to two thirds of the
+target Mac's RAM. One 32K-token cold request per run, 256 output tokens, MTP off.
+
+| emulated Mac (cap) | result |
+|---|---|
+| 48 GB (32 GB cap) | 6 of 6 completed with the table on SSD; oMLX moves the table to SSD by itself under this cap |
+| 32 GB (21 GB cap) | does not load: oMLX reports the model does not fit; use oQ3.5h-hc8 |

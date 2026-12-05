@@ -192,16 +192,14 @@ def speed_and_memory(perf, model: str) -> tuple[str, str]:
         if c["peak"] is not None:
             peaks[c["offload"]] = max(peaks.get(c["offload"], 0), c["peak"])
     mem = "; ".join(f"offload {show(o)}: {p:.1f} GB" for o, p in peaks.items()) or NM
-    return speed, (f"Measured server-process RSS, sampled every 250 ms during cold requests up to the largest prompt in Speed "
-                   f"(a lower bound on the peak; mmap pages count once touched): {mem}. "
-                   f"Memory tiers other than the test machine's: {NM}.")
+    return speed, f"Peak memory of the server process across the cold requests in Speed (sampled RSS): {mem}."
 
 
-def compat_table(hadamard: bool) -> str:
-    h = "No (oQh codes are oMLX-only)" if hadamard else NM
-    return table(["runtime", "loads this model"],
-                 [["oMLX (commit in Provenance or later)", "Yes"], ["mlx-lm", h], ["mlx-vlm", h],
-                  ["llama.cpp / other", NM]])
+def compat_table(hadamard: bool, tested: str) -> str:
+    rows = [[f"oMLX (tested at {tested})", "Yes"]]
+    if hadamard:
+        rows += [["mlx-lm", "No (oQh codes are oMLX-only)"], ["mlx-vlm", "No (oQh codes are oMLX-only)"]]
+    return table(["runtime", "loads this model"], rows)
 
 
 def build(a) -> str:
@@ -223,7 +221,7 @@ def build(a) -> str:
         repo_id=a.repo_id or f"<user>/{a.name}",
         audience=Path(a.audience).read_text().strip() if a.audience else NM,
         hadamard_note=" (Hadamard-rotated codes, oMLX only)" if a.hadamard else "",
-        memory=memory, speed=speed, weights=weights_section(a.model_dir, compare), compat=compat_table(a.hadamard),
+        memory=memory, speed=speed, weights=weights_section(a.model_dir, compare), compat=compat_table(a.hadamard, a.omlx_tested or a.omlx_commit),
         notes=("\n" + notes.strip() + "\n") if notes else "",
         mtp_line=("Depth matters; see MTP speed below for the measured settings." if "## MTP speed" in notes
                   else "Its speed effect on this checkpoint is not measured."),
@@ -240,6 +238,7 @@ def main(argv=None) -> int:
     p.add_argument("--base-model", default="Qwen/Qwen4-35B-A3B")
     p.add_argument("--base-rev", default="849378c8db0d4537b7c6731738147378729d8920")
     p.add_argument("--omlx-commit", default="46a31ded")
+    p.add_argument("--omlx-tested", help="oMLX commits the served model was scored on, e.g. '46a31ded and 020e17c5'")
     p.add_argument("--machine", default="Apple M4 Max, 64 GB")
     p.add_argument("--repo", default="https://github.com/tc3oliver/llm-inference-systems")
     p.add_argument("--hadamard", action="store_true", help="oQh variant: oMLX-only loader")

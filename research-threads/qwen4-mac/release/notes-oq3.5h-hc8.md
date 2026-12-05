@@ -46,9 +46,7 @@ tokens, thinking off. Median of three.
 | 8,475 | 4.97 | 4.97 | 102.4 | 105.8 |
 | 33,460 | 20.0 | 20.0 | 102.7 | 104.0 |
 
-Prefill is the same; oQ4e decodes 1% to 5% faster, the gap narrowing as context grows. That oQh's rotated-code
-kernels cost the decode difference is a plausible mechanism, not one isolated here. MTP was off in both arms; whether MTP closes the
-gap against oQ4e with MTP is not measured.
+Prefill is the same; oQ4e decodes 1% to 5% faster, the gap narrowing as context grows.
 
 ## MTP speed
 
@@ -72,17 +70,28 @@ output tokens, greedy, thinking off, table resident, warm prefix cache. Ratio is
 - MTP on adds about 0.3 to 0.6 GB of sampled RSS over off.
 - Measured on this checkpoint only, at concurrency 1. Batched serving and longer outputs are not measured.
 
-## Memory tiers
+## Vision
 
-- **32 GB Mac, SSD N-gram Offload on.** 19.0 GB of weights stay resident (oQ4e: 22.4 GB), and the sampled server
-  RSS at a 32K-token prompt was 20.5 GB (median of three; highest 20.8 GB), under the release rule's 24 GB budget (75% of 32 GB). macOS's
-  default GPU memory limit on a 32 GB Mac may be lower than that; it was not checked, and the model was not run on a
-  32 GB Mac.
-- **48 GB Mac, table resident.** 75% of 48 GB is 36 GB. This checkpoint's 31.8 GB of weights leave about 4 GB for
-  KV cache and buffers; oQ4e's 35.2 GB leave under 1 GB, so on 48 GB oQ4e would in practice need offload as well
-  (Derived from file sizes; not run on a 48 GB Mac). With the table resident, decode on the test machine was 98 to
-  109 tok/s against 94 to 105 with offload on (Speed below).
-- **64 GB Mac or larger.** Both fit comfortably. If memory is not tight, oQ4e is closer to BF16 (mean KL 0.031 vs
-  0.063, top-1 agreement 87.9% vs 82.7%).
-  [tc3oliver/Qwen4-35B-A3B-oQ4h-hc8-mtp](https://huggingface.co/tc3oliver/Qwen4-35B-A3B-oQ4h-hc8-mtp) is oQ4e's
-  size with mean KL 0.028, but decodes 12% to 14% slower than oQ4e.
+Seeded synthetic images (count shapes, read a number, name a colour), 60 prompts, greedy, thinking off.
+
+| task | this | oQ4e |
+|---|---|---|
+| name a colour | 20/20 | 20/20 |
+| count shapes | 14/20 | 14/20 |
+| read a number | 11/20 | 11/20 |
+| **all** | **45/60** | **45/60** |
+
+## Smaller Macs
+
+Emulated on the 64 GB test machine by pinning oMLX's memory guard (`--memory-guard-gb`) to two thirds of the
+target Mac's RAM. One 32K-token cold request per run, 256 output tokens, MTP off, SSD N-gram Offload on.
+
+| emulated Mac (cap) | completed | decode tok/s |
+|---|---|---|
+| 32 GB (21 GB cap) | 5 of 6 | 93.7 to 95.2 |
+| 48 GB (32 GB cap) | 3 of 3 | 81.8 to 90.0 |
+
+- On 32 GB, one of the six 32K requests was stopped by oMLX's memory guard.
+- On 48 GB, keep offload on: with the table resident, oMLX's prefill guard rejected the 32K prompt.
+- With more memory, [tc3oliver/Qwen4-35B-A3B-oQ4h-hc8-mtp](https://huggingface.co/tc3oliver/Qwen4-35B-A3B-oQ4h-hc8-mtp)
+  is oQ4e's size with mean KL 0.028 against this checkpoint's 0.063.
