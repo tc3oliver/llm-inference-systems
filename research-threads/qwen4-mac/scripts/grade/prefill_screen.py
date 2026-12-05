@@ -4,13 +4,13 @@ Implements the predeclared reading rule and nothing else:
 
   ratio  = arm median TTFT / default median TTFT, per length
   paired = per round (`repeat`), arm TTFT / default TTFT of the same round
-  invalid  an arm whose settings readback does not show its values (absent counts as not shown)
+  invalid  an arm whose applied settings (`model_settings` in the record) do not show its values (absent counts as not shown)
   gain     median ratio <= 0.90 and all 3 paired ratios present and < 1 (fewer rounds: no answer)
   slower   median ratio >= 1.05
   no effect  median ratio in [0.95, 1.05), or paired ratios that disagree in sign about 1
   between  anything else (0.90 < ratio < 0.95 with agreeing pairs); the rule is silent, so say so
 
-Usage: python prefill_screen.py data/raw/prefill-screen-oq4h-hc8.jsonl
+Usage: python prefill_screen.py data/raw/prefill-screen-oq4e.jsonl
 """
 
 from __future__ import annotations
@@ -64,7 +64,7 @@ def grade(rows: list[dict]) -> dict:
             paired = [mine[r] / base[r] for r in rounds]
             ratio = statistics.median(mine.values()) / statistics.median(base.values()) if mine and base else None
             if not valid[arm] or not valid["default"]:
-                verdict = "invalid (settings readback does not show the arm's values)"
+                verdict = "invalid (applied settings do not show the arm's values)"
             elif ratio is None:
                 verdict = "no data"
             elif len(paired) < ROUNDS:

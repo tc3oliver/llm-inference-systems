@@ -16,10 +16,9 @@ thinking off, MTP on with the adaptive default depth for every arm, 32 output to
 64K tokens, three rounds (`config/14-prefill-vs-dense.yaml`, run by `scripts/prefill-vs-dense.sh`).
 
 - **dense27b-plain**: Qwen3.8-27B-oQ4e-mtp, SpecPrefill off, ANE prefill off. The architecture comparison.
-- **dense27b-prod**: the same checkpoint with the old production prefill settings from
-  the old production prefill settings: SpecPrefill keep 0.2, threshold
+- **dense27b-prod**: the same checkpoint with the old production prefill settings: SpecPrefill keep 0.2, threshold
   8192, drafter `mlx-community/Qwen3.5-0.8B-MLX-4bit`; ANE prefill sequence 1024, dual ANE, MLP fraction 0.47,
-  GDN fraction 0.38, 64 layers. What the owner experienced.
+  GDN fraction 0.38, 64 layers. What the old setup did.
 - **qwen4-oq4h**: Qwen4-35B-A3B oQ4h-hc8, PLE resident.
 - **qwen4-oq4e**: Qwen4-35B-A3B-oQ4e-mtp, PLE resident.
 
@@ -70,7 +69,7 @@ Each round also gives a paired R (the four arms of a round ran back to back).
 ## Quality guard
 
 SpecPrefill drops prompt tokens chosen by a draft model, so `dense27b-prod` is faster only by being approximate.
-Its TTFT is reported as the production setting's cost to the owner, never as the 27B's prefill speed, and no
+Its TTFT is reported as the cost of the old production setting, never as the 27B's prefill speed, and no
 accuracy claim is made for it here. TTFT of the other three arms is exact prefill.
 
 ## Limits
