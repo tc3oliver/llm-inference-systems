@@ -78,7 +78,7 @@ It was read from code, with launch counts estimated, and carries no verdict.
 
 | topic | state | file | config |
 |---|---|---|---|
-| Does any model setting speed up prefill? | pending: no valid run. oMLX refused expert offload on oQ4h-hc8, so the screen moved to oQ4e; no valid run exists | [`prefill-screen.md`](prefill-screen.md) | `config/09-prefill-screen.yaml` |
+| Does any model setting speed up prefill? | pending: no valid run. oMLX refused expert offload on oQ4h-hc8, so the screen moved to oQ4e | [`prefill-screen.md`](prefill-screen.md) | `config/09-prefill-screen.yaml` |
 | How much faster is Qwen4 prefill than the dense 27B? | pending: running on 2026-12-05 | [`prefill-vs-dense.md`](prefill-vs-dense.md) | `config/14-prefill-vs-dense.yaml` |
 
 ## Related
