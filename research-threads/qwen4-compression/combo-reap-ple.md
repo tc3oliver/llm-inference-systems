@@ -61,3 +61,27 @@ Long-context and multi-turn tool use (`tools_long`), vision, HumanEval and decod
 arm cannot serve MTP, so any speed comparison against the MTP-served controls would be unfair and is not made. The
 saliency scores come from oQ4e and are applied to oQ4h-hc8 (Inferred to transfer, `reap-pruning.md`). One seed, one
 calibration mix, one run per arm.
+
+## Result: combination, quality and size
+
+Recorded 2026-12-06. Source: `data/quality/kl-oq4h-hc8-reap19-ple2.jsonl` against the recorded `kl-oq3.5h-hc8-ple2.jsonl`
+(control B) and `kl-oq4h-hc8-reap19.jsonl`. Size is an adapter measurement. The task-level result is recorded
+separately below when it exists.
+
+| arm | stored GB | pooled KL | pooled without wikitext | top-1 | p99 | tool_json mean | tool_json p99 | wikitext mean |
+|---|---|---|---|---|---|---|---|---|
+| oQ3.5h-hc8-ple2 (control B) | 26.70 | 0.0712 | 0.0352 | 0.822 | 0.983 | 0.0322 | 0.456 | 0.1791 |
+| P19+PLE2 | 26.66 | 0.0590 | 0.0305 | 0.848 | 0.785 | 0.0312 | 0.575 | 0.1446 |
+| P19 (for scale) | 31.78 | 0.0502 | 0.0260 | 0.854 | 0.637 | 0.0200 | 0.310 | 0.1229 |
+
+- **The combination counts.** Size 26.66 GB is under the 26.83 GB limit, and pooled mean KL is 17% under control B's
+  (0.0590 vs 0.0712; the bar was 3%). Without wikitext the margin is 13% (0.0305 vs 0.0352), still over 3%, so the
+  win does not rest on the category calibration may have seen, and the verdict is not "mixed".
+- Against its own unpruned counterpart the two savings do not simply add: P19 costs 0.022 KL over oQ4h-hc8 and PLE2
+  costs 0.014 on it; together the arm sits 0.031 above oQ4h-hc8 (0.0590 vs 0.0282), less than the sum (0.036).
+  That is one pair of rows, not an interaction estimate.
+- Reported beside the rule: the combination's `tool_json` p99 is 0.575 against control B's 0.456 (26% worse), and its
+  `tool_json` mean is about equal (0.0312 vs 0.0322). The tail is where pruning was already worse in
+  `reap-pruning.md`.
+- Not yet read: the task-level rule (tools, GSM8K, runaway share).
+
