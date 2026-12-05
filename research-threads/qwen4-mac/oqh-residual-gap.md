@@ -222,6 +222,47 @@ so the launch chain is measured with the same method.
 - Chain-to-chain spread over 0.5 us per call: the method cannot see these terms, and E1 is
   the only readable result.
 
+## Predeclaration: the shared-expert fold, matched run
+
+Written 2026-12-05, before any run of the fold build. Fork commit `ef61171b` (branch
+`perf/qwen4-oqh-shared-fold`, one commit on `ffee47d2`) folds the affine shared expert and
+its gate into the grouped oQh launches, for one-token decode and for verify windows. Its
+tests assert bit-identity with the composed block on synthetic layers (an implementation
+check, not a measurement). The fold removes 3 of the 8 extra launches counted above
+(Inferred); the separate top-k, the rotation and `act_split_had` launches stay.
+
+**Arms.** Three server builds on the same machine: stock `020e17c5`, `ffee47d2` (#5998) and
+`ef61171b` (fold). Models: oQ4h-hc8 and oQ4e on every build. The build goes into
+`model_revision` and `server_git_sha` names the commit, as in the earlier build pairs.
+
+**Settings.** Two runs, three rounds each, build order rotated every round so each build
+sees every stretch of machine time:
+- MTP off: `config/04-model-pair-grid.yaml` (1K/8K/32K, cold, offload off, thinking off).
+- MTP depth 1: `config/05-mtp1-build-pair.yaml` (code and prose at 1K/8K, warm,
+  `mtp_fixed_depth: 1`).
+
+**Primary metric.** oQ4h-hc8 decode tok/s, fold build against `ffee47d2`, median per cell,
+converted to ms per step. The oQ4e rows are the controls; stock is the reference for how
+much of the original gap each build has closed.
+
+**Reading rule** (MTP off, the gap being 0.43 ms per step as above):
+- Fold gains at least 0.29 ms per step (two thirds of the gap) at both 1K and 8K: the
+  unfolded shared expert is the main residual. Next: the top-k and rotation launches.
+- Fold gains 0.14 ms or less at either length: the shared-expert chain is not the main
+  residual, and E2 (chained-graph timing) is next.
+- Anything between: report both as partial.
+- MTP depth 1: fold at least 3% faster than `ffee47d2` on code and prose at 1K means the
+  window fold also helps; under that, the fold's gain is an MTP-off gain.
+- oQ4e moves by more than 3% between any two builds: the build switch disturbs a format it
+  should not touch, and the run does not answer the question.
+- The oQ4h-hc8 output token counts match across the three builds in every pair. Text
+  identity on the real checkpoint is checked in process by the lead before the run, not
+  by this one.
+
+**Not claimed in advance.** That the fold closes the whole gap; the three launches it removes
+are a share of eight. A gain below the reading rule's lower line is still a result and goes
+upstream only if it clears the speed bar `oqh-fusion-fix.md` used (5% at 1K and 8K, MTP off).
+
 ## Limits
 
 - No profile in `data/` resolves a single launch at this scale: the profiler's own sync
