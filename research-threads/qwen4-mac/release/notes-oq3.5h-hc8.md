@@ -92,8 +92,8 @@ Name key: **h** = Hadamard-rotated experts, **hc8** = hyper-connection projectio
   1. The streamed refinement step loaded the tokenizer without `trust_remote_code`, so every Qwen4 oQe/oQh build
      failed at its last step. Submitted upstream as
      [jundot/omlx#5930](https://github.com/jundot/omlx/pull/5930), open at the time of writing.
-  2. Decoder hyper-connection projections are held at 8-bit, group 64 (the `hc8` in the name). Without the floor
-     the level-3.5 bit budget left 113 of the 242 decoder projections at 3-bit, below what oMLX's fused hyper-connection kernels accept,
-     and the server logged that it fell back to the unfused path. They are 0.6% of the parameters. In matched runs on
-     the oQ3.5e build, the floor decoded 16.1% to 18.9% faster with MTP off and 8.1% to 12.5% faster with MTP on.
+  2. Decoder hyper-connection projections are held at 8-bit, group 64 (the `hc8` in the name). Without the floor,
+     on the oQ3.5e build, the level-3.5 bit budget left 113 of the 242 decoder projections at 3-bit, below what oMLX's fused hyper-connection kernels accept,
+     and the server logged that it fell back to the unfused path. They are 0.6% of the parameters. In matched runs,
+     oQ3.5e-hc8 decoded 16.1% to 18.9% faster than oQ3.5e with MTP off and 8.1% to 12.5% faster with MTP on.
      Submitted upstream as [jundot/omlx#6000](https://github.com/jundot/omlx/pull/6000), open at the time of writing.
