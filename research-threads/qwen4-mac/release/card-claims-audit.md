@@ -36,14 +36,14 @@ Recorded 2026-12-05. Source: `data/raw/memcap/`, one 32K-token cold request per 
 | emulated Mac (cap) | model | n-gram table | completed | decode tok/s |
 |---|---|---|---|---|
 | 32 GB (21 GB) | oQ3.5h-hc8 | SSD | 5 of 6 | 93.7 to 95.2 |
-| 32 GB (21 GB) | oQ4h-hc8 | — | 0: 507, does not fit | — |
+| 32 GB (21 GB) | oQ4h-hc8 | — | 0: 507, does not fit (Observed) | — |
 | 48 GB (32 GB) | oQ3.5h-hc8 | SSD | 3 of 3 | 81.8 to 90.0 |
-| 48 GB (32 GB) | oQ3.5h-hc8 | resident | 0: 400, prefill guard | — |
+| 48 GB (32 GB) | oQ3.5h-hc8 | resident | 0: 400, prefill guard (Observed) | — |
 | 48 GB (32 GB) | oQ4h-hc8 | SSD | 6 of 6 | 57.7 to 84.5 |
 
 The 32 GB oQ3.5h row merges the `ssd` and `resident` cells because oMLX moved the table to
 SSD in both; likewise the 48 GB oQ4h row. The failed 32 GB repeat was aborted by oMLX's memory
-enforcer at its hard watermark (20.5 GB against 20.4 GB).
+enforcer at its hard watermark (20.5 GB against 20.4 GB; Observed in the server log, which is not kept). The cell that requested SSD completed 2 of 3; the one that requested a resident table, and ran on SSD, completed 3 of 3.
 
 - Under the rule as written, the 48 GB rows pass for both models with the table on SSD, and
   the 32 GB row fails for oQ3.5h-hc8 at 32K. oQ4h-hc8 does not load under the 32 GB cap.
