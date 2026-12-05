@@ -54,6 +54,46 @@ from the stock freeze, compared line for line), and the script also passes each 
 source checkout, so `server_git_sha` names the build that served. The run restarts from
 round 0.
 
+**2026-12-05, head commit re-measured.** The pull request's head, `ffee47d2` (one commit,
+rebased onto oMLX main `020e17c5`, with the review fixes), was served against stock main
+`020e17c5` on the same machine with the same script, three rounds each with the build
+order alternating. Source: `data/raw/oqh-fusion-fix-head/` (`pr5998-*.jsonl` with MTP off, 9 rows per
+file; `pr5998-mtp1-*.jsonl` with `config/05-mtp1-build-pair.yaml`, 12 rows per file).
+`server_git_sha` is `020e17c5` on every stock row and `ffee47d2` on every patched row,
+every row is 256 output tokens. Decode tok/s, median of three, MTP off
+(`config/04-model-pair-grid.yaml`):
+
+| arm | 1K | 8K | 32K |
+|---|---|---|---|
+| oQ4e, stock | 116.5 | 105.6 | 103.6 |
+| oQ4e, head | 117.3 | 105.8 | 104.0 |
+| oQ4h-hc8, stock | 101.2 | 92.7 | 91.3 |
+| oQ4h-hc8, head | 112.2 | 101.3 | 99.3 |
+
+MTP at depth 1 (`config/05-mtp1-build-pair.yaml`):
+
+| arm | code 1K | code 8K | prose 1K | prose 8K |
+|---|---|---|---|---|
+| oQ4e, stock | 153.0 | 141.4 | 135.5 | 127.5 |
+| oQ4e, head | 152.7 | 140.0 | 134.9 | 126.1 |
+| oQ4h-hc8, stock | 134.7 | 128.8 | 118.2 | 109.6 |
+| oQ4h-hc8, head | 146.2 | 138.7 | 129.4 | 119.3 |
+
+- **Measured.** With MTP off the head decodes oQ4h-hc8 10.9% faster at 1K, 9.3% at 8K and
+  8.8% at 32K. With MTP at depth 1 it is 8.5% faster on code at 1K, 7.7% on code at 8K, 9.5%
+  on prose at 1K and 8.9% on prose at 8K. The speed claims measured on `fc488a1d` and
+  `6aabc25e` hold on the head.
+- **Derived.** The head closes 72%, 67% and 65% of the oQ4e-to-oQ4h-hc8 gap with MTP off
+  (1K, 8K, 32K), and 63%, 79%, 65% and 54% with MTP at depth 1 (code 1K, code 8K, prose 1K,
+  prose 8K).
+- **Measured.** oQ4e moves by +0.2% to +0.7% with MTP off and by -0.2% to -1.1% with MTP on,
+  inside the 3% neutrality check.
+- **Observed.** One oQ4e stock row at 8K, MTP off, round 2, ran at 64.0 tok/s against 106.3
+  and 105.6 in the other two rounds. The cause is not identified; the median of three
+  sets it aside, and the row is kept in the data.
+- **Not established.** End-to-end output identity on the head; the run records keep no
+  completion text. The MTP acceptance was not tabulated for this run.
+
 ## Result
 
 Recorded 2026-12-05. Source: `data/raw/oqh-fusion-fix/`, 9 rows per arm (three rounds of
@@ -183,7 +223,8 @@ Decode tok/s, median, `mtp_fixed_depth: 1`:
 As of 2026-12-05 both paths are one commit, `ffee47d2`, on branch
 `perf/qwen4-oqh-routed-decode-upstream` of the `tc3oliver/omlx` fork, rebased onto current
 oMLX main with review fixes. The served numbers above were taken on `fc488a1d` and
-`6aabc25e`, the same change on 46a31ded, and are not re-measured on `ffee47d2`. Both
+`6aabc25e`, the same change on 46a31ded; the head `ffee47d2` was re-measured, see the
+2026-12-05 head-commit entry under Changes. Both
 measured commits stay reachable on the fork as branches `perf/qwen4-oqh-routed-decode` and
 `perf/qwen4-oqh-verify-window`. Opened upstream 2026-12-05 as [jundot/omlx#5998](https://github.com/jundot/omlx/pull/5998),
 head `ffee47d2`, open at the time of writing.

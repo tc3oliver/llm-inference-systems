@@ -25,8 +25,8 @@ tokens, thinking off. Median of three.
 
 Most of the gap is the serving path: per the oMLX source, it fuses oQ4e's routed-expert block and not this checkpoint's, and turning
 that fusion off on oQ4e recovered 83% to 93% of the gap in a matched control. [jundot/omlx#5998](https://github.com/jundot/omlx/pull/5998), open at the time of writing, proposes the fused path for oQh experts;
-earlier development builds of that change (not the PR's final commit) closed about two thirds of the gap with MTP off,
-decoding this checkpoint 9% to 10% faster with MTP off and 8% faster with MTP on, in matched runs
+on the PR's head commit this checkpoint decodes 8.8% to 10.9% faster with MTP off and 7.7% to 9.5% faster with MTP on
+(about two thirds of the gap closed with MTP off), in matched runs
 ([`oqh-fusion-fix.md`](https://github.com/tc3oliver/llm-inference-systems/blob/research/qwen4-mac/research-threads/qwen4-mac/oqh-fusion-fix.md)).
 
 ## MTP speed
