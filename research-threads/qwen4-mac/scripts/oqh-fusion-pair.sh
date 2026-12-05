@@ -4,7 +4,8 @@
 #   BIN_STOCK / BIN_PATCHED   omlx entry points of the two builds
 #   SRC_STOCK / SRC_PATCHED   their source checkouts (server_git_sha is read from these)
 #   BUILDS                    optional, N builds instead of two: space-separated name:bin:src:suffix
-#                             entries, an empty suffix marking the baseline. The first build of round r is
+#                             entries, an empty suffix marking the baseline, with an optional fifth field
+#                             KEY=VALUE set in that build's server environment. The first build of round r is
 #                             build r mod N. Unset keeps the BIN_/SRC_/SUFFIX behaviour above exactly.
 #   OUT_DIR                   where the jsonl files go
 #   REV_E / REV_H             revisions of oQ4e and oQ4h-hc8
@@ -28,9 +29,9 @@ c["cells"] = [x for x in c["cells"] if x["repeat_offset"] == int(sys.argv[2])]
 yaml.safe_dump(c, open(sys.argv[3], "w"), sort_keys=False)
 PY
   for ((i = 0; i < n; i++)); do
-    IFS=: read -r _ bin src suffix <<<"${builds[(r + i) % n]}"
+    IFS=: read -r _ bin src suffix serverenv <<<"${builds[(r + i) % n]}"
     uv run python -m harness.server stop >/dev/null 2>&1 || true
-    OMLX_BIN=$bin OMLX_SRC=$src uv run python -m harness.server start
+    env ${serverenv:+"$serverenv"} OMLX_BIN=$bin OMLX_SRC=$src uv run python -m harness.server start
     for m in $H $E; do
       if [[ $m == "$H" ]]; then rev=$REV_H; else rev=$REV_E; fi
       OMLX_SRC=$src MODEL=$m MODEL_REVISION="$rev$suffix" uv run python -m harness.run \
