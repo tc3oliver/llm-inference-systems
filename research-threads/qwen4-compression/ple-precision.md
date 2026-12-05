@@ -62,3 +62,37 @@ and the arms are not comparable to base.
   nominally equivalent builds, so differences under about 0.001 are not read.
 - A table-bit saving that misses both readings is reported as a negative result for the
   table; it does not say anything about PLE-aware budgets in general.
+
+## Result
+
+Recorded 2026-12-05. Sources: `data/quality/kl-oq4h-hc8-ple3.jsonl`, `kl-oq4h-hc8-ple2.jsonl`,
+and the qwen4-mac rows `kl-oq4h-hc8.jsonl`, `kl-oq3.5h-hc8.jsonl`. Sizes: `tools/optkit`.
+
+| arm | stored GB | mean KL | top-1 | p99 KL |
+|---|---|---|---|---|
+| oQ4h-hc8 (4-bit table) | 35.18 | 0.0282 | 0.8749 | 0.369 |
+| PLE3 | 32.62 | 0.0325 | 0.8683 | 0.409 |
+| PLE2 | 30.06 | 0.0423 | 0.8624 | 0.583 |
+| oQ3.5h-hc8 (control) | 31.82 | 0.0630 | 0.8268 | 0.780 |
+
+- **Measured.** PLE2 is smaller than the control (30.06 vs 31.82 GB) with mean KL 0.0423
+  against 0.0630 and top-1 0.8624 against 0.8268. It meets the "dominates the control"
+  reading: 1.8 GB smaller and lower KL on this corpus. It is a text-KL result; no
+  task-level score, decode or prefill measurement was taken for it.
+- **Measured.** PLE3 saves 2.56 GB for +0.0043 KL (+15%). The "cheap" reading allowed
+  +0.0035, so PLE3 misses by 0.0008, which is under the 0.001 level this note said it
+  would not read. Verdict on the predeclared rule: missed; direction of the miss is not
+  distinguishable from noise. PLE3 is 32.62 GB, larger than the control, so it cannot
+  meet the dominance reading.
+- **Measured.** Cost is not linear in table bits: 4 to 3 bits costs +0.0043, 3 to 2 bits
+  costs +0.0098. The cost lands unevenly: tool_json KL goes from 0.0120 (base) to 0.0152
+  to 0.0273, and wikitext from 0.0728 to 0.0832 to 0.1070, while code and prose move
+  less in absolute terms.
+- **Not established.** That PLE2 beats the control on tasks, long context, or
+  generation quality: only top-64 text KL was measured. A 2-bit table shifts p99 KL
+  from 0.37 to 0.58, so tail behaviour needs its own check before any claim.
+- **Not established.** Whether a mixed-precision table (for example, 2-bit for some
+  layers or shards) does better; one uniform bit width per arm was tried.
+- **Not established.** Decode and prefill effects. The table is a row lookup, but no
+  speed pair was run here; with the table resident or on SSD offload it may differ.
+- Vision at 8-bit stays a size-only arm (at most 0.45 GB, Derived); no quality claim.

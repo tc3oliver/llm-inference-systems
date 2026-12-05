@@ -11,3 +11,9 @@ Nothing here is smoothed or back-filled. An unmeasured field is `null`.
 
 The calibration text is word salad from small vocabularies, not natural text, so dead-expert counts
 and coverage describe this mix and say less about real traffic.
+
+## quality/
+
+| file | rows | what |
+|---|---|---|
+| `kl-oq4h-hc8-ple3.jsonl`, `kl-oq4h-hc8-ple2.jsonl` | 5 each | `tools/quant_kl score` against the BF16 reference cache used for `qwen4-mac/data/quality/` (same 32,704 positions, top-64 plus tail, so a lower bound on full-vocabulary KL); one row per category plus `all`. Arms are the published oQ4h-hc8 with only the n-gram table requantized from the BF16 source to 3 and 2 bits (group 32, affine), every other tensor copied raw (`../ple-precision.md`). A 4-bit requantization of one source shard reproduced the published table bytes exactly. Evidence: Measured (one run each, no repeat, no interval). |
