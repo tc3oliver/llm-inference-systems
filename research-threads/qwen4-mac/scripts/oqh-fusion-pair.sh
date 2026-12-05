@@ -5,7 +5,8 @@
 #   SRC_STOCK / SRC_PATCHED   their source checkouts (server_git_sha is read from these)
 #   OUT_DIR                   where the jsonl files go
 #   REV_E / REV_H             revisions of oQ4e and oQ4h-hc8
-#   CFG / TAG                 optional: another round-structured config, and the output file prefix
+#   CFG / TAG / SUFFIX       optional: another config, the output file prefix, the patched arm's marker
+#                  optional: another round-structured config, and the output file prefix
 # The other OMLX_* env must point at the research server; it must be stopped when this starts.
 set -euo pipefail
 cfg="${CFG:-$(dirname "$0")/../config/04-model-pair-grid.yaml}"; tag="${TAG:-oqhfix}"
@@ -22,7 +23,7 @@ PY
   if (( r % 2 == 0 )); then order="stock patched"; else order="patched stock"; fi
   for build in $order; do
     uv run python -m harness.server stop >/dev/null 2>&1 || true
-    if [[ $build == patched ]]; then bin=$BIN_PATCHED; src=$SRC_PATCHED; suffix="-oqh-fused"
+    if [[ $build == patched ]]; then bin=$BIN_PATCHED; src=$SRC_PATCHED; suffix="${SUFFIX:--oqh-fused}"
     else bin=$BIN_STOCK; src=$SRC_STOCK; suffix=""; fi
     OMLX_BIN=$bin OMLX_SRC=$src uv run python -m harness.server start
     for m in $H $E; do

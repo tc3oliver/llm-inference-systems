@@ -129,5 +129,24 @@ Decode tok/s, median, `mtp_fixed_depth: 1`:
 
 If that inference holds, the next step is a fused verify-window path for grouped oQh.
 
+
+## Follow-up 2: a fused verify window
+
+Written 2026-12-05, before this run. Fork commit `6aabc25e`, on top of `fc488a1d`, gives
+grouped oQh a fused path for the multi-row verify window. It rotates every row, runs one
+paired gate/up launch over all row-expert pairs, then `act_split_had` and a new
+down-and-combine window kernel. The shared expert stays unfused, row by row. Fork unit
+tests assert it bit-identical to per-row composed blocks. A block-level check on the
+real checkpoint (layers 0, 1, 2, 20, 39; widths 2 to 4) matched (Observed, fork-side; no
+rows here). End-to-end MTP output identity is not checked.
+
+Same design as the follow-up above (`config/05-mtp1-build-pair.yaml`, both checkpoints,
+three rounds, build order alternating), with the patched build at `6aabc25e`. The arm is
+marked `-oqh-window`. If patched oQ4h-hc8 is at least 3% faster than stock on code and
+prose at 1K, the window path is worth sending upstream with the one-token path; under that,
+report it and keep it off the PR. oQ4e must stay within 3% between builds. This matters
+more than before: a failure in the oQh window path sets a process-wide flag that would
+also turn off oQ4e's window path.
+
 The change lives in the oMLX fork, not here. It goes upstream as a pull request, and this
 section records its number and state once one exists.
