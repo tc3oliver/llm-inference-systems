@@ -69,7 +69,7 @@ Recorded 2026-12-05. Source: `data/raw/oqh-fusion-fix/`, 9 rows per arm (three r
   9.1% at 32K. Prefill (TTFT) does not move. That clears the 5% line at 1K and 8K, so by
   the reading rule the change is worth sending upstream.
 - **Derived.** It closes 65% of the oQ4e-to-oQ4h-hc8 gap at every length (10.5 of 16.2,
-  8.4 of 12.9 and 8.3 of 12.8 tok/s). oQ4h-hc8 now decodes 4.8% to 4.3% slower than oQ4e,
+  8.4 of 12.9 and 8.3 of 12.8 tok/s). oQ4h-hc8 now decodes 4.2% to 4.8% slower than oQ4e,
   against 12% to 14% before.
 - **Measured.** oQ4e moves by at most 0.6% between builds, inside the 3% neutrality check.
 - **Observed.** Output token counts match on every pair (all 256). The run records keep no
