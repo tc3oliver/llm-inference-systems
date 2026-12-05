@@ -96,3 +96,87 @@ and the qwen4-mac rows `kl-oq4h-hc8.jsonl`, `kl-oq3.5h-hc8.jsonl`. Sizes: `tools
 - **Not established.** Decode and prefill effects. The table is a row lookup, but no
   speed pair was run here; with the table resident or on SSD offload it may differ.
 - Vision at 8-bit stays a size-only arm (at most 0.45 GB, Derived); no quality claim.
+
+## Gates (2026-12-05/06)
+
+Requested after the KL result: speed, KL tail, task quality, and the 2-bit table on the
+smaller base. Run by `scripts/ple-pair.sh` and `evals.run`; data under `data/speed/`,
+`data/evals/`, `data/quality/`. The oQ3.5h-hc8 published checkpoint is 31.82 GB stored, not
+about 26.7 GB; 26.70 GB is the size of that checkpoint with the 2-bit table (arm below).
+
+### KL by category (mean KL / p99 / top-1)
+
+| arm | code | prose | tool_json | wikitext |
+|---|---|---|---|---|
+| oQ4h-hc8 | 0.0073 / 0.095 / 0.965 | 0.0207 / 0.126 / 0.717 | 0.0120 / 0.142 / 0.931 | 0.0728 / 0.803 / 0.886 |
+| PLE3 | 0.0080 / 0.111 / 0.964 | 0.0236 / 0.135 / 0.705 | 0.0152 / 0.273 / 0.926 | 0.0832 / 0.917 / 0.878 |
+| PLE2 | 0.0090 / 0.120 / 0.962 | 0.0257 / 0.173 / 0.702 | 0.0273 / 0.488 / 0.920 | 0.1070 / 1.234 / 0.866 |
+| oQ3.5h-hc8 | 0.0171 / 0.194 / 0.948 | 0.0537 / 0.213 / 0.620 | 0.0230 / 0.294 / 0.908 | 0.1583 / 1.763 / 0.832 |
+| oQ3.5h-hc8 + PLE2 | 0.0179 / 0.228 / 0.949 | 0.0556 / 0.240 / 0.612 | 0.0322 / 0.456 / 0.907 | 0.1791 / 2.002 / 0.821 |
+
+- **Measured.** PLE2's p99 is not in one category: its p99 rises in all four relative to the
+  base. The largest relative damage is `tool_json` (mean KL x2.3, p99 x3.4 over the base);
+  wikitext has the largest absolute p99 (1.23, x1.5).
+- **Measured.** PLE2 is better than the control in code, prose and wikitext but **worse in
+  `tool_json`**: mean 0.0273 vs 0.0230, p99 0.488 vs 0.294, top-1 0.920 vs 0.908 (top-1 is
+  higher). So "PLE2 beats the control" holds for the pooled mean, not for every category.
+- Inferred, not isolated: tool-call text is made of rare identifier-like tokens, the kind
+  an n-gram table is likelier to be consulted on. No control tested this.
+
+### Speed (medians of 3 rotated rounds; spread in `data/speed/`)
+
+| cell | metric | oQ4h-hc8 | PLE2 | oQ3.5h-hc8 |
+|---|---|---|---|---|
+| 1K, MTP off | TTFT s / decode tok/s | 0.71 / 99.5 | 0.70 / 99.5 | 0.71 / 106.6 |
+| 8K, MTP off | | 5.00 / 93.4 | 5.00 / 93.6 | 4.98 / 102.4 |
+| 32K, MTP off | | 20.10 / 90.6 | 20.10 / 89.8 | 20.02 / 98.4 |
+| 1K, MTP 1 | | 0.72 / 142.1 | 0.73 / 143.6 | 0.73 / 141.6 |
+| 8K, MTP 1 | | 5.22 / 126.3 | 5.21 / 125.7 | 5.17 / 129.9 |
+| 32K, MTP 1 | | 21.03 / 111.9 | 20.93 / 113.3 | 20.87 / 114.5 |
+| server RSS peak GB (lower bound) | | 32.3-32.6 | 27.7-27.9 | 30.0-30.1 |
+
+- **Measured.** The 2-bit table does not change speed: PLE2 equals the base in TTFT and
+  decode at every cell (inside the round-to-round spread). TTFT is the same across all three
+  arms. This is speed with the table resident (offload off); the SSD-offload mode was not run.
+- **Measured.** The oQ3.5h-hc8 control decodes 7-9% faster than PLE2 with MTP off (106.6 vs
+  99.5 at 1K) and is level with it at MTP depth 1. PLE2's speed is the base's speed, not the
+  control's. The control's lead is its smaller non-table weights, which PLE2 keeps at the
+  base's precision.
+- **Measured.** PLE2 lowers resident RSS by about 4.6 GB against the base and 2.3 GB against
+  the control (sampled lower bound, resident table).
+
+### Task quality (greedy, thinking off; control and base rows from `qwen4-mac/data/quality/`, scored earlier, not matched in time)
+
+| arm | tools (n=200) | GSM8K (n=200) | HumanEval+ (n=164) | vision (n=60) |
+|---|---|---|---|---|
+| oQ4h-hc8 | 0.950 | 0.970 | 0.915 | 0.733 |
+| PLE2 | 0.950 | 0.985 | 0.890 | 0.733 |
+| oQ3.5h-hc8 | 0.920 | 0.980 | 0.890 | 0.750 |
+| oQ3.5h-hc8 + PLE2 | 0.920 | 0.970 | 0.896 | 0.833 |
+
+- **Measured.** No pair differs beyond its Wilson interval (for example tools 0.950 [0.910,
+  0.973] vs 0.920 [0.874, 0.950]; vision 0.733 [0.61, 0.83] vs 0.750 [0.63, 0.84]). On these
+  tasks PLE2 matches the control and the base within their resolution.
+- **Not established.** Any difference smaller than about 5 points on n=200 (about 15 on
+  vision n=60). The `tool_json` KL excess above did not show up in the tools score (0.950
+  both), and these tasks do not exercise long context.
+
+### New arm: oQ3.5h-hc8 with the 2-bit table (26.70 GB)
+
+The published oQ3.5h-hc8's table is already 4-bit (adapter: 5.0 bits/param), so the same
+requantization applies. Size 26.70 GB (Observed, adapter), 5.1 GB below the control. Mean
+KL 0.0712 against the control's 0.0630 (+13%), top-1 0.822 vs 0.827, p99 0.983 vs 0.780.
+Tools, GSM8K, HumanEval+ and vision equal the control within intervals (table above).
+Speed was not run for this arm. It is a 5 GB smaller 3.5-bit tier at a measured 0.008 KL
+cost; the `tool_json` and wikitext tails (p99 0.456 vs 0.294, 2.00 vs 1.76) grow most.
+
+### Outcome against the predeclared rule
+
+- **Dominates the control: yes for PLE2** (30.06 GB <= 31.82 GB, mean KL 0.0422 < 0.0630),
+  on the pooled text KL, with one category (`tool_json`) where the control is better.
+- **Cheap (within +0.0035 and >= 2.5 GB): no** for PLE3 (+0.0043; inside the noise margin),
+  and no for PLE2 (+0.0140).
+- Speed and task quality did not contradict the KL result, but they also could not
+  separate the arms beyond noise on these tasks.
+- **Not established.** Behaviour on long-context or multi-turn tool use, SSD-offload mode,
+  and the new arm's speed.

@@ -29,3 +29,17 @@ weights because `norm_topk_prob` was misread as false (`config.json` omits it; t
 Affected: `mass`, `cover_mass`, `tail_weight_mean`, `tail_weight`, `tail_mass_fraction`. Not affected: `count`,
 `cover_count`, `dead`, `min_count`, `max_share`, `tail_share*`. Both expert-stats files were rerun with the flag read from
 the loaded block (7368b1e); quote only the rerun.
+| `kl-oq3.5h-hc8-ple2.jsonl` | 5 | Same scorer and corpus as above on the published oQ3.5h-hc8 with only its n-gram table requantized to 2 bits (26.70 GB stored). Measured, one run. |
+
+## speed/
+
+| file | rows | what |
+|---|---|---|
+| `pair-oQ4h-hc8.jsonl`, `pair-oQ4h-hc8-ple2.jsonl`, `pair-oQ3.5h-hc8.jsonl` | 18 each | `harness.run` with `../config/ple-precision-speed.yaml` via `../scripts/ple-pair.sh` (2026-12-05/06, oMLX `46a31ded`, one 64 GB machine, offload off, thinking off, 256 output tokens, cold cache): 1K/8K/32K prompts, MTP off and fixed depth 1, 3 rounds, arm order rotating left by one each round (base, PLE2, control; PLE2, control, base; control, base, PLE2). `peak_rss_gb` is the server process's RSS sampled every 250 ms, a lower bound on the peak. Measured. |
+
+## evals/
+
+| file | rows | what |
+|---|---|---|
+| `evals-oQ4h-hc8-ple2.jsonl`, `evals-oQ3.5h-hc8-ple2.jsonl` | 567 each | `evals.run --tasks tools,gsm8k,humaneval --n 200 --seed 0 --no-thinking`: 564 per-sample scores and 3 summaries (tools 200, GSM8K 200, HumanEval 164), greedy. Control and base rows are `../../qwen4-mac/data/quality/oq3.5h-hc8.jsonl` and `oq4h-hc8.jsonl` (same build, scored earlier in the session, not matched in time; greedy decoding). |
+| `vision-oQ4h-hc8-ple2.jsonl`, `vision-oQ3.5h-hc8-ple2.jsonl` | 61 each | `evals.run --tasks vision --n 60 --seed 0 --no-thinking`: the seeded synthetic image task of `../../qwen4-mac/data/quality/vision/`. |
