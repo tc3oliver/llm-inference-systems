@@ -119,6 +119,8 @@ def compare(arms: dict[str, pathlib.Path], out_dir: pathlib.Path, rounds: int, p
     cfg = settings_mod.load()
     if cfg.port == PROD_PORT:
         raise SystemExit("refusing port 8000: this runner uses the research port")
+    if out_dir.exists() and any(out_dir.iterdir()):  # raw files append, so reuse would mix sessions
+        raise SystemExit(f"{out_dir} is not empty; use a fresh --out-dir")
     out_dir.mkdir(parents=True, exist_ok=True)
     order: list[list[str]] = []
     evals: dict[str, dict | None] = {n: None for n in names}

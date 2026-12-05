@@ -34,7 +34,7 @@ Config: 40 layers, `full_attention_interval` 4, so 10 full-attention (QSA) and 3
 | GDN recurrent state, constant | 30 x 32 x 128 x 128 x 4 B (fp32), **assuming** that layout | 62.9 MB |
 | GDN conv state, constant | 30 x 3 x 8192 x 2 B, **assuming** bf16 | 1.5 MB |
 
-| Context | K+V bf16 | Indexer | GDN state | Total | Weights (oQ4h-hc8, on disk) |
+| Context | K+V bf16 (Derived) | Indexer (Inferred) | GDN state (Inferred) | Total (Inferred) | Weights (oQ4h-hc8, on disk) |
 |---|---|---|---|---|---|
 | 32K | 0.67 GB | 0.08 GB | 0.06 GB | 0.82 GB | 33 GB |
 | 64K | 1.34 GB | 0.17 GB | 0.06 GB | 1.57 GB | 33 GB |
@@ -45,11 +45,13 @@ The recurrent state is constant in context length and about 0.06 GB. The indexer
 (`indexer_compress_ratio` 4) and the real state layout were not read, so the indexer and GDN rows are
 **Inferred** sizes and could be off.
 
-Upper bound on what quantization can save, K+V only: affine8 stores about 8.5 bits per value against 16, saving
+Upper bound on what quantization can save, K+V only. The bit counts assume an affine group size of 64 with a bf16
+scale and bias per group (4 + 32/64 = 4.5 and 8 + 32/64 = 8.5 bits per value); the group size was not read from
+the source, so these figures are **Inferred**. Affine8 stores about 8.5 bits per value against 16, saving
 about 47% (0.31 GB at 32K, 0.63 GB at 64K); affine4 about 4.5 bits, saving about 72% (0.48 GB at 32K, 0.97 GB at
-64K), less one layer if `skip_last` is on. That is 1.5% of weights at 32K for affine4. The expected result is a
-memory change too small to matter at 32K and 64K, and a visible but still minor one only toward 128K; the
-experiment exists to check that and to find any speed or quality cost.
+64K), less one layer if `skip_last` is on. That is 1.5% of weights at 32K for affine4. Against the worth-it floor below (2% of the footprint, about 0.68 GB), affine4 falls short at 32K (0.48 GB)
+and clears it at 64K (0.97 GB, before skip-last). The expected result is therefore: not worth it at 32K, borderline
+at 64K, and worth checking toward 128K; the experiment exists to check that and to find any speed or quality cost.
 
 ## Arms
 
@@ -97,13 +99,15 @@ medians of three. The needle task runs once per arm, in round 0, after timing, a
   resolve less.
 - Memory: report the delta in GB against **off** at the same length. Compare it with the Derived K+V saving above;
   a delta far from it means the saving is not where the table says. `peak_rss_gb` is a lower bound and
-  includes mmap pages, so a delta under about 0.1 GB is not read.
+  includes mmap pages, so a delta under about 0.1 GB is noise and is not read.
 - Retrieval: an arm fails if its needle accuracy is below **off** by more than the width of the Wilson interval
   at n 20, which is wide (roughly +-20 points at 50%); a pass means "not distinguishable at this n", not "lossless".
   A passing arm with divergent greedy output at the first 128 tokens is reported as such.
-- An arm is a candidate only if speed is within 3% (or faster), retrieval does not fail, and memory moves by
-  more than 0.1 GB at 64K. If no arm clears the last condition, the finding is that KV quantization is not worth
-  it for Qwen4 below 128K, which is the expected outcome.
+- An arm is a candidate only if speed is within 3% (or faster), retrieval does not fail, and peak memory
+  falls by at least 2% of the off arm's peak footprint at that length (about 0.68 GB for 33 GB of weights). If no arm
+  clears the last condition at a length, the finding is that KV quantization is not worth it for Qwen4 at that length.
+  The floor was changed from an absolute 0.1 GB before any run: 0.1 GB could never fail the expected 'not worth it'
+  outcome, since it is below every Derived saving.
 
 ## Not established
 
