@@ -8,7 +8,7 @@ oMLX can compress the KV cache. Qwen4 is a gated-delta-net (GDN) hybrid with few
 KV cache may already be small next to the weights. Is there enough to save at 32K and 64K to be worth a lossy
 cache, and what does each option cost in speed and long-context retrieval?
 
-## What oMLX offers (source read, `omlx-qwen4` checkout, read-only)
+## What oMLX offers (source read, research oMLX checkout, read-only)
 
 | Option | Setting | Applies to | Qwen4 verdict |
 |---|---|---|---|
@@ -53,8 +53,8 @@ experiment exists to check that and to find any speed or quality cost.
 
 ## Arms
 
-One build, one checkpoint (oQ4h-hc8, MTP off, SpecPrefill off, thinking off), port 8011 only, via
-`~/Developer/scratch/qwen4-profile/gpu-job.sh`. Each arm is a model reload with the setting applied.
+One build, one checkpoint (oQ4h-hc8, MTP off, SpecPrefill off, thinking off), research port only, through the
+GPU job wrapper. Each arm is a model reload with the setting applied.
 
 Family A, live KV (per-model settings):
 - **off**: `turboquant_kv_enabled` false.
