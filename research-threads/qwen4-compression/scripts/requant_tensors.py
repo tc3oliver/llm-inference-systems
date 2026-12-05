@@ -1,5 +1,5 @@
-"""Copy a quantized Qwen4 checkpoint, re-quantizing only the tensors whose quant-config
-path matches a regex, from the BF16 source, with round-to-nearest affine (mx.quantize).
+"""Copy a quantized Qwen4 checkpoint, re-quantizing only the quantized tensors whose path
+(tensor name without `.weight`) matches a regex, from the BF16 source, with round-to-nearest affine (mx.quantize).
 
     python -I requant_tensors.py BASE BF16 OUT --match REGEX --bits N [--group 64]
 
@@ -43,13 +43,14 @@ def main():
     a = p.parse_args()
 
     cfg = json.loads((a.base / "config.json").read_text())
-    qcfg = cfg["quantization"]
     rx = re.compile(a.match)
-    targets = sorted(k for k, v in qcfg.items() if isinstance(v, dict) and rx.search(k))
-    if not targets:
-        raise SystemExit("no quantized tensor matches")
     idx = json.loads((a.base / "model.safetensors.index.json").read_text())
     wm = idx["weight_map"]
+    # Quantized tensors are those with scales; a tensor at the checkpoint's default bits has no
+    # per-path config entry, so select from the index rather than from the config.
+    targets = sorted(k[: -len(".scales")] for k in wm if k.endswith(".scales") and rx.search(k[: -len(".scales")]))
+    if not targets:
+        raise SystemExit("no quantized tensor matches")
     bwm = json.loads((a.bf16 / "model.safetensors.index.json").read_text())["weight_map"]
     by_shard = {}
     for t in targets:
@@ -74,8 +75,8 @@ def main():
         mx.save_safetensors(str(a.out / shard), arrays, metadata=meta)
         print(shard, "rewrote", len(ts), flush=True)
     for key in ("quantization", "quantization_config"):
-        for t in targets:
-            if t in cfg.get(key, {}):
+        if key in cfg:
+            for t in targets:
                 cfg[key][t] = {"bits": a.bits, "group_size": a.group, "mode": "affine"}
     (a.out / "config.json").write_text(json.dumps(cfg, indent=2))
     idx.setdefault("metadata", {})["total_size"] = sum(
