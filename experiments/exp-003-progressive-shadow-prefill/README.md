@@ -154,7 +154,8 @@ maintainer on 2026-10-12; his reasons are in the [repository
 README](../../README.md#upstream), and the missing off baseline in
 [LIMITATIONS.md](LIMITATIONS.md).
 
-Separately, [omlx#3811](https://github.com/jundot/omlx/pull/3811) is still open:
+Separately, [omlx#3811](https://github.com/jundot/omlx/pull/3811), closed unmerged by the
+repository's bot on 2026-11-26 for no new commits in 60 days, came out of this work:
 validating PCSR exposed an independent SpecPrefill × mRoPE
 positional-correctness defect — SpecPrefill wrote its selected tokens at
 compacted rather than original positions on mRoPE VLMs. **PCSR did not cause
@@ -203,7 +204,7 @@ admission headroom is established.
 
 **Engineering — complete for the defects known now.** Implementation proposed
 upstream as #3964 (first as #3793) and closed unmerged; positional-correctness
-defect #3811, open and independent; six hardening findings fixed with
+defect #3811, independent, closed unmerged by the bot on 2026-11-26; six hardening findings fixed with
 regression coverage; focused, adjacent, full-suite and CI results recorded on
 #3793.
 

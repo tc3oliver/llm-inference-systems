@@ -208,9 +208,10 @@ interpolated or back-generated.
 ## Upstream
 
 Eleven pull requests went to oMLX as a result. **Five are merged,
-three are open at the time of writing**; two, #3792 and #3964, were closed
+one is open at the time of writing**; two, #3792 and #3964, were closed
 unmerged by the maintainer, and the repository's bot closed #3962 for merge
-conflicts and no new commits in over 30 days.
+conflicts and no new commits in over 30 days, and #3762 and #3811 on 2026-11-26
+for no new commits in 60 days.
 
 - [PR #3664](https://github.com/jundot/omlx/pull/3664) — **merged 2026-09-17**.
   `convert_responses_tools()` kept only bare function tools, so a namespace
@@ -231,7 +232,7 @@ conflicts and no new commits in over 30 days.
   cannot accept.
 - [PR #3756](https://github.com/jundot/omlx/pull/3756) — open. The correctness
   fix for the protected-prefix boundary.
-- [PR #3762](https://github.com/jundot/omlx/pull/3762) — open. Per-request
+- [PR #3762](https://github.com/jundot/omlx/pull/3762) — **closed unmerged by the repository's bot, 2026-11-26** (no new commits in 60 days). Per-request
   SpecPrefill fields on the Anthropic `/v1/messages` endpoint, matching the
   fields the OpenAI-compatible endpoint already had. That is its whole scope,
   and it changes no upstream default. The default-off policy for the agent
@@ -257,7 +258,7 @@ conflicts and no new commits in over 30 days.
   went dense from turn 1 and took 190.97 s over turns 1 to 6 against 182.05 s
   off, so it did not beat off there. The 79.06 s run (threshold 1) has no clean
   comparison (FINDINGS §11, LIMITATIONS.md). I'm still testing it on a branch.
-- [PR #3811](https://github.com/jundot/omlx/pull/3811) — open. SpecPrefill wrote
+- [PR #3811](https://github.com/jundot/omlx/pull/3811) — **closed unmerged by the repository's bot, 2026-11-26** (no new commits in 60 days). SpecPrefill wrote
   its selected tokens at compacted rather than original positions on mRoPE VLMs.
   Validating PCSR is what exposed it; PCSR did not cause it, and the defect is
   present with the recovery job switched off. The three-arm control that
