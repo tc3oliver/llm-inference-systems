@@ -75,3 +75,8 @@ All four conditions of rule 1 hold: publish as `tc3oliver/Qwen4-35B-A3B-oQ4h-hc8
 Published 2026-12-05 as [tc3oliver/Qwen4-35B-A3B-oQ4h-hc8-mtp](https://huggingface.co/tc3oliver/Qwen4-35B-A3B-oQ4h-hc8-mtp)
 (commit `e8101ddc`). The speed pair run before publishing found it decodes 12% to 14% slower than oQ4e; speed was not
 a condition of this rule, and the card leads with it.
+
+Card updated 2026-12-05 (Hugging Face commit `e9cc4ca1`, README only, weights unchanged): the decode-gap cause
+now follows `decode-fusion-control.md` instead of the expert-kernel guess, and the MTP section carries the measured
+depth grid and the matched MTP-on comparison with oQ4e. The fork fix in `oqh-fusion-fix.md` is not on the card, since
+stock oMLX does not carry it.
