@@ -78,3 +78,52 @@ One machine, three repeats, c1, one generated code prompt per length, 32 output 
 not the old production release, so the 27B numbers are for this build with these settings, not for
 the deployment that was slow. Other services share the machine and are not controlled. This measures prefill
 only; Qwen4's decode and quality against the 27B are not compared here.
+
+## Outcome, 2026-12-05
+
+Run on the research server, build 46a31ded, one M4 Max, 12 records per arm (four lengths, three rounds), graded by
+`scripts/grade/prefill_vs_dense.py` on `data/raw/prefill-vs-dense/`. Nothing in the rule above was changed.
+
+**Validity.** The four arms' applied settings match their values (`model_settings` is what each cell applied, not a
+readback; **Observed**). The server log shows what the settings alone do not: the ANE prefill programs compiled at load
+(64 MLP and 48 GDN procedures, sequence 1024), the 0.8B drafter loaded by its repo id, and SpecPrefill engaging at
+32K and 64K only (**Observed**). Prompt token counts differ by 4.2% to 5.2% between the two families, inside the 10%
+limit, so R compares like with like. The `dense27b-prod` 8K cell recorded 8,059 tokens, under the 8,192 threshold,
+so it ran ANE only, as the rule said to read it. At 32K `dense27b-prod` is 0.18 of `dense27b-plain`, far outside the
+5% band, so a production prefill setting does engage on this build. All cells were cold (`cached_tokens` 0).
+
+**R, Qwen4 median TTFT over the 27B median** (the range is over the three paired rounds, both Qwen4 arms together;
+**Measured**, arms interleaved in time):
+
+| length | vs dense27b-plain | verdict | vs dense27b-prod | verdict |
+|---|---|---|---|---|
+| 1K | 0.169 to 0.170 (0.168 to 0.172) | at least 2x faster | 0.216 to 0.218 (0.216 to 0.220), ANE only | at least 2x faster |
+| 8K | 0.168 to 0.169 (0.168 to 0.169) | at least 2x faster | 0.206 to 0.207 (0.205 to 0.207), ANE only | at least 2x faster |
+| 32K | 0.155 (0.155 to 0.156) | at least 2x faster | 0.857 to 0.861 (0.857 to 0.863), SpecPrefill | no meaningful difference |
+| 64K | 0.139 to 0.140 (0.139 to 0.140) | at least 2x faster | 0.787 to 0.792 (0.785 to 0.794), SpecPrefill | faster, by less than 2x |
+
+Median TTFT in seconds, 1K / 8K / 32K / 64K (**Observed**): dense27b-plain 4.25 / 30.77 / 134.85 / 308.9;
+dense27b-prod 3.32 / 25.1 / 24.3 / 54.6; qwen4-oq4h 0.72 / 5.19 / 20.96 / 43.2; qwen4-oq4e 0.72 / 5.16 / 20.85 / 43.0.
+Prefill rate, recorded prompt tokens over server `prefill_s`: Qwen4 about 1,550 to 1,650 tok/s at every length, the
+plain 27B 256 / 262 / 236 / 206 tok/s, falling as the prompt grows (**Derived**). oQ4h-hc8 and oQ4e agree within 1.1%
+at every length. The rounds agree to within 1% for every arm, so the spread above is small by any reading.
+
+**Reading.** Against the plain dense 27B, Qwen4 prefills about 6x to 7x faster at every length from 1K to 64K, and the
+gap widens with length. The `dense27b-prod` arm is reported separately because SpecPrefill is approximate: at 32K and
+64K it scores the prompt with the 0.8B drafter and prefills only the 20% of tokens it selects (6,368 of 31,840 and
+12,746 of 63,690; **Observed** in the log), so its TTFT reflects prefilling a fifth of the prompt, not the 27B's
+prefill speed. Against it, Qwen4 is still 4.6x to 4.9x faster at 1K and 8K (ANE only), a difference the rule calls
+no meaningful difference at 32K (0.86), and 1.3x faster at 64K (0.79). That the large `dense27b-prod` gain at 32K
+and 64K comes from SpecPrefill and not from ANE prefill is **Inferred**: ANE alone gave 22% and 18% at 1K and 8K
+where SpecPrefill did not run, the log's scoring plus sparse-prefill times (5.1 s + 19.2 s at 32K) add up to the
+TTFT, and the two were never run apart at 32K or 64K.
+
+Secondary, decode, over 31 tokens with MTP on (**Observed**, not graded): Qwen4 decoded about 50 to 124 tok/s and the
+27B about 29 to 87 tok/s depending on length, with the Qwen4 median higher at every length.
+
+**Not established.**
+- Whether SpecPrefill degrades the 27B's output: no quality was measured, and no claim is made about it.
+- Whether the old production deployment reproduces these `dense27b-prod` numbers: this is the research build, not that release.
+- Anything about quality, long-output decode or concurrency for Qwen4 against the 27B.
+- Whether another prompt shape changes the ratio: one generated code prompt per length.
+- The 64K cells ran no warmup (as predeclared); the 27B 64K decode rate varies between rounds (17.7 to 37.6 tok/s for `dense27b-prod`), and the cause is not identified. It does not enter TTFT.

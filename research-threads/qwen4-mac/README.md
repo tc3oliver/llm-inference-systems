@@ -74,12 +74,17 @@ reported in the two `release/notes-*.md` files. Their data are `data/raw/mtp-*.j
 [`decode-path-map.md`](decode-path-map.md) maps the per-token decode path and ranks the unfused ops.
 It was read from code, with launch counts estimated, and carries no verdict.
 
+### Prefill speed
+
+| topic | verdict | file | data |
+|---|---|---|---|
+| How much faster is Qwen4 prefill than the dense 27B? | positive against the plain 27B: cold TTFT ratio 0.14 to 0.17 at 1K to 64K (6x to 7x faster). Against the old production prefill settings (SpecPrefill, approximate, from 8K up on this build): 0.21 to 0.22 at 1K and 8K, no meaningful difference at 32K (0.86), 1.3x faster at 64K (0.79) | [`prefill-vs-dense.md`](prefill-vs-dense.md) | `data/raw/prefill-vs-dense/` |
+
 ### Not graded
 
 | topic | state | file | config |
 |---|---|---|---|
 | Does any model setting speed up prefill? | pending: no valid run. oMLX refused expert offload on oQ4h-hc8, so the screen moved to oQ4e | [`prefill-screen.md`](prefill-screen.md) | `config/09-prefill-screen.yaml` |
-| How much faster is Qwen4 prefill than the dense 27B? | pending: running on 2026-12-05 | [`prefill-vs-dense.md`](prefill-vs-dense.md) | `config/14-prefill-vs-dense.yaml` |
 
 ## Related
 
