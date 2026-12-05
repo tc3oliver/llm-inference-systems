@@ -90,8 +90,8 @@ same session.
    `oQ3.5h-hc8-ple2` (`combo-reap-ple.md`, `ple-precision.md`). Run the same gate, KL and speed pair against
    `oQ3.5h-hc8-ple2`, with the same rule.
 2. **Quantizer finding.** Write it up for an oQ pull request: oQ should keep the four input projections of a
-   GDN layer at one bit width and group size, as jundot/omlx#6000 does for the HC projections. The lead hands it to
-   the oMLX session; nothing here patches the server.
+   GDN layer at one bit width and group size, as jundot/omlx#6000 does for the HC projections. The finding goes
+   to the oMLX fork as a pull request; nothing here patches the server.
 
 ## Not established by this design
 

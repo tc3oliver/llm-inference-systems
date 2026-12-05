@@ -1,6 +1,6 @@
 # Do lower-bit GDN projections (and a 4-bit `lm_head`) make oQ4h-hc8 decode faster at acceptable KL?
 
-Written 2026-12-05, before any run of this experiment. Arms are built; nothing has been timed or scored.
+Written 2026-12-05, before any run of this experiment. Arms are built; nothing has been timed or scored. (This line is the predeclaration; results are below.)
 
 ## Question
 

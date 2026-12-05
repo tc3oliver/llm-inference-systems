@@ -105,7 +105,7 @@ whatever its speed (Derived from the predeclared rule).
 Additivity check (Derived from the full table, `full-oq4h.jsonl`): summing the single-layer `layer` deltas over each set
 gives +0.214 (S6), +0.293 (S8) and +0.369 (S10); the measured deltas over base are +0.218, +0.279 and +0.386. Single-layer
 deltas predicted the sets to within about 6% here, so for this build the table is a usable predictor of the cost of a skip
-set (Measured over three sets; one checkpoint). The least sensitive single layer in the full table, 28, adds +0.033, about as much
+set (Derived from measured KL, over three sets; one checkpoint). The least sensitive single layer in the full table, 28, adds +0.033, about as much
 as the whole base-to-control gap (+0.035).
 
 Not established: that no useful layer skip exists. This tested whole-layer removal without any repair; a skipped layer
