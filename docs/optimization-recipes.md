@@ -21,7 +21,7 @@ Rules that held across every step:
 - Predeclare the arm and the reading rule before the run; if you must edit it afterwards, say so in the file.
 - A control of the same size and kind (a published lower-bit quantization) decides whether an arm counts. An arm
   that ties its own base on speed has not beaten the control by tying it.
-- Read the first output of a GPU job early. Two of the Qwen4 mistakes below were visible in the first lines.
+- Read the first output of a GPU job early and check it against a recorded number before the rest of the run is trusted.
 - Recheck what a config flag defaults to in the code, not in `config.json`: `norm_topk_prob` is absent from the
   Qwen4 checkpoint config and defaults to true in the config class. A first statistics run assumed the opposite.
 
@@ -44,7 +44,7 @@ those arms are scored.
 
 | Idea | Why it looked good | What the data says | Evidence |
 |---|---|---|---|
-| Route fewer experts per token (static k) | The 8th pick carries little weight; routed experts are a large share of stored bytes | Decode barely moved with k and KL rose steeply; every arm lost to a lower-bit control of the same quality tier | [topk-reduction](../research-threads/qwen4-compression/topk-reduction.md), `data/raw/topk-reduction/` |
+| Route fewer experts per token (static k) | The 8th pick carries little weight; routed experts are a large share of stored bytes | Decode barely moved with k and KL rose steeply; on the MTP-off cells every arm lost to the lower-bit control, and the few MTP-on passes of the rule were not gains over the arm's own k=8 | [topk-reduction](../research-threads/qwen4-compression/topk-reduction.md), `data/raw/topk-reduction/` |
 | Drop picks below a weight threshold | Variable k should keep more quality per dropped pick | Slightly better KL than static k at equal mean k, but the kernels have no variable-k path, so no speed number exists | same |
 | Prune the experts the synthetic calibration never used | The synthetic mix showed many dead experts | Natural text uses nearly all of them; the dead list was an artefact of the calibration text | `data/raw/expert-stats/` |
 | Merge similar experts by averaging weights | Fewer experts at the same router width | In the BF16 reference no two experts are close in weight space, even after permutation alignment; the functional check that gates a build had not run when this was written | [expert-merging](../research-threads/qwen4-compression/expert-merging.md), `data/raw/expert-merging/` |
