@@ -163,3 +163,16 @@ refutes KV quantization for Qwen4; oMLX on this build cannot quantize its QSA ca
 (for example one that quantizes K/V and keeps the indexer keys float, as `QSAQuantizedKVCache` suggests) saves the
 Derived 0.3 to 1.0 GB at 32K to 64K is still open, and by the Derived table it would be small next to 33 GB of
 weights. The sidecar-dtype family (B) was not run.
+
+## Upstream
+
+The no-op was confirmed on upstream main `8b153658` by the oMLX session, and upstream already tracks it. Each entry
+is open at the time of writing (2026-12-06):
+
+- jundot/omlx issue #5986: QSA KV quantization is accepted and logged as enabled but never applied. Open at the
+  time of writing (2026-12-06).
+- jundot/omlx PR #6015: affine4 and affine8 KV on QSA layers. Open at the time of writing (2026-12-06).
+- jundot/omlx PR #6022: TurboQuant KV for QSA layers. Open at the time of writing (2026-12-06).
+
+The two PRs would change the "inert" reading above only if merged and rerun here; the measurements in this file
+are of the build named in the outcome, not of either PR.
