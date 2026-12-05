@@ -281,3 +281,14 @@ One 32K-token cold request, 256 output tokens, MTP off; TTFT s in the repeats, m
   tool call, stream, image) on both checkpoints, with the setting read back each time.
 - **Not established.** Output equality between offload on and off (the run does not store
   outputs); whether the 2.3-2.9x TTFT is pressure or paging (RSS and TTFT only).
+
+### Release (2026-12-06)
+
+Both checkpoints were published publicly after the gates passed:
+`tc3oliver/Qwen4-35B-A3B-oQ4h-hc8-ple2-mtp` and `tc3oliver/Qwen4-35B-A3B-oQ3.5h-hc8-ple2-mtp`.
+After upload, every file's SHA-256 (LFS) or size on the Hub matched the local file
+(23 and 21 files, none different, Observed). The cards are `release/card-*.md`; their
+tables are generated from the files in `data/` by `release/make_notes.py` and
+`qwen4-mac/release/make_card.py`. The cards state the `tool_json` tail (mean KL 0.0273 vs 0.0120
+for oQ4h-hc8, 0.0322 vs 0.0230 for oQ3.5h-hc8). The cards link to this file on the
+`research/qwen4-mac` branch of the repository; those links resolve only once that branch is pushed.
