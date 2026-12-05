@@ -85,3 +85,9 @@ Not whether the folds help with MTP on (they apply at three rows or fewer, so
 `config/05-mtp1-build-pair.yaml` would be a second run), not end-to-end output identity (the run
 records keep no completion text), and not which of the two candidates carries a gain in fold12:
 only the fold1 arm separates them.
+
+## Outcome, 2026-12-05
+
+Not run: the queue's test step failed on a missing test dependency (the fold worktree's environment had no
+pytest, so the bit-identity tests never executed), and the program stopped before a rerun. No verdict. Neither
+fold was measured, and the predeclared rules above were never applied. The fork branch stays unpushed.
