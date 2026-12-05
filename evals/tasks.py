@@ -1,4 +1,4 @@
-"""The five tasks. Each takes (client, n, seed, **opts) and yields
+"""The tasks. Each takes (client, n, seed, **opts) and yields
 per-sample dicts as they complete holding only numbers: {"score": float|None, ...metrics}.
 Prompt and completion text stay in memory and are dropped."""
 
@@ -193,6 +193,82 @@ def needle(client, n, seed, lengths=(8192,), **_):
                         "context_tokens_target": length, "prompt_tokens": usage.get("prompt_tokens")})
 
 
+# --- Vision (synthetic images) ----------------------------------------------
+
+_COLORS = {"red": (220, 30, 30), "green": (30, 160, 60), "blue": (40, 80, 220),
+           "yellow": (245, 215, 30), "black": (10, 10, 10)}
+_NUMWORDS = {w: i for i, w in enumerate(
+    ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"])}
+VISION_KINDS = ("count", "number", "colour")
+
+
+def _shape(draw, kind, box, fill):
+    x0, y0, x1, y1 = box
+    if kind == "circle":
+        draw.ellipse(box, fill=fill)
+    elif kind == "square":
+        draw.rectangle(box, fill=fill)
+    else:
+        draw.polygon([((x0 + x1) / 2, y0), (x1, y1), (x0, y1)], fill=fill)
+
+
+def vision_case(i: int, seed: int) -> tuple[bytes, str, str, str]:
+    """(png bytes, question, expected answer, kind). Kind cycles with i so n is split evenly."""
+    import io
+
+    from PIL import Image, ImageDraw, ImageFont
+
+    rng = random.Random(seed * 100003 + i)
+    kind = VISION_KINDS[i % 3]
+    img = Image.new("RGB", (448, 448), "white")
+    d = ImageDraw.Draw(img)
+    if kind == "count":
+        target = rng.choice(["red", "green", "blue", "yellow"])
+        count = rng.randint(1, 9)
+        others = [c for c in _COLORS if c != target]
+        cells = rng.sample(range(16), count + rng.randint(0, 16 - count - 1))
+        for j, cell in enumerate(cells):
+            x, y = 16 + (cell % 4) * 108, 16 + (cell // 4) * 108
+            colour = target if j < count else rng.choice(others)
+            _shape(d, rng.choice(["circle", "square", "triangle"]), (x, y, x + 84, y + 84), _COLORS[colour])
+        q, ans = f"How many {target} shapes are in the image? Answer with a single digit.", str(count)
+    elif kind == "number":
+        ans = str(rng.randint(10 ** rng.randint(3, 5), 10 ** 6 - 1))[: rng.randint(4, 6)]
+        font = ImageFont.load_default(size=88)
+        d.text((224, 224), ans, fill="black", font=font, anchor="mm")
+        q = "What number is written in the image? Answer with the digits only."
+    else:
+        ans = rng.choice(list(_COLORS))
+        _shape(d, rng.choice(["circle", "square", "triangle"]), (104, 104, 344, 344), _COLORS[ans])
+        q = "What colour is the shape in the image? Answer with one word: red, green, blue, yellow or black."
+    buf = io.BytesIO()
+    img.save(buf, "PNG")
+    return buf.getvalue(), q, ans, kind
+
+
+def vision_correct(kind: str, ans: str, text: str) -> bool:
+    t = text.lower()
+    if kind == "number":
+        return re.sub(r"[\s,]", "", t).strip(". ") == ans or ans in re.findall(r"\d+", re.sub(r"(?<=\d)[ ,](?=\d)", "", t))
+    if kind == "colour":
+        return {c for c in _COLORS if re.search(rf"\b{c}\b", t)} == {ans}
+    found = re.findall(r"\b(?:[1-9]|" + "|".join(w for w in _NUMWORDS if w != "zero") + r")\b", t)
+    return bool(found) and str(_NUMWORDS.get(found[-1], found[-1])) == ans
+
+
+def vision(client, n, seed, **_):
+    import base64
+
+    for i in range(n):
+        png, question, ans, kind = vision_case(i, seed)
+        uri = "data:image/png;base64," + base64.b64encode(png).decode()
+        msg, usage = client.chat([{"role": "user", "content": [
+            {"type": "image_url", "image_url": {"url": uri}}, {"type": "text", "text": question}]}],
+            max_tokens=256)
+        yield {"score": float(vision_correct(kind, ans, msg["content"])), "kind": kind,
+               "prompt_tokens": usage.get("prompt_tokens")}
+
+
 # --- Perplexity and KLD -----------------------------------------------------
 
 def _chunks(rows: list[dict], n: int, chars: int, seed: int) -> list[str]:
@@ -253,5 +329,5 @@ def truncated_kld(ref: list[dict], cand: list[dict]) -> float:
     return total / max(1, len(ref))
 
 
-TASKS = {"gsm8k": gsm8k, "humaneval": humaneval, "tools": tools, "needle": needle, "ppl": perplexity}
-PROPORTION = {"gsm8k", "humaneval", "tools", "needle"}
+TASKS = {"gsm8k": gsm8k, "humaneval": humaneval, "tools": tools, "needle": needle, "vision": vision, "ppl": perplexity}
+PROPORTION = {"gsm8k", "humaneval", "tools", "needle", "vision"}

@@ -123,3 +123,41 @@ def test_samples_written_incrementally_and_partial_failure_kept(tmp_path, monkey
     lines = [json.loads(x) for x in out.read_text().splitlines()]
     assert seen_on_disk == [1] and rc == 1
     assert lines[-1]["n"] == 1 and "boom" in lines[-1]["error"]
+
+
+def test_vision_cases_deterministic_balanced_and_valid_png():
+    cases = [T.vision_case(i, 4) for i in range(9)]
+    assert cases == [T.vision_case(i, 4) for i in range(9)]
+    assert [c[3] for c in cases].count("count") == 3 and {c[3] for c in cases} == set(T.VISION_KINDS)
+    assert all(c[0][:8] == b"\x89PNG\r\n\x1a\n" for c in cases)
+    for png, q, ans, kind in cases:
+        if kind == "count":
+            assert ans in "123456789"
+        elif kind == "number":
+            assert ans.isdigit() and 4 <= len(ans) <= 6
+        else:
+            assert ans in T._COLORS
+
+
+def test_vision_answer_checking():
+    assert T.vision_correct("count", "3", "There are three red shapes.")
+    assert T.vision_correct("count", "3", "3")
+    assert not T.vision_correct("count", "3", "4")
+    assert T.vision_correct("number", "48213", "48,213")
+    assert not T.vision_correct("number", "48213", "48214")
+    assert T.vision_correct("colour", "red", "Red.")
+    assert not T.vision_correct("colour", "red", "red or blue")
+
+
+def test_vision_task_sends_image_content_list():
+    seen = []
+
+    def handler(req):
+        seen.append(json.loads(req.content))
+        return httpx.Response(200, json={"choices": [{"message": {"content": "red"}}], "usage": {}})
+
+    c = Client("http://fake/v1", "m", transport=httpx.MockTransport(handler))
+    rows = list(T.vision(c, 3, 0))
+    part = seen[0]["messages"][0]["content"][0]
+    assert part["image_url"]["url"].startswith("data:image/png;base64,")
+    assert [r["kind"] for r in rows] == list(T.VISION_KINDS)
