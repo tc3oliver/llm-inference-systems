@@ -1,4 +1,5 @@
 import json
+import pathlib
 
 import pytest
 
@@ -50,3 +51,34 @@ def test_compare_refuses_production_port(tmp_path, monkeypatch):
     with pytest.raises(SystemExit):
         C.compare({"a": tmp_path / "a", "b": tmp_path / "b"}, tmp_path / "o", 1, 1024, 8, None, None, 1,
                   run=lambda *a, **k: None)
+
+
+def test_round_config_grid_cells_and_settings():
+    c = C.round_config("m", 1, [1024, 8192], 256, [0, 1], {"trust_remote_code": True})
+    assert c["reload_on_change"] is True
+    assert [x["name"] for x in c["cells"]] == ["mtp0/1024", "mtp0/8192", "mtp1/1024", "mtp1/8192"]
+    off, on = c["cells"][0]["settings"], c["cells"][2]["settings"]
+    assert off == {"trust_remote_code": True, "mtp_enabled": False, "mtp_fixed_depth": None,
+                   "mtp_adaptive_max_depth": None}
+    assert on["mtp_enabled"] is True and on["mtp_fixed_depth"] == 1
+    assert all(x["repeat_offset"] == 1 for x in c["cells"])
+    assert C.round_config("m", 0, 1024, 64)["reload_on_change"] is False
+
+
+def test_compare_writes_one_record_per_arm_and_cell(tmp_path, monkeypatch):
+    for d in ("a", "b", "c"):
+        (tmp_path / "m" / d).mkdir(parents=True)
+    monkeypatch.setenv("OMLX_PORT", "8011")
+    out = tmp_path / "o"
+
+    def fake_run(cmd, env=None, check=True):
+        if "harness.run" in cmd:
+            path = pathlib.Path(cmd[cmd.index("--out") + 1])
+            with path.open("a") as fh:
+                for cell, tps in (("mtp0/1024", 10.0), ("mtp1/1024", 20.0)):
+                    fh.write(json.dumps({"run_id": f"x/{cell}", "cell": cell, "decode_tps": tps}) + "\n")
+
+    recs = C.compare({d: tmp_path / "m" / d for d in ("a", "b", "c")}, out, 1, [1024], 8, None, None, 1,
+                     run=fake_run, mtp_depths=[0, 1])
+    assert [(r["cell"], r["decode_tps"]) for r in recs] == [
+        (f"{d}/{c}", t) for d in "abc" for c, t in (("mtp0/1024", 10.0), ("mtp1/1024", 20.0))]
