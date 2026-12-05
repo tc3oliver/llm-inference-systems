@@ -91,8 +91,13 @@ MTP at depth 1 (`config/05-mtp1-build-pair.yaml`):
 - **Observed.** One oQ4e stock row at 8K, MTP off, round 2, ran at 64.0 tok/s against 106.3
   and 105.6 in the other two rounds. The cause is not identified; the median of three
   sets it aside, and the row is kept in the data.
-- **Not established.** End-to-end output identity on the head; the run records keep no
-  completion text. The MTP acceptance was not tabulated for this run.
+- **Derived.** MTP acceptance (accepted over drafted, pooled over the three rounds, stock
+  to head): oQ4h-hc8 0.821 to 0.798 (code 1K), 0.837 to 0.821 (code 8K), 0.678 to 0.671
+  (prose 1K), 0.660 to 0.660 (prose 8K); oQ4e 0.878 to 0.858, 0.857 to 0.832, 0.686 to 0.671,
+  0.709 to 0.693. Both models shift by 0 to 2.5 points, the oQ4e control included, so
+  this change's oQh path does not explain the shift.
+- **Not established.** The cause of the acceptance shift between the two builds, and
+  end-to-end output identity on the head; the run records keep no completion text.
 
 ## Result
 
