@@ -129,3 +129,13 @@ differ in settings (`harness/run.py:413`). The first design (five arms, five rou
 `fixed1-t6` arm is dropped (temperature is not a load-time setting, but it is a separate question) and there are
 four rounds, which keeps the Latin square balanced (4 arms, 4 rounds) and needs 15 reloads. The "at least four of
 five rounds" requirement became "at least three of four".
+
+**2026-12-05, before the run (grader, `scripts/grade/mtp_tuning.py`).** Two readings the rules above leave open are fixed
+here, before any data exists. (1) If an adaptive arm meets both the "controller" condition (acceptance spread above
+0.05 while `fixed1`'s is below 0.01) and the "machine" condition (`fixed1`'s decode-ratio spread at least as wide as the
+adaptive arm's), the reading is "machine": the rule names that case as the one that overrides. (2) An adaptive arm
+whose decode ratio does not spread at all across the four rounds has nothing to explain and is read as "neither", not
+"machine", even though `fixed1`'s spread is then trivially at least as wide. Spread means maximum minus minimum over the
+four rounds. "Beats `fixed1`" is the arm's median ratio divided by `fixed1`'s median ratio, at least 1.03, with the arm
+above `fixed1` in at least three of the four rounds; prose decides, and code is reported with the same rule for
+information only.
