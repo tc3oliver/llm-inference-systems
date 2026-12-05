@@ -67,3 +67,11 @@ def test_null_decode_tps_is_left_out_not_counted_as_zero():
     rows = {("m", "free"): [row(100.0), row(None, 30)], ("m", "pressure"): [row(90.0, 60), row(None, 90)]}
     r = g.grade(rows, samples(1.0))[0]
     assert r["n_free"] == 1 and r["n_pressure"] == 1 and r["ratio"] == pytest.approx(0.9)
+
+
+def test_window_with_under_two_samples_is_unmeasured_not_zero():
+    one = [{"t": 5.0, "page_size": 1000, "pageins": 7}]
+    assert g.pagein_gb(one, 0, 10, True) is None
+    rows = {("m", "free"): [row(100.0)], ("m", "pressure"): [row(50.0, 60)]}
+    r = g.grade(rows, [])[0]
+    assert r["pagein_gb"] == [None] and r["n_pressure_valid"] == 0

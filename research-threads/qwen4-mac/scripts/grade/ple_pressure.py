@@ -33,7 +33,7 @@ def pagein_gb(samples, lo, hi, inner):
     if inner:
         pick = [s for s in samples if lo <= s["t"] <= hi]
         if len(pick) < 2:
-            return 0.0
+            return None  # no two samples inside the window: unmeasured, not zero
         a, b = pick[0], pick[-1]
     else:
         before = [s for s in samples if s["t"] <= lo]

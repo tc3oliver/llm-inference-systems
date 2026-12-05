@@ -47,10 +47,11 @@ Written 2026-12-05, after the run (`data/raw/ple-pressure/`, graded by `scripts/
 with the rule above and no other threshold). Three rounds per arm, arm order alternating; 24 requests, one
 (oQ3.5h-hc8, 32K, pressure) has a null decode rate and is left out, not counted as zero.
 
-- **Observed.** The validity condition failed in all four cells. Page-ins during the pressure requests' decode
-  were 0.00 to 0.03 GB per request (narrowest window); even the widest bracket of the one-second `vm_stat` samples
-  reaches at most 0.16 GB, against the 1 GB the rule requires. No cell has a counted pressure request, so no
-  ratio is graded.
+- **Observed.** The validity condition failed in all four cells. The number the verdict rests on is the
+  widest bracket of the one-second `vm_stat` samples around each decode: 0.01 to 0.16 GB of page-ins per
+  pressure request, against the 1 GB the rule requires. The narrow window (samples inside the decode) gave 0.00 to
+  0.03 GB, with one request unmeasured (null) because fewer than two samples fell inside it. No cell has a
+  counted pressure request, so no ratio is graded.
 - **Verdict by the predeclared rule: the run does not answer the question.** Neither "offload stays cheap" (0.85)
   nor "oMLX's factor stands" (0.5) can be claimed from it, and the card's offload cost does not change on this
   evidence.
@@ -66,3 +67,11 @@ with the rule above and no other threshold). Three rounds per arm, arm order alt
   the narrowest window, which can miss short bursts but cannot invent them.
 - **Next.** An answer needs a new predeclaration that names which counter shows the table being read (for
   example swap-ins plus page-ins) and what to measure it over; this section does not change the rule above.
+
+## Changes
+
+- 2026-12-05, after the run. The grader's validity window is narrower than the rule's "during its decode": it
+  starts one second after the first-token time, to allow for the request timestamp being floored to the second, and
+  uses only samples inside it. That is stricter than the rule. It does not change this verdict, because the widest
+  bracket, which is not stricter, also stays at or below 0.16 GB in every request. A window with fewer than two
+  samples is now reported as unmeasured (null) instead of 0.0.
