@@ -330,7 +330,7 @@ It found that oMLX's fused MoE decode path skipped Hadamard-rotated (oQh) expert
 and a fork patch for that decodes oQh 9% to 10% faster in a matched pair
 (`research-threads/qwen4-mac/data/raw/oqh-fusion-fix/`). It published two
 checkpoints, [oQ3.5h-hc8](https://huggingface.co/tc3oliver/Qwen4-35B-A3B-oQ3.5h-hc8-mtp)
-and [oQ4h-hc8](https://huggingface.co/tc3oliver/Qwen4-35B-A3B-oQ4h-hc8-mtp), and sent
+and [oQ4h-hc8](https://huggingface.co/tc3oliver/Qwen4-35B-A3B-oQ4h-hc8-mtp), and sent two feature pull requests,
 [jundot/omlx#5998](https://github.com/jundot/omlx/pull/5998) and
 [jundot/omlx#6000](https://github.com/jundot/omlx/pull/6000) upstream, both open
 at the time of writing. The [intake plan](research-threads/qwen4-inference-optimization.md)

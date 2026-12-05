@@ -11,7 +11,8 @@ graded against that rule. Results that came out negative, or that answer nothing
 the rest. Data provenance and row counts are in [`data/README.md`](data/README.md). Where this
 thread and a model card disagree, the files here are correct.
 
-Verdicts: **positive** (the rule's effect line was met), **negative** (it was not), **no answer**
+Verdicts: **positive** (the rule's effect line was met), **negative** (it was not), **no harm**
+(the rule tested for a predeclared cost or interaction, and it did not materialize), **no answer**
 (the run failed its own validity check), **pending** (predeclared, not yet graded).
 
 ## Published checkpoints
@@ -43,7 +44,7 @@ All open at the time of writing (2026-12-05).
 | First release: does oQ3.5h-hc8 hold oQ4e's quality at a smaller size? | positive, published | [`release/DECISION-first-release.md`](release/DECISION-first-release.md) | `data/quality/` |
 | Second release: is oQ4h-hc8 oQ4e's size with less KL? | positive, published | [`release/DECISION-oq4h.md`](release/DECISION-oq4h.md) | `data/quality/` |
 | Card claims: verify or remove each claim; 32 and 48 GB Macs emulated by memory cap | 48 GB rows pass for both models; oQ4h-hc8 does not load at 32 GB; oQ3.5h-hc8 completes 5 of 6 at 32 GB, kept on its card with that completion rate | [`release/card-claims-audit.md`](release/card-claims-audit.md) | `data/raw/memcap/`, `data/quality/vision/`, `data/quality/compat-main/` |
-| Does the n-gram table's precision move KL? | negative: an 8-bit table lowers mean KL by 3.2%, inside the "within 10%" reading | [`ple-table-precision.md`](ple-table-precision.md) | `data/quality/kl-oq4h-hc8*.jsonl` |
+| Does the n-gram table's precision move KL? | negative: an 8-bit table lowers mean KL by 3.2% (not established as real), inside the "within 10%" reading | [`ple-table-precision.md`](ple-table-precision.md) | `data/quality/kl-oq4h-hc8*.jsonl` |
 | Does SSD N-gram Offload stay cheap under real memory pressure? | no answer: the page-in validity check failed in every cell | [`ple-memory-pressure.md`](ple-memory-pressure.md) | `data/raw/ple-pressure/` |
 
 The baseline speed grids behind the cards (MTP depth, PLE offload on and off, the oQ4e pair) are
@@ -62,6 +63,7 @@ reported in the two `release/notes-*.md` files. Their data are `data/raw/mtp-*.j
 | E2: chained-graph timing of one oQh block | pending | [`oqh-residual-gap.md`](oqh-residual-gap.md) | — |
 | Do the oQh top-k fold and activation fold close the gap? | pending | [`oqh-topk-fold.md`](oqh-topk-fold.md) | — |
 | Does the HC precision floor change decode? | positive: with MTP on, oQ3.5e-hc8 decodes 12.5% faster at 1K and 8.1% at 8K | [`hc-floor-mtp.md`](hc-floor-mtp.md) | `data/raw/hc-floor-pair/`, `data/raw/hc-floor-mtp1/` |
+| Does MTP depth 1 keep its gain with the PLE table on SSD? | no harm: offload does not erode the MTP gain (R 1.034 to 1.055); offload costs 6.4% to 7.7% with MTP off and 2.5% to 3.4% with MTP on | [`mtp-offload.md`](mtp-offload.md) | `data/raw/mtp-offload-oq4h-hc8.jsonl` |
 | How much of the long-context decode drop is the QSA path switch? | positive: a 3.2% to 3.4% step at the 2048-token block budget, about a fifth of the 1K-to-32K drop; thin margin for oQ4e | [`qsa-long-decode.md`](qsa-long-decode.md) | `data/raw/context-sweep/` |
 
 [`decode-path-map.md`](decode-path-map.md) maps the per-token decode path and ranks the unfused ops.
@@ -71,7 +73,6 @@ It was read from code, with launch counts estimated, and carries no verdict.
 
 | topic | file | config |
 |---|---|---|
-| Does MTP depth 1 keep its gain with the PLE table on SSD? | [`mtp-offload.md`](mtp-offload.md) | `config/08-mtp-offload.yaml` |
 | Does any model setting speed up prefill? | [`prefill-screen.md`](prefill-screen.md) | `config/09-prefill-screen.yaml` |
 | Does MTP depth 1 help or hurt with concurrent requests? | [`concurrency.md`](concurrency.md) | `config/10-concurrency.yaml` |
 | Can MTP settings recover the prose speed-up? | [`mtp-tuning.md`](mtp-tuning.md) | `config/11-mtp-tuning.yaml` |
