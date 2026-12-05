@@ -55,6 +55,17 @@ loss; it does not clear tool use in general.
 If the combination counts on KL and also passes the task rule it is a candidate for a release gate (a separate
 predeclaration); no release is implied here.
 
+## Amendment, 2026-12-06 (before any task-level result was recorded)
+
+The first attempt at the P19 `tools` task stopped at sample 31: the server answered HTTP 500 "Model output contains an
+unrecoverable tool call" and the eval runner aborted the task. That is the failure mode the pruning literature
+warns about, so it is data, not an infrastructure fault. The first run's rows are kept as
+`data/evals/evals-Qwen4-35B-A3B-oQ4h-hc8-reap19-combo-aborted-run1.jsonl` (31 tools samples, then the abort; its
+GSM8K ran fully: 0.965). The `tools` task now scores such a response as a failed sample (score 0, name-correct 0,
+`malformed_tool_call` 1) instead of aborting, and every arm is rerun in one session. Each arm's malformed count is
+reported beside its tools score. The rule above is unchanged: a malformed response lowers the tools score, and the
+runaway share still counts samples that used the full token budget.
+
 ## Not established by this design
 
 Long-context and multi-turn tool use (`tools_long`), vision, HumanEval and decode speed are not measured. A pruned

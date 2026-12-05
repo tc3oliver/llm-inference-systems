@@ -13,6 +13,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+import httpx
+
 from .common import DEFAULT_CACHE, fetch_rows, sample
 
 # --- GSM8K ------------------------------------------------------------------
@@ -162,7 +164,14 @@ def _args_equal(got, want) -> bool:
 
 def tools(client, n, seed, **_):
     for case in tool_cases(n, seed):
-        msg, usage = client.chat([{"role": "user", "content": case["prompt"]}], tools=case["tools"])
+        try:
+            msg, usage = client.chat([{"role": "user", "content": case["prompt"]}], tools=case["tools"])
+        except httpx.HTTPStatusError as e:
+            # oMLX answers 500 when the model's output holds a tool call it cannot parse: a failed sample, not a dead run.
+            if e.response.status_code != 500 or "unrecoverable tool call" not in e.response.text:
+                raise
+            yield {"score": 0.0, "name_correct": 0.0, "completion_tokens": None, "malformed_tool_call": 1.0}
+            continue
         name, args = parse_tool_call(msg)
         yield ({"score": float(name == case["name"] and _args_equal(args, case["args"])),
                     "name_correct": float(name == case["name"]),

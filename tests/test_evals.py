@@ -184,3 +184,24 @@ def test_tools_long_scores_each_turn_with_teacher_forced_history():
     rows = list(T.tools_long(FakeClient(), 1, 0, lengths=(500,)))
     assert [r["score"] for r in rows] == [1.0] * T.TOOLS_LONG_TURNS
     assert [m["role"] for m in seen[-1]] == ["user", "assistant", "tool"] * (T.TOOLS_LONG_TURNS - 1) + ["user"]
+
+
+def test_tools_counts_a_server_rejected_tool_call_as_a_failed_sample():
+    case = T.tool_cases(2, 0)
+
+    class FakeClient:
+        calls = 0
+
+        def chat(self, messages, tools=None, max_tokens=None):
+            FakeClient.calls += 1
+            if FakeClient.calls == 1:
+                r = httpx.Response(500, text="Model output contains an unrecoverable tool call.",
+                                   request=httpx.Request("POST", "http://x/v1/chat/completions"))
+                r.raise_for_status()
+            c = case[1]
+            call = {"function": {"name": c["name"], "arguments": json.dumps(c["args"])}}
+            return {"content": "", "tool_calls": [call]}, {"completion_tokens": 3}
+
+    rows = list(T.tools(FakeClient(), 2, 0))
+    assert rows[0]["score"] == 0.0 and rows[0]["malformed_tool_call"] == 1.0 and rows[0]["completion_tokens"] is None
+    assert rows[1]["score"] == 1.0
