@@ -84,7 +84,7 @@ def main():
     for r in rows(a.speed):
         if r["model_id"] in (a.arm, a.base) and r["cell"] == "1k/cold-mtp1":
             prefix.setdefault(r["model_id"], []).append((r.get("mtp") or {}).get("accept_rate"))
-    out.append("## MTP\n\nMTP at depth 1 gives " + ", ".join(
+    out.append("## MTP speed\n\nMTP at depth 1 gives " + ", ".join(
         f"{med([r['decode_tps'] for r in sp[c][a.arm]]) / med([r['decode_tps'] for r in sp[c.replace('-mtp1', '')][a.arm]]):.2f}x ({c.split('/')[0].upper()})"
         for c in ("1k/cold-mtp1", "8k/cold-mtp1", "32k/cold-mtp1")) + " the decode speed of MTP off on this checkpoint. "
         "Use `{\"mtp_enabled\": true, \"mtp_fixed_depth\": 1}`.")
