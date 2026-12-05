@@ -139,3 +139,42 @@ whose decode ratio does not spread at all across the four rounds has nothing to 
 four rounds. "Beats `fixed1`" is the arm's median ratio divided by `fixed1`'s median ratio, at least 1.03, with the arm
 above `fixed1` in at least three of the four rounds; prose decides, and code is reported with the same rule for
 information only.
+
+## Result
+
+Recorded 2026-12-05. Source: `data/raw/mtp-tuning-oq4h-hc8.jsonl`, 32 rows (4 arms x 2 kinds x 4 rounds), graded by
+`scripts/grade/mtp_tuning.py` with the rules above, unchanged. Decode ratio to `off` of the same round and kind,
+per round (rounds 0 to 3), and the median:
+
+| arm | prose ratio | prose accept | code ratio | code accept |
+|---|---|---|---|---|
+| `fixed1` | 1.157 1.165 1.160 1.145, median 1.158 | 0.671 in every round | 1.301 1.352 1.333 1.339, median 1.336 | 0.798 in every round |
+| `adapt2` | 1.141 1.149 1.123 1.131, median 1.136 | 0.664 0.664 0.652 0.615 | 1.385 1.448 1.410 1.388, median 1.399 | 0.719 in every round |
+| `adapt3` | 1.088 1.090 1.083 1.080, median 1.085 | 0.556 0.553 0.553 0.557 | 1.283 1.353 1.283 1.342, median 1.312 | 0.746 0.722 0.706 0.722 |
+
+- **Measured (prose, the predeclared question).** No setting beats `fixed1`. `adapt2` is 1.9% below it and lower in
+  all four rounds; `adapt3` is 6.3% below it, also in all four. The card's recommendation stands for prose.
+- **Measured (code, reported for information; the rule decides on prose).** `adapt2` is 4.7% above `fixed1` in all
+  four rounds, which meets the 3% and three-of-four rules read on code. `adapt3` is 1.8% below it. So the one setting
+  that wins anywhere is the adaptive ceiling 2 on code, where its acceptance (0.719) is lower than `fixed1`'s
+  (0.798) and its decode is higher: it spends the lower acceptance on a second draft. **Inferred:** that
+  is the mechanism; no control isolated it. This is a single prompt of one kind at 1K, one model.
+- **Measured (instability).** `fixed1`'s acceptance did not move in any round in either kind. Adaptive acceptance
+  moved only on `adapt2`/prose (0.615 to 0.664, spread 0.049, just under the 0.05 threshold) and `adapt3`/code
+  (0.706 to 0.746, spread 0.040). The rule reads `adapt2` (both kinds) and `adapt3`/code as "neither" and
+  `adapt3`/prose as "machine": its decode ratio spread is 0.010, narrower than `fixed1`'s 0.020, so there was
+  nothing erratic to explain. The 0.97x to 1.16x swing seen on oQ3.5h-hc8 did not reproduce on oQ4h-hc8: the widest
+  adaptive spread here is 0.070 (`adapt3`/code), and it is not wider than that of `fixed1` by much (0.051).
+  **Not established:** whether oQ3.5h-hc8 would swing again; this screen did not run it.
+- **Round 0.** In round 0 `off`/code decoded 101.7 tok/s against 97.5 to 99.9 in rounds 1 to 3 (2% to 4% higher), the
+  first cell of the session, so every code ratio in round 0 is pulled down a little (`fixed1` 1.301 against 1.339
+  to 1.352). The prose `off` row of round 0 (101.4) lies inside the others (100.2 to 101.1). Dropping round 0, the
+  prose medians are `fixed1` 1.160, `adapt2` 1.131, `adapt3` 1.083 and the code medians 1.339, 1.410, 1.342:
+  no verdict changes.
+- **Not established.** Why `adapt3` on prose accepts only 0.556 against `fixed1`'s 0.671 (it drafts deeper, and a
+  rejected second draft lowers the per-cycle rate; this is **Inferred** from the depth choice and was not read off
+  a per-depth log). Whether the draft head, not a setting, caps prose acceptance: no setting tested raised it.
+
+Consequence for the card: keep `mtp_fixed_depth: 1` as the single recommendation. A code-heavy user could try
+`mtp_adaptive_max_depth: 2`, which this run supports at 1.40x against 1.34x on one code prompt at 1K; that is not
+a measurement of code in general and is not on the card.
