@@ -85,3 +85,29 @@ measured, which is what the scoring of the three sets tests). The sets are score
 **if every set has a mean KL above the control's, no speed run is made**: the arm cannot count, and a served-layer-skip
 hook would be built for nothing. If any set has lower KL than the control, the speed pair is run as predeclared. The full
 sensitivity table (all 64 sequences, both variants) is scored in the same job for the record and as the options table's input.
+
+## Outcome 2026-12-06: stopped by the rule, no speed run
+
+Full corpus, 32,704 positions (`data/raw/layer-sensitivity/arms-oq4h.jsonl`, Observed). The base row reproduces 0.0282.
+
+| arm | layers skipped | mean KL | p99 | top-1 |
+|---|---|---:|---:|---:|
+| base (oQ4h-hc8) | none | 0.0282 | 0.37 | 0.875 |
+| S6 | 6 | 0.246 | 2.88 | 0.721 |
+| S8 | 8 | 0.307 | 3.58 | 0.710 |
+| S10 | 10 | 0.414 | 4.11 | 0.671 |
+| control oQ3.5h-hc8 (recorded) | | 0.0630 | | |
+
+Every set has a mean KL above the control's: S6 is about 3.9 times the control and 8.7 times the base. The amendment's
+stop rule therefore applies, and no served-layer-skip hook was built and no speed pair was run. The arm cannot count,
+whatever its speed (Derived from the predeclared rule).
+
+Additivity check (Derived from the full table, `full-oq4h.jsonl`): summing the single-layer `layer` deltas over each set
+gives +0.214 (S6), +0.293 (S8) and +0.369 (S10); the measured deltas over base are +0.218, +0.279 and +0.386. Single-layer
+deltas predicted the sets to within about 6% here, so for this build the table is a usable predictor of the cost of a skip
+set (Measured over three sets; one checkpoint). The least sensitive single layer in the full table, 28, adds +0.033, about as much
+as the whole base-to-control gap (+0.035).
+
+Not established: that no useful layer skip exists. This tested whole-layer removal without any repair; a skipped layer
+with a learned correction, or skipping only the MoE block (the `moe` rows are cheaper, least +0.019 for layer 9, but
+still more than half the gap for a single block), was not tried as an arm. Task-level quality and MTP were not measured.
