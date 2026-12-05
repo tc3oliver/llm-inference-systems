@@ -108,18 +108,26 @@ Decode tok/s, median, `mtp_fixed_depth: 1`:
 | oQ4h-hc8, patched | 134.5 | 128.5 | 118.3 | 109.2 |
 
 - **Measured.** With MTP at depth 1, the patched build does not speed oQ4h-hc8 up: every
-  cell is within 0.5% of stock, under the 3% line. The change's gain is an MTP-off gain.
-- **Measured.** oQ4e moves by at most 1.0%, inside the neutrality check. Acceptance is
-  identical between builds for each checkpoint.
+  cell is within 0.5% of stock, under the 3% line. On these cells, the change's gain is an
+  MTP-off gain.
+- **Measured.** oQ4e moves by at most 1.0%, inside the neutrality check.
+- **Observed.** Acceptance is identical between builds in rounds 1 and 2. In round 0 the
+  stock arms, which ran first that round, accepted more (oQ4h-hc8 0.87 vs 0.80 on code at
+  1K) and in several cells decoded faster (139.6 vs 134.4). The prompts and the greedy
+  setting are the same, so something about that first stretch differed: cache state, or
+  the server-log window attributed to the row. The cause is not identified. The medians
+  set round 0 aside in every stock cell, so the table does not rest on it.
 - **Derived.** With MTP on, oQ4h-hc8 decodes 9% to 14% slower than oQ4e (134.4 vs 152.9 on
   code at 1K; 109.1 vs 127.5 on prose at 8K), the same order as the MTP-off gap before the
   change. Its acceptance is also lower on code (0.80 vs 0.86 at 1K).
-- **Inferred.** With MTP on, every main-model step verifies a window of two tokens, and
-  that window path needs a folded plan, which the oQh plan is not. The one-token path the
-  change fuses is then not on the critical path. The fork tests show that one-row verify
-  stays composed. No profile here shows which launches the window step runs.
+- **Inferred.** With MTP at depth 1, the main model scores the drafted token together
+  with the next one, a two-token window. In oMLX that window takes the verify path, not
+  the one-token decode path the change fuses. Both the batched window path (it needs a
+  folded plan, which the oQh plan is not) and the one-row verify path stay composed for oQh.
+  That is read from the source and asserted by fork unit tests; no profile here shows
+  which launches a served MTP step runs.
 
-The next step, if pursued, is the verify-window path for grouped oQh.
+If that inference holds, the next step is a fused verify-window path for grouped oQh.
 
 The change lives in the oMLX fork, not here. It goes upstream as a pull request, and this
 section records its number and state once one exists.
