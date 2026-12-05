@@ -23,7 +23,8 @@ tokens, thinking off. Median of three.
 
 Most of the gap is the serving path: oMLX fuses oQ4e's routed-expert block and not this checkpoint's, and turning
 that fusion off on oQ4e recovered 83% to 93% of the gap in a matched control. [jundot/omlx#5998](https://github.com/jundot/omlx/pull/5998) adds the fused path for oQh experts;
-earlier development builds of that change (not the PR's final commit) decoded this checkpoint 8% to 10% faster in matched runs
+earlier development builds of that change (not the PR's final commit) closed about two thirds of the gap, decoding
+this checkpoint 9% to 10% faster with MTP off and 8% faster with MTP on, in matched runs
 ([`oqh-fusion-fix.md`](https://github.com/tc3oliver/llm-inference-systems/blob/research/qwen4-mac/research-threads/qwen4-mac/oqh-fusion-fix.md)).
 
 ## MTP speed
@@ -67,7 +68,7 @@ target Mac's RAM. One 32K-token cold request per run, 256 output tokens, MTP off
 
 | emulated Mac (cap) | result |
 |---|---|
-| 48 GB (32 GB cap) | 6 of 6 completed with the table on SSD; oMLX moves the table to SSD by itself under this cap |
+| 48 GB (32 GB cap) | 6 of 6 completed with the table on SSD, 57.7 to 84.5 tok/s; oMLX moves the table to SSD by itself under this cap |
 | 32 GB (21 GB cap) | does not load: oMLX reports the model does not fit; use oQ3.5h-hc8 |
 
 ## How it was made

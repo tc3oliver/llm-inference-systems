@@ -5,7 +5,7 @@ Apple Silicon, with vision, tool calling and fast MTP decoding included.
   21 GB memory cap; 5 of 6 runs completed.
 - **19.0 GB of weights in memory**, 3.4 GB less than oQ4e with the same offload, which costs 4% to 5% of decode
   speed (105 vs 109 tok/s at a 1K prompt).
-- **Scores level with oQ4e.** Tool calling 0.920, GSM8K 0.980, HumanEval+ 0.890, each inside oQ4e's 95% interval;
+- **Scores close to oQ4e.** Tool calling 0.920, GSM8K 0.980, HumanEval+ 0.890, each inside oQ4e's 95% interval;
   45 of 60 on a synthetic vision test, the same as oQ4e.
 - **Faster with MTP on.** The recommended setting beat MTP off on every prompt tested (1.08x to 1.23x).
 

@@ -41,11 +41,10 @@ output tokens, greedy, thinking off, table resident, warm prefix cache. Ratio is
 
 - **Recommended: `{"mtp_enabled": true, "mtp_fixed_depth": 1}`.** It was faster than MTP off in all four cases.
   Depth 2 was fastest on short code and no better elsewhere; depth 3 was slower than off on prose.
-- The adaptive setting moved between rounds (0.98x to 1.21x on the same prompt), unlike the fixed depths, which
-  repeated their acceptance exactly.
+- The adaptive setting moved between rounds (on code at 8K, 0.97x to 1.16x of MTP off), unlike the fixed depths,
+  which repeated their acceptance exactly.
 - oMLX merges settings updates, so a depth set earlier stays set. Fixed depth overrides adaptive; send
   `"mtp_adaptive_max_depth": null` or `"mtp_fixed_depth": null` to clear the one you are not using.
-- MTP on adds about 0.3 to 0.6 GB of sampled RSS over off.
 - Measured on this checkpoint only, at concurrency 1. Batched serving and longer outputs are not measured.
 
 ## Vision
@@ -62,7 +61,8 @@ Seeded synthetic images (count shapes, read a number, name a colour), 60 prompts
 ## Smaller Macs
 
 Emulated on the 64 GB test machine by pinning oMLX's memory guard (`--memory-guard-gb`) to two thirds of the
-target Mac's RAM. One 32K-token cold request per run, 256 output tokens, MTP off, SSD N-gram Offload on.
+target Mac's RAM. One 32K-token cold request per run, 256 output tokens, MTP off, n-gram table on SSD (half the
+runs asked for it; in the other half oMLX moved it there by itself under the cap).
 
 | emulated Mac (cap) | completed | decode tok/s |
 |---|---|---|

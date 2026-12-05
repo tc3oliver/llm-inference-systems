@@ -114,7 +114,7 @@ def weights_section(model_dir: str | None, compare: dict | None) -> str:
     rows = bit_rows(model_dir)
     tot_l, tot_b = sum(r["logical"] for r in rows), sum(r["bytes"] for r in rows)
     ng = sum(r["bytes"] for r in rows if r["ngram"])
-    head = ["Loading mode", "Weights in memory"] + ([f"`{compare['name']}`"] if compare else [])
+    head = ["Loading mode", "Weight files loaded"] + ([f"`{compare['name']}`"] if compare else [])
     mem = [["N-gram table resident (default)", gb_str(tot_b)] + ([compare["resident"]] if compare else []),
            ["`qwen4_ple_ssd_offload` on", gb_str(tot_b - ng)] + ([compare["offload"]] if compare else [])]
     # formats under 0.005% of the weights (e.g. an I64 index) stay in the totals, not as rows
@@ -123,7 +123,7 @@ def weights_section(model_dir: str | None, compare: dict | None) -> str:
             for r in rows if r["logical"] / tot_l >= 5e-5]
     bits.append(["**Total**", f"**{tot_l / 1e9:.3f}B**", "**100%**", f"**{tot_b / 2**30:.3f} GiB**",
                  f"**{8 * tot_b / tot_l:.3f}**"])
-    return (table(head, mem) + "\n\nWeights only; context memory comes on top.",
+    return (table(head, mem) + "\n\nFrom the weight files; macOS maps them lazily, so measured peak process memory (above) can be lower.\nContext memory comes on top.",
             table(["Storage format", "Logical weights", "Share", "Tensor storage", "Effective bits/weight"], bits))
 
 
