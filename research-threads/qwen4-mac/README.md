@@ -18,6 +18,9 @@ Verdicts: **positive** (the rule's effect line was met), **negative** (it was no
 
 The optimization program stopped on the owner's decision of 2026-12-05.
 
+*Note, 2026-12-05:* the same day, the research program restarted as phase 2, with a new thread,
+`research-threads/qwen4-compression/`. Nothing in this thread was re-opened: its verdicts stand as graded.
+
 ## Published checkpoints
 
 - [tc3oliver/Qwen4-35B-A3B-oQ3.5h-hc8-mtp](https://huggingface.co/tc3oliver/Qwen4-35B-A3B-oQ3.5h-hc8-mtp):
