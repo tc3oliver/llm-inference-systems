@@ -70,12 +70,13 @@ class SaliencyStats:
 
 
 def super_experts(max_abs):
-    """[L,E] bool. Su et al. (2507.23279) rule as used here: an expert is super when its largest
-    output activation exceeds the 99th percentile of that value over all (layer, expert) pairs
-    and exceeds a tenth of the global maximum. The rule is fixed here; whether it matches the
-    paper's exact definition is UNVERIFIED (the paper was not re-read for this tool)."""
+    """[L,E] bool. Su et al. (2507.23279, Eq. 6): a_{l,e}, the largest output magnitude of expert e's
+    down_proj over the calibration tokens, exceeds the 99.5th percentile of a over all (layer, expert)
+    pairs and exceeds a tenth of the global maximum. The paper also restricts to layers where a
+    massive-activation pattern is detected; that restriction is not applied here, which can only
+    flag more experts, so it protects more."""
     a = np.asarray(max_abs, np.float64)
-    return (a > np.percentile(a, 99)) & (a > a.max() / 10)
+    return (a > np.percentile(a, 99.5)) & (a > a.max() / 10)
 
 
 def prune_plan(saliency, protect, frac):

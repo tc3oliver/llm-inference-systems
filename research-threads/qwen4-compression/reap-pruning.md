@@ -42,13 +42,18 @@ elsewhere, so total stored size is the axis used.
    draws on wikitext, code, prose and tool JSON, so calibration and scoring overlap in domain. Whether any paragraph
    is shared is not checked; the wikitext KL category is read with that caveat.
 3. **Super Experts scan.** From the same pass, the largest absolute value of each expert's output over the tokens
-   that reached it. An expert is super when that value exceeds the 99th percentile over all (layer, expert) pairs and
-   a tenth of the global maximum. Super experts are never pruned. That this matches the original paper's definition
-   is UNVERIFIED (not re-read for this tool); the rule here is the definition used.
+   that reached it (a_{l,e}). An expert is super when a_{l,e} exceeds the 99.5th percentile of a over all
+   (layer, expert) pairs and exceeds a tenth of the global maximum (Su et al., 2507.23279, Eq. 6, read 2026-12-05).
+   Super experts are never pruned. The paper also restricts to layers where a massive-activation pattern is
+   detected; that detection was not specified in the text read, so the restriction is not applied, which can only
+   protect more experts. Correction made before any run: the first draft of this file used the 99th percentile and
+   marked the rule UNVERIFIED; the 99.5th is the paper's.
 4. **Plan** (`expert_saliency.py plan`): per layer, the n lowest-saliency unprotected experts, ties to the lower index.
-5. **Build.** Slice the expert tensors and the router rows to the kept indices and set `num_experts`; the research
-   oMLX must load it. The build step is not written yet; the plan JSON is its input. A build that fails to load,
-   or whose first generation is not finite, is a failed arm, reported as such and not dropped.
+5. **Build** (`tools/optkit/prune_experts.py`, from oQ4h-hc8). Slices every leading-expert-axis tensor under
+   `mlp.switch_mlp.` and the router rows to the kept indices, keeping the original order, and sets `num_experts`;
+   Hadamard sign tensors are not expert-indexed and are kept. The MTP head is copied unpruned (no saliency was scored
+   for it), so the pruned arms cannot serve MTP and the size table counts the MTP head unpruned; decode is read MTP
+   off. A build that fails to load, or whose first generation is not finite, is a failed arm, reported as such.
 
 ## Measurements
 
@@ -57,7 +62,7 @@ elsewhere, so total stored size is the axis used.
   (same positions, same reference).
 - **Size.** Adapter stored bytes of the built arm; the Derived table above is replaced by the measurement.
 - **Decode.** Only if an arm passes the rule: the compare runner, the arm against the control, alternated in time
-  (a pair matched in time), 1K and 8K code prompts, 256 output tokens, MTP off and on, 3 rounds. Fewer experts do not
+  (a pair matched in time), 1K and 8K code prompts, 256 output tokens, MTP off, 3 rounds. Fewer experts do not
   change the 8 read per token, so no decode gain is expected from pruning; a difference would come from memory
   residency and cache behaviour, and is read as such (Inferred).
 
