@@ -163,18 +163,19 @@ Decode tok/s, median, `mtp_fixed_depth: 1`:
 | oQ4h-hc8, patched | 145.6 | 138.8 | 128.0 | 119.1 |
 
 - **Measured.** With MTP at depth 1, the patched build decodes oQ4h-hc8 8.5% faster on
-  code at 1K, 7.8% on code at 8K, 7.9% on prose at 1K and 8.5% on prose at 8K. That
+  code at 1K, 7.9% on code at 8K, 8.0% on prose at 1K and 8.4% on prose at 8K (from
+  unrounded medians). That
   clears the 3% line, so by the reading rule the window path goes upstream with the
   one-token path.
-- **Measured.** oQ4e moves by at most 0.6% between builds, so the process-wide fallback
-  flag did not trip. Acceptance is identical between builds in every round; the round-0
+- **Measured.** oQ4e moves by at most 0.6% between builds. That the process-wide fallback
+  flag did not trip is **Inferred** from that; no log line records the flag. Acceptance is identical between builds in every round; the round-0
   outlier of the previous follow-up did not recur.
 - **Derived.** It closes 53% to 83% of the MTP-on gap to oQ4e (11.4 of 18.9 tok/s on code
   at 1K, 10.1 of 12.1 on code at 8K, 9.4 of 16.7 and 9.3 of 17.4 on prose). With MTP on,
-  oQ4h-hc8 now decodes 1.4% to 6.4% slower than oQ4e, against 9% to 14% before.
+  oQ4h-hc8 now decodes 1.5% to 6.4% slower than oQ4e, against 9% to 14% before.
 - **Not established.** End-to-end MTP output identity. The run records keep no completion
   text. The fork's evidence is unit-test bit-identity and a block-level check on real
-  weights. Acceptance, which depends on the verified tokens, matched in every cell.
+  weights, neither reproducible from this repository. Acceptance, which depends on the verified tokens, matched in every cell.
 
 The change lives in the oMLX fork, not here. It goes upstream as a pull request, and this
 section records its number and state once one exists.
