@@ -37,8 +37,10 @@ KL delta. It is exact over the options it is given and says nothing about option
 3. **Only stored bytes.** An option that changes speed without changing bytes (top-k) cannot be expressed. Speed needs
    its own arm and its own matched-in-time measurement.
 
-The Qwen4 options table currently holds only the PLE-table rows; the GDN-bits and `lm_head` rows are to be added when
-those arms are scored.
+The Qwen4 options table holds the PLE-table, GDN-projection and `lm_head` rows. A GDN option must move all four input
+projections of a layer together, or the fused GDN path is lost, so a component-level option here is a whole-trunk
+choice; it does not see per-layer choices. Rows that mix two effects (the GDN rows mix bits with rounding method) carry a
+control row, and the allocator does not subtract it.
 
 ## Tried, did not pay (Qwen4, one machine, research build)
 
