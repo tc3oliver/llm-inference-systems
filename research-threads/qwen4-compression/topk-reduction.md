@@ -97,7 +97,7 @@ off (Measured), a gap k reduction does not come near.
 
 **Verdict (MTP off, the clean throughput cells): no k-reduced arm counts.** Dropping 3 of 8 experts (37.5% of the
 routed reads) gains 1.6% to 1.8% on oQ4h-hc8 and 3.7% to 3.9% on oQ4e against its fair base, at 5.1x the KL,
-while the control is 12% faster than oQ4h k8 at 2.2x its KL. Each k-reduced arm is 8% to 11% slower than the control.
+while the control is 12% faster than oQ4h k8 at 2.2x its KL. Each k-reduced arm is 5.6% to 11.3% slower than the control.
 (Measured; the 1.6%-3.9% gains are at or below the 3% bar for oQ4h and just above it for oQ4e k5.)
 
 **The rule was met in four MTP-on cells and does not mean what it says.** oQ4h-hc8 k7 and oQ4e k7 pass in the
