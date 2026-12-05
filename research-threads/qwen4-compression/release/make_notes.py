@@ -74,7 +74,7 @@ def main(argv=None):
         if r.get("kind") not in ("summary",) and "score" in r:
             vis[r["model"]][0] += r["score"]; vis[r["model"]][1] += 1
     body.append(["vision (synthetic images)", f"{vis[a.arm][0]:.0f}/{vis[a.arm][1]}", f"{vis[a.base][0]:.0f}/{vis[a.base][1]}", str(vis[a.arm][1])])
-    out.append("## Tasks against the 4-bit-table build\n\nSame task, seed and settings for both (greedy, thinking off); intervals are 95% Wilson. "
+    out.append("## Tasks against the 4-bit-table build\n\nSame task, seed and settings for both (greedy, thinking off); intervals are 95% Wilson. The 4-bit-table rows are earlier runs of the same tasks, not matched in time. "
                "Long-context tool use scores each of four tool-call turns after a long filler context.\n\n"
                + table(["task", "this", "4-bit table", "n"], body))
 

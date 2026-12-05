@@ -127,7 +127,7 @@ Same 32,704 positions and BF16 reference for both (top-64 plus a tail bucket, a 
 
 ## Tasks against the 4-bit-table build
 
-Same task, seed and settings for both (greedy, thinking off); intervals are 95% Wilson. Long-context tool use scores each of four tool-call turns after a long filler context.
+Same task, seed and settings for both (greedy, thinking off); intervals are 95% Wilson. The 4-bit-table rows are earlier runs of the same tasks, not matched in time. Long-context tool use scores each of four tool-call turns after a long filler context.
 
 | task | this | 4-bit table | n |
 |---|---|---|---|
