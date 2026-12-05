@@ -82,3 +82,50 @@ result that matters. Reading digits at 256 px may cost the `number` kind accurac
   predeclared (added before the run, 2026-12-06); the outcome will report the paired per-case differences next to it.
 Quality on real photographs or documents (the images are synthetic and simple); other models; MTP interaction; peak memory
 per arm; whether a pruning method keeps more score than a resize at the same token count; one seed, one build.
+
+## Outcome 2026-12-06
+
+Run: one server start, 60 cases x 3 arms interleaved, about 3 minutes (`data/raw/visual-tokens/score-oq4h.jsonl`, Observed).
+
+**The resize engaged.** Server `prompt_tokens` per arm were 235-245 at 448, 139-149 at 320 and 103-113 at 256. The steps are
+96 and 36 tokens, exactly the expected image-token differences (196 to 100 to 64); the remaining 40 tokens are the text and
+template, identical across arms. Each arm's `prompt_tokens` is constant within a kind, so no arm silently kept the larger image.
+The server counts about 40 more tokens than the expected image-token figure at every side, which the design did not
+predict (Observed; the extra tokens are not attributed here).
+
+| arm | image tokens | score (95% Wilson) | median TTFT | TTFT vs default (arm median / paired median) |
+|---|---:|---|---:|---|
+| default 448 | 196 | 0.733 (0.610-0.829) | 0.343 s | |
+| half 320 | 100 | 0.850 (0.739-0.919) | 0.250 s | -27.1% / -26.8% |
+| floor 256 | 64 | 0.867 (0.758-0.931) | 0.236 s | -31.2% / -31.0% |
+
+By kind (correct of 20 at 448 / 320 / 256): count 14 / 12 / 12, number 10 / 19 / 20, colour 20 / 20 / 20.
+
+**Rule, applied as written.** 320 does not reach the 30% TTFT cut. 256 reaches it on both the arm medians and the paired
+medians, but its score (0.867) lies **above** default's interval (upper bound 0.829), so it is not "within" that interval
+as the sentence is worded. The rule's evident purpose is that quality is not lost, and it is not lost here; but the arm does
+not satisfy the rule as written, and I do not rewrite the rule after the data. Reported as: the TTFT half is met by 256 only,
+the score half is met in intent and fails the letter because the arm scored higher.
+
+**Paired per-case differences** (default right and arm wrong / default wrong and arm right): 320: 2 / 9; 256: 2 / 10. An exact
+two-sided sign test on the discordant pairs gives p about 0.065 and 0.039. These are descriptive; no test was predeclared.
+The arms did not lose accuracy at this n, and the smaller images scored higher on the `number` kind (10 of 20 at 448 against
+19 and 20).
+
+**Why 448 read digits worse is not established.** This is the opposite of the expectation written before the run
+(reading digits at 256 px would fail first). No control isolates it: the case images were rendered at 448 and downscaled,
+so a resampling or text-size effect on the 448 case is possible, as is chance (the 448 arm is one arm of one seed). It
+would need a re-render at each side and more cases.
+
+**TTFT scaling** (`sweep-oq4h.jsonl`, 12 cases per side, medians; prompt tokens 236 / 824 / 1,804): 0.275 s at 448, 0.959 s
+at 896, 2.21 s at 1344. Between 896 and 1344 that is about 1.3 ms per prompt token; between 448 and 896 about 1.2 ms. From the
+main run, the 448-to-256 step is 0.107 s over 132 tokens, about 0.8 ms per token, which puts the fixed part of a 448 request near 0.15 s
+(Derived, two points each, not a fit). So the cut a budget buys grows with image size: at 448 px it saves about 0.1 s,
+at 1344 px the same relative reduction would save more than a second.
+
+**Memory.** The sampled peak wired-plus-compressor figure was 43.7 GB in the scoring run and 45.4 GB in the sweep; the
+sampler is system-wide and per run, so it says nothing about the image budget (Not established).
+
+Not established, beyond the design section: that the TTFT cut holds on real photographs or documents (these images are 448 px
+synthetic shapes and digits), that a score gain from downscaling generalises, and anything about pruning methods, which
+were not run.
