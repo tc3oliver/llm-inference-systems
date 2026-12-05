@@ -44,4 +44,42 @@ identity rests on the in-process check above.
 
 ## Changes
 
-None yet.
+**2026-12-05, first attempt aborted.** The patched build's environment had been resolved
+fresh and carried a newer FastAPI that the server could not start with. The run was
+stopped after one stock round, and its six rows are discarded, not kept. The patched
+build's environment now has exactly the stock build's package versions (`uv pip sync`
+from the stock freeze, compared line for line), and the script also passes each build's
+source checkout, so `server_git_sha` names the build that served. The run restarts from
+round 0.
+
+## Result
+
+Recorded 2026-12-05. Source: `data/raw/oqh-fusion-fix/`, 9 rows per arm (three rounds of
+1K/8K/32K, cold), every row 256 output tokens and no reasoning tokens. `server_git_sha` is
+`46a31ded` on every stock row and `fc488a1d` on every patched row. Decode tok/s, median:
+
+| arm | 1K | 8K | 32K |
+|---|---|---|---|
+| oQ4e, stock | 118.0 | 106.0 | 104.3 |
+| oQ4e, patched | 117.3 | 105.8 | 104.1 |
+| oQ4h-hc8, stock | 101.8 | 93.1 | 91.5 |
+| oQ4h-hc8, patched | 112.3 | 101.5 | 99.8 |
+
+- **Measured.** The patched build decodes oQ4h-hc8 10.3% faster at 1K, 9.0% at 8K and
+  9.1% at 32K. Prefill (TTFT) does not move. That clears the 5% line at 1K and 8K, so by
+  the reading rule the change is worth sending upstream.
+- **Derived.** It closes 65% of the oQ4e-to-oQ4h-hc8 gap at every length (10.5 of 16.2,
+  8.4 of 12.9 and 8.3 of 12.8 tok/s). oQ4h-hc8 now decodes 4.8% to 4.3% slower than oQ4e,
+  against 12% to 14% before.
+- **Measured.** oQ4e moves by at most 0.6% between builds, inside the 3% neutrality check.
+- **Observed.** Output token counts match on every pair (all 256). The run records keep no
+  completion text or finish reason, so served text identity is not checked here; it rests
+  on the in-process 64-token greedy match and the bit-identity tests.
+- **Not established.** Where the remaining 35% of the gap goes. The patched path still
+  runs the shared expert unfused and the expert block in 4 launches against oQ4e's 2;
+  that those account for it is **Inferred**.
+- **Not established.** The effect with MTP on, where verify runs a wider window that this
+  change does not touch (the window path needs a folded plan, which the oQh plan is not).
+
+The change lives in the oMLX fork, not here. It goes upstream as a pull request, and this
+section records its number and state once one exists.
