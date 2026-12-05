@@ -150,3 +150,30 @@ The outcome above and the rule above are unchanged; this is a new question.
   is reported as a check, no threshold.
 - **Not established by this follow-up:** TTFT (it is not re-scored; native images have the same token counts), digits
   other than this font, real photographs.
+
+## Outcome of the native-render follow-up, 2026-12-06
+
+`data/raw/visual-tokens/native-number-oq4h.jsonl` and `native-count-oq4h.jsonl` (Observed). Server `prompt_tokens` were constant per
+arm (235, 139, 103 for number; 236, 140, 104 for count), so the three sides were three token budgets again.
+
+| kind (n) | 448 | 320 | 256 |
+|---|---:|---:|---:|
+| number (40), correct | 20 | 25 | 40 |
+| count (20), correct | 14 | 14 | 13 |
+
+**The gain survives the amendment's test.** On the 40 number cases, 256 against 448: 0 cases right at 448 and wrong at 256, 20
+cases wrong at 448 and right at 256; exact two-sided sign test p = 0.000002. 320 against 448: 8 against 13, p = 0.38, not shown
+(Derived from the rows). The native 448 arm is the eval's own render, so its first 20 cases (10 of 20) are a replicate of the
+first run's 448 result; the native 256 arm also reproduces the first run's 20 of 20 on those cases. The first run's gain was
+not an artefact of resampling the 448 render at 256 px.
+
+**What the follow-up changes in the first run's reading.** At 320 the first run (resized) scored 19 of 20 on the first 20 number
+cases, the native render 14 of 20 (Observed). So at 320 the render did matter, and the resampled image read better than the
+natively drawn one; at 256 both agree. This is a difference between two renders of the same case at one side, not explained
+here. `count` is flat across the three budgets (14, 14, 13 of 20; no discordant-pair signal), so the number result is not a
+general effect of a smaller image.
+
+**Not established:** why digits drawn at the 448 scale are read worse than the same digits at 256 px. Candidates the data do not
+separate: the absolute digit size (88 px against 50 px at 256), the token count, and an image-size-dependent weakness in the
+vision tower or the prompt format. Whether the effect holds for other fonts or digit strings, and whether 256-px reading
+would hold on real photographs, are untested. The TTFT result and the rule's verdict from the first run are unchanged.
