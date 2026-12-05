@@ -129,3 +129,24 @@ sampler is system-wide and per run, so it says nothing about the image budget (N
 Not established, beyond the design section: that the TTFT cut holds on real photographs or documents (these images are 448 px
 synthetic shapes and digits), that a score gain from downscaling generalises, and anything about pruning methods, which
 were not run.
+
+## Amendment 2026-12-06, before the follow-up run: native rendering of the `number` cases
+
+The lead's note: the 448-reads-digits-worse result most likely comes from the eval rendering, not from the model. The cases were drawn
+at 448 and downscaled, so the 448 arm saw a drawing whose digits were 88 px tall, the others saw a resampled one. The follow-up
+draws each case **directly at the target side**, every length scaled by side/448 (font size, coordinates, shapes), nothing
+resized (`vision_budget.native_case`; at side 448 it is byte-identical to the eval's own render, a unit test checks six cases).
+The outcome above and the rule above are unchanged; this is a new question.
+
+- **Cases.** 40 `number` cases (indices 1, 4, ..., 118 of the eval's seed-0 stream, so the first 20 are the cases of the first run)
+  and, as a check on another kind, 20 `count` cases (indices 0, 3, ..., 57, the first run's count cases). `colour` is not
+  re-run: it was 20 of 20 at every side, a ceiling.
+- **Arms.** 448, 320 and 256 px, all in one server start, interleaved per case with rotated order, thinking off, MTP off, as before.
+- **Does the gain survive.** The gain is the `number` score at 256 minus the score at 448 (the first run: 20 of 20 against
+  10 of 20). It **survives** if, on the native renders, 256 beats 448 on the 40 number cases with an exact two-sided sign test on
+  the discordant pairs at p < 0.05. If the difference is in the same direction but p >= 0.05 it is reported as not shown. If
+  448 scores as well as or better than 256 it does not survive and the first run's gain is attributed to the resampled
+  render (Inferred; the data would not separate that from chance at 20 cases). 320 is reported the same way. The `count` kind
+  is reported as a check, no threshold.
+- **Not established by this follow-up:** TTFT (it is not re-scored; native images have the same token counts), digits
+  other than this font, real photographs.
