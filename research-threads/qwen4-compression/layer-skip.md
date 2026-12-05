@@ -64,3 +64,24 @@ Task-level quality (a layer-skipped model may fail on long generation or tool JS
 pattern the survey reports for pruning). Whether sensitivity measured on 512-token text holds at long context. MTP.
 One seed, one build, one checkpoint; the table also does not say whether two individually cheap layers are cheap together,
 which is why the arms are scored as sets.
+
+## Amendment 2026-12-06, after the smoke run and before any arm was scored
+
+Smoke (`data/raw/layer-sensitivity/smoke-oq4h.jsonl`, 81 rows, every 8th sequence, 4,088 positions): the unmodified model
+scores 0.0290 on this subset. Skipping layer 0 alone gives KL 12.0, and the least sensitive single layer, 28, adds
+0.030 (Observed). That one layer already costs about as much as the whole gap between the base and the control oQ3.5h-hc8
+(+0.035 on the full corpus).
+
+Layers chosen by the smoke `layer` ranking, layers 0 and 3 excluded, as the section above fixed:
+
+| arm | layers skipped |
+|---|---|
+| S6 | 12, 13, 21, 28, 30, 34 |
+| S8 | 8, 12, 13, 21, 26, 28, 30, 34 |
+| S10 | 8, 9, 12, 13, 16, 21, 26, 28, 30, 34 |
+
+Summing the single-layer deltas predicts a KL of about 0.22 for S6, against the control's 0.063 (Inferred: additivity is not
+measured, which is what the scoring of the three sets tests). The sets are scored on the full corpus. Because the rule needs both axes,
+**if every set has a mean KL above the control's, no speed run is made**: the arm cannot count, and a served-layer-skip
+hook would be built for nothing. If any set has lower KL than the control, the speed pair is run as predeclared. The full
+sensitivity table (all 64 sequences, both variants) is scored in the same job for the record and as the options table's input.

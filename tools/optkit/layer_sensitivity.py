@@ -158,11 +158,12 @@ def score(a):
 
 
 def arm(a):
+    """Score the unmodified model and each skip set (sets separated by `;`, layers by `,`)."""
     mx, kl, lm, ref, idx, name = _load(a)
-    skip = [int(x) for x in a.skip.split(",")]
+    sets = [[int(x) for x in grp.split(",")] for grp in a.skip.split(";")]
     t0 = time.time()
     with open(a.out, "w") as f:
-        for tag, ls in (("base", []), ("multi", skip)):
+        for tag, ls in [("base", [])] + [("multi", g) for g in sets]:
             ctx = [ablated(lm, li, "layer") for li in ls]
             for c in ctx:
                 c.__enter__()
@@ -173,6 +174,7 @@ def arm(a):
                 for c in reversed(ctx):
                     c.__exit__(None, None, None)
             f.write(json.dumps(row) + "\n")
+            f.flush()
             print(tag, ls, f"KL {row['kl_mean']:.5f}", flush=True)
 
 
