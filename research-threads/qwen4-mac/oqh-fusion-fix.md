@@ -177,5 +177,13 @@ Decode tok/s, median, `mtp_fixed_depth: 1`:
   text. The fork's evidence is unit-test bit-identity and a block-level check on real
   weights, neither reproducible from this repository. Acceptance, which depends on the verified tokens, matched in every cell.
 
+
+## Upstream state
+
+As of 2026-12-05 both paths are one commit, `ffee47d2`, on branch
+`perf/qwen4-oqh-routed-decode-upstream` of the `tc3oliver/omlx` fork, rebased onto current
+oMLX main with review fixes. The served numbers above were taken on `fc488a1d` and
+`6aabc25e`, the same change on 46a31ded. No upstream pull request is open yet.
+
 The change lives in the oMLX fork, not here. It goes upstream as a pull request, and this
 section records its number and state once one exists.
