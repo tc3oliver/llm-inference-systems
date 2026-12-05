@@ -21,3 +21,9 @@ dead-expert counts and its concentration overstate those of natural text: do not
 | file | rows | what |
 |---|---|---|
 | `kl-oq4h-hc8-ple3.jsonl`, `kl-oq4h-hc8-ple2.jsonl` | 5 each | `tools/quant_kl score` against the BF16 reference cache used for `qwen4-mac/data/quality/` (same 32,704 positions, top-64 plus tail, so a lower bound on full-vocabulary KL); one row per category plus `all`. Arms are the published oQ4h-hc8 with only the n-gram table requantized from the BF16 source to 3 and 2 bits (group 32, affine), every other tensor copied raw (`../ple-precision.md`). A 4-bit requantization of one source shard reproduced the published table bytes exactly. Evidence: Measured (one run each, no repeat, no interval). |
+
+**Correction, 2026-12-05.** The rows of `expert-stats/oq4e-seed0.jsonl` first committed in 7074b2e used raw softmax
+weights because `norm_topk_prob` was misread as false (`config.json` omits it; the config class defaults it to true).
+Affected: `mass`, `cover_mass`, `tail_weight_mean`, `tail_weight`, `tail_mass_fraction`. Not affected: `count`,
+`cover_count`, `dead`, `min_count`, `max_share`, `tail_share*`. Both expert-stats files were rerun with the flag read from
+the loaded block (7368b1e); quote only the rerun.

@@ -52,3 +52,13 @@ def test_topk_arm_edits_only_config(tmp_path):
     assert json.loads((src / "config.json").read_text())["text_config"]["num_experts_per_tok"] == 8
     with pytest.raises(SystemExit):
         make_arm(src, tmp_path / "k9", 9)
+
+
+def test_qwen4_norm_topk_prob_defaults_true_outside_config_json():
+    # config.json omits the flag, so reading it there gave False and raw softmax weights.
+    import json
+
+    import pytest
+
+    cfg = pytest.importorskip("mlx_vlm.models.qwen4_exp.config")
+    assert cfg.TextConfig.__dataclass_fields__["norm_topk_prob"].default is True

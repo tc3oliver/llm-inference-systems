@@ -212,7 +212,7 @@ def run(a):
     out.parent.mkdir(parents=True, exist_ok=True)
     meta = {"model": model_dir.name, "seed": a.seed, "seq_len": a.seq_len, "n_experts": E,
             "top_k": k, "norm_topk_prob": norm, "seconds": time.time() - t0}
-    with open(out, "a") as f:
+    with open(out, "w") as f:
         for c in ("all", *cats):
             for li, s in enumerate(st[c]):
                 f.write(json.dumps({**meta, "category": c, "layer": li, **s.summary()}) + "\n")
