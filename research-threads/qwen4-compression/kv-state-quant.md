@@ -72,6 +72,16 @@ int8. Measured only as warm-resume cost and output agreement; it cannot change l
 Every arm applied is checked with `research-threads/qwen4-mac/scripts/check-settings.py` before timing. A
 record's `model_settings` is what the cell applied, not a readback.
 
+## Runner (pre-run edit, nothing has run)
+
+`tools/optkit/kv_arms.py` builds one `harness.run` config holding every (round, arm, length) cell with the arm
+order rotated per round, so settings changes between cells reload the model and each round is one time window.
+Every arm names every KV key (`turboquant_kv_enabled`, `_scheme`, `_bits`, `turboquant_skip_last`) plus MTP and
+SpecPrefill off, because oMLX merges a settings PUT into the stored settings. Only the 32K cells record output
+(the agreement prompt); the output sidecars stay out of the repository. Needle retrieval is a separate pass
+after timing, one per arm, through `evals.run` against the same server with the arm's settings re-applied. The
+`turboquant4` log-line check is not automated; read the server log after that arm.
+
 ## Metrics
 
 | Metric | Source | Prompts |
