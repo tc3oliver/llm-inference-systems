@@ -13,7 +13,10 @@ thread and a model card disagree, the files here are correct.
 
 Verdicts: **positive** (the rule's effect line was met), **negative** (it was not), **no harm**
 (the rule tested for a predeclared cost or interaction, and it did not materialize), **no answer**
-(the run failed its own validity check), **pending** (predeclared, not yet graded).
+(the run failed its own validity check), **not run** (predeclared, never measured, so no verdict),
+**pending** (predeclared, not yet graded).
+
+The optimization program stopped on 2026-12-05, after two consecutive topics gained less than 3%.
 
 ## Published checkpoints
 
@@ -60,23 +63,23 @@ reported in the two `release/notes-*.md` files. Their data are `data/raw/mtp-*.j
 | The same one-token path with MTP on | negative: within 0.5% of stock at MTP depth 1 (that verify takes a separate, unfused path is Inferred) | [`oqh-fusion-fix.md`](oqh-fusion-fix.md), follow-up | `data/raw/oqh-fusion-fix-mtp1/` |
 | A fused verify window for oQh (MTP on) | positive: 8% faster at MTP depth 1 | [`oqh-fusion-fix.md`](oqh-fusion-fix.md), follow-up 2 | `data/raw/oqh-fusion-fix-window/`, `data/raw/oqh-fusion-fix-head/` |
 | Does folding the shared expert into the oQh launches close what is left? | negative with MTP off (0.6% and 0.0% at 1K and 8K); no answer with MTP on (the oQ4e control failed in one cell) | [`oqh-residual-gap.md`](oqh-residual-gap.md) | `data/raw/oqh-shared-fold/` |
-| E2: chained-graph timing of one oQh block | pending | [`oqh-residual-gap.md`](oqh-residual-gap.md) | — |
-| Do the oQh top-k fold and activation fold close the gap? | pending | [`oqh-topk-fold.md`](oqh-topk-fold.md) | — |
+| E2: chained-graph timing of one oQh block | no answer: the method failed its validity check (it did not reproduce the served fold gain, chains were unstable, the oQ4e fused plan did not engage) | [`oqh-residual-gap.md`](oqh-residual-gap.md) | `data/raw/oqh-block-chain/` |
+| Do the oQh top-k fold and activation fold close the gap? | not run, no verdict: the bit-identity test step failed on a missing test dependency, and the program stopped before a rerun | [`oqh-topk-fold.md`](oqh-topk-fold.md) | — |
 | Does the HC precision floor change decode? | positive: with MTP on, oQ3.5e-hc8 decodes 12.5% faster at 1K and 8.1% at 8K | [`hc-floor-mtp.md`](hc-floor-mtp.md) | `data/raw/hc-floor-pair/`, `data/raw/hc-floor-mtp1/` |
 | Does MTP depth 1 keep its gain with the PLE table on SSD? | no harm: offload does not erode the MTP gain (R 1.034 to 1.055); offload costs 6.4% to 7.7% with MTP off and 2.5% to 3.4% with MTP on | [`mtp-offload.md`](mtp-offload.md) | `data/raw/mtp-offload-oq4h-hc8.jsonl` |
+| Can MTP settings recover the prose speed-up? | negative: no gain, fixed depth 1 stays best on prose (adaptive ceilings 2 and 3 are 1.9% and 6.3% below it) | [`mtp-tuning.md`](mtp-tuning.md) | `data/raw/mtp-tuning-oq4h-hc8.jsonl` |
+| Does MTP depth 1 help or hurt with concurrent requests? | positive: MTP depth 1 stays useful at 4 concurrent requests (aggregate benefit 1.096), with a lead that narrows from 1.30 at one request | [`concurrency.md`](concurrency.md) | `data/raw/concurrency-oq4h-hc8.jsonl` |
 | How much of the long-context decode drop is the QSA path switch? | positive: a 3.2% to 3.4% step at the 2048-token block budget, about a fifth of the 1K-to-32K drop; thin margin for oQ4e | [`qsa-long-decode.md`](qsa-long-decode.md) | `data/raw/context-sweep/` |
 
 [`decode-path-map.md`](decode-path-map.md) maps the per-token decode path and ranks the unfused ops.
 It was read from code, with launch counts estimated, and carries no verdict.
 
-### Predeclared, not yet graded
+### Not graded
 
-| topic | file | config |
-|---|---|---|
-| Does any model setting speed up prefill? | [`prefill-screen.md`](prefill-screen.md) | `config/09-prefill-screen.yaml` |
-| Does MTP depth 1 help or hurt with concurrent requests? | [`concurrency.md`](concurrency.md) | `config/10-concurrency.yaml` |
-| Can MTP settings recover the prose speed-up? | [`mtp-tuning.md`](mtp-tuning.md) | `config/11-mtp-tuning.yaml` |
-| How much faster is Qwen4 prefill than the dense 27B? | [`prefill-vs-dense.md`](prefill-vs-dense.md) | `config/14-prefill-vs-dense.yaml` |
+| topic | state | file | config |
+|---|---|---|---|
+| Does any model setting speed up prefill? | pending: no valid run. oMLX refused expert offload on oQ4h-hc8, so the screen moved to oQ4e, and that run was cancelled before a valid result | [`prefill-screen.md`](prefill-screen.md) | `config/09-prefill-screen.yaml` |
+| How much faster is Qwen4 prefill than the dense 27B? | pending: running at the time of writing | [`prefill-vs-dense.md`](prefill-vs-dense.md) | `config/14-prefill-vs-dense.yaml` |
 
 ## Related
 
