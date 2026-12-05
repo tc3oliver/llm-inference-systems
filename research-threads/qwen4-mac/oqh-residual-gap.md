@@ -351,6 +351,78 @@ cell, decode tok/s.
   is not needed: its arm B (shared expert unfolded on oQ4e) has been answered from the
   other side.
 
+## Predeclaration: E2, chained-graph timing of the oQh block
+
+Written 2026-12-05, before any run of E2, after the shared-expert fold result above. It
+fixes the details the E2 sketch in section 2 left open and replaces the sketch where they
+differ (real checkpoint layers instead of random codes, the arm list, the thresholds). The
+tool is `tools/qwen4_profile/block_chain.py`; its reading rule is in code, with tests on
+synthetic rows (`tests/test_block_chain.py`), and is copied here.
+
+**What is timed.** One layer's whole MoE block (router, routed experts, shared expert,
+combine) on a one-token bf16 input, as the served decode runs it: the oMLX router and
+routed-decode patches applied exactly as the engine applies them. `N = 200` calls form one
+lazy chain (`x -> x0 + 0.01 * block(x)`, so every call depends on the one before and the
+routing changes with the input), and one `mx.eval` ends it. The metric is total time over
+`N`, in us per call, of the median of 5 chains after a warm-up chain. Chains of different
+arms alternate and the arm order rotates every repetition, so arms share each stretch of
+machine time.
+
+**Models and build.** oQ4h-hc8 and oQ4e, the oQ4e as the affine reference, one process each
+(a model at a time). Build: the fold commit `ef61171b`. Layers: 5, 8, 30 (4-bit down in
+oQ4h-hc8) and 4, 20, 31 (5-bit down); the same indices for oQ4e. Layer 0 is excluded: it is
+a warm-up outlier in both models in the expert microbench.
+
+**Arms** (each also on oQ4e where it applies):
+
+| arm | what it is | oQh only |
+|---|---|---|
+| fused | the build under test: fused routed path with the shared expert folded | no |
+| no-shared-fold | `_shared_formats` forced to None: the `ffee47d2` structure | no |
+| composed | the routed-decode patch disabled: the stock composed block | no |
+| no-rotation | the input rotation replaced by the identity (output wrong, timing only) | yes |
+| swiglu-for-act-split | `act_split_had` replaced by an elementwise SwiGLU of equal size (output wrong, timing only) | yes |
+| chain-only | the chain's own `x0 + 0.01 * y` with no block | no |
+
+Every reported time is the arm's time minus chain-only, per layer, then the median over
+layers.
+
+**Terms** (us per call, one layer): shared fold = no-shared-fold minus fused; fusion =
+composed minus no-shared-fold; rotation = fused minus no-rotation; `act_split_had` = fused
+minus swiglu-for-act-split; 5-bit down = median of the three 5-bit layers minus median of the
+three 4-bit layers (fused arm); isolated gap = oQ4h-hc8 fused minus oQ4e fused, median over
+the six layers.
+
+**Validity check, applied first.** The run answers nothing unless all of these hold:
+- Graph build time per call is under half of the time per call in every row (otherwise the
+  host, not the GPU, sets the chain's speed).
+- The three-to-five chain times of a row differ by at most 5% of their median.
+- The fused and no-shared-fold arms engaged their plan, and the fused arm of the fold build
+  has the shared expert folded.
+- The method sees the known served effects: 40 times the fusion term is 0.92 ms within
+  0.30 ms (stock to #5998 at 1K, MTP off), and 40 times the shared-fold term is 0.050 ms
+  within 0.07 ms (#5998 to the fold, same run).
+
+If any fails, E2 is a method failure and is reported as one; its terms are not read.
+
+**Reading rule, if valid.**
+- Isolated gap at least 5 us per call: the gap is in the block. At most 3 us: the gap is not
+  in the block's isolated kernels (the served residual is 9.1 to 11.1 us per layer), and the
+  next step is a launch-level capture of a served step. Between: partial.
+- Down bits: 5-bit minus 4-bit at least 1.5 us per call is a term, under 0.5 us is not a
+  term, between is partial. Its cost per step is that figure times 29 layers.
+- The terms that exist only for oQh (rotation, `act_split_had`, and 29/40 of the 5-bit down
+  term, positive ones only) must account for at least 80% of the isolated gap. If they do,
+  the largest of them is the next change in the fork. If not, the remainder is the paired
+  gate/up kernel and the separate top-k launch, which E2 does not ablate, and the next
+  experiment times those two alone.
+
+**Not claimed in advance.** That the isolated gap equals the served one: an isolated chain
+leaves out the rest of the layer and the cache state of a served step. The identity-input
+and elementwise-SwiGLU arms give wrong values; they say what the kernel costs, not what a
+replacement would produce. The run needs the GPU alone for about ten minutes plus two
+checkpoint loads.
+
 ## Limits
 
 - No profile in `data/` resolves a single launch at this scale: the profiler's own sync
