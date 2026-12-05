@@ -1,23 +1,3 @@
-## How it was made
-
-- oMLX `quantize_oq_streaming`, level 4, enhanced (imatrix + least-squares refit + rounding refinement),
-  Hadamard-rotated routed experts. The BF16 source is streamed one layer at a time.
-- Calibration: oMLX's bundled `oqe_code_multilingual` set, 1024 samples of 512 tokens (the same count as oQ4e), from
-  the same imatrix cache as
-  [tc3oliver/Qwen4-35B-A3B-oQ3.5h-hc8-mtp](https://huggingface.co/tc3oliver/Qwen4-35B-A3B-oQ3.5h-hc8-mtp).
-- The MTP head and the vision tower are kept.
-- The size matches oQ4e's because the bits are spent differently, not saved: at level 4 oQh stores a scale and bias
-  per group of 128 (4.25 effective bits/weight at 4-bit), and the budget that leaves over oQ4e's affine 4-bit/group 64
-  (4.50) moves 13.7% of the weights to 5-bit (Derived, Storage formats table above).
-- The comparison model `Qwen4-35B-A3B-oQ4e-mtp` in the tables is
-  [mlx-community/Qwen4-35B-A3B-oQ4e-mtp](https://huggingface.co/mlx-community/Qwen4-35B-A3B-oQ4e-mtp), revision `1818a053`.
-- Two local changes to oMLX `46a31ded` were applied for the build; the served model needs neither:
-  1. The streamed refinement step loaded the tokenizer without `trust_remote_code`, so every Qwen4 oQe/oQh build
-     failed at its last step. Submitted upstream as
-     [jundot/omlx#5930](https://github.com/jundot/omlx/pull/5930), open at the time of writing.
-  2. Decoder hyper-connection projections are held at 8-bit, group 64 (the `hc8` in the name), the widths oMLX's
-     fused hyper-connection kernels accept. They are 0.6% of the parameters.
-
 ## KL by category
 
 Same 32,704 positions and BF16 reference for both (top-64 plus a tail bucket, a lower bound on full KL).
@@ -43,7 +23,7 @@ tokens, thinking off. Median of three.
 
 Most of the gap is the serving path: oMLX fuses oQ4e's routed-expert block and not this checkpoint's, and turning
 that fusion off on oQ4e recovered 83% to 93% of the gap in a matched control. [jundot/omlx#5998](https://github.com/jundot/omlx/pull/5998) adds the fused path for oQh experts;
-its development builds decoded this checkpoint 8% to 10% faster in matched runs
+earlier development builds of that change (not the PR's final commit) decoded this checkpoint 8% to 10% faster in matched runs
 ([`oqh-fusion-fix.md`](https://github.com/tc3oliver/llm-inference-systems/blob/research/qwen4-mac/research-threads/qwen4-mac/oqh-fusion-fix.md)).
 
 ## MTP speed
@@ -89,3 +69,25 @@ target Mac's RAM. One 32K-token cold request per run, 256 output tokens, MTP off
 |---|---|
 | 48 GB (32 GB cap) | 6 of 6 completed with the table on SSD; oMLX moves the table to SSD by itself under this cap |
 | 32 GB (21 GB cap) | does not load: oMLX reports the model does not fit; use oQ3.5h-hc8 |
+
+## How it was made
+
+Name key: **h** = Hadamard-rotated experts, **hc8** = hyper-connection projections kept at 8-bit, **mtp** = multi-token prediction head included.
+
+- oMLX `quantize_oq_streaming`, level 4, enhanced (imatrix + least-squares refit + rounding refinement),
+  Hadamard-rotated routed experts. The BF16 source is streamed one layer at a time.
+- Calibration: oMLX's bundled `oqe_code_multilingual` set, 1024 samples of 512 tokens (the same count as oQ4e), from
+  the same imatrix cache as
+  [tc3oliver/Qwen4-35B-A3B-oQ3.5h-hc8-mtp](https://huggingface.co/tc3oliver/Qwen4-35B-A3B-oQ3.5h-hc8-mtp).
+- The MTP head and the vision tower are kept.
+- The size matches oQ4e's because the bits are spent differently, not saved: at level 4 oQh stores a scale and bias
+  per group of 128 (4.25 effective bits/weight at 4-bit), and the budget that leaves over oQ4e's affine 4-bit/group 64
+  (4.50) moves 13.7% of the weights to 5-bit (Storage formats below).
+- The comparison model `Qwen4-35B-A3B-oQ4e-mtp` in the tables is
+  [mlx-community/Qwen4-35B-A3B-oQ4e-mtp](https://huggingface.co/mlx-community/Qwen4-35B-A3B-oQ4e-mtp), revision `1818a053`.
+- Two local changes to oMLX `46a31ded` were applied for the build; the served model needs neither:
+  1. The streamed refinement step loaded the tokenizer without `trust_remote_code`, so every Qwen4 oQe/oQh build
+     failed at its last step. Submitted upstream as
+     [jundot/omlx#5930](https://github.com/jundot/omlx/pull/5930), open at the time of writing.
+  2. Decoder hyper-connection projections are held at 8-bit, group 64 (the `hc8` in the name), the widths oMLX's
+     fused hyper-connection kernels accept. They are 0.6% of the parameters.

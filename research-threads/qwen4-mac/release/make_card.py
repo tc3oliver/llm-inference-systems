@@ -24,6 +24,8 @@ from pathlib import Path
 from string import Template
 
 NM = "not measured"
+TASK_LABELS = {"gsm8k": "GSM8K", "humaneval": "HumanEval+", "tools": "tool calling", "vision": "vision",
+               "needle": "needle"}
 HERE = Path(__file__).parent
 
 
@@ -108,20 +110,21 @@ def gb_str(b: int) -> str:
 
 def weights_section(model_dir: str | None, compare: dict | None) -> str:
     if not model_dir or not (Path(model_dir) / "config.json").exists():
-        return NM
+        return NM, NM
     rows = bit_rows(model_dir)
     tot_l, tot_b = sum(r["logical"] for r in rows), sum(r["bytes"] for r in rows)
     ng = sum(r["bytes"] for r in rows if r["ngram"])
     head = ["Loading mode", "Weights in memory"] + ([f"`{compare['name']}`"] if compare else [])
     mem = [["N-gram table resident (default)", gb_str(tot_b)] + ([compare["resident"]] if compare else []),
            ["`qwen4_ple_ssd_offload` on", gb_str(tot_b - ng)] + ([compare["offload"]] if compare else [])]
+    # formats under 0.005% of the weights (e.g. an I64 index) stay in the totals, not as rows
     bits = [[r["format"], f"{r['logical'] / 1e9:.3f}B", f"{100 * r['logical'] / tot_l:.2f}%",
-             f"{r['bytes'] / 2**30:.3f} GiB", f"{8 * r['bytes'] / r['logical']:.2f}"] for r in rows]
+             f"{r['bytes'] / 2**30:.3f} GiB", f"{8 * r['bytes'] / r['logical']:.2f}"]
+            for r in rows if r["logical"] / tot_l >= 5e-5]
     bits.append(["**Total**", f"**{tot_l / 1e9:.3f}B**", "**100%**", f"**{tot_b / 2**30:.3f} GiB**",
                  f"**{8 * tot_b / tot_l:.3f}**"])
-    return (table(head, mem) + "\n\nWeights only, from the tensor files (Derived); KV cache and runtime buffers come on top."
-            + "\n\n### Storage formats\n\n"
-            + table(["Storage format", "Logical weights", "Share", "Tensor storage", "Effective bits/weight"], bits))
+    return (table(head, mem) + "\n\nWeights only; context memory comes on top.",
+            table(["Storage format", "Logical weights", "Share", "Tensor storage", "Effective bits/weight"], bits))
 
 
 def quality_section(models: dict[str, str], evals, kl, ref: str) -> str:
@@ -141,19 +144,22 @@ def quality_section(models: dict[str, str], evals, kl, ref: str) -> str:
                 cells.append(fmt((kall.get(models[c]) or {}).get(key), nd))
         rows.append([label] + cells)
     tasks = sorted({t for _, t in ev}) or ["gsm8k", "humaneval", "tools", "needle"]
+    ref_missing = False
     for t in tasks:
         cells = []
         for c in cols:
             r = ev.get((models[c], t))
             if (not r or r.get("score") is None) and models[c] == ref:
                 # the gate still blocks a missing candidate or comparison score
-                cells.append("not run: BF16 does not fit the test machine")
+                cells.append("–")
+                ref_missing = True
             elif not r or r.get("score") is None:
                 cells.append(NM)
             else:
                 cells.append(f"{r['score']:.3f} [{fmt(r.get('ci_low'), 3)}, {fmt(r.get('ci_high'), 3)}] n={r['n']}")
-        rows.append([f"{t} score"] + cells)
-    return table(["metric"] + cols, rows)
+        rows.append([TASK_LABELS.get(t, t)] + cells)
+    note = f"\n\n{ref} is too large to run the tasks on the test machine." if ref_missing else ""
+    return table(["metric"] + cols, rows) + note
 
 
 def perf_cells(perf, model: str) -> list[dict]:
@@ -184,15 +190,15 @@ def speed_and_memory(perf, model: str) -> tuple[str, str]:
     cells = perf_cells(perf, model)
     if not cells:
         return NM, f"Resident memory: {NM}. Other memory tiers: {NM}."
-    speed = table(["offload", "prompt tokens", "runs", "TTFT s (median)", "TPOT ms (median)", "decode tok/s"],
+    speed = table(["offload", "prompt tokens", "runs", "first token, s", "decode tok/s"],
                   [[show(c["offload"]), str(c["prompt_tokens"]), str(c["n"]), fmt(c["ttft_s"], 2),
-                    fmt(c["tpot_ms"], 1), fmt(c["decode_tps"], 1)] for c in cells])
+                    fmt(c["decode_tps"], 1)] for c in cells])
     peaks = {}
     for c in cells:
         if c["peak"] is not None:
             peaks[c["offload"]] = max(peaks.get(c["offload"], 0), c["peak"])
     mem = "; ".join(f"offload {show(o)}: {p:.1f} GB" for o, p in peaks.items()) or NM
-    return speed, f"Peak memory of the server process across the cold requests in Speed (sampled RSS): {mem}."
+    return speed, f"Peak process memory during the cold requests in Speed: {mem}."
 
 
 def compat_table(hadamard: bool, tested: str) -> str:
@@ -213,18 +219,21 @@ def build(a) -> str:
         cr = bit_rows(a.compare_dir)
         cb, cn = sum(r["bytes"] for r in cr), sum(r["bytes"] for r in cr if r["ngram"])
         compare = {"name": a.compare_name, "resident": gb_str(cb), "offload": gb_str(cb - cn)}
+    weights = weights_section(a.model_dir, compare)
     return Template((HERE / "card.md.tmpl").read_text()).substitute(
         name=a.name, variant=a.variant, base_model=a.base_model, base_rev=a.base_rev,
-        omlx_commit=a.omlx_commit, machine=a.machine, repo=a.repo, ref_name=a.ref_name,
+        omlx_commit=a.omlx_commit, omlx_tested=a.omlx_tested or a.omlx_commit, machine=a.machine, repo=a.repo, ref_name=a.ref_name,
         compare_name=a.compare_name, size=NM if size is None else f"{size:.1f} GB",
         hadamard_tags="\n  - oqh\n  - hadamard" if a.hadamard else "",
         repo_id=a.repo_id or f"<user>/{a.name}",
         audience=Path(a.audience).read_text().strip() if a.audience else NM,
         hadamard_note=" (Hadamard-rotated codes, oMLX only)" if a.hadamard else "",
-        memory=memory, speed=speed, weights=weights_section(a.model_dir, compare), compat=compat_table(a.hadamard, a.omlx_tested or a.omlx_commit),
+        memory=memory, speed=speed, weights=weights[0], storage=weights[1], compat=compat_table(a.hadamard, a.omlx_tested or a.omlx_commit),
         notes=("\n" + notes.strip() + "\n") if notes else "",
-        mtp_line=("Depth matters; see MTP speed below for the measured settings." if "## MTP speed" in notes
-                  else "Its speed effect on this checkpoint is not measured."),
+        mtp_settings=('"mtp_enabled": true, "mtp_fixed_depth": 1' if "## MTP speed" in notes else '"mtp_enabled": false'),
+        mtp_line=("`mtp_enabled` with `mtp_fixed_depth: 1`: the built-in MTP head drafts tokens ahead. Faster than "
+                  "MTP off in every case tested (MTP speed below)." if "## MTP speed" in notes
+                  else "`mtp_enabled`: its speed effect on this checkpoint is not measured."),
         quality=quality_section(models, evals, kl, a.ref_name))
 
 

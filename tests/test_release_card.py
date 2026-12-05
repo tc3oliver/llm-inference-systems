@@ -45,7 +45,7 @@ def test_complete_card_has_numbers_and_passes_gate(tmp_path):
     mc.main(_inputs(tmp_path))
     text = (tmp_path / "README.md").read_text()
     assert "0.01000" in text and "0.500 [0.400, 0.600] n=50" in text
-    assert "TTFT" in text and "20.0 GB" in text and "| 2.00 |" in text  # median ttft of 1,2,3
+    assert "first token, s" in text and "20.0 GB" in text and "| 2.00 |" in text  # median ttft of 1,2,3
     assert "oQh codes are oMLX-only" in text and "46a31ded" in text
     assert up.check(tmp_path) == []
 
@@ -62,7 +62,20 @@ def test_no_perf_renders_not_measured(tmp_path):
     args = _inputs(tmp_path)
     args[args.index("--perf") + 1] = _write(tmp_path / "empty.jsonl", [])
     mc.main(args)
-    assert "Measured resident memory" not in (tmp_path / "README.md").read_text()
+    text = (tmp_path / "README.md").read_text()
+    assert "Peak process memory" not in text and "| first token, s |" not in text
+
+
+def test_tested_commits_and_mtp_quick_start(tmp_path):
+    args = _inputs(tmp_path) + ["--omlx-tested", "aaa111 and bbb222"]
+    notes = tmp_path / "n.md"
+    notes.write_text("## MTP speed\n\nx\n")
+    mc.main(args + ["--notes", str(notes)])
+    text = (tmp_path / "README.md").read_text()
+    assert "Tested on oMLX commits aaa111 and bbb222." in text and "tested at aaa111 and bbb222" in text
+    assert '"mtp_enabled": true, "mtp_fixed_depth": 1' in text
+    mc.main(_inputs(tmp_path))  # no MTP notes: the quick start must not recommend a depth
+    assert '"mtp_enabled": false' in (tmp_path / "README.md").read_text()
 
 
 def test_upload_requires_publish_and_never_calls_hub_without_it(tmp_path, monkeypatch):
@@ -94,7 +107,7 @@ def test_reference_without_task_scores_does_not_block(tmp_path):
           for m in ("mine", "other") for t in ("gsm8k", "tools")]
     args[args.index("--evals") + 1] = _write(tmp_path / "e2.jsonl", ev)
     mc.main(args)
-    assert "not run: BF16 does not fit" in (tmp_path / "README.md").read_text()
+    assert "is too large to run the tasks" in (tmp_path / "README.md").read_text()
     assert up.check(tmp_path) == []
 
 

@@ -1,25 +1,3 @@
-## How it was made
-
-- oMLX `quantize_oq_streaming`, level 3.5, enhanced (imatrix + least-squares refit + rounding refinement),
-  Hadamard-rotated routed experts. The BF16 source is streamed one layer at a time.
-- Calibration: oMLX's bundled `oqe_code_multilingual` set, 1024 samples of 512 tokens, the same count as oQ4e. 128
-  were requested; expert-routing coverage stayed below oMLX's threshold, so its adaptive collection grew to its
-  1024 cap. 12 of 31,488 routed experts received no calibration token. One imatrix is shared by every arm compared
-  in the selection below.
-- The MTP head and the vision tower are kept.
-- Most of the size saving over oQ4e is not from 3-bit codes: 46% of the logical weights are oQh 4-bit at 4.02
-  effective bits/weight, against 4.50 for affine 4-bit/group 64, because oQh stores one scale per row instead of a
-  scale and bias per group of 64. Only 10% are at 3-bit (Derived, Storage formats table above).
-- The comparison model `Qwen4-35B-A3B-oQ4e-mtp` in the tables is
-  [mlx-community/Qwen4-35B-A3B-oQ4e-mtp](https://huggingface.co/mlx-community/Qwen4-35B-A3B-oQ4e-mtp), revision `1818a053`.
-- Two local changes to oMLX `46a31ded` were applied for the build; the served model needs neither:
-  1. The streamed refinement step loaded the tokenizer without `trust_remote_code`, so every Qwen4 oQe/oQh build
-     failed at its last step. Submitted upstream as
-     [jundot/omlx#5930](https://github.com/jundot/omlx/pull/5930), open at the time of writing.
-  2. Decoder hyper-connection projections are held at 8-bit, group 64 (the `hc8` in the name). Without the floor
-     the level-3.5 bit budget left 115 of 240 at 3-bit, below what oMLX's fused hyper-connection kernels accept,
-     and the server logged that it fell back to the unfused path. They are 0.6% of the parameters.
-
 ## Why this arm
 
 Four oQ3.5 arms were built from the same imatrix and scored on the same 32,704 KL positions against BF16, under a
@@ -95,3 +73,27 @@ target Mac's RAM. One 32K-token cold request per run, 256 output tokens, MTP off
 - On 48 GB, keep offload on: with the table resident, oMLX's prefill guard rejected the 32K prompt.
 - With more memory, [tc3oliver/Qwen4-35B-A3B-oQ4h-hc8-mtp](https://huggingface.co/tc3oliver/Qwen4-35B-A3B-oQ4h-hc8-mtp)
   is oQ4e's size with mean KL 0.028 against this checkpoint's 0.063.
+
+## How it was made
+
+Name key: **h** = Hadamard-rotated experts, **hc8** = hyper-connection projections kept at 8-bit, **mtp** = multi-token prediction head included.
+
+- oMLX `quantize_oq_streaming`, level 3.5, enhanced (imatrix + least-squares refit + rounding refinement),
+  Hadamard-rotated routed experts. The BF16 source is streamed one layer at a time.
+- Calibration: oMLX's bundled `oqe_code_multilingual` set, 1024 samples of 512 tokens, the same count as oQ4e. 128
+  were requested; expert-routing coverage stayed below oMLX's threshold, so its adaptive collection grew to its
+  1024 cap. 12 of 31,488 routed experts received no calibration token. One imatrix is shared by every arm compared
+  in the selection below.
+- The MTP head and the vision tower are kept.
+- Most of the size saving over oQ4e is not from 3-bit codes: 46% of the logical weights are oQh 4-bit at 4.02
+  effective bits/weight, against 4.50 for affine 4-bit/group 64, because oQh stores one scale per row instead of a
+  scale and bias per group of 64. Only 10% are at 3-bit (Storage formats below).
+- The comparison model `Qwen4-35B-A3B-oQ4e-mtp` in the tables is
+  [mlx-community/Qwen4-35B-A3B-oQ4e-mtp](https://huggingface.co/mlx-community/Qwen4-35B-A3B-oQ4e-mtp), revision `1818a053`.
+- Two local changes to oMLX `46a31ded` were applied for the build; the served model needs neither:
+  1. The streamed refinement step loaded the tokenizer without `trust_remote_code`, so every Qwen4 oQe/oQh build
+     failed at its last step. Submitted upstream as
+     [jundot/omlx#5930](https://github.com/jundot/omlx/pull/5930), open at the time of writing.
+  2. Decoder hyper-connection projections are held at 8-bit, group 64 (the `hc8` in the name). Without the floor
+     the level-3.5 bit budget left 115 of 240 at 3-bit, below what oMLX's fused hyper-connection kernels accept,
+     and the server logged that it fell back to the unfused path. They are 0.6% of the parameters.

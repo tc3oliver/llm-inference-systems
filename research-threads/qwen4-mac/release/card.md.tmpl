@@ -18,35 +18,33 @@ tags:
 $audience
 
 > [!IMPORTANT]
-> Needs **oMLX** and **Trust Remote Code**: the tokenizer and chat template run Python files shipped in this
-> repository (`tokenization_qwen4.py`, `processing_qwen4.py`, `encoding_qwen4.py`, `qwen4_detector.py`), which come
-> from the base model.
+> Needs **oMLX** with **Trust Remote Code** on: the tokenizer and chat template are Python files from the base
+> Qwen model, shipped in this repository.
 
 ## Quick start
 
-Use oMLX at or after commit `$omlx_commit`.
+Tested on oMLX commits $omlx_tested.
 
 ```bash
 hf download $repo_id --local-dir ~/.omlx/models/$name
 omlx serve   # serves ~/.omlx/models on port 8000 by default
 ```
 
-Then set the model's settings, in the admin dashboard's model settings or over the admin API
+Then set the model's settings, in the admin dashboard or over the admin API
 (add `-H "Authorization: Bearer <key>"` if the server has an API key):
 
 ```bash
 curl -X PUT http://127.0.0.1:8000/admin/api/models/$name/settings \
   -H "Content-Type: application/json" \
-  -d '{"trust_remote_code": true, "qwen4_ple_ssd_offload": true}'
+  -d '{"trust_remote_code": true, "qwen4_ple_ssd_offload": true, $mtp_settings}'
 ```
 
-- `trust_remote_code` (Trust Remote Code): required, see the note above.
-- `qwen4_ple_ssd_offload` (SSD N-gram Offload): maps the n-gram embedding table from SSD instead of keeping it
-  resident. It cut resident memory by about 9 GB for 4% to 8% less decode speed on the Qwen4 oQh checkpoints (Speed below).
-- `mtp_enabled`: uses the bundled MTP head for speculative decoding. $mtp_line
+- `trust_remote_code`: required, see the note above.
+- `qwen4_ple_ssd_offload` (SSD N-gram Offload): reads the n-gram embedding table from SSD instead of keeping it in
+  memory. Speed below shows the cost; drop it if memory is not tight.
+- $mtp_line
 
-The server speaks the OpenAI API. Qwen4 thinks by default; every score and timing on this card was taken with
-thinking off:
+OpenAI-compatible API. Qwen4 thinks by default; every number on this card uses thinking off:
 
 ```bash
 curl http://127.0.0.1:8000/v1/chat/completions -H "Content-Type: application/json" -d '{
@@ -56,48 +54,44 @@ curl http://127.0.0.1:8000/v1/chat/completions -H "Content-Type: application/jso
 }'
 ```
 
-## Details
-
-$variant quantization of [$base_model](https://huggingface.co/$base_model) (revision `$base_rev`),
-made with the oMLX oQ quantizer (omlx commit `$omlx_commit`). It keeps the language model, the n-gram embedding,
-the vision encoder and the multi-token prediction (MTP) head. License: Apache-2.0, inherited from the base model.
-
-### At a glance
-
-- On-disk size: $size
-- Quantizer: oMLX oQ, $variant$hadamard_note
-- Measured on $machine.
-
-$memory
-
-### Memory
-
-$weights
-
-### Quality
+## Quality
 
 Against the BF16 reference (`$ref_name`) and `$compare_name`. KL uses the BF16 model's top-k
 distribution on a generated corpus; task scores show 95% intervals at the stated n.
 
 $quality
 
-### Speed
+## Speed and memory
 
-Single machine: $machine. TTFT is time to first token, TPOT is the inverse of decode tokens per second.
-The offload column is oMLX's `qwen4_ple_ssd_offload` setting.
+Measured on $machine, one request at a time. The offload column is `qwen4_ple_ssd_offload`.
 
 $speed
 
+$memory
+
+$weights
+$notes
 ## Compatibility
 
 $compat
-$notes
+
 ## Limitations
 
 - Timed on one machine ($machine), one request at a time.
+- Smaller Macs were emulated with a memory cap on that machine, not run on real ones; the cap (two thirds of RAM)
+  is an assumption, because Apple does not document the default GPU memory budget.
+- Other runtimes (llama.cpp and similar) were not tried.
 - Task scores are sampled subsets, not full benchmark runs or leaderboard numbers.
 - KL covers the reference's top-k tokens, so it is a lower bound.
 - Quantization is lossy; the BF16 model's safety and accuracy behaviour may not carry over unchanged.
+
+## Storage formats
+
+$variant quantization of [$base_model](https://huggingface.co/$base_model) (revision `$base_rev`), made with
+the oMLX oQ quantizer (commit `$omlx_commit`), $size on disk$hadamard_note. It keeps the language model, the
+n-gram embedding, the vision encoder and the multi-token prediction (MTP) head.
+
+$storage
 
 ## Provenance
 
