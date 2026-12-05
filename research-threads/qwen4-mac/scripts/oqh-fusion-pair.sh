@@ -5,8 +5,7 @@
 #   SRC_STOCK / SRC_PATCHED   their source checkouts (server_git_sha is read from these)
 #   OUT_DIR                   where the jsonl files go
 #   REV_E / REV_H             revisions of oQ4e and oQ4h-hc8
-#   CFG / TAG / SUFFIX       optional: another config, the output file prefix, the patched arm's marker
-#                  optional: another round-structured config, and the output file prefix
+#   CFG / TAG / SUFFIX        optional: another config, the output file prefix, the patched arm's marker
 # The other OMLX_* env must point at the research server; it must be stopped when this starts.
 set -euo pipefail
 cfg="${CFG:-$(dirname "$0")/../config/04-model-pair-grid.yaml}"; tag="${TAG:-oqhfix}"
