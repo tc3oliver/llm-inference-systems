@@ -17,12 +17,12 @@ The source read behind the arm choice (oMLX upstream main 020e17c5, read-only):
 | `moe_expert_offload_enabled` + `_resident_fraction` | false, 0.25 | (0, 1] | `model_settings.py:588`, `:589` | yes | **screened** |
 | `a8_prefill_enabled` | off | on/off | `model_settings.py:584` | yes | excluded: INT8 tensor kernels, M5 and newer |
 | `qwen35_ane_prefill_*` | off | various | `model_settings.py:132` | yes | excluded: no ANE backend for `qwen4_*` model types |
-| `specprefill_enabled`, `_keep_pct` (0.1 to 0.5), `_threshold` | off | | `model_settings.py:433` | yes | excluded, see Quality guard |
+| `specprefill_enabled`, `_keep_pct` (0.1 to 0.5), `_threshold` | off | | `model_settings.py:592` | yes | excluded, see Quality guard |
 | `turboquant_kv_enabled` | false | | `model_settings.py:542` | yes | excluded, lossy KV |
 | `prefill_priority`, `concurrent_priority`, `chunked_prefill` | context, balanced, false | | `settings.py:356` | no, global `settings.json` | inert: the decode-fairness controls act only while another request decodes, the memory guard only under pressure |
 
 The wide step is the lead. `_detect_qwen4_wide_prefill_step` returns 8192 for Qwen4-Exp only when the host has
-NAX tensor units (M5) with 64 GB or more, **or** when MoE expert offload is active (`scheduler.py:3730`). An M4
+NAX tensor units (M5) with 64 GB or more, **or** when MoE expert offload is active (`scheduler.py:3737`). An M4
 Max has no NAX, so the default there is the 2048 step, and turning the offload wrapper on is the only per-model
 way to reach 8192. The comment at that line gives the intent: a wider step feeds each expert more rows per GEMM.
 That a wider step is faster on this machine is **Inferred** from the source, not measured; the server does not
