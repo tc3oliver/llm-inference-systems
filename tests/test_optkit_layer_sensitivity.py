@@ -27,12 +27,72 @@ def test_variants_are_separate():
     assert rank_layers(r, "moe")[0][1] == pytest.approx(0.0)
 
 
-def test_skip_modules_pass_the_stream_through():
-    mx = pytest.importorskip("mlx.core")
+@pytest.fixture(scope="module")
+def tiny_lm():
+    import os
+    import sys
+
+    pytest.importorskip("mlx.core")
+    if os.environ.get("OMLX_SRC"):
+        sys.path.insert(0, os.environ["OMLX_SRC"])
+    pytest.importorskip("omlx.patches.mlx_vlm_qwen4_exp_compat")
+    from tools.qwen4_profile import tiny
+
+    return tiny.build(layers=4)[0]
+
+
+def _logits(lm, ids):
+    import mlx.core as mx
+
+    out = lm(mx.array([ids])).logits.astype(mx.float32)
+    mx.eval(out)
+    return out
+
+
+def test_skip_is_identical_with_deferred_and_immediate_residual_writes(tiny_lm):
+    # The first run crashed on the real model: layers pass a pending residual write to the next one.
+    import mlx.core as mx
+    import numpy as np
+
+    from tools.optkit.layer_sensitivity import ablated
+
     from tools.optkit.layer_sensitivity import _modules
 
-    Skip, Zero = _modules()
+    hc = sys_modules_hc_fused()
+    Skip = _modules()[0]
+    seen, orig = [], Skip.__call__
 
-    x = mx.ones((1, 3, 8))
-    assert Skip.__call__(Skip.__new__(Skip), x, 1, mask=None) is x
-    assert float(mx.sum(Zero()(x))) == 0.0
+    def spy(self, h, *a, **k):
+        seen.append((bool(k.get("defer_write")), k.get("write") is not None))
+        return orig(self, h, *a, **k)
+
+    Skip.__call__ = spy
+    ids = list(range(1, 33))
+    base = np.array(_logits(tiny_lm, ids))
+    got = {}
+    for mode in ("deferred", "immediate"):
+        hc._DISABLED = mode == "immediate"
+        try:
+            for li in (0, 2):
+                with ablated(tiny_lm, li, "layer"):
+                    got[mode, li] = np.array(_logits(tiny_lm, ids))
+        finally:
+            hc._DISABLED = False
+    Skip.__call__ = orig
+    # the deferred branch (pending write handed to the skipped layer) really ran, on the same inputs
+    assert (True, True) in seen
+    for li in (0, 2):
+        assert np.allclose(got["deferred", li], got["immediate", li], atol=2e-2)
+        assert not np.allclose(got["deferred", li], base, atol=2e-2)
+    assert np.allclose(np.array(_logits(tiny_lm, ids)), base)  # restored
+    # MoE-only variant: runs, differs from base, restores
+    with ablated(tiny_lm, 1, "moe"):
+        moe = np.array(_logits(tiny_lm, ids))
+    assert not np.allclose(moe, base, atol=2e-2)
+    assert np.allclose(np.array(_logits(tiny_lm, ids)), base)
+
+
+def sys_modules_hc_fused():
+    import importlib
+
+    return importlib.import_module("mlx_vlm.models.qwen4_exp.hc_fused")

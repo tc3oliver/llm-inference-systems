@@ -14,6 +14,7 @@ as the `base` row. Evidence: Observed.
 """
 
 import argparse
+import functools
 import json
 import sys
 import time
@@ -37,24 +38,60 @@ def plan_skip(rows, n, exclude=(), variant="layer"):
     return sorted(pick)
 
 
+@functools.cache
 def _modules():
     import mlx.core as mx
     import mlx.nn as nn
 
     class SkipLayer(nn.Module):
-        def __init__(self, inner):
+        """Pass the residual stream through. The model may defer each layer's residual write into the
+        next layer (`write` in, `(stream, branch, gate)` out when `defer_write`), so a skipped layer
+        applies any pending write and, if asked to defer, returns an all-zero write."""
+
+        def __init__(self, inner, hc_count):
             super().__init__()
-            self.inner = inner
+            self.inner, self.hc_count = inner, hc_count
             self.is_linear = inner.is_linear
 
-        def __call__(self, hidden_states, *args, **kwargs):
-            return hidden_states
+        def __call__(self, hidden_states, input_ids, mask=None, cache=None, position_ids=None,
+                     gdn_sink=None, target_verify=False, write=None, defer_write=False):
+            if write is not None:
+                write_fn = sys.modules[type(self.inner).__module__]._hc_write
+                hidden_states = write_fn(hidden_states, *write)
+            if not defer_write:
+                return hidden_states
+            lead = hidden_states.shape[:-1]
+            width = hidden_states.shape[-1] // self.hc_count
+            dt = hidden_states.dtype
+            return hidden_states, mx.zeros((*lead, width), dt), mx.zeros((*lead, self.hc_count), dt)
 
     class ZeroMoE(nn.Module):
         def __call__(self, x):
             return mx.zeros_like(x)
 
     return SkipLayer, ZeroMoE
+
+
+class ablated:
+    """Context manager: replace layer `li` (variant `layer`) or its MoE block (`moe`) in `lm`, restore on exit."""
+
+    def __init__(self, lm, li, variant):
+        self.lm, self.li, self.variant = lm, li, variant
+
+    def __enter__(self):
+        Skip, Zero = _modules()
+        layers = self.lm.model.layers
+        self.orig = layers[self.li]
+        if self.variant == "layer":
+            layers[self.li] = Skip(self.orig, self.lm.model.args.hc_count)
+        else:
+            self.moe = self.orig.mlp
+            self.orig.mlp = Zero()
+
+    def __exit__(self, *exc):
+        self.lm.model.layers[self.li] = self.orig
+        if self.variant == "moe":
+            self.orig.mlp = self.moe
 
 
 def _score(lm, ref, idx, mx, kl):
@@ -103,7 +140,6 @@ def _load(a):
 
 def score(a):
     mx, kl, lm, ref, idx, name = _load(a)
-    Skip, Zero = _modules()
     layers = lm.model.layers
     base = {"model": name, "seq_stride": a.seq_stride}
     with open(a.out, "w") as f:
@@ -115,34 +151,27 @@ def score(a):
 
         emit("base", [], time.time())
         for li in range(len(layers)):
-            orig, t0 = layers[li], time.time()
-            layers[li] = Skip(orig)
-            try:
-                emit("layer", [li], t0)
-            finally:
-                layers[li] = orig
-            moe, t0 = orig.mlp, time.time()
-            orig.mlp = Zero()
-            try:
-                emit("moe", [li], t0)
-            finally:
-                orig.mlp = moe
+            for variant in ("layer", "moe"):
+                t0 = time.time()
+                with ablated(lm, li, variant):
+                    emit(variant, [li], t0)
 
 
 def arm(a):
     mx, kl, lm, ref, idx, name = _load(a)
-    Skip, _ = _modules()
     skip = [int(x) for x in a.skip.split(",")]
     t0 = time.time()
     with open(a.out, "w") as f:
         for tag, ls in (("base", []), ("multi", skip)):
-            origs = {li: lm.model.layers[li] for li in ls}
-            for li in ls:
-                lm.model.layers[li] = Skip(origs[li])
-            row = {"model": name, "seq_stride": a.seq_stride, "variant": tag, "layers": ls,
-                   **_score(lm, ref, idx, mx, kl), "seconds": time.time() - t0}
-            for li, o in origs.items():
-                lm.model.layers[li] = o
+            ctx = [ablated(lm, li, "layer") for li in ls]
+            for c in ctx:
+                c.__enter__()
+            try:
+                row = {"model": name, "seq_stride": a.seq_stride, "variant": tag, "layers": ls,
+                       **_score(lm, ref, idx, mx, kl), "seconds": time.time() - t0}
+            finally:
+                for c in reversed(ctx):
+                    c.__exit__(None, None, None)
             f.write(json.dumps(row) + "\n")
             print(tag, ls, f"KL {row['kl_mean']:.5f}", flush=True)
 
