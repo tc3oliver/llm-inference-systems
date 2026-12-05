@@ -123,7 +123,7 @@ def weights_section(model_dir: str | None, compare: dict | None) -> str:
             for r in rows if r["logical"] / tot_l >= 5e-5]
     bits.append(["**Total**", f"**{tot_l / 1e9:.3f}B**", "**100%**", f"**{tot_b / 2**30:.3f} GiB**",
                  f"**{8 * tot_b / tot_l:.3f}**"])
-    return (table(head, mem) + "\n\nFrom the weight files; macOS maps them lazily, so measured peak process memory (above) can be lower.\nContext memory comes on top.",
+    return (table(head, mem) + "\n\nSizes of the weight files; context memory comes on top.",
             table(["Storage format", "Logical weights", "Share", "Tensor storage", "Effective bits/weight"], bits))
 
 
