@@ -67,3 +67,21 @@ Task-level quality (tool JSON validity, GSM8K): the survey notes that merging lo
 on perplexity, and a KL pass would not show that; a pass here would need those graded before any claim. Whether the
 stage B distance predicts which merges are harmless. One seed, one calibration mix, one build, oQ4e as the merge base
 and not the production oQ4h-hc8.
+
+## Stage B outcome (2026-12-06): the gate fails; no merged arm was built
+
+`tools/optkit/expert_function.py` on oQ4e, the natural mix (this repository's source plus streamed wikitext, seed 0),
+all 40 layers; data `data/raw/expert-merging/function-oq4e-natural.jsonl`. The run used 8,192 tokens in 4 sequences, not
+the 4,096 written above (the corpus builder rounds the sequence count up); the gate does not depend on the count.
+
+- The median over experts of the best-partner output distance is between 1.365 and 1.409 in every layer (1.414 is
+  uncorrelated at equal norm). The gate asked for at most 0.5 in at least 30 of 40 layers: it holds in none (Observed).
+- No expert in any layer has a partner within 1.0: the closest pair anywhere is at 1.064. Experts under 0.5, 0.8 and
+  1.0: 0, 0 and 0 of 10,240 (Observed).
+- So the two predeclared checks agree: the experts are neither close in weight space (stage A) nor in what they compute on
+  these tokens (stage B). Averaging two of them keeps no more than a fraction of either's function. Stage C was not
+  built, and the size-matched comparison with oQ3.5h-hc8 was not run.
+
+Not established by this: dense output distance weights every token equally, while a merge only has to hold on the tokens
+routed to the pair; a routing-weighted distance was not computed. Expert merging with a retrained or distilled merged
+expert, as in the papers that recover quality by training, is out of scope for a no-training build and is not tested.
