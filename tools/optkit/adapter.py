@@ -82,7 +82,7 @@ def breakdown(path, reference=None):
         for c in comp:
             comp[c]["params"] = ref.get(c, {}).get("params")
     total = sum(v["bytes"] for v in comp.values())
-    return {"path": path, "quantized": quantized, "total_bytes": total,
+    return {"path": os.path.basename(os.path.normpath(path)), "quantized": quantized, "total_bytes": total,
             "components": dict(comp),
             "layers": {i: dict(v) for i, v in sorted(layer.items())}}
 
