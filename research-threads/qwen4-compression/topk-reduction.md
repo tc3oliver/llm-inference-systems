@@ -10,6 +10,12 @@ Routed experts are 51% of stored bytes and decode reads 8 of them per layer per 
 decode bytes. Does a k-reduced arm of oQ4h-hc8 or oQ4e (k = 7, 6, 5) beat moving to a lower-bit pure quantization,
 oQ3.5h-hc8, on speed and KL together?
 
+**Correction, 2026-12-06 (dated; the paragraph above is left as written).** `norm_topk_prob` is not false: `config.json` omits
+it and the qwen4_exp config class defaults it to true, so the model renormalizes the top-8 weights. The 8th pick's
+combine weight averages about 0.096 of the top-8 weight, and "about 0.008" was the raw softmax probability. The
+expert-stats data were rerun with the flag read from the loaded block (7368b1e); the share of the top-8 weight, 9.5%, is
+unchanged. The k-arm KL and speed results below ran the model's own code and are not affected.
+
 ## What the research oMLX does with k (source read, read-only; Observed in code)
 
 - `num_experts_per_tok` is read from `config.json` into the MoE block as `top_k`
@@ -75,7 +81,7 @@ Task-level quality (GSM8K, tool use) is not measured: KL on 32,704 positions is 
 accuracy. A single seed, one machine, one build. The result for k on oQ4e is mixed up with the fusion loss, which the
 `-nofuse` arm separates but does not remove.
 
-## Outcome (2026-12-06, run as predeclared; research build, one machine, 3 rounds, arm order rotated)
+## Outcome (2026-12-06, run as predeclared except the dynamic-k threshold grid, see below; research build, one machine, 3 rounds, arm order rotated)
 
 Data: `data/raw/topk-reduction/`, graded by `scripts/grade_topk.py`. KL is on the 32,704 qwen4-mac positions
 (top-64 plus tail, a lower bound). The oQ4h-hc8 k8 arm reproduces the published KL (0.02820), so the config-copy
@@ -89,7 +95,7 @@ path is neutral at k=8 (Measured).
 | oQ4h-hc8 k5 | 0.1433 | 0.791 | 103.6 / 97.2 | +1.6% / +1.8% |
 | oQ4e k8 (stock, fused decode) | 0.0308 | 0.879 | 117.1 / 109.1 | |
 | oQ4e k8, fused decode off | (same weights) | | 104.0 / 97.1 | base |
-| oQ4e k7 / k6 / k5 | 0.0460 / 0.0808 / 0.1430 | 0.864 / 0.831 / 0.787 | 104.9 / 106.5 / 108.1 (1K) | +0.8% / +2.3% / +3.9% |
+| oQ4e k7 / k6 / k5 | 0.0460 / 0.0808 / 0.1430 | 0.864 / 0.831 / 0.787 | 104.9 / 106.5 / 108.1 (1K); 97.8 / 99.3 / 100.8 (8K) | +0.8% / +2.3% / +3.9% (1K); +0.6% / +2.2% / +3.7% (8K) |
 | oQ3.5h-hc8 k8 (control) | 0.0630 | 0.827 | 114.5 / 107.7 | +12.3% / +12.9% over oQ4h k8 |
 
 Every oQ4e k<8 arm loses the fused decode path (`TOP_KS`): stock k8 is 12.6% faster than the same weights with it
@@ -107,7 +113,11 @@ The rule compared to the control only; it should also have required beating the 
 cells as a gain. MTP-on throughput also depends on the generated text through acceptance (outputs are not stored);
 oQ4e k5 at 1K ran at 222 tok/s on 64 cycles for 256 tokens, which is not a speedup and the cause is not identified.
 
-**Dynamic k (KL only, oQ4h-hc8).** Dropping picks whose combine weight is below tau (not renormalized): tau 0.04,
+**Dynamic k (KL only, oQ4h-hc8). The tau grid changed after predeclaration.** The predeclared grid {0.004, 0.006, 0.010, 0.020} was
+written for raw softmax weights (when `norm_topk_prob` was believed false). The hook was then corrected to threshold the
+normalized combine weight, the one the block multiplies by, on which those values would drop almost nothing (the 8th
+pick averages about 0.096), so the grid became {0.04, 0.06, 0.08, 0.10}. No dynamic-k score had been produced before the
+change (the first hook run stopped at its normalization guard). Dropping picks whose combine weight is below tau (not renormalized): tau 0.04,
 0.06, 0.08, 0.10 give mean k 7.99, 7.94, 7.56, 5.98 and KL 0.0284, 0.0300, 0.0400, 0.0740. Against the static arms:
 mean k 7.56 at KL 0.040 (static k7: 0.0447, k8: 0.0282) and mean k 5.98 at 0.074 (static k6: 0.0800), so
 a threshold keeps somewhat more quality per dropped pick than a fixed k. It has no speed number and the measured
