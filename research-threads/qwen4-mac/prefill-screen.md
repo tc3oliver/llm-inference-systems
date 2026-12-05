@@ -79,3 +79,14 @@ One machine, one checkpoint, three repeats, two prompt lengths, c1 only. Other s
 are not controlled. Throughput at the two lengths is already flat, so a gain would appear as a lower constant,
 not a different slope; the screen cannot tell which part of prefill (attention, expert GEMMs, the gather)
 a gain comes from.
+
+## Changes
+
+2026-12-05, before any run of this experiment. Two readings of the rule above are fixed here so the grader
+(`scripts/grade/prefill_screen.py`) cannot choose them after seeing data.
+
+- "No faster than default" means a median TTFT ratio of 1.0 or higher at every length. An arm 3% faster is
+  faster, though not a gain. The wide-step note fires only when both offload arms are valid, have all three
+  paired rounds, and are no faster in this sense.
+- "Gain" requires all three paired rounds to be present as well as a median ratio of 0.90 or lower and every
+  paired ratio below 1. An arm with fewer paired rounds has no answer, not a gain.
