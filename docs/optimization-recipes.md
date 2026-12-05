@@ -1,0 +1,60 @@
+# Optimization recipes: the order that worked on Qwen4, and what did not pay
+
+A procedure for a new model, written from one worked case, Qwen4-35B-A3B on one 64 GB machine. It does not replace
+the [playbook](new-model-optimization-playbook.md) (what to ask and how to grade); it is the order of the tools, with
+each step's evidence. Numbers live in the linked data files, not here. Where a step has no Qwen4 evidence yet it says so.
+
+## The procedure
+
+| # | Step | Tool | Qwen4 evidence |
+|---|---|---|---|
+| 1 | Break the checkpoint into components with stored bytes: PLE table, routed experts, GDN, attention, HC, router, shared expert, `lm_head`, embeddings, MTP, vision. Headers only. | `tools/optkit/adapter.py` | sizes quoted in [ple-precision](../research-threads/qwen4-compression/ple-precision.md) and [reap-pruning](../research-threads/qwen4-compression/reap-pruning.md) |
+| 2 | Turn bytes into decode bytes: which components are read per token, which are gathers. Do this by arithmetic first, then test it, because the arithmetic misled here (see "tried, did not pay"). | `adapter.py`, [survey](../research-threads/qwen4-compression/survey.md) | [topk-reduction](../research-threads/qwen4-compression/topk-reduction.md) |
+| 3 | Fix the quality instrument before any arm: mean KL and top-1 against the BF16 reference on a seeded corpus, and check that an unchanged arm reproduces the recorded number. | `tools/quant_kl` | the k=8 config-copy arm reproduced the recorded KL ([topk data](../research-threads/qwen4-compression/data/README.md)) |
+| 4 | Sensitivity probes, one component per arm, everything else byte-identical to the base (a transplant, never a rebuild: rebuilds drift other tensors). | `scripts/requant_tensors.py`, `tools/optkit/topk_arm.py` | [ple-precision](../research-threads/qwen4-compression/ple-precision.md), [gdn-bits](../research-threads/qwen4-compression/gdn-bits.md) (arms built, results pending when this was written) |
+| 5 | Put the measured (component, option, bytes, KL delta) rows in one table and let the allocator propose a combination under a byte target. Its output is a prediction. | `tools/optkit/bit_alloc.py` | [`options.jsonl`](../research-threads/qwen4-compression/data/raw/bit-alloc/options.jsonl) |
+| 6 | Build the proposed combination as its own arm and compare it with a pure quantization of the same size, on KL and on decode matched in time. A proposal is not a result until this passes. | `tools/optkit/compare.py`, `tools/quant_kl` | PLE 2-bit against oQ3.5h-hc8 in [ple-precision](../research-threads/qwen4-compression/ple-precision.md) |
+| 7 | Release gates: the serving path engages (kernel probes, not source reading), memory under cap, task scores, card claims audited. | `harness/`, `evals/`, qwen4-mac release notes | [qwen4-mac/release](../research-threads/qwen4-mac/release/) |
+
+Rules that held across every step:
+
+- Predeclare the arm and the reading rule before the run; if you must edit it afterwards, say so in the file.
+- A control of the same size and kind (a published lower-bit quantization) decides whether an arm counts. An arm
+  that ties its own base on speed has not beaten the control by tying it.
+- Read the first output of a GPU job early. Two of the Qwen4 mistakes below were visible in the first lines.
+- Recheck what a config flag defaults to in the code, not in `config.json`: `norm_topk_prob` is absent from the
+  Qwen4 checkpoint config and defaults to true in the config class. A first statistics run assumed the opposite.
+
+## The allocator, and what it cannot do
+
+`bit_alloc.py allocate` chooses at most one measured option per component to reach a byte saving at the least summed
+KL delta. It is exact over the options it is given and says nothing about options it is not given. Three limits:
+
+1. **Additivity is assumed (Inferred).** The summed KL delta adds per-component deltas that were each measured with
+   everything else at base. Interactions are not modelled, so every output is a prediction to confirm at step 6.
+2. **Noise is not modelled.** The thread's own note puts differences under about 0.001 mean KL inside the noise of the
+   estimate; an option whose delta is that small is chosen or dropped on noise ([ple-precision](../research-threads/qwen4-compression/ple-precision.md)).
+3. **Only stored bytes.** An option that changes speed without changing bytes (top-k) cannot be expressed. Speed needs
+   its own arm and its own matched-in-time measurement.
+
+The Qwen4 options table currently holds only the PLE-table rows; the GDN-bits and `lm_head` rows are to be added when
+those arms are scored.
+
+## Tried, did not pay (Qwen4, one machine, research build)
+
+| Idea | Why it looked good | What the data says | Evidence |
+|---|---|---|---|
+| Route fewer experts per token (static k) | The 8th pick carries little weight; routed experts are a large share of stored bytes | Decode barely moved with k and KL rose steeply; every arm lost to a lower-bit control of the same quality tier | [topk-reduction](../research-threads/qwen4-compression/topk-reduction.md), `data/raw/topk-reduction/` |
+| Drop picks below a weight threshold | Variable k should keep more quality per dropped pick | Slightly better KL than static k at equal mean k, but the kernels have no variable-k path, so no speed number exists | same |
+| Prune the experts the synthetic calibration never used | The synthetic mix showed many dead experts | Natural text uses nearly all of them; the dead list was an artefact of the calibration text | `data/raw/expert-stats/` |
+| Merge similar experts by averaging weights | Fewer experts at the same router width | In the BF16 reference no two experts are close in weight space, even after permutation alignment; the functional check that gates a build had not run when this was written | [expert-merging](../research-threads/qwen4-compression/expert-merging.md), `data/raw/expert-merging/` |
+| Low-rank factors in place of quantization | Projections have a few dominant directions | Spectra are nearly flat in the tail; at equal error the factors cost more bytes than a 3-bit quantization except in a megabyte-scale sliver | [low-rank](../research-threads/qwen4-compression/low-rank.md), `data/raw/low-rank/` |
+
+A negative result here is scoped to the stated build, one seed and the metrics listed in each file; the files say what
+they did not test (for example activation-whitened factorization, task-level quality of reduced-k arms).
+
+## Positive result to reuse
+
+Lowering the n-gram table's precision, which oQ quantizes outside its bit budget, gave an arm smaller than the
+published lower-bit build with lower mean KL on the same positions ([ple-precision](../research-threads/qwen4-compression/ple-precision.md)).
+It is a text-KL result; the same file lists what was not measured.

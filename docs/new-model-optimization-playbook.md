@@ -83,6 +83,9 @@ training campaign or quantize every component just because the model is new.
 Treat deployment of a smaller artifact as a separate question from whether a
 kernel makes the same model faster.
 
+For the order of the compression tools and what did not pay on Qwen4, see
+[optimization recipes](optimization-recipes.md).
+
 ## 4. Experiment and validation gates
 
 Before a numbered experiment, define hypothesis, mechanism, control, one
