@@ -55,6 +55,12 @@ only if its mean KL is lower and its task scores are no worse (within the
 Wilson 95% interval). Measured so far, before this change: oQ3.5e mean KL
 0.0764 vs oQ4e 0.0308 (top-64 + tail bound, same 32,704 positions).
 
+**2026-12-05, correction to the entry above.** The published oQ3.5e checkpoint has 250 quantized HC
+projections, 242 in the decoder and 8 in the MTP layer. 113 of them, all in the decoder, are at 3-bit (the
+default), and the other 137 carry 4-bit/g64 overrides; "115 of 240" was miscounted. Counted from the
+checkpoint's `config.json` and tensor headers. 38 of the 80 fused-pair candidates have a 3-bit member, which
+is exactly the number the server log reports as not fused (80 - 42).
+
 ## Outcome
 
 Recorded 2026-12-04, after measurement. Sources: `../data/quality/kl-*.jsonl`
