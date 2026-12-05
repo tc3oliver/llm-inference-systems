@@ -76,5 +76,9 @@ result that matters. Reading digits at 256 px may cost the `number` kind accurac
 
 ## Not established by this design
 
+- **The score half of the rule has little power.** At n = 60 a 95% Wilson interval around a score near 0.8 is about +-11
+  points wide, so an arm can lose a real ten points of accuracy and still sit inside it. Passing the rule therefore does not
+  show that quality was kept; it shows only that a loss larger than the interval was not seen. The rule is left as
+  predeclared (added before the run, 2026-12-06); the outcome will report the paired per-case differences next to it.
 Quality on real photographs or documents (the images are synthetic and simple); other models; MTP interaction; peak memory
 per arm; whether a pruning method keeps more score than a resize at the same token count; one seed, one build.
