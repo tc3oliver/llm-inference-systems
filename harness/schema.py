@@ -140,6 +140,9 @@ def blank_run() -> dict:
         "model_settings": None,
         "peak_rss_gb": None,
         "visible_ttft_s": None,
+        "concurrency": None,
+        "group_wall_s": None,
+        "group_output_tps": None,
         "reasoning_tokens": None,
         "enable_thinking": None,
     }

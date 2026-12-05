@@ -1,0 +1,125 @@
+# Predeclared in research-threads/qwen4-mac/concurrency.md (written before any run).
+# 1, 2 and 4 identical concurrent requests, 1K code prompt, 256 output tokens, MTP
+# off vs depth 1, PLE table resident, warm prefix cache, thinking off. One block per
+# round (`repeat_offset` = round); arm order reverses on round 1. Acceptance from
+# the log is not attributable above c1, so it is null there; read throughput only.
+exp: qwen4-mac-concurrency
+reload_on_change: true
+defaults:
+  endpoint: openai
+  max_tokens: 256
+  temperature: 0
+  chat_template_kwargs: {enable_thinking: false}
+  seed: 7
+  warmup: 1
+  record_output: false  # completion text stays out of the repository
+  sample_memory: true
+cells:
+  - name: mtp-off/c1
+    settings: {mtp_enabled: false, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 1024, kind: code, seed: 430, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    concurrency: 1
+    repeats: 1
+    repeat_offset: 0
+  - name: mtp-off/c2
+    settings: {mtp_enabled: false, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 1024, kind: code, seed: 430, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    concurrency: 2
+    repeats: 1
+    repeat_offset: 0
+  - name: mtp-off/c4
+    settings: {mtp_enabled: false, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 1024, kind: code, seed: 430, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    concurrency: 4
+    repeats: 1
+    repeat_offset: 0
+  - name: mtp1/c1
+    settings: {mtp_enabled: true, mtp_adaptive_max_depth: null, mtp_fixed_depth: 1, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 1024, kind: code, seed: 430, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    concurrency: 1
+    repeats: 1
+    repeat_offset: 0
+  - name: mtp1/c2
+    settings: {mtp_enabled: true, mtp_adaptive_max_depth: null, mtp_fixed_depth: 1, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 1024, kind: code, seed: 430, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    concurrency: 2
+    repeats: 1
+    repeat_offset: 0
+  - name: mtp1/c4
+    settings: {mtp_enabled: true, mtp_adaptive_max_depth: null, mtp_fixed_depth: 1, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 1024, kind: code, seed: 430, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    concurrency: 4
+    repeats: 1
+    repeat_offset: 0
+  - name: mtp1/c1
+    settings: {mtp_enabled: true, mtp_adaptive_max_depth: null, mtp_fixed_depth: 1, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 1024, kind: code, seed: 430, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    concurrency: 1
+    repeats: 1
+    repeat_offset: 1
+  - name: mtp1/c2
+    settings: {mtp_enabled: true, mtp_adaptive_max_depth: null, mtp_fixed_depth: 1, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 1024, kind: code, seed: 430, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    concurrency: 2
+    repeats: 1
+    repeat_offset: 1
+  - name: mtp1/c4
+    settings: {mtp_enabled: true, mtp_adaptive_max_depth: null, mtp_fixed_depth: 1, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 1024, kind: code, seed: 430, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    concurrency: 4
+    repeats: 1
+    repeat_offset: 1
+  - name: mtp-off/c1
+    settings: {mtp_enabled: false, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 1024, kind: code, seed: 430, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    concurrency: 1
+    repeats: 1
+    repeat_offset: 1
+  - name: mtp-off/c2
+    settings: {mtp_enabled: false, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 1024, kind: code, seed: 430, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    concurrency: 2
+    repeats: 1
+    repeat_offset: 1
+  - name: mtp-off/c4
+    settings: {mtp_enabled: false, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 1024, kind: code, seed: 430, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    concurrency: 4
+    repeats: 1
+    repeat_offset: 1
+  - name: mtp-off/c1
+    settings: {mtp_enabled: false, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 1024, kind: code, seed: 430, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    concurrency: 1
+    repeats: 1
+    repeat_offset: 2
+  - name: mtp-off/c2
+    settings: {mtp_enabled: false, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 1024, kind: code, seed: 430, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    concurrency: 2
+    repeats: 1
+    repeat_offset: 2
+  - name: mtp-off/c4
+    settings: {mtp_enabled: false, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 1024, kind: code, seed: 430, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    concurrency: 4
+    repeats: 1
+    repeat_offset: 2
+  - name: mtp1/c1
+    settings: {mtp_enabled: true, mtp_adaptive_max_depth: null, mtp_fixed_depth: 1, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 1024, kind: code, seed: 430, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    concurrency: 1
+    repeats: 1
+    repeat_offset: 2
+  - name: mtp1/c2
+    settings: {mtp_enabled: true, mtp_adaptive_max_depth: null, mtp_fixed_depth: 1, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 1024, kind: code, seed: 430, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    concurrency: 2
+    repeats: 1
+    repeat_offset: 2
+  - name: mtp1/c4
+    settings: {mtp_enabled: true, mtp_adaptive_max_depth: null, mtp_fixed_depth: 1, trust_remote_code: true, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 1024, kind: code, seed: 430, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    concurrency: 4
+    repeats: 1
+    repeat_offset: 2

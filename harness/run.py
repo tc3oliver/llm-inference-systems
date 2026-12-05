@@ -492,6 +492,13 @@ def execute(config: dict, out_path: pathlib.Path,
                 group_wall_s = time.monotonic() - group_started
 
                 observed_lines = log_tail.collect() if log_tail else []
+                # Aggregate throughput of the group: every slot's output over
+                # the wall time of the whole group. Null if any slot reported
+                # no output count.
+                counts = [r.get("output_tokens") for r in results.values()]
+                group_output_tps = (sum(counts) / group_wall_s
+                                    if group_wall_s > 0 and None not in counts
+                                    else None)
                 messages.append({"role": "assistant", "content": ""})
 
                 for position, slot in enumerate(sorted(results)):
@@ -515,6 +522,9 @@ def execute(config: dict, out_path: pathlib.Path,
                         "platform": config.get("platform") or cfg.platform,
                         "model_settings": dict(cell_settings) or None,
                         "peak_rss_gb": getattr(sampler, "peak", None),
+                        "concurrency": concurrency,
+                        "group_wall_s": group_wall_s,
+                        "group_output_tps": group_output_tps,
                         "endpoint": endpoint,
                     })
                     record["enable_thinking"] = ((extra_body or {}).get(

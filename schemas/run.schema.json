@@ -466,6 +466,18 @@
       "$ref": "#/$defs/nstr",
       "description": "Class of machine the run was measured on, e.g. apple-m4max. Optional: records written before this field existed omit it."
     },
+    "concurrency": {
+      "$ref": "#/$defs/nint",
+      "description": "Number of identical requests issued together with this one, this one included. Optional."
+    },
+    "group_wall_s": {
+      "$ref": "#/$defs/nnum",
+      "description": "Wall time from issuing the request group to the last stream ending. Shared by every slot. Optional."
+    },
+    "group_output_tps": {
+      "$ref": "#/$defs/nnum",
+      "description": "Aggregate output tokens per second of the group: the sum of every slot's output_tokens over group_wall_s. Includes prefill time, so it is end-to-end throughput, not decode throughput. Null if any slot reported no count. Optional."
+    },
     "visible_ttft_s": {
       "$ref": "#/$defs/nnum",
       "description": "Request start to the first visible content delta, client-measured. ttft_s ends at the first generated token on any channel, reasoning included, so for a thinking model visible_ttft_s >= ttft_s. Optional."

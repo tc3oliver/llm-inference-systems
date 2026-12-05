@@ -1769,3 +1769,36 @@ def test_warmup_retries_409_but_measured_requests_do_not():
         assert e.response.status_code == 500
     else:
         raise AssertionError("a non-409 error must propagate")
+
+
+def test_concurrent_group_records_aggregate_throughput(tmp_path, monkeypatch):
+    config = _one_cell(concurrency=4)
+    written = _run(config, tmp_path / "r.jsonl", RecordingClient(hold_s=0.01), monkeypatch)
+    assert len(written) == 4
+    walls = {r["group_wall_s"] for r in written}
+    assert len(walls) == 1 and walls.pop() > 0       # one wall time for the group
+    expected = sum(r["output_tokens"] for r in written) / written[0]["group_wall_s"]
+    assert written[0]["group_output_tps"] == pytest.approx(expected)
+    assert {r["concurrency"] for r in written} == {4}
+    for r in written:
+        schema.validate_run(r)
+
+
+def test_group_output_tps_is_null_when_a_slot_has_no_count(tmp_path, monkeypatch):
+    class NoCount(RecordingClient):
+        def __call__(self, **kw):
+            out = super().__call__(**kw)
+            out["output_tokens"] = None
+            return out
+
+    written = _run(_one_cell(concurrency=2), tmp_path / "r.jsonl", NoCount(hold_s=0.01), monkeypatch)
+    assert all(r["group_output_tps"] is None for r in written)
+
+
+def test_mtp_offload_and_concurrency_configs_load_and_plan(tmp_path):
+    root = pathlib.Path(__file__).resolve().parent.parent / "research-threads/qwen4-mac/config"
+    offload = run_mod.load_config(root / "08-mtp-offload.yaml")
+    assert len(run_mod.plan(offload, tmp_path / "a.jsonl")) == 3 * 4 * 4
+    assert all(c["settings"]["mtp_adaptive_max_depth"] is None for c in offload["cells"])
+    conc = run_mod.load_config(root / "10-concurrency.yaml")
+    assert len(run_mod.plan(conc, tmp_path / "b.jsonl")) == 3 * 2 * (1 + 2 + 4)
