@@ -93,5 +93,33 @@ alternating. If patched oQ4h-hc8 is at least 3% faster than stock on code and pr
 the change also helps with MTP on; under that, report that its gain is an MTP-off gain.
 oQ4e must stay within 3% between builds, as above.
 
+
+### Follow-up result
+
+Recorded 2026-12-05. Source: `data/raw/oqh-fusion-fix-mtp1/`, 12 rows per arm (three
+rounds of code/prose at 1K/8K, warm), no reasoning tokens, `server_git_sha` as above.
+Decode tok/s, median, `mtp_fixed_depth: 1`:
+
+| arm | code 1K | code 8K | prose 1K | prose 8K |
+|---|---|---|---|---|
+| oQ4e, stock | 152.9 | 140.8 | 135.9 | 127.5 |
+| oQ4e, patched | 152.2 | 140.4 | 134.5 | 126.9 |
+| oQ4h-hc8, stock | 134.4 | 128.7 | 118.8 | 109.1 |
+| oQ4h-hc8, patched | 134.5 | 128.5 | 118.3 | 109.2 |
+
+- **Measured.** With MTP at depth 1, the patched build does not speed oQ4h-hc8 up: every
+  cell is within 0.5% of stock, under the 3% line. The change's gain is an MTP-off gain.
+- **Measured.** oQ4e moves by at most 1.0%, inside the neutrality check. Acceptance is
+  identical between builds for each checkpoint.
+- **Derived.** With MTP on, oQ4h-hc8 decodes 9% to 14% slower than oQ4e (134.4 vs 152.9 on
+  code at 1K; 109.1 vs 127.5 on prose at 8K), the same order as the MTP-off gap before the
+  change. Its acceptance is also lower on code (0.80 vs 0.86 at 1K).
+- **Inferred.** With MTP on, every main-model step verifies a window of two tokens, and
+  that window path needs a folded plan, which the oQh plan is not. The one-token path the
+  change fuses is then not on the critical path. The fork tests show that one-row verify
+  stays composed. No profile here shows which launches the window step runs.
+
+The next step, if pursued, is the verify-window path for grouped oQh.
+
 The change lives in the oMLX fork, not here. It goes upstream as a pull request, and this
 section records its number and state once one exists.
