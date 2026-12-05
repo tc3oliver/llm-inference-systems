@@ -11,5 +11,5 @@ mkdir -p "$OUT"; trap '"$PY" -m harness.server stop >/dev/null 2>&1 || true' EXI
 "$PY" -m harness.server stop >/dev/null 2>&1 || true
 "$PY" -m harness.server start
 url="http://${OMLX_HOST:-127.0.0.1}:${OMLX_PORT:-8011}/v1"
-"$PY" -m tools.optkit.vision_budget --base-url "$url" --model "$MODEL" --sides 448,320,256 --n 60 --out "$OUT/score-oq4h.jsonl"
-"$PY" -m tools.optkit.vision_budget --base-url "$url" --model "$MODEL" --sides 448,896,1344 --n 12 --out "$OUT/sweep-oq4h.jsonl"
+"$PY" -m tools.optkit.vision_budget --base-url "$url" --model "$MODEL" --api-key "${OMLX_API_KEY:-}" --sides 448,320,256 --n 60 --out "$OUT/score-oq4h.jsonl"
+"$PY" -m tools.optkit.vision_budget --base-url "$url" --model "$MODEL" --api-key "${OMLX_API_KEY:-}" --sides 448,896,1344 --n 12 --out "$OUT/sweep-oq4h.jsonl"
