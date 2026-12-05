@@ -1,0 +1,26 @@
+# SSD N-gram Offload under real memory pressure (ple-memory-pressure.md).
+#
+# Run once per arm (free / pressure) and round by scripts/ple-pressure.sh; the pressure arm adds a process holding
+# incompressible memory. One cold request per repeat, 256 output tokens, MTP off, thinking off.
+exp: qwen4-mac-ple-pressure
+reload_on_change: true
+defaults:
+  endpoint: openai
+  max_tokens: 256
+  temperature: 0
+  chat_template_kwargs: {enable_thinking: false}
+  seed: 7
+  warmup: 1
+  record_output: false
+  sample_memory: true
+cells:
+  - name: ssd/1k/cold
+    settings: {trust_remote_code: true, mtp_enabled: false, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, specprefill_enabled: false, qwen4_ple_ssd_offload: true}
+    workload: {prompt_tokens: 1024, kind: code, seed: 453, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    repeats: 1
+  - name: ssd/32k/cold
+    settings: {trust_remote_code: true, mtp_enabled: false, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, specprefill_enabled: false, qwen4_ple_ssd_offload: true}
+    workload: {prompt_tokens: 32768, kind: code, seed: 453, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    repeats: 1
