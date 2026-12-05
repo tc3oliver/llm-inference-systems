@@ -1,7 +1,8 @@
-**Same size as oQ4e, closer to the original model.** A Hadamard-rotated 4-bit build of Qwen4-35B-A3B for
+**Same size as oQ4e, with less drift from the original model on average.** A Hadamard-rotated 4-bit build of Qwen4-35B-A3B for
 [oMLX](https://github.com/jundot/omlx) on Apple Silicon, with vision, tool calling and fast MTP decoding included.
 
-- **Closer to BF16:** 8% less drift than oQ4e (KL 0.0282 vs 0.0308), 23% less on tool-call JSON.
+- **Less drift from BF16:** mean KL 8% lower than oQ4e (0.0282 vs 0.0308), 23% lower on tool-call JSON; slightly
+  higher on code (0.0073 vs 0.0070).
 - **Fits a 48 GB Mac (emulated).** With SSD N-gram Offload: 23.1 GB peak on a 32K-token prompt, and every 32K
   request completed under a 32 GB memory cap. Offload costs 7% to 8% of decode speed.
 - **1.3x faster on code with MTP on.** 132 tok/s with the recommended setting, against 101 with MTP off.

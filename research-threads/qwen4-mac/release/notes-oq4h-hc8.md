@@ -10,6 +10,8 @@ Same 32,704 positions and BF16 reference for both (top-64 plus a tail bucket, a 
 | wikitext | 0.0728 | 0.0778 |
 | **all** | **0.0282** | **0.0308** |
 
+Lower than oQ4e on prose, tool-call JSON and wikitext; code is the exception.
+
 ## Speed against oQ4e
 
 Matched in time: three rounds alternating which model goes first, MTP off, table resident, cold cache, 256 output
@@ -23,8 +25,8 @@ tokens, thinking off. Median of three.
 
 Most of the gap is the serving path: per the oMLX source, it fuses oQ4e's routed-expert block and not this checkpoint's, and turning
 that fusion off on oQ4e recovered 83% to 93% of the gap in a matched control. [jundot/omlx#5998](https://github.com/jundot/omlx/pull/5998), open at the time of writing, proposes the fused path for oQh experts;
-earlier development builds of that change (not the PR's final commit) closed about two thirds of the gap, decoding
-this checkpoint 9% to 10% faster with MTP off and 8% faster with MTP on, in matched runs
+earlier development builds of that change (not the PR's final commit) closed about two thirds of the gap with MTP off,
+decoding this checkpoint 9% to 10% faster with MTP off and 8% faster with MTP on, in matched runs
 ([`oqh-fusion-fix.md`](https://github.com/tc3oliver/llm-inference-systems/blob/research/qwen4-mac/research-threads/qwen4-mac/oqh-fusion-fix.md)).
 
 ## MTP speed
