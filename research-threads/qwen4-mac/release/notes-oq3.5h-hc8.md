@@ -93,5 +93,5 @@ Name key: **h** = Hadamard-rotated experts, **hc8** = hyper-connection projectio
      failed at its last step. Submitted upstream as
      [jundot/omlx#5930](https://github.com/jundot/omlx/pull/5930), open at the time of writing.
   2. Decoder hyper-connection projections are held at 8-bit, group 64 (the `hc8` in the name). Without the floor
-     the level-3.5 bit budget left 115 of 240 at 3-bit, below what oMLX's fused hyper-connection kernels accept,
+     the level-3.5 bit budget left 113 of the 242 decoder projections at 3-bit, below what oMLX's fused hyper-connection kernels accept,
      and the server logged that it fell back to the unfused path. They are 0.6% of the parameters.
