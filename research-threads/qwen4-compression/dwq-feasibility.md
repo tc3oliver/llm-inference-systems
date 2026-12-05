@@ -1,11 +1,46 @@
 # Can DWQ (distilled weight quantization) run on Qwen4-35B-A3B here?
 
-Written 2026-12-06. **Status: static findings only; the tiny training run that would give peak memory and step time
-has not produced a number yet (see "Not established").** Survey item 6 in [`survey.md`](survey.md), question 1.
+Written 2026-12-06. **Status: static findings plus one reduced training run (one layer). The full-scale run did not complete.** Survey item 6 in [`survey.md`](survey.md), question 1.
 
-## Verdict so far: no-go as a drop-in, open as a port
+## Verdict
 
-`mlx_lm.dwq` cannot be pointed at this model. A port is needed, and its size is bounded below by the list here.
+- **No-go as a drop-in:** `mlx_lm.dwq` cannot load this model, and the served forward has no vjp (items 1 and 4 below).
+- **Go as a bounded port, for the affine student (oQ4e) only:** with the fused kernels switched off, a training step
+  runs on this machine (Observed, below). oQh is a separate and larger port (item 5).
+- **Full scale was not shown to fit.** The run with all 120 expert modules trainable was killed (rc 137, SIGKILL)
+  about 40 s after "modules unfrozen 120", before its first step, while the machine held about 28 GB of swap and
+  other jobs. The cause is **not established**: memory pressure is the likely reading, but nothing here isolated it
+  from an outside kill. The derived arithmetic below says the job alone should fit; that is untested.
+
+## Measured: one layer
+
+`scripts/dwq_probe.py --layer 20` on oQ4e (affine, loaded through mlx-vlm), the 3 expert SwitchLinears of layer 20
+trainable (about 25M scale and bias elements), gradient checkpointing, one sequence of 512 tokens per step, loss the
+top-64 KL against the cached BF16 reference, fused HC and attention kernels switched off. Rows:
+[`data/raw/dwq/one-layer-oq4e.jsonl`](data/raw/dwq/one-layer-oq4e.jsonl).
+
+| step | fwd+bwd | peak (MLX counter) |
+|---:|---:|---:|
+| 0 | 29.0 s | 23.78 GiB |
+| 1 | 5.1 s | 23.95 GiB |
+| 2 | 2.1 s | 23.95 GiB |
+
+**Observed:** peak 23.95 GiB; 19.98 GiB stays resident (the student's weights). Step 0 includes loading weights
+lazily from disk; steps 1 to 2 are still settling, so 2.1 s is one sample, not a rate. The sparse QSA kernel was
+also replaced by the dense masked path for this run, so the forward is not the served forward.
+
+## Extrapolation to all 120 modules (Derived, none of it measured)
+
+- **Memory:** per trainable element, float32 parameter (4 B) + gradient (4 B) + two Adam moments (8 B) = 16 B.
+  1.007B elements is about 15.0 GiB, against about 0.4 GiB in the one-layer run. So peak is about
+  23.95 - 0.4 + 15.0 = **about 38.6 GiB**, under the 51 GiB target, plus whatever the backward pass through 40
+  layers (instead of 20) adds in activations, which the run did not measure.
+- **Step time:** the one-layer step backpropagates through layers 20 to 39 only. A full step goes through all 40, so
+  roughly 2 to 4 s per 512 tokens, from one settling sample.
+- **Full run:** `mlx_lm.dwq`'s defaults are 2,048 samples of up to 1,025 tokens, about 2.1M tokens or about 4,100
+  steps of 512 tokens: roughly **2.3 to 4.6 h of training**. Teacher targets for the same tokens at the cache
+  build's rate (32,704 tokens in 144 s) take about 2.6 h. Total about 5 to 7 h plus building a separate training
+  corpus, below the survey's 10 to 20 h guess, and none of it measured end to end.
 
 ## What was read and tried
 
@@ -45,10 +80,8 @@ run in this session.
 
 ## Not established
 
-- Peak memory and step time of one backward step on oQ4e with the 120 expert modules trainable. A probe for it
-  exists and was queued; it has not run to a step yet. Arithmetic for context, **Derived**: float32 copies of
-  1.007B scale and bias elements are 4.0 GB, Adam moments 8.1 GB, gradients 4.0 GB, on top of about 20 GB of
-  student weights, before activations.
-- Whether the plain-MLX replacements give the same forward as the fused kernels (they must, for the student
-  being tuned to be the student that is served).
-- Whether DWQ lowers KL at all (survey question 2), and the cost of a full run.
+- That all 120 expert modules train within memory here. The full attempt died before a step; the cause is unknown.
+- That the plain-MLX replacements give the served forward's numbers. The student tuned must be the student served;
+  that needs a logit comparison between the two paths.
+- Whether DWQ lowers KL at all (survey question 2). The loss rose slightly across the three steps
+  (0.00761, 0.00793, 0.00829), but each step used a different sequence, so that is not a trend.
