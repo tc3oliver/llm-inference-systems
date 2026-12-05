@@ -94,5 +94,39 @@ separately below when it exists.
 - Reported beside the rule: the combination's `tool_json` p99 is 0.575 against control B's 0.456 (26% worse), and its
   `tool_json` mean is about equal (0.0312 vs 0.0322). The tail is where pruning was already worse in
   `reap-pruning.md`.
-- Not yet read: the task-level rule (tools, GSM8K, runaway share).
+
+## Result: task level
+
+Recorded 2026-12-06. Sources: the four `data/evals/evals-*-combo.jsonl` files, one server session, MTP off, greedy,
+n = 200 per task. Intervals are Wilson 95%. Runaway share = samples that used the full 2,048-token budget, over all 400.
+
+| arm | tools | tools [95% interval] | malformed tool calls | tools name-correct | GSM8K | runaway share |
+|---|---|---|---|---|---|---|
+| oQ3.5h-hc8 (control A) | 0.920 | [0.874, 0.950] | 0 | 0.925 | 0.980 | 0 |
+| P19 | 0.870 | [0.816, 0.910] | 1 | 0.870 | 0.965 | 0 |
+| oQ3.5h-hc8-ple2 (control B) | 0.920 | [0.874, 0.950] | 0 | 0.925 | 0.970 | 0 |
+| P19+PLE2 | 0.880 | [0.828, 0.918] | 0 | 0.890 | 0.965 | 0 |
+
+- **P19 vs control A: passes, at the edge.** Tools is exactly 0.050 below (174 vs 184 correct of 200), which the rule
+  allows ("no more than 0.05"); GSM8K is 0.015 below; runaway is 0 for both. Read the tools drop as the largest
+  difference in the table, with overlapping intervals.
+- **P19+PLE2 vs control B: passes.** Tools 0.040 below, GSM8K 0.005 below, runaway 0 for both.
+- **Malformed tool calls: one, P19 only, tools sample 31** (the response the server rejected with HTTP 500, the same
+  sample that ended the first run, as expected from greedy decoding). The other three arms have none. One event
+  cannot show a rate; it is the failure mode the literature names, seen once.
+- No arm hit the token budget on any sample, so no runaway generation occurred in any arm on these tasks.
+- **What this does not show.** A difference under about 5 points at n = 200 is below resolution, and the tools gap
+  sits at that limit for both pruned arms (both lower than their controls). That the rule is passed means this task
+  set sees no loss beyond the allowed margin; it does not mean pruning is free on tool use. Long-context and
+  multi-turn tool use (`tools_long`), vision and HumanEval were not run.
+
+## Outcome
+
+- **Combination arm P19+PLE2: counts** on size (26.66 GB) and pooled KL (17% below oQ3.5h-hc8-ple2, 13% without
+  wikitext), and **passes** the task-level rule against its control, with its `tool_json` p99 and the tools gap as stated
+  costs. Against the same-size control it is a better quality point by KL; whether it is better for use is not
+  established by these tasks.
+- **P19 alone: passes** the task-level rule against oQ3.5h-hc8 at the edge, after `reap-pruning.md` graded its KL
+  mixed (worse `tool_json` p99).
+- No release is implied; a release would need its own gates.
 
