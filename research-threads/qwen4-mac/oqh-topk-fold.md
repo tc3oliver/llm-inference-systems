@@ -73,7 +73,9 @@ and does not decide.
   verdict.
 - **Run is invalid** if oQ4e moves by more than 3% between the builds, if the oQ4h-hc8 output token
   counts differ across builds in any pair, or if the base arm differs from the earlier `ef61171b`
-  rows by more than 3% in the same cell.
+  rows by more than 3% in the same cell. An invalid run is recorded as invalid and rerun once; a
+  second invalid run ends the topic with no verdict.
+- The 32K cell is run by the config and reported only; it does not enter the verdict.
 - Spread across rounds is reported with the median; a gain smaller than the round-to-round spread
   of the base arm is not called positive.
 
