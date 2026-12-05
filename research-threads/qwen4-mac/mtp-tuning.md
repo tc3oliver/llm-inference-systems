@@ -160,7 +160,7 @@ per round (rounds 0 to 3), and the median:
   (0.798) and its decode is higher: it spends the lower acceptance on a second draft. **Inferred:** that
   is the mechanism; no control isolated it. This is a single prompt of one kind at 1K, one model.
 - **Measured (instability).** `fixed1`'s acceptance did not move in any round in either kind. Adaptive acceptance
-  moved only on `adapt2`/prose (0.615 to 0.664, spread 0.049, just under the 0.05 threshold) and `adapt3`/code
+  moved by more than 0.01 only on `adapt2`/prose (0.615 to 0.664, spread 0.049, just under the 0.05 threshold) and `adapt3`/code
   (0.706 to 0.746, spread 0.040). The rule reads `adapt2` (both kinds) and `adapt3`/code as "neither" and
   `adapt3`/prose as "machine": its decode ratio spread is 0.010, narrower than `fixed1`'s 0.020, so there was
   nothing erratic to explain. The 0.97x to 1.16x swing seen on oQ3.5h-hc8 did not reproduce on oQ4h-hc8: the widest
@@ -168,7 +168,7 @@ per round (rounds 0 to 3), and the median:
   **Not established:** whether oQ3.5h-hc8 would swing again; this screen did not run it.
 - **Round 0.** In round 0 `off`/code decoded 101.7 tok/s against 97.5 to 99.9 in rounds 1 to 3 (2% to 4% higher), the
   first cell of the session, so every code ratio in round 0 is pulled down a little (`fixed1` 1.301 against 1.339
-  to 1.352). The prose `off` row of round 0 (101.4) lies inside the others (100.2 to 101.1). Dropping round 0, the
+  to 1.352). The prose `off` row of round 0 (101.4) is 0.3 tok/s above the others (100.2 to 101.1). Dropping round 0, the
   prose medians are `fixed1` 1.160, `adapt2` 1.131, `adapt3` 1.083 and the code medians 1.339, 1.410, 1.342:
   no verdict changes.
 - **Not established.** Why `adapt3` on prose accepts only 0.556 against `fixed1`'s 0.671 (it drafts deeper, and a
@@ -176,5 +176,5 @@ per round (rounds 0 to 3), and the median:
   a per-depth log). Whether the draft head, not a setting, caps prose acceptance: no setting tested raised it.
 
 Consequence for the card: keep `mtp_fixed_depth: 1` as the single recommendation. A code-heavy user could try
-`mtp_adaptive_max_depth: 2`, which this run supports at 1.40x against 1.34x on one code prompt at 1K; that is not
-a measurement of code in general and is not on the card.
+`mtp_adaptive_max_depth: 2`, which this run reports at 1.40x against 1.34x on one code prompt at 1K; the code arm was
+not a predeclared decision, that is not a measurement of code in general, and it is not on the card.
