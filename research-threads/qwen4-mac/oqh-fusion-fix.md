@@ -10,10 +10,12 @@ routed-decode fusion, which grouped oQh layers skip. A change in the oMLX fork, 
 fused one-token path. It rotates the input once, then runs a fused gate/up pair kernel
 reading the oQh scales (the kernel oMLX PR #5797 added for Hy4), SwiGLU with the down
 rotation, and the existing down-and-combine kernel. That is 4 expert launches instead of 5.
-The shared expert stays unfused. Its tests show the fused output bit-identical to the
-composed one, and 64 greedy tokens on the real checkpoint match with the change on and
-off (Observed, fork tests). Timed alone, one layer's MoE block drops from 238-267 µs to
-221-238 µs (Measured in-process, three layers).
+The shared expert stays unfused. Two checks live in the fork and are not reproducible
+from this repository. Its unit tests assert the fused output bit-identical to the
+composed one, which describes the implementation and is not a measurement. An in-process
+run on the real checkpoint gave the same 64 greedy tokens with the change on and off
+(Observed). A fork-side timing of one layer's MoE block also favoured the fused path; its
+rows are not in `data/`, so it is not quoted here.
 
 ## Arms
 
@@ -69,7 +71,7 @@ Recorded 2026-12-05. Source: `data/raw/oqh-fusion-fix/`, 9 rows per arm (three r
   9.1% at 32K. Prefill (TTFT) does not move. That clears the 5% line at 1K and 8K, so by
   the reading rule the change is worth sending upstream.
 - **Derived.** It closes 65% of the oQ4e-to-oQ4h-hc8 gap at every length (10.5 of 16.2,
-  8.4 of 12.9 and 8.3 of 12.8 tok/s). oQ4h-hc8 now decodes 4.2% to 4.8% slower than oQ4e,
+  8.4 of 12.9 and 8.3 of 12.8 tok/s). oQ4h-hc8 now decodes 4.3% to 4.8% slower than oQ4e,
   against 12% to 14% before.
 - **Measured.** oQ4e moves by at most 0.6% between builds, inside the 3% neutrality check.
 - **Observed.** Output token counts match on every pair (all 256). The run records keep no
