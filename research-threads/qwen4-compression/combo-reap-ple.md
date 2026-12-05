@@ -130,3 +130,26 @@ n = 200 per task. Intervals are Wilson 95%. Runaway share = samples that used th
   mixed (worse `tool_json` p99).
 - No release is implied; a release would need its own gates.
 
+## Amendment, 2026-12-06: release-decision gates for P19+PLE2 (written before any of these cells ran)
+
+Purpose: data for the owner's decision on whether a pruned 26.7 GB checkpoint is worth releasing. Nothing is published
+by this step. The gates are those of `ple-precision.md` ("Release gates for the two 2-bit-table checkpoints"), with
+the pair P19+PLE2 (`Qwen4-35B-A3B-oQ4h-hc8-reap19-ple2`) against oQ3.5h-hc8-ple2, one research server, one session,
+MTP off for the quality tasks. A third arm (uniform-GDN PLE2) was not built when this was written and is not included.
+
+1. **Speed**, `config/ple-precision-speed.yaml` (1K/8K/32K cold, MTP off and MTP fixed depth 1), three rounds, arm
+   order rotating each round (matched in time). Pass, same as gate 1: at every cell the pruned arm's median decode
+   tok/s is at least 0.95 of oQ3.5h-hc8-ple2's, median TTFT at most 1.05 of it, and median MTP accept rate within
+   0.05. **MTP on the pruned arm is checked first** with the 1K MTP cell alone: the pruned checkpoint keeps the
+   256-expert MTP head while its config says 192 experts, so it may fail to load or to run. If it fails, the MTP
+   cells are not run for either arm, the failure is reported as the MTP result (a pruned checkpoint that cannot serve
+   MTP loses the 1.2x-class decode path the published checkpoints have), and the gate is graded on the MTP-off cells
+   only, which is stated as a partial pass at best.
+2. **Long-context multi-turn tool use**, `tools_long`, 25 cases x 4 turns, 32K context, greedy, thinking off.
+   Pass: pruned score >= control score - 0.05, no-parsable-call share <= control share + 0.03, control score >= 0.70
+   (else uninformative). A server-rejected malformed tool call counts as a turn with no parsable call.
+3. **Vision**, `evals.run --tasks vision --n 60 --seed 0`. Reported with its Wilson interval, not a pass/fail gate: at
+   n = 60 an interval spans about 25 points, so only a collapse would show.
+
+Not part of the gates: KL (graded above), SSD-offload, and anything about the model's behaviour outside these tasks.
+
