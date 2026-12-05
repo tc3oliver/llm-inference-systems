@@ -45,3 +45,22 @@ def test_invalid_when_readback_absent_and_note_when_no_gain():
     assert g["cells"]["moe-f1.0/8k"]["verdict"] == "no detectable effect" and "wide step" in g["note"]
     bad = ps.grade(rows({"default": {"8k": [5]}, "moe-f1.0": {"8k": [4]}, "moe-f0.5": {"8k": [4]}}, readback=False))
     assert bad["cells"]["moe-f1.0/8k"]["verdict"].startswith("invalid")
+
+
+def test_gain_needs_all_three_paired_rounds():
+    r = rows({"default": {"8k": [5, 5, 5]}, "moe-f1.0": {"8k": [4, 4]}, "moe-f0.5": {"8k": [4, 4, 4]}})
+    cells = ps.grade(r)["cells"]
+    assert cells["moe-f1.0/8k"]["verdict"].startswith("no answer")
+    assert cells["moe-f0.5/8k"]["verdict"] == "gain"
+    assert ps.classify(0.8, [0.8, 0.8]) != "gain"
+
+
+def test_no_faster_note_follows_the_rule_wording():
+    def note(f1, f05):
+        return ps.grade(rows({"default": {"8k": [5, 5, 5]}, "moe-f1.0": {"8k": [5 * f1] * 3},
+                              "moe-f0.5": {"8k": [5 * f05] * 3}}))["note"]
+    assert note(1.0, 1.2) is not None            # equal to default is "no faster"
+    assert note(0.97, 1.2) is None               # 3% faster is faster, though not a gain
+    assert note(1.2, 0.97) is None
+    short = rows({"default": {"8k": [5, 5, 5]}, "moe-f1.0": {"8k": [6, 6]}, "moe-f0.5": {"8k": [6, 6, 6]}})
+    assert ps.grade(short)["note"] is None       # an arm without its rounds: the screen is silent
