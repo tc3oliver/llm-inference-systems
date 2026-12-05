@@ -1,0 +1,8 @@
+{
+  "source": "hc_fused dispatch probe (scripts/hc-fused-probe), cumulative counter lines differenced across each build's time window; window edges are coarse (one line per 2000 calls)",
+  "window": "from 12 s before a build's first request of a round to 8 s after its last, over three rounds",
+  "builds": {
+    "oQ3.5e": {"calls": 116000, "fused": 61805, "prefill": 1035, "dense": 0, "fallback": 53160, "eager_forward": 53160},
+    "oQ3.5e-hc8": {"calls": 122000, "fused": 118612, "prefill": 2016, "dense": 0, "fallback": 1372, "eager_forward": 1372}
+  }
+}

@@ -68,7 +68,8 @@ Pooled acceptance (accepted over drafted, three rounds): oQ3.5e 0.865 at 1K and 
 and 0.916. The builds accept different shares of drafts, so the ratio compares two slightly different
 workloads, as the rule says; this run cannot say how much of the gap acceptance accounts for.
 
-Dispatch (Observed, from the probe's cumulative lines differenced across each build's time windows; the window
+Dispatch (Observed, from the probe's cumulative lines differenced across each build's time windows, totals in
+`data/raw/hc-floor-mtp1/dispatch-probe.json`; the window
 edges are coarse, so these are proportions):
 
 | Build | HC calls | `hc_fused` (decode + prefill) | Fallback (`_forward`) |
@@ -77,7 +78,7 @@ edges are coarse, so these are proportions):
 | oQ3.5e-hc8 | 122,000 | 98.9% | 1.1% |
 
 `eager_forward` equals `fallback` for both builds, so the fallback that ran was the eager `_forward`, never the
-compiled one. `dense_forward` served no call in either build. The oQ3.5e fallback share is close to the 113 of 250
+compiled one. `dense_forward` served no call in either build. The oQ3.5e fallback share is close to the 113 of the 242
 decoder HC projections that are 3-bit (the figure on the cards), which fits `hc_fused` rejecting those layers.
 
 The rule's mechanism case applies: an effect, with `fallback` high for oQ3.5e and near zero for oQ3.5e-hc8, is
