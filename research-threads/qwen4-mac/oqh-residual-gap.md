@@ -263,6 +263,94 @@ much of the original gap each build has closed.
 are a share of eight. A gain below the reading rule's lower line is still a result and goes
 upstream only if it clears the speed bar `oqh-fusion-fix.md` used (5% at 1K and 8K, MTP off).
 
+## Result: the shared-expert fold, matched run
+
+Recorded 2026-12-05 against the predeclaration above. Source: `data/raw/oqh-shared-fold/`,
+`sf04-*` (`config/04`, MTP off, 9 rows per arm) and `sf05-*` (`config/05`, MTP depth 1, 12
+rows per arm), six arms of three builds on oQ4h-hc8 and oQ4e, 126 rows. `server_git_sha` is
+`020e17c5`, `ffee47d2` or `ef61171b` on every row; every row is 256 output tokens with no
+reasoning tokens. Three rounds, build order rotated (timestamps in the rows). Median per
+cell, decode tok/s.
+
+### MTP off, oQ4h-hc8
+
+| length | stock | #5998 | fold | stock ms/step | #5998 ms/step | fold ms/step |
+|---|---|---|---|---|---|---|
+| 1K | 101.7 | 112.2 | 112.8 | 9.836 | 8.912 | 8.862 |
+| 8K | 93.1 | 101.3 | 101.3 | 10.746 | 9.873 | 9.876 |
+| 32K | 91.1 | 99.2 | 100.4 | 10.981 | 10.081 | 9.963 |
+
+- **Measured.** The fold build decodes oQ4h-hc8 0.6% faster than `ffee47d2` at 1K, 0.0% at
+  8K and 1.2% at 32K. The three rounds of each cell are within 1.0 tok/s of each other at
+  1K and 8K (fold 112.8 to 112.9 at 1K), so the 1K difference of 0.6 tok/s is about the
+  round-to-round spread of the other arms.
+- **Derived.** In ms per step the fold gains 0.050 ms at 1K, -0.003 ms at 8K and 0.118 ms at
+  32K. The predeclared line for "the shared-expert chain is the main residual" was 0.29 ms
+  at both 1K and 8K; the line for "it is not" was 0.14 ms or less at either. Both 1K and 8K
+  are under 0.14. **By the rule, the unfolded shared expert is not the main residual.**
+- **Derived.** Against stock oQ4e in the same session (8.497, 9.431 and 9.588 ms), the
+  remaining oQ4h gap is 0.415, 0.442 and 0.493 ms on `ffee47d2`, and 0.365, 0.445 and 0.375
+  ms on the fold build. The fold closes 12% of the 0.43 ms gap at 1K and none at 8K.
+- **Measured.** The oQ4e control moves by at most 0.8% between builds (fold at 8K, 105.2
+  against 106.0), inside the 3% neutrality check. Output token counts are 256 everywhere.
+- **Derived, Inferred.** The fold removed about three launches per layer (the shared
+  expert's five became two), about 120 per step. A gain of 0.05 ms at 1K means at most
+  about 0.4 us per launch; at 32K, 1 us. If each of the remaining five extra launches cost
+  that, they would explain 0.1 to 0.2 ms of a 0.4 ms residual. This weakens the launch-count
+  reading in the ranked table above. It is **Inferred**: no per-launch cost was measured.
+
+### MTP depth 1
+
+| cell | oQ4h-hc8 stock | #5998 | fold | fold vs #5998 | oQ4e stock | #5998 | fold |
+|---|---|---|---|---|---|---|---|
+| code 1K | 139.7 | 146.9 | 150.4 | +2.4% | 157.0 | 153.5 | 155.6 |
+| code 8K | 127.4 | 138.4 | 139.6 | +0.9% | 139.1 | 141.1 | 138.2 |
+| prose 1K | 119.8 | 128.8 | 133.2 | +3.4% | 137.5 | 134.9 | 139.6 |
+| prose 8K | 108.9 | 119.0 | 120.3 | +1.1% | 125.6 | 127.2 | 126.0 |
+
+- **Measured.** The fold is 2.4% faster than `ffee47d2` on code at 1K and 3.4% on prose at
+  1K. The predeclared line was 3% on both, so by the rule the fold's gain is an MTP-off
+  gain. At 8K the gains are 0.9% and 1.1%.
+- **Observed.** The cells are confounded by acceptance. oQ4h-hc8 code at 1K accepted
+  0.868 of drafted tokens on stock in all three rounds, 0.798, 0.868 and 0.798 on
+  `ffee47d2`, and 0.913 in all three rounds on the fold build. The prompts and the greedy
+  setting are the same, so the builds do not produce the same token stream, and
+  `ffee47d2` differs from itself between rounds. That is not identified as numerics or
+  scheduling; not established.
+- **Derived.** Per cycle, the fold's decode time against `ffee47d2` (decode time over MTP
+  cycles, which does not depend on how many drafts were accepted) is -5.2% on code at 1K
+  (13.15 against 13.87 ms), -0.5% at 8K, -2.0% on prose at 1K and -1.7% at 8K. The oQ4e
+  cycle time moves by up to +2.4% between the same builds (code at 1K, fold against
+  `ffee47d2`), so most of the code-at-1K figure is not separable from that spread.
+- **Measured, rule not met.** The oQ4e control moves by more than 3% in one cell: prose at
+  1K, fold against `ffee47d2` (+3.5%), where `ffee47d2` accepted 0.671 in rounds 0 and 2
+  and 0.716 in round 1 and the other builds 0.716 throughout. The other eleven oQ4e
+  comparisons across builds are within 2.2%. By the predeclared rule the run does not
+  answer the MTP question in that cell. Neither does it show the fold failing there.
+- **Observed.** Round 0 acceptance is higher than rounds 1 and 2 in the code-at-8K cells
+  of the stock and fold arms (oQ4h-hc8 stock 0.870 against 0.821, fold 0.857 against
+  0.791; oQ4e stock 0.908 against 0.832, fold 0.900 against 0.793), with decode tok/s
+  higher in step (oQ4e fold 145.2 against 136.2 and 138.2). `ffee47d2` shows no round-0
+  effect, and the round-0 arm order was stock, `ffee47d2`, fold, so it does not follow the
+  order. This is the same round-0 pattern recorded in `oqh-fusion-fix.md`. The medians set
+  it aside; cause not identified.
+
+### Verdict
+
+- **Measured.** The shared-expert fold does not close the oQ4h-hc8 gap that remains after
+  #5998: 0.6% and 0.0% at 1K and 8K MTP off, under the 5% bar `oqh-fusion-fix.md` used for
+  sending a change upstream.
+- **Not established.** Whether the fold helps with MTP on; the one cell that clears 3%
+  (prose at 1K) is also the cell where the oQ4e control fails. Whether any per-launch cost
+  explains the rest of the 0.37 to 0.44 ms.
+- **Next candidate.** The reading rule's next step: E2, the chained-graph timing of one
+  oQh block (5-bit against 4-bit down, rotation launch skipped, `act_split_had` replaced by
+  an elementwise SwiGLU). The shared expert is ruled out as the main term, so what is left
+  is the kernels that exist only for the oQh format: the paired gate/up kernel, the
+  5-bit down, the rotation and `act_split_had` launches, plus the separate top-k launch. E1
+  is not needed: its arm B (shared expert unfolded on oQ4e) has been answered from the
+  other side.
+
 ## Limits
 
 - No profile in `data/` resolves a single launch at this scale: the profiler's own sync
