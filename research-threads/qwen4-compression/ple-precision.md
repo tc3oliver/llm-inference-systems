@@ -209,3 +209,45 @@ this task can see.
 
 **Not part of the gates**: SSD-offload mode and the oQ3.5h-hc8-ple2 KL, which are already
 measured or out of scope; the card states them as such.
+
+### Gate results (2026-12-06)
+
+**Gate 1, speed, oQ3.5h-hc8-ple2 vs oQ3.5h-hc8** (`data/speed/gate1-*.jsonl`; medians of 3
+rounds, TTFT s / decode tok/s, PLE2 arm then control; ratios PLE2 / control).
+
+| cell | TTFT | decode | MTP accept diff |
+|---|---|---|---|
+| 1K, MTP off | 0.71 / 0.71 (0.992) | 106.4 / 106.6 (0.999) | |
+| 8K, MTP off | 4.98 / 4.98 (1.000) | 101.5 / 101.4 (1.001) | |
+| 32K, MTP off | 20.01 / 20.02 (1.000) | 98.7 / 98.2 (1.005) | |
+| 1K, MTP 1 | 0.72 / 0.73 (0.992) | 147.3 / 140.9 (1.046) | -0.006 |
+| 8K, MTP 1 | 5.16 / 5.18 (0.997) | 125.6 / 128.0 (0.982) | -0.018 |
+| 32K, MTP 1 | 20.84 / 20.90 (0.997) | 111.5 / 112.5 (0.992) | +0.010 |
+
+- **Pass.** Every cell has decode >= 0.95x, TTFT <= 1.05x and accept rate within 0.05.
+  Measured. The 2-bit table does not change speed in this pair either; the earlier base-arm
+  result held on the smaller checkpoint.
+
+**Gate 2, long-context multi-turn tool use** (`data/evals/toolslong-*.jsonl`, 25 cases x 4
+turns = 100 scored turns per arm).
+
+| arm | score [Wilson 95%] | no parsable call | turn 1 / 2 / 3 / 4 |
+|---|---|---|---|
+| oQ4h-hc8 | 0.970 [0.915, 0.990] | 0.01 | 0.88 / 1.00 / 1.00 / 1.00 |
+| oQ4h-hc8-ple2 | 1.000 [0.963, 1.000] | 0.00 | 1.00 / 1.00 / 1.00 / 1.00 |
+| oQ3.5h-hc8 | 1.000 [0.963, 1.000] | 0.00 | 1.00 / 1.00 / 1.00 / 1.00 |
+| oQ3.5h-hc8-ple2 | 0.990 [0.946, 0.998] | 0.00 | 0.96 / 1.00 / 1.00 / 1.00 |
+
+- **Pass for both pairs.** PLE2 minus base is +0.030 (4-bit family) and -0.010 (3.5-bit
+  family), inside the -0.05 allowance; no-parse shares are not higher; both bases score above 0.70.
+- Correction to the predeclaration: it said "about 32K tokens"; the first turn's prompt is
+  56,887 to 57,172 tokens (Measured, `prompt_tokens` in the rows). The context is longer
+  than planned, which makes the test harder, not easier.
+- **Not established.** Anything under about 7 points: scores are at or near 1.0, so the
+  task has a ceiling and cannot show a small loss. Whether a loss shows at 4-bit-table
+  vs 2-bit-table on harder tool schemas, or after the first turn in an unscripted
+  (non-teacher-forced) session, was not tested. Every miss is on the first turn, where
+  the filler is uncached.
+
+**Both gates pass; release of both checkpoints proceeds** with the `tool_json` tail
+stated on the card.
