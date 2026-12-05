@@ -26,7 +26,9 @@ def bf16_key(prefix):
     if prefix == "language_model.lm_head":
         return "lm_head.weight"
     if prefix.startswith("language_model.model."):
-        return "model.language_model." + prefix[len("language_model.model."):] + ".weight"
+        # the BF16 n-gram table names its shards `shard_N`, the oQ checkpoint `shards.N`
+        name = re.sub(r"\.shards\.(\d+)$", r".shard_\1", prefix[len("language_model.model."):])
+        return "model.language_model." + name + ".weight"
     raise ValueError(f"no BF16 name rule for {prefix}")
 
 
