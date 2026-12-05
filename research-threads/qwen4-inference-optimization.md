@@ -67,8 +67,8 @@ Both tracks can start independently using the shared playbook. These are propose
 | Apple Silicon / Mac | Use existing oMLX harness and supported oQ checkpoint; test fit, MTP off/on, PLE RAM vs SSD, QSA/GDN/gated residual Metal paths, memory pressure and cache reuse. Compare oQ4e/oQ6e only after separate fit and quality checks. | oMLX, MLX/MLX-LM or MLX-VLM as applicable |
 | AMD / ROCm | Verify gfx942 build and operator coverage, establish BF16/FP8 or feasible reference with effective precision recorded; profile QSA, GDN, fused MoE, AITER, MTP, PLE host transfers, KV/state cache and TP/EP where applicable. | vLLM, AITER or relevant ROCm component |
 
-Suggested research branches: `research/qwen4-mac` and
-`research/qwen4-amd`. Each agent keeps a separate worktree and experiment
+The Mac track was run and is recorded, measured, in [`qwen4-mac/`](qwen4-mac/README.md).
+The AMD track (`research/qwen4-amd`) has no measurements here. Each agent keeps a separate worktree and experiment
 output namespace. Share harness and schema improvements as needed. Use the
 same workload seeds, metrics and quality checks but platform-local controls. The Mac track can reuse the
 current harness without waiting for the AMD adapter. The AMD track can use

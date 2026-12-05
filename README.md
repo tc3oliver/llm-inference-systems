@@ -324,8 +324,17 @@ experiment. None of those things was run in order to write these pages.
 
 The [new-model optimization playbook](docs/new-model-optimization-playbook.md)
 defines a repeatable intake, baseline, profiling and validation procedure for
-new architectures. [Qwen4](research-threads/qwen4-inference-optimization.md)
-is the first proposed intake, not a measured study. The three completed
+new architectures. Its first application, Qwen4-35B-A3B on one M4 Max, is a
+measured thread: [`research-threads/qwen4-mac/`](research-threads/qwen4-mac/README.md).
+It found that oMLX's fused MoE decode path skipped Hadamard-rotated (oQh) experts,
+and a fork patch for that decodes oQh 9% to 10% faster in a matched pair
+(`research-threads/qwen4-mac/data/raw/oqh-fusion-fix/`). It published two
+checkpoints, [oQ3.5h-hc8](https://huggingface.co/tc3oliver/Qwen4-35B-A3B-oQ3.5h-hc8-mtp)
+and [oQ4h-hc8](https://huggingface.co/tc3oliver/Qwen4-35B-A3B-oQ4h-hc8-mtp), and sent
+[jundot/omlx#5998](https://github.com/jundot/omlx/pull/5998) and
+[jundot/omlx#6000](https://github.com/jundot/omlx/pull/6000) upstream, both open
+at the time of writing. The [intake plan](research-threads/qwen4-inference-optimization.md)
+stays as written; its AMD track has no measurements here. The three completed
 experiments retain their original scope and evidence.
 
 ## How to read the rest

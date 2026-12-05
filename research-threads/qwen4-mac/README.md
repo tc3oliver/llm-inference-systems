@@ -1,0 +1,89 @@
+# Qwen4-35B-A3B on a Mac: thread index
+
+This thread asked two things about Qwen4-35B-A3B on Apple Silicon, served by oMLX on one M4 Max
+(64 GB):
+
+1. Can a smaller, Hadamard-rotated (oQh) quantization keep oQ4e's quality on a 32 or 48 GB Mac?
+2. Where does decode time go, and what closes the speed gap to oQ4e?
+
+Every topic below has a predeclaration with its reading rule written before the run, and a result
+graded against that rule. Results that came out negative, or that answer nothing, are listed with
+the rest. Data provenance and row counts are in [`data/README.md`](data/README.md). Where this
+thread and a model card disagree, the files here are correct.
+
+Verdicts: **positive** (the rule's effect line was met), **negative** (it was not), **no answer**
+(the run failed its own validity check), **pending** (predeclared, not yet graded).
+
+## Published checkpoints
+
+- [tc3oliver/Qwen4-35B-A3B-oQ3.5h-hc8-mtp](https://huggingface.co/tc3oliver/Qwen4-35B-A3B-oQ3.5h-hc8-mtp):
+  decision in [`release/DECISION-first-release.md`](release/DECISION-first-release.md), card source
+  in [`release/notes-oq3.5h-hc8.md`](release/notes-oq3.5h-hc8.md).
+- [tc3oliver/Qwen4-35B-A3B-oQ4h-hc8-mtp](https://huggingface.co/tc3oliver/Qwen4-35B-A3B-oQ4h-hc8-mtp):
+  decision in [`release/DECISION-oq4h.md`](release/DECISION-oq4h.md), card source in
+  [`release/notes-oq4h-hc8.md`](release/notes-oq4h-hc8.md).
+
+## Upstream pull requests
+
+All open at the time of writing (2026-12-05).
+
+- [jundot/omlx#5998](https://github.com/jundot/omlx/pull/5998): fused one-token and verify-window
+  routed experts for grouped oQh ([`oqh-fusion-fix.md`](oqh-fusion-fix.md)).
+- [jundot/omlx#6000](https://github.com/jundot/omlx/pull/6000): pin Qwen4 hyper-connection
+  projections to a fused-kernel width ([`hc-floor-mtp.md`](hc-floor-mtp.md)).
+- [jundot/omlx#5930](https://github.com/jundot/omlx/pull/5930): pass `trust_remote_code` to the
+  oQe refinement tokenizer load (a build fix; [`release/notes-oq4h-hc8.md`](release/notes-oq4h-hc8.md)).
+
+## Topics
+
+### Release and quality
+
+| topic | verdict | file | data |
+|---|---|---|---|
+| First release: does oQ3.5h-hc8 hold oQ4e's quality at a smaller size? | positive, published | [`release/DECISION-first-release.md`](release/DECISION-first-release.md) | `data/quality/` |
+| Second release: is oQ4h-hc8 oQ4e's size with less KL? | positive, published | [`release/DECISION-oq4h.md`](release/DECISION-oq4h.md) | `data/quality/` |
+| Card claims: verify or remove each claim; 32 and 48 GB Macs emulated by memory cap | 48 GB rows pass for both models; oQ4h-hc8 does not load at 32 GB; oQ3.5h-hc8 completes 5 of 6 at 32 GB, kept on its card with that rate by owner decision | [`release/card-claims-audit.md`](release/card-claims-audit.md) | `data/raw/memcap/`, `data/quality/vision/`, `data/quality/compat-main/` |
+| Does the n-gram table's precision move KL? | negative: an 8-bit table lowers mean KL by 3.2%, inside the "within 10%" reading | [`ple-table-precision.md`](ple-table-precision.md) | `data/quality/kl-oq4h-hc8*.jsonl` |
+| Does SSD N-gram Offload stay cheap under real memory pressure? | no answer: the page-in validity check failed in every cell | [`ple-memory-pressure.md`](ple-memory-pressure.md) | `data/raw/ple-pressure/` |
+
+The baseline speed grids behind the cards (MTP depth, PLE offload on and off, the oQ4e pair) are
+reported in the two `release/notes-*.md` files. Their data are `data/raw/mtp-*.jsonl`,
+`data/raw/ple-*.jsonl` and `data/raw/pair-*`.
+
+### Decode speed
+
+| topic | verdict | file | data |
+|---|---|---|---|
+| Is oQ4h-hc8's decode gap the skipped routed-decode fusion? | positive: disabling the fusion on oQ4e recovers 83% to 93% of the gap | [`decode-fusion-control.md`](decode-fusion-control.md) | `data/raw/fusion-control/` |
+| Does a fused routed path for oQh close the gap? (MTP off) | positive: 9% to 10% faster, 65% of the gap closed | [`oqh-fusion-fix.md`](oqh-fusion-fix.md) | `data/raw/oqh-fusion-fix/` |
+| The same one-token path with MTP on | negative: within 0.5% of stock at MTP depth 1 (that verify takes a separate, unfused path is Inferred) | [`oqh-fusion-fix.md`](oqh-fusion-fix.md), follow-up | `data/raw/oqh-fusion-fix-mtp1/` |
+| A fused verify window for oQh (MTP on) | positive: 8% faster at MTP depth 1 | [`oqh-fusion-fix.md`](oqh-fusion-fix.md), follow-up 2 | `data/raw/oqh-fusion-fix-window/`, `data/raw/oqh-fusion-fix-head/` |
+| Does folding the shared expert into the oQh launches close what is left? | negative with MTP off (0.6% and 0.0% at 1K and 8K); no answer with MTP on (the oQ4e control failed in one cell) | [`oqh-residual-gap.md`](oqh-residual-gap.md) | `data/raw/oqh-shared-fold/` |
+| E2: chained-graph timing of one oQh block | pending | [`oqh-residual-gap.md`](oqh-residual-gap.md) | — |
+| Do the oQh top-k fold and activation fold close the gap? | pending | [`oqh-topk-fold.md`](oqh-topk-fold.md) | — |
+| Does the HC precision floor change decode? | positive: with MTP on, oQ3.5e-hc8 decodes 12.5% faster at 1K and 8.1% at 8K | [`hc-floor-mtp.md`](hc-floor-mtp.md) | `data/raw/hc-floor-pair/`, `data/raw/hc-floor-mtp1/` |
+| How much of the long-context decode drop is the QSA path switch? | positive: a 3.2% to 3.4% step at the 2048-token block budget, about a fifth of the 1K-to-32K drop; thin margin for oQ4e | [`qsa-long-decode.md`](qsa-long-decode.md) | `data/raw/context-sweep/` |
+
+[`decode-path-map.md`](decode-path-map.md) maps the per-token decode path and ranks the unfused ops.
+It was read from code, with launch counts estimated, and carries no verdict.
+
+### Predeclared, not yet graded
+
+| topic | file | config |
+|---|---|---|
+| Does MTP depth 1 keep its gain with the PLE table on SSD? | [`mtp-offload.md`](mtp-offload.md) | `config/08-mtp-offload.yaml` |
+| Does any model setting speed up prefill? | [`prefill-screen.md`](prefill-screen.md) | `config/09-prefill-screen.yaml` |
+| Does MTP depth 1 help or hurt with concurrent requests? | [`concurrency.md`](concurrency.md) | `config/10-concurrency.yaml` |
+| Can MTP settings recover the prose speed-up? | [`mtp-tuning.md`](mtp-tuning.md) | `config/11-mtp-tuning.yaml` |
+| How much faster is Qwen4 prefill than the dense 27B? | [`prefill-vs-dense.md`](prefill-vs-dense.md) | `config/14-prefill-vs-dense.yaml` |
+
+## Related
+
+- [`../qwen4-inference-optimization.md`](../qwen4-inference-optimization.md): the intake plan this
+  thread ran.
+- [`../qwen4-mac-capability-inventory.md`](../qwen4-mac-capability-inventory.md): what oMLX supported
+  for Qwen4 at intake.
+- [`../qwen4-mac-hf-release-survey.md`](../qwen4-mac-hf-release-survey.md): the Hugging Face market
+  survey behind the release choices.
+- [`../../docs/negative-results.md`](../../docs/negative-results.md): this thread's negative results,
+  next to the program's others.

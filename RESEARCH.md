@@ -43,8 +43,12 @@ estimated, and the cuts are recorded in the experiment's `LIMITATIONS.md`.
 The [playbook](docs/new-model-optimization-playbook.md) and
 [intake template](docs/new-model-intake-template.md) define how to extend this
 program across models and runtimes without weakening the evidence ladder.
-[Qwen4 inference optimization](research-threads/qwen4-inference-optimization.md)
-is a proposed intake with no local measurements. New runtime and hardware
+The [Qwen4 intake plan](research-threads/qwen4-inference-optimization.md) has a
+measured Mac track, [`research-threads/qwen4-mac/`](research-threads/qwen4-mac/README.md):
+two published checkpoints and two oMLX pull requests,
+[jundot/omlx#5998](https://github.com/jundot/omlx/pull/5998) and
+[#6000](https://github.com/jundot/omlx/pull/6000), open at the time of writing.
+Its AMD track has no measurements here. New runtime and hardware
 claims require independent evidence; historical measurements do
 not establish them. Weight-changing methods enter only as distinct,
 inference-motivated experiments with quality controls.

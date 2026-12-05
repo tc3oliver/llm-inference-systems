@@ -1,6 +1,7 @@
 # Negative results
 
-Four hypotheses I held during EXP-001, acted on, and could not sustain. Each
+Four hypotheses I held during EXP-001, acted on, and could not sustain, and two
+more from the [Qwen4 Mac thread](../research-threads/qwen4-mac/README.md). Each
 is stated as I believed it, then as the evidence left it, and they are
 organized by hypothesis rather than by the order in which they broke.
 
@@ -77,3 +78,45 @@ entirely, or sits between the two.
 
 Three real observations produced three regimes. The synthetic workload produced
 one, and it was the one where the optimization looks good.
+
+## Folding the shared expert closes the rest of the oQh decode gap
+
+False with MTP off; unanswered with MTP on.
+
+After the fused routed path for Hadamard-rotated (oQh) experts, oQ4h-hc8 still
+decoded about 0.4 ms per step slower than oQ4e. The oQh path ran the shared
+expert as its own launches, where oQ4e folds it into the two expert launches, so
+the shared expert looked like the obvious remainder. I folded it in a fork build
+and ran it as a matched pair against the routed path alone. It decoded 0.6%
+faster at 1K, 0.0% at 8K and 1.2% at 32K. In time per step that is 0.050 ms at 1K
+and -0.003 ms at 8K, under the 0.14 ms line I had set in advance for "not the main
+residual". With MTP on, the one cell that cleared 3% was also the cell where the
+oQ4e control moved by more than 3%, so that run does not answer the question
+either way. Source: [`oqh-residual-gap.md`](../research-threads/qwen4-mac/oqh-residual-gap.md),
+`research-threads/qwen4-mac/data/raw/oqh-shared-fold/`.
+
+About three launches per layer went away for almost no time. That was the useful part: it
+says the remaining gap is not mainly launch count in the shared expert. It points at the
+kernels that exist only for the oQh format.
+
+## A memory-pressure run shows whether the SSD n-gram table stays cheap
+
+Not shown. The run answered nothing.
+
+With the n-gram table on SSD and tens of GB free, offload cost 4% to 8% of decode.
+oMLX assumes the table runs at 0.4 times resident speed under pressure, so I
+predeclared a pressure arm. A separate process held memory to make the machine
+behave like a 32 or 48 GB Mac, and the rule counted a request only if more than
+1 GB was paged in during its decode, which would show the table being read from
+SSD. No pressure request reached it: page-ins were 0.01 to 0.16 GB per request.
+The pressure was real in other counters, with swap-ins up to 2.1 GB and the
+server's sampled memory down from 15 to 23 GB to 1.2 to 4.2 GB. It did not show
+up in the counter the rule named. One cell's decode ratio, 0.65, would sit between
+the two thresholds, and by the rule it is not a result. Source:
+[`ple-memory-pressure.md`](../research-threads/qwen4-mac/ple-memory-pressure.md),
+`research-threads/qwen4-mac/data/raw/ple-pressure/`.
+
+The mistake was in the validity check, not the arms. Before a rerun can answer the
+question, it needs a new predeclaration that names which counter shows the table
+being read.
+
