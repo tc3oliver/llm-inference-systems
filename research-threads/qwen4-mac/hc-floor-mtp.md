@@ -48,3 +48,47 @@ Also reported, not graded:
 - If there is no effect and the dispatch differs, that is reported as dispatch that does not cost decode time.
 - Acceptance is compared only to flag a difference between builds; a different acceptance is a different
   workload, so it qualifies the ratio rather than explaining it.
+
+## Result (2026-12-05)
+
+Data: `data/raw/hc-floor-mtp1/` (12 rows, 6 per build, three rounds, model order alternating), oMLX 46a31ded for
+both builds, MTP fixed depth 1, 256 output tokens on every row, `reasoning_tokens` 0 on every row, `accept_rate`
+populated on every row.
+
+| Cell | oQ3.5e decode tok/s | oQ3.5e-hc8 decode tok/s | Ratio hc8 / oQ3.5e | Ratio without round 0 |
+| --- | --- | --- | --- | --- |
+| 1K | 142.4 | 160.2 | 1.125 | 1.132 |
+| 8K | 124.4 | 134.4 | 1.081 | 1.078 |
+
+Medians of three (Measured; the arms alternate within every round). Both ratios are above 1.03, so by the rule
+there is an effect: with MTP on, oQ3.5e-hc8 decodes 12.5% faster at 1K and 8.1% faster at 8K. The verdict is
+the same with or without round 0.
+
+Pooled acceptance (accepted over drafted, three rounds): oQ3.5e 0.865 at 1K and 0.888 at 8K, oQ3.5e-hc8 0.914
+and 0.916. The builds accept different shares of drafts, so the ratio compares two slightly different
+workloads, as the rule says; this run cannot say how much of the gap acceptance accounts for.
+
+Dispatch (Observed, from the probe's cumulative lines differenced across each build's time windows; the window
+edges are coarse, so these are proportions):
+
+| Build | HC calls | `hc_fused` (decode + prefill) | Fallback (`_forward`) |
+| --- | --- | --- | --- |
+| oQ3.5e | 116,000 | 54.2% | 45.8% |
+| oQ3.5e-hc8 | 122,000 | 98.9% | 1.1% |
+
+`eager_forward` equals `fallback` for both builds, so the fallback that ran was the eager `_forward`, never the
+compiled one. `dense_forward` served no call in either build. The oQ3.5e fallback share is close to the 113 of 250
+decoder HC projections that are 3-bit (the figure on the cards), which fits `hc_fused` rejecting those layers.
+
+The rule's mechanism case applies: an effect, with `fallback` high for oQ3.5e and near zero for oQ3.5e-hc8, is
+consistent with the numbers (Inferred; no control isolates it, and the acceptance difference stays alongside).
+
+Context, not a matched pair: the MTP-off medians in `data/raw/hc-floor-pair/` (a different session) give
+118.8 and 106.9 tok/s for oQ3.5e and 141.3 and 124.1 for oQ3.5e-hc8 at 1K and 8K, ratios of 1.19 and 1.16. Read
+against the table above, the gap is smaller with MTP on, but the two sessions were not run alongside each
+other, so that comparison carries no grade.
+
+Not established: that the speed difference comes from the dispatch difference alone; that it holds at lengths
+or depths other than those run; that the probe's own counters cost nothing (both builds carried it, so the ratio
+is read as unaffected to first order, and the absolute tok/s may sit slightly under an unprobed server's).
+Prompt lengths were approximated at 4 characters per token, as in the other pair runs.
