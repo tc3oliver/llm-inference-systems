@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Run config/04-model-pair-grid.yaml one round at a time, alternating which model
+# Run config/04-model-pair-grid.yaml (or CONFIG) one round at a time, alternating which model
 # goes first, so both arms share each stretch of machine time.
 #   MODEL_A / MODEL_B         model ids as the server lists them
 #   REV_A / REV_B             revisions written into model_revision
 #   OUT_DIR                   where pair-<model>.jsonl files go
 # The server (harness.server, OMLX_* env) must already be running and list both.
 set -euo pipefail
-cfg="$(dirname "$0")/../config/04-model-pair-grid.yaml"
+cfg="${CONFIG:-$(dirname "$0")/../config/04-model-pair-grid.yaml}"
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
 for r in 0 1 2; do
   uv run python - "$cfg" "$r" "$tmp/round.yaml" <<'PY'
