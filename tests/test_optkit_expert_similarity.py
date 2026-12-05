@@ -52,3 +52,18 @@ def test_aligned_cosine_recovers_permuted_neurons():
 def test_neuron_features_shape():
     gu, dn = np.zeros((8, 3)), np.zeros((3, 4))
     assert neuron_features(gu, dn).shape == (4, 9)
+
+
+def test_function_distance_and_row():
+    from tools.optkit.expert_function import layer_row, output_distance
+
+    rng = np.random.default_rng(0)
+    o = rng.normal(size=(5, 400))
+    o[4] = o[0] * 2  # same direction, twice the norm
+    g = o @ o.T
+    d = output_distance(g)
+    assert np.isclose(d[1, 2], np.sqrt(2), atol=0.15)
+    # |o0-o4|^2 = |o0|^2, mean squared norm = 2.5|o0|^2
+    assert np.isclose(d[0, 4], np.sqrt(1 / 2.5))
+    row = layer_row(3, g, 10)
+    assert row["layer"] == 3 and row["experts_below"]["0.8"] == 2
