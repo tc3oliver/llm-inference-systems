@@ -193,6 +193,48 @@ def needle(client, n, seed, lengths=(8192,), **_):
                         "context_tokens_target": length, "prompt_tokens": usage.get("prompt_tokens")})
 
 
+# --- Long-context multi-turn tool use ---------------------------------------
+
+TOOLS_LONG_TURNS = 4
+
+
+def tools_long_case(target_tokens: int, seed: int, turns: int = TOOLS_LONG_TURNS) -> dict:
+    """Seeded filler plus `turns` sequential tool requests over the same three tools."""
+    filler, _ = needle_case(target_tokens, 0.5, seed)
+    filler = filler.rsplit("\n\n", 1)[0]  # drop the needle question; the filler is only context
+    offered = tool_cases(1, seed)[0]["tools"]
+    rng = random.Random(seed)
+    steps = []
+    for _ in range(turns):
+        target = rng.choice([t["function"]["name"] for t in offered])
+        args = {k: _value(rng, t) for k, t in _TOOLS[target]["props"].items()}
+        ask = ", ".join(f"{k.replace('_', ' ')} = {v}" for k, v in args.items())
+        steps.append({"name": target, "args": args,
+                      "prompt": f"Please call the right tool for this request with {ask}."})
+    return {"filler": filler, "tools": offered, "steps": steps}
+
+
+def tools_long(client, n, seed, lengths=(32768,), **_):
+    """Score each turn on its own: the history carries the correct earlier calls (teacher-forced)."""
+    for i in range(n):
+        case = tools_long_case(lengths[-1], seed * 1000 + i)
+        msgs = []
+        for t, st in enumerate(case["steps"]):
+            text = st["prompt"] if t else case["filler"] + "\n\n" + st["prompt"]
+            msgs.append({"role": "user", "content": text})
+            msg, usage = client.chat(msgs, tools=case["tools"], max_tokens=256)
+            name, args = parse_tool_call(msg)
+            yield {"score": float(name == st["name"] and _args_equal(args, st["args"])),
+                   "name_correct": float(name == st["name"]), "parsed": float(name is not None),
+                   "case": i, "turn": t, "prompt_tokens": usage.get("prompt_tokens"),
+                   "completion_tokens": usage.get("completion_tokens")}
+            cid = f"call_{i}_{t}"
+            msgs.append({"role": "assistant", "content": "", "tool_calls": [{
+                "id": cid, "type": "function",
+                "function": {"name": st["name"], "arguments": json.dumps(st["args"])}}]})
+            msgs.append({"role": "tool", "tool_call_id": cid, "content": json.dumps({"status": "ok", "ref": t})})
+
+
 # --- Vision (synthetic images) ----------------------------------------------
 
 _COLORS = {"red": (220, 30, 30), "green": (30, 160, 60), "blue": (40, 80, 220),
@@ -329,5 +371,5 @@ def truncated_kld(ref: list[dict], cand: list[dict]) -> float:
     return total / max(1, len(ref))
 
 
-TASKS = {"gsm8k": gsm8k, "humaneval": humaneval, "tools": tools, "needle": needle, "vision": vision, "ppl": perplexity}
-PROPORTION = {"gsm8k", "humaneval", "tools", "needle", "vision"}
+TASKS = {"gsm8k": gsm8k, "humaneval": humaneval, "tools": tools, "needle": needle, "tools_long": tools_long, "vision": vision, "ppl": perplexity}
+PROPORTION = {"gsm8k", "humaneval", "tools", "needle", "tools_long", "vision"}

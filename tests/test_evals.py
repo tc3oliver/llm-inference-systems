@@ -161,3 +161,26 @@ def test_vision_task_sends_image_content_list():
     part = seen[0]["messages"][0]["content"][0]
     assert part["image_url"]["url"].startswith("data:image/png;base64,")
     assert [r["kind"] for r in rows] == list(T.VISION_KINDS)
+
+
+def test_tools_long_case_deterministic_and_context_sized():
+    a, b = T.tools_long_case(4000, 7), T.tools_long_case(4000, 7)
+    assert a == b and len(a["steps"]) == T.TOOLS_LONG_TURNS and len(a["filler"]) > 15000
+    offered = {t["function"]["name"] for t in a["tools"]}
+    assert all(st["name"] in offered for st in a["steps"])
+
+
+def test_tools_long_scores_each_turn_with_teacher_forced_history():
+    case = T.tools_long_case(500, 0)
+    seen = []
+
+    class FakeClient:
+        def chat(self, messages, tools=None, max_tokens=None):
+            seen.append(list(messages))
+            st = case["steps"][sum(m["role"] == "user" for m in messages) - 1]
+            call = {"function": {"name": st["name"], "arguments": json.dumps(st["args"])}}
+            return {"content": "", "tool_calls": [call]}, {"prompt_tokens": 1, "completion_tokens": 1}
+
+    rows = list(T.tools_long(FakeClient(), 1, 0, lengths=(500,)))
+    assert [r["score"] for r in rows] == [1.0] * T.TOOLS_LONG_TURNS
+    assert [m["role"] for m in seen[-1]] == ["user", "assistant", "tool"] * (T.TOOLS_LONG_TURNS - 1) + ["user"]
