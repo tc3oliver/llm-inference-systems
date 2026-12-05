@@ -1,0 +1,54 @@
+# Predeclared in research-threads/qwen4-mac/hc-floor-mtp.md (written before any run).
+# oQ3.5e vs oQ3.5e-hc8 with MTP fixed depth 1, for the matched pair behind jundot/omlx#6000.
+# Same cells as 04-model-pair-grid.yaml (1K and 8K, seeds 451 and 452, cold, 256 output tokens,
+# thinking off, offload off) except MTP is on at depth 1. Both depth keys are named because oMLX
+# merges a settings PUT into the stored settings. Run with `scripts/model-pair.sh` and CONFIG
+# pointing here; it filters one round at a time and alternates the model order each round.
+exp: qwen4-mac-hc-floor-mtp1
+reload_on_change: true
+defaults:
+  endpoint: openai
+  max_tokens: 256
+  temperature: 0
+  chat_template_kwargs: {enable_thinking: false}
+  seed: 7
+  warmup: 1
+  record_output: false  # completion text stays out of the repository
+  sample_memory: true
+cells:
+  - name: 1k/cold
+    settings: {trust_remote_code: true, mtp_enabled: true, mtp_fixed_depth: 1, mtp_adaptive_max_depth: null, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 1024, kind: code, seed: 451, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    repeats: 1
+    repeat_offset: 0
+  - name: 8k/cold
+    settings: {trust_remote_code: true, mtp_enabled: true, mtp_fixed_depth: 1, mtp_adaptive_max_depth: null, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 8192, kind: code, seed: 452, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    repeats: 1
+    repeat_offset: 0
+  - name: 1k/cold
+    settings: {trust_remote_code: true, mtp_enabled: true, mtp_fixed_depth: 1, mtp_adaptive_max_depth: null, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 1024, kind: code, seed: 451, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    repeats: 1
+    repeat_offset: 1
+  - name: 8k/cold
+    settings: {trust_remote_code: true, mtp_enabled: true, mtp_fixed_depth: 1, mtp_adaptive_max_depth: null, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 8192, kind: code, seed: 452, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    repeats: 1
+    repeat_offset: 1
+  - name: 1k/cold
+    settings: {trust_remote_code: true, mtp_enabled: true, mtp_fixed_depth: 1, mtp_adaptive_max_depth: null, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 1024, kind: code, seed: 451, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    repeats: 1
+    repeat_offset: 2
+  - name: 8k/cold
+    settings: {trust_remote_code: true, mtp_enabled: true, mtp_fixed_depth: 1, mtp_adaptive_max_depth: null, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 8192, kind: code, seed: 452, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    repeats: 1
+    repeat_offset: 2
