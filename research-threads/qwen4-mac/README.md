@@ -16,7 +16,7 @@ Verdicts: **positive** (the rule's effect line was met), **negative** (it was no
 (the run failed its own validity check), **not run** (predeclared, never measured, so no verdict),
 **pending** (predeclared, not yet graded).
 
-The optimization program stopped on 2026-12-05, after two consecutive topics gained less than 3%.
+The optimization program stopped on the owner's decision of 2026-12-05.
 
 ## Published checkpoints
 
@@ -78,8 +78,8 @@ It was read from code, with launch counts estimated, and carries no verdict.
 
 | topic | state | file | config |
 |---|---|---|---|
-| Does any model setting speed up prefill? | pending: no valid run. oMLX refused expert offload on oQ4h-hc8, so the screen moved to oQ4e, and that run was cancelled before a valid result | [`prefill-screen.md`](prefill-screen.md) | `config/09-prefill-screen.yaml` |
-| How much faster is Qwen4 prefill than the dense 27B? | pending: running at the time of writing | [`prefill-vs-dense.md`](prefill-vs-dense.md) | `config/14-prefill-vs-dense.yaml` |
+| Does any model setting speed up prefill? | pending: no valid run. oMLX refused expert offload on oQ4h-hc8, so the screen moved to oQ4e; no valid run exists | [`prefill-screen.md`](prefill-screen.md) | `config/09-prefill-screen.yaml` |
+| How much faster is Qwen4 prefill than the dense 27B? | pending: running on 2026-12-05 | [`prefill-vs-dense.md`](prefill-vs-dense.md) | `config/14-prefill-vs-dense.yaml` |
 
 ## Related
 
