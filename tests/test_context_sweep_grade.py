@@ -47,4 +47,9 @@ def test_round_0_is_reported_separately():
     data = rows({**SMOOTH, "2.5k": 110}, repeats=(0,)) + rows(SMOOTH, repeats=(1, 2))
     g = cs.grade(data)["m"]
     assert g["without_round_0"]["verdict"] == "smooth"
-    assert "without round 0" in cs.report({"m": g})
+    assert "without round 0 (diagnostic, not predeclared)" in cs.report({"m": g})
+
+
+def test_missing_4k_is_no_answer():
+    tps = {k: v for k, v in {**SMOOTH, "2.5k": 110}.items() if k != "4k"}
+    assert cs.grade(rows(tps))["m"]["verdict"].startswith("no answer")
