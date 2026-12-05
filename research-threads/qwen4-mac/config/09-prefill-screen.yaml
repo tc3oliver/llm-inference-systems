@@ -2,7 +2,8 @@
 #
 # Arms: default (MoE expert offload off); moe-f1.0 and moe-f0.5 (moe_expert_offload_enabled with
 # moe_expert_offload_resident_fraction 1.0 and 0.5). All other settings are pinned to the default: MTP off,
-# SpecPrefill off, qwen4_ple_ssd_offload false, thinking off. The settings readback must show the arm's values.
+# SpecPrefill off, qwen4_ple_ssd_offload false, thinking off. The arm is valid only if the settings apply without error and scripts/check-settings.py passed;
+# a record's model_settings is what the cell applied, not a server readback.
 #
 # max_tokens is 32, not the 128 or 256 of the other grids: the primary metric is TTFT and the screen should be
 # cheap. The decode_tps of these records is over 31 tokens and is not comparable with the other grids.
@@ -10,7 +11,12 @@
 # Cold cache before every request (cache_clear), 8K and 32K prompts, c1. Arms rotate in a Latin square over
 # three rounds; `repeat_offset` is the round, so each cell is one repeat and a (arm, length) cell has three,
 # numbered 0..2. Each arm switch is a model reload. The same prompts as 03-ple-offload-grid.yaml (seeds 452
-# and 453), so the default arm can be read against data/raw/ple-oq4h-hc8.jsonl.
+# and 453), so the default arm can be read against data/raw/pair-oq4h/pair-Qwen4-35B-A3B-oQ4e-mtp.jsonl (that grid ran
+# 256 output tokens with MTP off).
+#
+# Checkpoint: Qwen4-35B-A3B-oQ4e-mtp, not oQ4h-hc8. oMLX 46a31ded refuses MoE expert offload on an oQh checkpoint
+# (HTTP 400, "does not read oQh experts of this model type"); see the Changes entry in prefill-screen.md. Check the
+# settings against the build first with scripts/check-settings.py.
 exp: qwen4-mac-prefill-screen
 reload_on_change: true
 defaults:

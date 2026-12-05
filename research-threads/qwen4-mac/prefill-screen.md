@@ -90,3 +90,30 @@ a gain comes from.
   paired rounds, and are no faster in this sense.
 - "Gain" requires all three paired rounds to be present as well as a median ratio of 0.90 or lower and every
   paired ratio below 1. An arm with fewer paired rounds has no answer, not a gain.
+
+2026-12-05, after job f failed and before any valid run. The first attempt ran on oQ4h-hc8 and stopped with HTTP 400 on
+the first offload cell: oMLX 46a31ded's `moe_offload_compat` refuses MoE expert offload for any oQh checkpoint
+except DeepSeek V4.1 ("MoE expert offload does not read oQh experts of this model type"). Both offload arms are
+therefore impossible on oQ4h-hc8, and no setting on that checkpoint reaches the wide step through this route.
+
+- The screen runs on **Qwen4-35B-A3B-oQ4e-mtp** instead, which the same check accepts. Arms, cells, metric and
+  reading rule are unchanged. The wide-step lever is in the scheduler, not the checkpoint, but oQ4e is a
+  different checkpoint, so a result here is **not** a result for oQ4h-hc8. A gain on oQ4e would not give the oQh
+  cards a setting to recommend, since the route is closed to them.
+- The first attempt wrote two rows to `data/raw/prefill-screen-oq4h-hc8.jsonl`, the default arm in round 0 (8K
+  and 32K cold, TTFT 5.00 s and 20.08 s). They were discarded and not committed: they are not part of this
+  screen. The oQ4e run writes `data/raw/prefill-screen-oq4e.jsonl`.
+- `scripts/check-settings.py` runs each cell's settings through the build's own validators, including this
+  offload check, with no server. It reproduces the 400 on oQ4h-hc8 and passes all three arms on oQ4e.
+
+2026-12-05, before any valid run. The validity rule above says an arm counts only if "the settings readback shows
+its values". The harness has no such readback: `model_settings` in a record is the settings the cell applied
+(`harness/run.py`), not what the server reports. The evidence for an arm's validity is instead:
+
+- the model loaded and applying the settings raised no error (a rejected setting stops the run with an HTTP error,
+  as it did on oQ4h-hc8);
+- `scripts/check-settings.py` passed the arm's settings against the build's own validators before the run;
+- any server log line for the setting, read after the run. The wide prefill step itself is not logged, so no line
+  can confirm it engaged.
+
+Nothing else in the rule changes.
