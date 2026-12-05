@@ -17,10 +17,6 @@ tags:
 
 $audience
 
-> [!IMPORTANT]
-> Needs **oMLX** with **Trust Remote Code** on: the tokenizer and chat template are Python files from the base
-> Qwen model, shipped in this repository.
-
 ## Quick start
 
 Tested on oMLX commits $omlx_tested.
@@ -39,7 +35,8 @@ curl -X PUT http://127.0.0.1:8000/admin/api/models/$name/settings \
   -d '{"trust_remote_code": true, "qwen4_ple_ssd_offload": true, $mtp_settings}'
 ```
 
-- `trust_remote_code`: required, see the note above.
+- `trust_remote_code`: required; the tokenizer and chat template are Python files from the base Qwen model, shipped
+  in this repository.
 - `qwen4_ple_ssd_offload` (SSD N-gram Offload): reads the n-gram embedding table from SSD instead of keeping it in
   memory. Speed below shows the cost; drop it if memory is not tight.
 - $mtp_line
@@ -56,8 +53,9 @@ curl http://127.0.0.1:8000/v1/chat/completions -H "Content-Type: application/jso
 
 ## Quality
 
-Against the BF16 reference (`$ref_name`) and `$compare_name`. KL uses the BF16 model's top-k
-distribution on a generated corpus; task scores show 95% intervals at the stated n.
+How far the quantized weights drift from the BF16 reference (`$ref_name`), next to `$compare_name`. KL is
+measured on the BF16 model's top-k tokens over a generated corpus (a lower bound); task scores are sampled subsets,
+not leaderboard runs, with 95% intervals at the stated n.
 
 $quality
 
@@ -77,13 +75,9 @@ $compat
 
 ## Limitations
 
-- Timed on one machine ($machine), one request at a time.
-- Smaller Macs were emulated with a memory cap on that machine, not run on real ones; the cap (two thirds of RAM)
-  is an assumption, because Apple does not document the default GPU memory budget.
-- Other runtimes (llama.cpp and similar) were not tried.
-- Task scores are sampled subsets, not full benchmark runs or leaderboard numbers.
-- KL covers the reference's top-k tokens, so it is a lower bound.
-- Quantization is lossy; the BF16 model's safety and accuracy behaviour may not carry over unchanged.
+- Timed on one $machine, one request at a time, 256-token outputs.
+- Smaller Macs were emulated on that machine with a memory cap of two thirds of RAM.
+- Runtimes other than oMLX were not tried.
 
 ## Storage formats
 

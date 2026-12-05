@@ -21,8 +21,8 @@ tokens, thinking off. Median of three.
 | 8,475 | 5.00 | 4.97 | 92.9 | 105.9 |
 | 33,460 | 20.08 | 20.0 | 91.4 | 104.0 |
 
-Most of the gap is the serving path: oMLX fuses oQ4e's routed-expert block and not this checkpoint's, and turning
-that fusion off on oQ4e recovered 83% to 93% of the gap in a matched control. [jundot/omlx#5998](https://github.com/jundot/omlx/pull/5998) adds the fused path for oQh experts;
+Most of the gap is the serving path: per the oMLX source, it fuses oQ4e's routed-expert block and not this checkpoint's, and turning
+that fusion off on oQ4e recovered 83% to 93% of the gap in a matched control. [jundot/omlx#5998](https://github.com/jundot/omlx/pull/5998), open at the time of writing, proposes the fused path for oQh experts;
 earlier development builds of that change (not the PR's final commit) closed about two thirds of the gap, decoding
 this checkpoint 9% to 10% faster with MTP off and 8% faster with MTP on, in matched runs
 ([`oqh-fusion-fix.md`](https://github.com/tc3oliver/llm-inference-systems/blob/research/qwen4-mac/research-threads/qwen4-mac/oqh-fusion-fix.md)).
@@ -45,10 +45,8 @@ output tokens, greedy, thinking off, table resident, warm prefix cache. Ratio is
 - Acceptance at depth 1 was 0.80 to 0.82 on code and 0.66 to 0.67 on prose (server MTP log).
 - oMLX merges settings updates, so a depth set earlier stays set. Fixed depth overrides adaptive; send
   `"mtp_adaptive_max_depth": null` or `"mtp_fixed_depth": null` to clear the one you are not using.
-- MTP on adds about 0.2 GB of sampled RSS over off.
 - Against oQ4e, both at `mtp_fixed_depth: 1` and matched in time: 134.4 vs 152.9 tok/s on code at 1K, 128.7 vs
   140.8 on code at 8K, 118.8 vs 135.9 on prose at 1K, 109.1 vs 127.5 on prose at 8K.
-- Concurrency 1 only. Batched serving and longer outputs are not measured.
 
 ## Vision
 

@@ -4,7 +4,7 @@
 - **Closer to BF16:** 8% less drift than oQ4e (KL 0.0282 vs 0.0308), 23% less on tool-call JSON.
 - **Fits a 48 GB Mac (emulated).** With SSD N-gram Offload: 23.1 GB peak on a 32K-token prompt, and every 32K
   request completed under a 32 GB memory cap. Offload costs 7% to 8% of decode speed.
-- **1.3x faster with MTP on.** 132 tok/s on code with the recommended setting, against 101 with MTP off.
+- **1.3x faster on code with MTP on.** 132 tok/s with the recommended setting, against 101 with MTP off.
 - **Vision and tools hold up.** 44 of 60 on a synthetic vision test (oQ4e: 45), tool calling 0.950 (oQ4e: 0.955).
 
 ### Which checkpoint should I use?

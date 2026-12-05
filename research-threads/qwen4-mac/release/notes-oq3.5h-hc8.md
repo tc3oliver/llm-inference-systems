@@ -45,7 +45,6 @@ output tokens, greedy, thinking off, table resident, warm prefix cache. Ratio is
   which repeated their acceptance exactly.
 - oMLX merges settings updates, so a depth set earlier stays set. Fixed depth overrides adaptive; send
   `"mtp_adaptive_max_depth": null` or `"mtp_fixed_depth": null` to clear the one you are not using.
-- Measured on this checkpoint only, at concurrency 1. Batched serving and longer outputs are not measured.
 
 ## Vision
 
@@ -69,8 +68,7 @@ runs asked for it; in the other half oMLX moved it there by itself under the cap
 | 32 GB (21 GB cap) | 5 of 6 | 93.7 to 95.2 |
 | 48 GB (32 GB cap) | 3 of 3 | 81.8 to 90.0 |
 
-- On 32 GB, one of the six 32K requests was stopped by oMLX's memory guard.
-- On 48 GB, keep offload on: with the table resident, oMLX's prefill guard rejected the 32K prompt.
+- On 48 GB, keep SSD N-gram Offload on: a 32K prompt needs it under that cap.
 - With more memory, [tc3oliver/Qwen4-35B-A3B-oQ4h-hc8-mtp](https://huggingface.co/tc3oliver/Qwen4-35B-A3B-oQ4h-hc8-mtp)
   is oQ4e's size with mean KL 0.028 against this checkpoint's 0.063.
 
