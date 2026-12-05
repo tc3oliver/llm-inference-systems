@@ -190,7 +190,9 @@ def speed_and_memory(perf, model: str) -> tuple[str, str]:
     cells = perf_cells(perf, model)
     if not cells:
         return NM, f"Resident memory: {NM}. Other memory tiers: {NM}."
-    speed = table(["offload", "prompt tokens", "runs", "first token, s", "decode tok/s"],
+    outs = sorted({r.get("output_tokens") for r in perf if r.get("model_id") == model and r.get("output_tokens")})
+    lead = (f"{'/'.join(map(str, outs))} output tokens per request.\n\n") if outs else ""
+    speed = lead + table(["offload", "prompt tokens", "runs", "first token, s", "decode tok/s"],
                   [[show(c["offload"]), str(c["prompt_tokens"]), str(c["n"]), fmt(c["ttft_s"], 2),
                     fmt(c["decode_tps"], 1)] for c in cells])
     peaks = {}
