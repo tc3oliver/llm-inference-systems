@@ -294,9 +294,11 @@ cell, decode tok/s.
 - **Measured.** The oQ4e control moves by at most 0.8% between builds (fold at 8K, 105.2
   against 106.0), inside the 3% neutrality check. Output token counts are 256 everywhere.
 - **Derived, Inferred.** The fold removed about three launches per layer (the shared
-  expert's five became two), about 120 per step. A gain of 0.05 ms at 1K means at most
-  about 0.4 us per launch; at 32K, 1 us. If each of the remaining five extra launches cost
-  that, they would explain 0.1 to 0.2 ms of a 0.4 ms residual. This weakens the launch-count
+  expert's five became two), about 120 per step (counted from code reading, not measured).
+  The net gain is about 0.4 us per removed launch (1 us at 32K); the fold also adds work
+  inside the fused launches, so this does not bound the launch cost. If each of the
+  remaining five extra launches cost that much, they would explain 0.1 to 0.2 ms of a
+  0.4 ms residual. This neither confirms nor rules out the launch-count
   reading in the ranked table above. It is **Inferred**: no per-launch cost was measured.
 
 ### MTP depth 1
@@ -325,7 +327,7 @@ cell, decode tok/s.
 - **Measured, rule not met.** The oQ4e control moves by more than 3% in one cell: prose at
   1K, fold against `ffee47d2` (+3.5%), where `ffee47d2` accepted 0.671 in rounds 0 and 2
   and 0.716 in round 1 and the other builds 0.716 throughout. The other eleven oQ4e
-  comparisons across builds are within 2.2%. By the predeclared rule the run does not
+  comparisons across builds are within 2.3%. By the predeclared rule the run does not
   answer the MTP question in that cell. Neither does it show the fold failing there.
 - **Observed.** Round 0 acceptance is higher than rounds 1 and 2 in the code-at-8K cells
   of the stock and fold arms (oQ4h-hc8 stock 0.870 against 0.821, fold 0.857 against
@@ -428,6 +430,6 @@ checkpoint loads.
 - No profile in `data/` resolves a single launch at this scale: the profiler's own sync
   floor is larger than the quantity.
 - The launch counts come from reading source and have not been confirmed by a trace.
-- Everything here is MTP off. With MTP on, the one-token path is not what runs and the
+- The speed rule is MTP off. With MTP on, the one-token path is not what runs and the
   window path (`_oqh_window`) has its own composed shared expert, so a fix for one is not a
   fix for the other.
