@@ -78,7 +78,7 @@ It was read from code, with launch counts estimated, and carries no verdict.
 
 | topic | verdict | file | data |
 |---|---|---|---|
-| How much faster is Qwen4 prefill than the dense 27B? | positive against the plain 27B: cold TTFT ratio 0.14 to 0.17 at 1K to 64K (6x to 7x faster). Against the old production prefill settings (SpecPrefill, approximate, from 8K up on this build): 0.21 to 0.22 at 1K and 8K, no meaningful difference at 32K (0.86), 1.3x faster at 64K (0.79) | [`prefill-vs-dense.md`](prefill-vs-dense.md) | `data/raw/prefill-vs-dense/` |
+| How much faster is Qwen4 prefill than the dense 27B? | positive against the plain 27B: cold TTFT ratio 0.14 to 0.17 at 1K to 64K (6x to 7x faster). Against the old production prefill settings (SpecPrefill, approximate, engaged from 32K up on this build; 1K and 8K ran without it): 0.21 to 0.22 at 1K and 8K, no meaningful difference at 32K (0.86), 1.3x faster at 64K (0.79) | [`prefill-vs-dense.md`](prefill-vs-dense.md) | `data/raw/prefill-vs-dense/` |
 
 ### Not graded
 

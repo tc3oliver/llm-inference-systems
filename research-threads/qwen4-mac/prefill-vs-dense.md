@@ -89,7 +89,7 @@ readback; **Observed**). The server log shows what the settings alone do not: th
 (64 MLP and 48 GDN procedures, sequence 1024), the 0.8B drafter loaded by its repo id, and SpecPrefill engaging at
 32K and 64K only (**Observed**). Prompt token counts differ by 4.2% to 5.2% between the two families, inside the 10%
 limit, so R compares like with like. The `dense27b-prod` 8K cell recorded 8,059 tokens, under the 8,192 threshold,
-so it ran ANE only, as the rule said to read it. At 32K `dense27b-prod` is 0.18 of `dense27b-plain`, far outside the
+so SpecPrefill did not run there, which the rule says to read as ANE-only (the other production settings still applied). At 32K `dense27b-prod` is 0.18 of `dense27b-plain`, far outside the
 5% band, so a production prefill setting does engage on this build. All cells were cold (`cached_tokens` 0).
 
 **R, Qwen4 median TTFT over the 27B median** (the range is over the three paired rounds, both Qwen4 arms together;
@@ -97,8 +97,8 @@ so it ran ANE only, as the rule said to read it. At 32K `dense27b-prod` is 0.18 
 
 | length | vs dense27b-plain | verdict | vs dense27b-prod | verdict |
 |---|---|---|---|---|
-| 1K | 0.169 to 0.170 (0.168 to 0.172) | at least 2x faster | 0.216 to 0.218 (0.216 to 0.220), ANE only | at least 2x faster |
-| 8K | 0.168 to 0.169 (0.168 to 0.169) | at least 2x faster | 0.206 to 0.207 (0.205 to 0.207), ANE only | at least 2x faster |
+| 1K | 0.169 to 0.170 (0.168 to 0.172) | at least 2x faster | 0.216 to 0.218 (0.216 to 0.220), no SpecPrefill | at least 2x faster |
+| 8K | 0.168 to 0.169 (0.168 to 0.169) | at least 2x faster | 0.206 to 0.207 (0.205 to 0.207), no SpecPrefill | at least 2x faster |
 | 32K | 0.155 (0.155 to 0.156) | at least 2x faster | 0.857 to 0.861 (0.857 to 0.863), SpecPrefill | no meaningful difference |
 | 64K | 0.139 to 0.140 (0.139 to 0.140) | at least 2x faster | 0.787 to 0.792 (0.785 to 0.794), SpecPrefill | faster, by less than 2x |
 
@@ -112,10 +112,10 @@ at every length. The rounds agree to within 1% for every arm, so the spread abov
 gap widens with length. The `dense27b-prod` arm is reported separately because SpecPrefill is approximate: at 32K and
 64K it scores the prompt with the 0.8B drafter and prefills only the 20% of tokens it selects (6,368 of 31,840 and
 12,746 of 63,690; **Observed** in the log), so its TTFT reflects prefilling a fifth of the prompt, not the 27B's
-prefill speed. Against it, Qwen4 is still 4.6x to 4.9x faster at 1K and 8K (ANE only), a difference the rule calls
+prefill speed. Against it, Qwen4 is still 4.6x to 4.9x faster at 1K and 8K (SpecPrefill not running), a difference the rule calls
 no meaningful difference at 32K (0.86), and 1.3x faster at 64K (0.79). That the large `dense27b-prod` gain at 32K
-and 64K comes from SpecPrefill and not from ANE prefill is **Inferred**: ANE alone gave 22% and 18% at 1K and 8K
-where SpecPrefill did not run, the log's scoring plus sparse-prefill times (5.1 s + 19.2 s at 32K) add up to the
+and 64K comes from SpecPrefill and not from ANE prefill is **Inferred**: the production settings before SpecPrefill engages gave 22% and 18% at 1K
+and 8K, the log's scoring plus sparse-prefill times (5.1 s + 19.2 s at 32K) add up to the
 TTFT, and the two were never run apart at 32K or 64K.
 
 Secondary, decode, over 31 tokens with MTP on (**Observed**, not graded): Qwen4 decoded about 50 to 124 tok/s and the
