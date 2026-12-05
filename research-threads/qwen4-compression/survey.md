@@ -157,6 +157,8 @@ keeps the house method: predeclared reading rule, matched-in-time pairs, KL plus
 and both oQ4e and oQ4h-hc8 as controls.
 
 1. **GDN projections from 8 bits to 4 to 5 bits.**
+   - Outcome ([`gdn-bits.md`](gdn-bits.md), 2026-12-06): negative. MTP-off decode rose 6% to 8%, under half the
+     byte cut, and KL rose 1.22x (5-bit) to 1.58x (4-bit), past the 1.10x line.
    - Question: at the same oQ level, does lowering only the 30 GDN layers' projections to 4-bit
      (and separately 5-bit) g64 raise decode tok/s by at least 5% at 1K and 8K, with mean KL at
      most 1.10 × the 8-bit-GDN build? Falsified if the speed-up is under 5% or KL exceeds that.

@@ -107,3 +107,109 @@ longer than 8K, concurrency, or the n-gram table on SSD.
 Gate about 10 minutes, KL about 15 minutes (six models, about a minute of scoring each plus loads), speed
 about one hour (five arms × three rounds × two loads). Every GPU job goes through the program's GPU-job
 wrapper, which pauses the production server and restarts it.
+
+## Result
+
+Run 2026-12-06 on the research build, one 64 GB machine. Gate 22:45 on 2026-12-05, KL session ended 03:37,
+speed session 03:38 to 04:13. Graded by [`scripts/grade_gdn_bits.py`](scripts/grade_gdn_bits.py) on
+`data/raw/gdn-bits/` and `data/quality/kl-gdnbits-*.jsonl`.
+
+**Verdict: negative for all three graded arms.** Each fails the KL line (at most 1.10 × base). `gdn4` and `gdn5`
+pass the speed line with MTP off and fail it with MTP depth 1. `head4` fails both lines.
+
+### Gate
+
+Passed. In the gate and in every speed-session server start of `gdn4` and `gdn5`, all 30 GDN layers built the
+fused decode plan with the tuned one-row kernels on the in- and out-projections (`plan=1 in_qmv=1 out_qmv=1`).
+All 30 also built the verify plan. Over the speed session, the cumulative plan lookups show `decode_none=0` and
+`verify_none=0` for these arms, for example `gdn4`: `decode_plan=31900`, `verify_plan=8100` (Observed, probe log
+`data/raw/gdn-bits/gate/`, speed-session lines in the server log). In the gate, the exit-time counters printed 0;
+the session's periodic lines show the counters do count in the server process. The plans are built only on a
+lookup, so the gate's build lines already showed that decode looked them up.
+
+### KL
+
+Same session, 32,704 positions, lower bound on full KL (Measured, one run each).
+
+| arm | mean KL | top-1 | KL / base | KL / `gdn8rtn` |
+|---|---:|---:|---:|---:|
+| `base` | 0.02820 | 0.8749 | 1.000 | 0.963 |
+| `gdn5` | 0.03446 | 0.8711 | **1.222** | 1.176 |
+| `gdn4` | 0.04459 | 0.8477 | **1.581** | 1.522 |
+| `head4` | 0.04343 | 0.8151 | **1.540** | 1.483 |
+| `gdn8rtn` | 0.02929 | 0.8736 | 1.039 | 1.000 |
+| oQ3.5h-hc8 | 0.06303 | 0.8268 | 2.235 | 2.152 |
+
+The base reproduces its recorded value (`../qwen4-mac/data/quality/kl-oq4h-hc8.jsonl`: 0.02820, 0.8749).
+
+**Rounding control triggered.** `gdn8rtn` is 3.9% above the base, over the 3% line. So oQ's refined rounding
+accounts for part of the 4- and 5-bit increase. Measured against `gdn8rtn`, both still fail: `gdn5` is 1.176 ×
+and `gdn4` 1.522 ×. As predeclared, the verdict stands on the base comparison.
+
+Per category, the increase is largest on prose and wikitext. `gdn5`: prose 0.0254 against 0.0207, wikitext
+0.0867 against 0.0728. `head4` loses most of its top-1 agreement on prose (0.591 against 0.717). Rows are in the
+data files.
+
+### Speed
+
+Median decode tok/s over three rounds, matched in time (Measured). No cell is noisy: every arm's rounds fall
+within ±2.0% of their median.
+
+| arm | MTP off 1K | MTP off 8K | MTP 1 1K | MTP 1 8K |
+|---|---:|---:|---:|---:|
+| `base` | 101.3 | 92.2 | 129.3 | 114.7 |
+| `gdn5` | 107.3 (1.059) | 98.2 (1.065) | 129.5 (1.002) | 113.2 (0.987) |
+| `gdn4` | 107.4 (1.060) | 99.4 (1.078) | 135.6 (1.049) | 121.5 (1.059) |
+| `head4` | 103.2 (1.019) | 94.4 (1.024) | 130.1 (1.007) | 113.8 (0.992) |
+| oQ3.5h-hc8 | 112.7 (1.113) | 104.5 (1.134) | 131.1 (1.014) | 119.0 (1.037) |
+
+Ratios to the base are in brackets.
+
+- **With MTP off**, `gdn4` is 6.0% and 7.8% faster and `gdn5` 5.9% and 6.5%. The Derived per-token byte cuts
+  are 17.5% and 13.1%, so decode moved by less than half of what bytes alone predict (Derived). This is the
+  same pattern as the top-k arms (`topk-reduction.md`).
+- **With MTP depth 1**, the arms' greedy outputs differ, and so does acceptance. That makes the MTP-on
+  ratios partly a property of the generated text rather than of the kernels. Acceptance, constant across
+  rounds:
+
+  | arm | 1K | 8K |
+  |---|---:|---:|
+  | `base` | 0.868 | 0.841 |
+  | `gdn5` | 0.814 | 0.807 |
+  | `gdn4` | 0.881 | 0.868 |
+  | `head4` | 0.827 | 0.789 |
+  | oQ3.5h-hc8 | 0.881 | 0.881 |
+
+  `gdn5`'s lower acceptance is consistent with its MTP-on parity, and `gdn4`'s higher acceptance with its
+  MTP-on gain. That link is Inferred: no control isolates acceptance.
+- **TTFT** is unchanged within 1% across arms (0.69 to 0.73 s at 1K, 4.93 to 5.16 s at 8K).
+- **Peak RSS** is not quoted. MTP-off rows sampled 1.5 to 6 GB, far below the roughly 32 GB of the MTP-on
+  rows, which is the same sampling artefact noted in `../qwen4-mac/data/README.md`.
+
+### Same size
+
+oQ3.5h-hc8 is smaller than `gdn4` (31.8 against 34.7 GB). With MTP off it is faster (1.113 to 1.134 × base
+against 1.060 to 1.078 ×); with MTP on it is slower (1.014 to 1.037 × against 1.049 to 1.059 ×). Its mean KL is
+2.235 × base, against 1.581 × for `gdn4`. No verdict, as predeclared.
+
+### Observed in passing: oQ3.5h-hc8 loses the fused GDN path in 22 of 30 layers
+
+Not predeclared, and recorded as an observation only. The probe also ran on the oQ3.5h-hc8 starts.
+
+- In 22 of its 30 GDN layers, the verify plan is rejected (`plan=0`), and decode runs the four input projections
+  without the fused in-projection (`in_qmv=0`).
+- Over a session, `verify_none=5940` against `verify_plan=2160`.
+- Cause, from its `config.json`: oQ's plan gives some GDN input projections 5-bit g128 and leaves the others at
+  the 3-bit g64 default. Only 8 layers have all four input projections at one setting (4 with all four at 5-bit
+  g128, 4 with all four at the default). That is exactly the share-bits condition of the fused path.
+- This is the GDN analogue of the HC-floor finding (`../qwen4-mac/hc-floor-mtp.md`). How much MTP-on decode it
+  costs is **not established**: no arm here has oQ3.5h-hc8's weights with uniform GDN input bits.
+
+## Not established
+
+- Whether oQ-refined rounding at 4 or 5 bits would pass the KL line. `gdn8rtn` shows rounding is worth about 4%
+  of KL at 8 bits; at 4 and 5 bits it was not measured.
+- Task accuracy of any arm.
+- Why the MTP-off speed-up is less than half the byte cut. Inferred: decode on this build is not bound by weight
+  bytes alone. No trace was taken.
+- Whether GDN at 6 bits, or 5 bits on some projections only, would fit inside the KL line.
