@@ -1,0 +1,214 @@
+# What is left of the oQ4h-hc8 decode gap after the fused routed path?
+
+Design, no runs yet. Written 2026-12-05 from the code of the oMLX fork (upstream main
+`020e17c5` plus the pull request commit `ffee47d2`, [#5998](https://github.com/jundot/omlx/pull/5998))
+and from tables already in `data/`. Nothing here was run for this note.
+
+## The gap, restated
+
+With MTP off, the patched build leaves oQ4h-hc8 slower than oQ4e at every length
+(`oqh-fusion-fix.md`, medians, tok/s converted to ms per step):
+
+| length | oQ4e, stock | oQ4h-hc8, patched | gap |
+|---|---|---|---|
+| 1K | 8.475 ms | 8.905 ms | 0.430 ms |
+| 8K | 9.434 ms | 9.852 ms | 0.418 ms |
+| 32K | 9.588 ms | 10.020 ms | 0.432 ms |
+
+- **Derived.** The gap is 0.42 to 0.43 ms per step at all three lengths: 10.5 to 10.8 us per
+  MoE layer if it sits in the 40 MoE blocks, 4.4% to 5.1% of the step. It does not grow with
+  context, so attention and the KV path are not where it is.
+- **Derived.** The earlier control (`decode-fusion-control.md`) compared the *composed* paths:
+  oQ4e with fusion off against oQ4h-hc8, 103.5 vs 100.6 tok/s at 1K, 94.9 vs 92.7 at 8K,
+  92.3 vs 91.4 at 32K. That is 0.21 to 0.28 ms at 1K, about 0.24 ms at 8K and 0.11 ms at 32K.
+  The 2.9 tok/s the control left unexplained at 1K is this composed-versus-composed gap. The
+  fused-versus-fused gap (0.43 ms) is larger, so at least part of it is structural
+  differences between the two fused paths and not the oQh format. That the two parts add is
+  **Inferred**: the patched oQh path runs different kernels from the composed one.
+
+## 1. What still differs per decode step
+
+All of this is read from the fork source and the checkpoint configs, not observed in a
+profile. The expert-block launch counts are **Inferred** until a trace confirms them.
+
+### Launch structure of one MoE block
+
+oQ4e, fused path (`qwen35_moe_routed_decode.py`, the stock plan):
+
+1. router gemv, 2. gate+up with SwiGLU, the shared expert, the shared-expert gate and the
+softmax/top-k folded in, 3. down with the shared expert and the combine folded in.
+Three launches.
+
+oQ4h-hc8 after #5998 (`_build_oqh_plan`, `fold=False`, no top-k kernel):
+
+1. shared expert: gate_proj, up_proj, SwiGLU, down_proj (4 launches) and the shared-expert
+   gate (1), composed, because the paired launch reads the rotated input and the shared
+   expert the plain one;
+2. router gemv;
+3. softmax/top-k as its own launch (`softmax_topk_row`), since the oQh plan has no folded
+   top-k kernel;
+4. input rotation (`fast.rotate`);
+5. paired gate/up kernel;
+6. `act_split_had` (SwiGLU plus the down rotation);
+7. down with the combine.
+
+Eleven launches against three: eight more per block, 320 per step (Inferred).
+
+### Item by item
+
+**Shared expert path.** Same weights in both checkpoints (8-bit, group 128, gate 8-bit
+group 64: `config.json` of each), so the bytes read are equal. The difference is how it is
+run: folded into the two routed launches (oQ4e) against five serial small launches (oQh).
+This is 5 of the 8 extra launches.
+
+**Hadamard input rotation.** A standalone `fast.rotate` launch. The fusion that hides it
+elsewhere (`runtime.py`, `_DualNorm`) rebases an `nn.RMSNorm` that feeds the oQh readers;
+Qwen4's MLP input comes out of the hyper-connection module, not an RMSNorm, so nothing
+leaves a rotated copy for it. That no producer does so is **Inferred** from the code.
+The second rotation (before down) is not a separate launch: `act_split_had` does SwiGLU and
+the rotation together. One launch extra, not two.
+
+**Down-projection bits.** In `Qwen4-35B-A3B-oQ4h-hc8-mtp`, down is 5-bit in 29 of 40 layers
+and 4-bit in 11; gate and up are 4-bit everywhere; all routed tensors are group 128
+(`omlx_oqh` block of its `config.json`). oQ4e is 4-bit group 64 throughout.
+- **Derived.** Bytes read per token per layer, 8 experts of 2048 x 512, codes plus bf16
+  scale and bias per group: oQ4e 14.16 MB; oQ4h with 5-bit down 14.42 MB (+1.8%); oQ4h with
+  4-bit down 13.37 MB (-5.6%). Weighted over the 29 and 11 layers, oQh reads 565.2 MB
+  against oQ4e's 566.2 MB: the same within 0.2%. The 5-bit down adds 1.05 MB per layer
+  (30.4 MB per step), and group 128 takes back as much on gate and up.
+- **Derived.** Even charging the 30.4 MB to the step at 410 to 546 GB/s (the Mac Studio
+  range, not measured here) gives 56 to 74 us per step, 13% to 17% of the gap. That is an
+  upper bound on the 5-bit effect in bytes; the netted bytes are zero.
+- **Inferred.** Decode is not byte-bound. Routed experts at about 14 MB per layer take about
+  35 us at 400 GB/s, a sixth of the 212 us each layer takes (8.475 ms / 40). Time per step
+  then follows launch count and dependency more than bytes.
+- **Not established.** Whether the 5-bit `qmv_fast` instantiation runs at the same bytes per
+  second as the 4-bit one. 5-bit codes do not pack on byte boundaries the way 4-bit ones do.
+
+**Per-group scale loads.** Group 128 halves the scale and bias loads and bytes relative to
+oQ4e's group 64 (0.531 against 0.563 bytes per weight at 4 bits; **Derived** arithmetic).
+This favours oQh. Nothing in the data suggests it costs time.
+
+**What the expert microbench does and does not show.** `data/profile/expert-microbench.jsonl`
+times a composed `switch_mlp` call with `mx.eval` inside the timer, layers 1, 2 and 20
+(layer 0 is a warm-up outlier in both models):
+
+| model | layers 1/2/20 median us | down bits |
+|---|---|---|
+| oQ4e | 176.4, 175.3, 174.2 | 4 |
+| oQ4h-hc8 | 186.6, 189.3, 188.0 | 4, 5, 5 |
+| oQ3.5h-hc8 (ungrouped oQh) | 183.4, 167.5, 167.1 | 4, 4, 4 |
+
+- **Derived.** oQ4h-hc8 is 12.7 us above oQ4e on average (188.0 vs 175.3), which times 40
+  layers is 0.5 ms, about the fused-versus-fused gap.
+- **Derived.** In oQ4h-hc8, 5-bit down layers (189.3, 188.0) are 1.4 to 2.7 us above the one
+  4-bit down layer (186.6). The p10 to p90 spread of each row is 25 to 35 us, so this is a
+  single comparison inside the noise.
+- **Derived.** The profiler's eval round-trip floor is 172 us (oQ4e run) and 195 us (oQ4h
+  run) (`data/profile/*.json`, `overhead`). The microbench medians sit at that floor. The
+  microbench therefore measures a synchronized call, not a kernel, and it cannot resolve a
+  10 us kernel difference. The two floors also differ by 23 us between runs, more than the
+  12.7 us being explained.
+- **Derived.** oQ3.5h-hc8, which also rotates but uses the ungrouped paired kernel, is 7 to 8
+  us *below* oQ4e on layers 2 and 20 (167.3 vs 174.7 us). So the rotation by itself is not slower than affine in isolation.
+- **Not established.** That the microbench's 12.7 us is a real expert-kernel cost. It also
+  ran the composed path, which the fused path no longer uses for decode.
+
+### Ranked estimate of the 0.43 ms
+
+| term | per step | label |
+|---|---|---|
+| Launch count and serial dependency, 8 extra launches per block | up to the whole 0.43 ms; 1.3 us per launch if it were all of it | Inferred |
+| of which the composed shared expert (5 launches) | the largest share by count | Inferred |
+| of which separate top-k, rotation, `act_split_had` (1 each) | 3 of the 8 | Inferred |
+| Bytes (5-bit down net of group 128) | 0 netted; at most 0.06 to 0.07 ms if only the 5-bit were counted | Derived bytes, Inferred time |
+| Scale loads | favours oQh, no cost found | Derived |
+| Pair kernel or `qmv` efficiency at 5-bit | unknown | Not established |
+
+Two things limit this. No per-launch cost has been measured on this machine, so 1.3 us is
+only the quotient. And the stock-to-patched gain (23 us per layer for removing about 3 to 5
+launches and three command-buffer commits) cannot give a per-launch cost, because the fork's
+own comment says each launch that binds the whole stacked expert array ends a command
+buffer (about 10 to 20 us); the fused kernels bind a one-expert view and avoid that.
+
+**Biggest remaining term (candidate):** the unfolded shared expert and top-k, that is the
+launch and dependency chain around the routed kernels. It is the term with the most launches
+and the only structural difference the oQh format does not require: the shared expert is
+oQ-format-independent, so the same fold the oQ4e plan has could apply to oQh.
+
+## 2. Experiments
+
+Both aim at the biggest term. The first needs no change to oMLX.
+
+### E1. Fold ablation on oQ4e (the cheap one)
+
+**Question.** Is the oQh residual what oQ4e loses when it is given oQh's unfolded structure?
+
+**Method.** One server build, oQ4e only, with a hook like `scripts/no-routed-decode/sitecustomize.py`
+(outside the repositories, on `PYTHONPATH` at launch, as `fusion-control.sh` does). It edits
+nothing in oMLX; it patches the plan builder at import. The unfolded oQ4e plan is the stock
+affine plan with the shared expert left composed, which `_build_plan` already produces when
+`_shared_formats` returns None.
+
+| arm | what runs |
+|---|---|
+| A, fused | stock oQ4e: 3 launches per block |
+| B, shared unfolded | `_shared_formats` forced to None: shared expert composed (+5 launches) |
+| C, B plus top-k unfolded | also `_topk_folds` forced False: separate `softmax_topk_row` (+1 launch) |
+
+oQh patched (`ffee47d2`) runs as an unchanged control in the same sessions. Workload and
+settings as `config/04-model-pair-grid.yaml` (1K/8K/32K, cold, MTP off, offload off,
+thinking off), three rounds, arm order rotated each round, arm written into `model_revision`.
+
+**Reading rule.** The target is 0.43 ms per step (the gap above), and the metric is C minus A
+in ms per step by median, at 1K and 8K.
+- C-A at least 0.29 ms (two thirds): the unfolded shared expert and top-k chain explain the
+  residual. Next step is a folded shared expert in the oQh plan, in the fork.
+- C-A at most 0.14 ms (a third): the chain is not the cause. Go to E2.
+- In between: report both terms as partial, with B-A alone separating shared from top-k.
+- The oQh control moves by more than 3% between sessions: the sessions are not comparable
+  and the run does not answer the question.
+- Caveat to write with the result: C removes two structural differences, not the oQh kernel
+  differences, so even a pass leaves C slower or faster than oQh patched by whatever the
+  format costs. C against patched oQh is the remainder and is reported as such.
+
+### E2. Chained-graph kernel timing of the oQh block (the isolating one)
+
+**Question.** Is the format (5-bit down, rotation launch, `act_split_had`) a separate term,
+and how large, once the sync floor is removed?
+
+**Method.** In the fork, outside the server. Build one layer's grouped oQh block from random
+codes (kernel time does not depend on values; the shapes and bits are what matter, so no
+checkpoint load is needed beyond the shapes). Time a chain of N = 400 block calls whose
+outputs feed the next call's input, with one `mx.eval` at the end, so the per-call number is
+GPU-side and the 172 to 195 us floor is paid once. Arms, each its own chain:
+
+| arm | down | rotation launch | `act_split_had` |
+|---|---|---|---|
+| 4-bit down, full path | 4 | yes | yes |
+| 5-bit down, full path | 5 | yes | yes |
+| 5-bit down, no rotation launch | 5 | skipped (output is wrong, timing only) | yes |
+| 5-bit down, SwiGLU only | 5 | yes | replaced by an elementwise SwiGLU of equal size |
+
+Add oQ4e's fused path and the oQh path with the composed shared expert in the same harness,
+so the launch chain is measured with the same method.
+
+**Reading rule.** Per-call time in us, median of five chains, spread reported.
+- 5-bit minus 4-bit at least 1.5 us per call: down bits are a term, about 0.04 ms times the
+  29 layers; below 0.5 us, not a term.
+- Rotation-skipped minus full: that is the rotation launch's cost; likewise for
+  `act_split_had`.
+- The sum of the measured terms (format arms plus the shared-expert chain against the folded
+  one) must come to at least 80% of 10.7 us per layer. If not, the residual is not in the
+  expert block, and the next move is a launch-level capture of a served step.
+- Chain-to-chain spread over 0.5 us per call: the method cannot see these terms, and E1 is
+  the only readable result.
+
+## Limits
+
+- No profile in `data/` resolves a single launch at this scale: the profiler's own sync
+  floor is larger than the quantity.
+- The launch counts come from reading source and have not been confirmed by a trace.
+- Everything here is MTP off. With MTP on, the one-token path is not what runs and the
+  window path (`_oqh_window`) has its own composed shared expert, so a fix for one is not a
+  fix for the other.
