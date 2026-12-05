@@ -180,3 +180,32 @@ cost; the `tool_json` and wikitext tails (p99 0.456 vs 0.294, 2.00 vs 1.76) grow
   separate the arms beyond noise on these tasks.
 - **Not established.** Behaviour on long-context or multi-turn tool use, SSD-offload mode,
   and the new arm's speed.
+
+## Release gates for the two 2-bit-table checkpoints
+
+Written 2026-12-06, before gates (1) and (2) were run. Owner decision: if the gates pass, both
+checkpoints (oQ4h-hc8-ple2, oQ3.5h-hc8-ple2) are published with the `tool_json` tail stated.
+If a gate fails, nothing is published and the failure is reported.
+
+**Gate 1, speed of oQ3.5h-hc8-ple2 against oQ3.5h-hc8.** The `config/ple-precision-speed.yaml`
+cells (1K/8K/32K, MTP off and depth 1), three rounds, arm order alternating, the two arms
+only. Pass: at every cell the PLE2 arm's median decode tok/s is at least 0.95 of the
+control's and its median TTFT at most 1.05 of the control's, and its median MTP accept rate
+is within 0.05 of the control's.
+
+**Gate 2, long-context multi-turn tool use**, on each 2-bit-table checkpoint against its
+4-bit-table base (oQ4h-hc8, oQ3.5h-hc8). New `tools_long` task in `evals/tasks.py`: each
+case is one conversation with about 32K tokens of seeded filler in the first user message,
+then four tool requests in sequence over the same three offered tools. After each request
+the history carries the correct call and a scripted tool result (teacher-forced), so a turn
+is scored on its own: exact tool name and exact arguments. 25 cases x 4 turns = 100 scored
+turns per arm, greedy, thinking off, the same seed for every arm. Reported: score and
+Wilson interval per arm, share of turns with no parsable call.
+Pass, per pair, all of: PLE2 score >= base score - 0.05; PLE2 share of turns with no
+parsable call <= base share + 0.03; base score >= 0.70 (below that the task cannot show a
+loss, and the gate is reported as uninformative, not passed).
+This gate cannot resolve a difference under about 7 points at n=100; a pass means no loss
+this task can see.
+
+**Not part of the gates**: SSD-offload mode and the oQ3.5h-hc8-ple2 KL, which are already
+measured or out of scope; the card states them as such.
