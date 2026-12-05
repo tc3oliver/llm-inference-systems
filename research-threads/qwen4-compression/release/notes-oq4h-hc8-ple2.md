@@ -46,29 +46,7 @@ Mac's RAM. One 32K-token cold request per run, 256 output tokens, MTP off, three
 | emulated Mac (cap) | SSD N-gram Offload on | offload off |
 |---|---|---|
 | 48 GB (32 GB cap) | 3 of 3 completed, 20 s to first token, 83.4 tok/s | 3 of 3 completed, 47 to 58 s to first token, 91.2 tok/s |
-| 32 GB (21 GB cap) | does not load: oMLX reports the model does not fit; use oQ3.5h-hc8-ple2 | does not load |
-
-On a 48 GB Mac, turn SSD N-gram Offload on.
-
-## How it was made
-
-Name key: **h** = Hadamard-rotated experts, **hc8** = hyper-connection projections kept at 8-bit, **ple2** = the n-gram (PLE) embedding table at 2 bits, **mtp** = multi-token prediction head included.
-
-- [tc3oliver/Qwen4-35B-A3B-oQ4h-hc8-mtp](https://huggingface.co/tc3oliver/Qwen4-35B-A3B-oQ4h-hc8-mtp) with its n-gram table requantized from the
-  BF16 source to 2-bit affine, group 32 (oMLX's table layout, one bit width lower). The table is looked up by token id, so its width
-  does not change compute: speed matches oQ4h-hc8.
-- Every other tensor is the same bytes as oQ4h-hc8: 2,875 non-table tensors were compared by SHA-256, none differ.
-- The KL, task, speed and memory numbers here, and the method, are in
-  [`ple-precision.md`](https://github.com/tc3oliver/llm-inference-systems/blob/research/qwen4-mac/research-threads/qwen4-compression/ple-precision.md) and its `data/` folder.
-## Smaller Macs
-
-Emulated on the 64 GB test machine by pinning oMLX's memory guard (`--memory-guard-gb`) to two thirds of the target
-Mac's RAM. One 32K-token cold request per run, 256 output tokens, MTP off, three runs per cell.
-
-| emulated Mac (cap) | SSD N-gram Offload on | offload off |
-|---|---|---|
-| 48 GB (32 GB cap) | 3 of 3 completed, 20 s to first token, 83.4 tok/s | 3 of 3 completed, 47 to 58 s to first token, 91.2 tok/s |
-| 32 GB (21 GB cap) | does not load: oMLX reports the model does not fit; use oQ3.5h-hc8-ple2 | does not load |
+| 32 GB (21 GB cap) | refused to load; use oQ3.5h-hc8 | refused to load |
 
 On a 48 GB Mac, turn SSD N-gram Offload on.
 

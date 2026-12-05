@@ -7,7 +7,7 @@ vision, tool calling and fast MTP decoding.
   vs 0.063).
 - **Same speed as oQ4h-hc8.** Time to first token and decode speed match it at 1K, 8K and 32K prompts, with MTP off
   and on.
-- **About 4.6 GB less server memory** with the table resident (27.7 to 27.9 GB against 32.3 to 32.6 GB).
+- **About 4.6 GB less server memory** with the table resident (sampled process memory, a lower bound: 27.7 to 27.9 GB against 32.3 to 32.6 GB).
 - **Tasks hold up.** Tool calling 0.950, GSM8K 0.985, HumanEval+ 0.890, and all 100 tool-call turns correct in
   a 57K-token conversation.
 
@@ -18,7 +18,7 @@ vision, tool calling and fast MTP decoding.
 
 | Your Mac | Best fit | Why |
 |---|---|---|
-| 32 GB | [oQ3.5h-hc8-ple2](https://huggingface.co/tc3oliver/Qwen4-35B-A3B-oQ3.5h-hc8-ple2-mtp) or [oQ3.5h-hc8](https://huggingface.co/tc3oliver/Qwen4-35B-A3B-oQ3.5h-hc8-mtp) | this one does not load under a 32 GB Mac's cap |
+| 32 GB | [oQ3.5h-hc8](https://huggingface.co/tc3oliver/Qwen4-35B-A3B-oQ3.5h-hc8-mtp) | this one does not load under a 32 GB Mac's cap |
 | 48 GB | **this one**, offload on | 3 of 3 32K requests completed under a 32 GB cap at 20 s to first token |
 | 64 GB, fidelity first | [oQ4h-hc8](https://huggingface.co/tc3oliver/Qwen4-35B-A3B-oQ4h-hc8-mtp) | lowest drift from BF16 |
 | 64 GB, smaller download | **this one** | 5.1 GB less than oQ4h-hc8 at the same speed |

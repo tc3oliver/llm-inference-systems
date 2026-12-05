@@ -162,16 +162,26 @@ def _args_equal(got, want) -> bool:
                for k in want)
 
 
+def _tool_chat(client, messages, tools, **kw):
+    """client.chat that returns None when oMLX answers 500 for a tool call it cannot parse.
+
+    That is a failed sample, not a dead run; any other HTTP error is raised.
+    """
+    try:
+        return client.chat(messages, tools=tools, **kw)
+    except httpx.HTTPStatusError as e:
+        if e.response.status_code != 500 or "unrecoverable tool call" not in e.response.text:
+            raise
+        return None
+
+
 def tools(client, n, seed, **_):
     for case in tool_cases(n, seed):
-        try:
-            msg, usage = client.chat([{"role": "user", "content": case["prompt"]}], tools=case["tools"])
-        except httpx.HTTPStatusError as e:
-            # oMLX answers 500 when the model's output holds a tool call it cannot parse: a failed sample, not a dead run.
-            if e.response.status_code != 500 or "unrecoverable tool call" not in e.response.text:
-                raise
+        res = _tool_chat(client, [{"role": "user", "content": case["prompt"]}], case["tools"])
+        if res is None:
             yield {"score": 0.0, "name_correct": 0.0, "completion_tokens": None, "malformed_tool_call": 1.0}
             continue
+        msg, usage = res
         name, args = parse_tool_call(msg)
         yield ({"score": float(name == case["name"] and _args_equal(args, case["args"])),
                     "name_correct": float(name == case["name"]),
@@ -231,12 +241,17 @@ def tools_long(client, n, seed, lengths=(32768,), **_):
         for t, st in enumerate(case["steps"]):
             text = st["prompt"] if t else case["filler"] + "\n\n" + st["prompt"]
             msgs.append({"role": "user", "content": text})
-            msg, usage = client.chat(msgs, tools=case["tools"], max_tokens=256)
-            name, args = parse_tool_call(msg)
-            yield {"score": float(name == st["name"] and _args_equal(args, st["args"])),
-                   "name_correct": float(name == st["name"]), "parsed": float(name is not None),
-                   "case": i, "turn": t, "prompt_tokens": usage.get("prompt_tokens"),
-                   "completion_tokens": usage.get("completion_tokens")}
+            res = _tool_chat(client, msgs, case["tools"], max_tokens=256)
+            if res is None:
+                yield {"score": 0.0, "name_correct": 0.0, "parsed": 0.0, "case": i, "turn": t,
+                       "prompt_tokens": None, "completion_tokens": None, "malformed_tool_call": 1.0}
+            else:
+                msg, usage = res
+                name, args = parse_tool_call(msg)
+                yield {"score": float(name == st["name"] and _args_equal(args, st["args"])),
+                       "name_correct": float(name == st["name"]), "parsed": float(name is not None),
+                       "case": i, "turn": t, "prompt_tokens": usage.get("prompt_tokens"),
+                       "completion_tokens": usage.get("completion_tokens")}
             cid = f"call_{i}_{t}"
             msgs.append({"role": "assistant", "content": "", "tool_calls": [{
                 "id": cid, "type": "function",

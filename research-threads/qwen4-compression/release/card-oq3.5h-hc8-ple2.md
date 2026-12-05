@@ -55,13 +55,13 @@ Then set the model's settings, in the admin dashboard or over the admin API
 ```bash
 curl -X PUT http://127.0.0.1:8000/admin/api/models/Qwen4-35B-A3B-oQ3.5h-hc8-ple2-mtp/settings \
   -H "Content-Type: application/json" \
-  -d '{"trust_remote_code": true, "qwen4_ple_ssd_offload": true, "mtp_enabled": true, "mtp_fixed_depth": 1}'
+  -d '{"trust_remote_code": true, "qwen4_ple_ssd_offload": false, "mtp_enabled": true, "mtp_fixed_depth": 1}'
 ```
 
 - `trust_remote_code`: required; the tokenizer and chat template are Python files from the base Qwen model, shipped
   in this repository.
 - `qwen4_ple_ssd_offload` (SSD N-gram Offload): reads the n-gram embedding table from SSD instead of keeping it in
-  memory. Speed below shows the cost; drop it if memory is not tight.
+  memory. False suits a 64 GB Mac; on a smaller Mac set it to true (Smaller Macs below has the numbers).
 - `mtp_enabled` with `mtp_fixed_depth: 1`: the built-in MTP head drafts tokens ahead. Faster than MTP off in every case tested (MTP speed below).
 
 OpenAI-compatible API. Qwen4 thinks by default; every number on this card uses thinking off:
@@ -134,7 +134,7 @@ Same task, seed and settings for both (greedy, thinking off); intervals are 95% 
 | tool calling | 0.920 [0.874, 0.950] | 0.920 [0.874, 0.950] | 200 |
 | GSM8K | 0.970 [0.936, 0.986] | 0.980 [0.950, 0.992] | 200 |
 | HumanEval+ | 0.896 [0.840, 0.934] | 0.890 [0.833, 0.929] | 164 |
-| long-context tool use (56,887 to 57,172 tokens, 4 turns) | 0.990 | 1.000 | 200 |
+| long-context tool use (56,887 to 57,172 tokens, 4 turns) | 0.990 | 1.000 | 100 |
 | vision (synthetic images) | 50/60 | 45/60 | 60 |
 
 ## Speed against the 4-bit-table build
@@ -163,7 +163,7 @@ Mac's RAM. One 32K-token cold request per run, 256 output tokens, MTP off, three
 | 48 GB (32 GB cap) | 3 of 3 completed, 20 s to first token, 95.6 tok/s | 3 of 3 completed, 20 s to first token, 103.7 tok/s |
 | 32 GB (21 GB cap) | 3 of 3 completed, 48 to 80 s to first token, 94.8 tok/s | 3 of 3 completed, 56 to 81 s to first token, 94.8 tok/s |
 
-Under the 21 GB cap the machine is short of memory and the first token is slow; oQ3.5h-hc8 under the same cap took 49 to 60 s
+Under the 21 GB cap the machine is short of memory and the first token is slow; oQ3.5h-hc8 under the same cap (earlier session) took 49 to 60 s
 and completed 2 of 3 with offload on.
 
 ## How it was made

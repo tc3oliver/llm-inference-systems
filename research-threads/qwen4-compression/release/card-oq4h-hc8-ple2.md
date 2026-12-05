@@ -26,7 +26,7 @@ vision, tool calling and fast MTP decoding.
   vs 0.063).
 - **Same speed as oQ4h-hc8.** Time to first token and decode speed match it at 1K, 8K and 32K prompts, with MTP off
   and on.
-- **About 4.6 GB less server memory** with the table resident (27.7 to 27.9 GB against 32.3 to 32.6 GB).
+- **About 4.6 GB less server memory** with the table resident (sampled process memory, a lower bound: 27.7 to 27.9 GB against 32.3 to 32.6 GB).
 - **Tasks hold up.** Tool calling 0.950, GSM8K 0.985, HumanEval+ 0.890, and all 100 tool-call turns correct in
   a 57K-token conversation.
 
@@ -37,7 +37,7 @@ vision, tool calling and fast MTP decoding.
 
 | Your Mac | Best fit | Why |
 |---|---|---|
-| 32 GB | [oQ3.5h-hc8-ple2](https://huggingface.co/tc3oliver/Qwen4-35B-A3B-oQ3.5h-hc8-ple2-mtp) or [oQ3.5h-hc8](https://huggingface.co/tc3oliver/Qwen4-35B-A3B-oQ3.5h-hc8-mtp) | this one does not load under a 32 GB Mac's cap |
+| 32 GB | [oQ3.5h-hc8](https://huggingface.co/tc3oliver/Qwen4-35B-A3B-oQ3.5h-hc8-mtp) | this one does not load under a 32 GB Mac's cap |
 | 48 GB | **this one**, offload on | 3 of 3 32K requests completed under a 32 GB cap at 20 s to first token |
 | 64 GB, fidelity first | [oQ4h-hc8](https://huggingface.co/tc3oliver/Qwen4-35B-A3B-oQ4h-hc8-mtp) | lowest drift from BF16 |
 | 64 GB, smaller download | **this one** | 5.1 GB less than oQ4h-hc8 at the same speed |
@@ -57,13 +57,13 @@ Then set the model's settings, in the admin dashboard or over the admin API
 ```bash
 curl -X PUT http://127.0.0.1:8000/admin/api/models/Qwen4-35B-A3B-oQ4h-hc8-ple2-mtp/settings \
   -H "Content-Type: application/json" \
-  -d '{"trust_remote_code": true, "qwen4_ple_ssd_offload": true, "mtp_enabled": true, "mtp_fixed_depth": 1}'
+  -d '{"trust_remote_code": true, "qwen4_ple_ssd_offload": false, "mtp_enabled": true, "mtp_fixed_depth": 1}'
 ```
 
 - `trust_remote_code`: required; the tokenizer and chat template are Python files from the base Qwen model, shipped
   in this repository.
 - `qwen4_ple_ssd_offload` (SSD N-gram Offload): reads the n-gram embedding table from SSD instead of keeping it in
-  memory. Speed below shows the cost; drop it if memory is not tight.
+  memory. False suits a 64 GB Mac; on a smaller Mac set it to true (Smaller Macs below has the numbers).
 - `mtp_enabled` with `mtp_fixed_depth: 1`: the built-in MTP head drafts tokens ahead. Faster than MTP off in every case tested (MTP speed below).
 
 OpenAI-compatible API. Qwen4 thinks by default; every number on this card uses thinking off:
@@ -163,7 +163,7 @@ Mac's RAM. One 32K-token cold request per run, 256 output tokens, MTP off, three
 | emulated Mac (cap) | SSD N-gram Offload on | offload off |
 |---|---|---|
 | 48 GB (32 GB cap) | 3 of 3 completed, 20 s to first token, 83.4 tok/s | 3 of 3 completed, 47 to 58 s to first token, 91.2 tok/s |
-| 32 GB (21 GB cap) | does not load: oMLX reports the model does not fit; use oQ3.5h-hc8-ple2 | does not load |
+| 32 GB (21 GB cap) | refused to load; use oQ3.5h-hc8 | refused to load |
 
 On a 48 GB Mac, turn SSD N-gram Offload on.
 

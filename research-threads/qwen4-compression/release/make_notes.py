@@ -23,14 +23,29 @@ def med(v):
     return st.median(v) if v else None
 
 
-def main():
+def sum_toolslong(rs):
+    """{model: [score sum, n, first-turn prompt tokens]}; a repeated (model, case, turn) means a file was passed twice."""
+    tl, seen = {}, set()
+    for r in rs:
+        if r.get("kind") != "sample":
+            continue
+        key = (r["model"], r["case"], r["turn"])
+        if key in seen:
+            raise SystemExit(f"duplicate tools_long row for {r['model']}: case {r['case']} turn {r['turn']}; pass each model's file once")
+        seen.add(key)
+        d = tl.setdefault(r["model"], [0, 0, []])
+        d[0] += r["score"]; d[1] += 1; d[2].append(r["prompt_tokens"] if r["turn"] == 0 else None)
+    return tl
+
+
+def main(argv=None):
     p = argparse.ArgumentParser()
     p.add_argument("--arm", required=True)
     p.add_argument("--base", required=True)
     for k in ("kl", "evals", "vision", "toolslong", "speed", "memcap"):
         p.add_argument(f"--{k}", nargs="*", default=[])
     p.add_argument("--out", required=True)
-    a = p.parse_args()
+    a = p.parse_args(argv)
     out = []
 
     kl = {(r["model"], r["category"]): r for r in rows(a.kl)}
@@ -50,11 +65,7 @@ def main():
     for t, lab in (("tools", "tool calling"), ("gsm8k", "GSM8K"), ("humaneval", "HumanEval+")):
         x, y = ev[(a.arm, t)], ev[(a.base, t)]
         body.append([lab, f"{x['score']:.3f} [{x['ci_low']:.3f}, {x['ci_high']:.3f}]", f"{y['score']:.3f} [{y['ci_low']:.3f}, {y['ci_high']:.3f}]", str(x["n"])])
-    tl = {}
-    for r in rows(a.toolslong):
-        if r.get("kind") == "sample":
-            d = tl.setdefault(r["model"], [0, 0, []])
-            d[0] += r["score"]; d[1] += 1; d[2].append(r["prompt_tokens"] if r["turn"] == 0 else None)
+    tl = sum_toolslong(rows(a.toolslong))
     x, y = tl[a.arm], tl[a.base]
     ptok = [v for d in (x, y) for v in d[2] if v]
     body.append([f"long-context tool use ({min(ptok):,} to {max(ptok):,} tokens, 4 turns)", f"{x[0] / x[1]:.3f}", f"{y[0] / y[1]:.3f}", str(x[1])])
@@ -95,4 +106,5 @@ def main():
     Path(a.out).write_text("\n\n".join(out) + "\n")
 
 
-main()
+if __name__ == "__main__":
+    main()

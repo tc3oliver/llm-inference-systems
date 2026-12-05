@@ -205,3 +205,22 @@ def test_tools_counts_a_server_rejected_tool_call_as_a_failed_sample():
     rows = list(T.tools(FakeClient(), 2, 0))
     assert rows[0]["score"] == 0.0 and rows[0]["malformed_tool_call"] == 1.0 and rows[0]["completion_tokens"] is None
     assert rows[1]["score"] == 1.0
+
+
+def _http_error(status, text):
+    req = httpx.Request("POST", "http://x/v1/chat/completions")
+    return httpx.HTTPStatusError("e", request=req, response=httpx.Response(status, text=text, request=req))
+
+
+def test_tools_long_scores_unrecoverable_tool_call_as_failed_turn_and_reraises_others():
+    class C:
+        def __init__(self, err): self.err = err
+        def chat(self, messages, tools=None, max_tokens=None): raise self.err
+
+    rows = list(T.tools_long(C(_http_error(500, "unrecoverable tool call")), 1, 0, lengths=(500,)))[:1]
+    assert rows[0]["score"] == 0.0 and rows[0]["malformed_tool_call"] == 1.0 and rows[0]["parsed"] == 0.0
+    import pytest
+    with pytest.raises(httpx.HTTPStatusError):
+        list(T.tools_long(C(_http_error(500, "boom")), 1, 0, lengths=(500,)))
+    with pytest.raises(httpx.HTTPStatusError):
+        list(T.tools(C(_http_error(503, "unrecoverable tool call")), 1, 0))

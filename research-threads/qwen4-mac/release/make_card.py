@@ -222,7 +222,7 @@ def build(a) -> str:
         cb, cn = sum(r["bytes"] for r in cr), sum(r["bytes"] for r in cr if r["ngram"])
         compare = {"name": a.compare_name, "resident": gb_str(cb), "offload": gb_str(cb - cn)}
     weights = weights_section(a.model_dir, compare)
-    return Template((HERE / "card.md.tmpl").read_text()).substitute(
+    return Template(Path(a.template or HERE / "card.md.tmpl").read_text()).substitute(
         name=a.name, variant=a.variant, base_model=a.base_model, base_rev=a.base_rev,
         omlx_commit=a.omlx_commit, omlx_tested=a.omlx_tested or a.omlx_commit, machine=a.machine, repo=a.repo, ref_name=a.ref_name,
         compare_name=a.compare_name, size=NM if size is None else f"{size:.1f} GB",
@@ -259,6 +259,7 @@ def main(argv=None) -> int:
     p.add_argument("--repo-id", help="the Hugging Face repo, for the download command")
     p.add_argument("--audience", help="markdown file: who the model is for (prose, numbers from data/ only)")
     p.add_argument("--notes", help="markdown file appended after the run instructions (recipe, local patches)")
+    p.add_argument("--template", help="card template; default card.md.tmpl next to this script")
     p.add_argument("--out", required=True)
     a = p.parse_args(argv)
     Path(a.out).write_text(build(a))
