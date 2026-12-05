@@ -33,7 +33,6 @@ dead-expert counts and its concentration overstate those of natural text: do not
 | `kl-oq4h-hc8-reap25.jsonl`, `kl-oq4h-hc8-reap19.jsonl` | 5 each | Same scoring (same 32,704 positions and BF16 reference, so a lower bound on full-vocabulary KL) of oQ4h-hc8 with 64 (reap25) or 48 (reap19) routed experts per layer removed by `tools/optkit/prune_experts.py` from the plans in `raw/expert-saliency/` (`../reap-pruning.md`). The MTP head is unpruned and not scored. Stored size 30.650 and 31.783 GB (adapter). Evidence: Measured (one run each, no repeat, no interval). |
 | `kl-oq4h-hc8-reap19-ple2.jsonl` | 5 | Same scoring of the P19 arm with its n-gram table requantized to 2 bit (group 32, affine, from the BF16 source by `scripts/requant_tensors.py`; the script's own check passed), stored size 26.663 GB (adapter) (`../combo-reap-ple.md`). Evidence: Measured (one run, no repeat, no interval). |
 | `kl-gdnbits-<arm>.jsonl` | 5 each, 6 files | `../gdn-bits.md`: the same scorer and corpus (32,704 positions, lower bound on full KL), one session (2026-12-06). Arms: oQ4h-hc8 (reproduces 0.02820), `-gdn5`, `-gdn4`, `-head4`, the `-gdn8rtn` rounding control, and oQ3.5h-hc8. Stored bytes are in `../gdn-bits.md`. Evidence: Measured (one run each, no repeat, no interval). |
-
 | `kl-oq3.5h-hc8-ple2.jsonl` | 5 | Same scorer and corpus as above on the published oQ3.5h-hc8 with only its n-gram table requantized to 2 bits (26.70 GB stored). Measured, one run. |
 
 **Correction, 2026-12-05.** The rows of `expert-stats/oq4e-seed0.jsonl` first committed in 7074b2e used raw softmax
