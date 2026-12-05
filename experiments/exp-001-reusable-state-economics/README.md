@@ -81,12 +81,12 @@ their evidence and their evidence levels are in [FINDINGS.md](FINDINGS.md).
 - `data/exp-001/` — every number behind every figure
 - `figures/plot.py` — regenerates all nine figures from those CSVs
 
-Upstream consequences, both open pull requests at the time of writing, neither
-merged: oMLX PR
-[#3756](https://github.com/jundot/omlx/pull/3756) (prefix boundary correctness)
-and PR [#3762](https://github.com/jundot/omlx/pull/3762) (per-request
-SpecPrefill fields on the Anthropic `/v1/messages` endpoint, and nothing else;
-no upstream default changed). The
+Upstream consequences, neither merged: oMLX PR
+[#3756](https://github.com/jundot/omlx/pull/3756) (prefix boundary correctness),
+open at the time of writing, and PR [#3762](https://github.com/jundot/omlx/pull/3762)
+(per-request SpecPrefill fields on the Anthropic `/v1/messages` endpoint, and
+nothing else; no upstream default changed), closed unmerged by the repository's bot on 2026-11-26 for no new
+commits in 60 days. The
 runtime built along the way is in [../../ENGINEERING.md](../../ENGINEERING.md).
 
 ## The long-form version

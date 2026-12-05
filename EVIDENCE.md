@@ -159,7 +159,7 @@ by rewording it. [`README.md`](README.md) tracks all eleven with their states.
 [oMLX PR #3762](https://github.com/jundot/omlx/pull/3762) gives the Anthropic
 `/v1/messages` endpoint the per-request SpecPrefill fields the
 OpenAI-compatible endpoint already had. That is its entire scope, and it
-changes no upstream default. The three-regime picture from
+changes no upstream default. It was closed unmerged by the repository's bot on 2026-11-26. The three-regime picture from
 levels 3 to 5 became a default only in my own deployment, where the agent
 transport now runs dense unless a request says otherwise.
 
@@ -174,7 +174,7 @@ recovery state is measured, and its effect on the foreground is **not
 established**. [#3811](https://github.com/jundot/omlx/pull/3811) came out of
 validating the recovery mechanism and is independent of #3964: the positional
 defect it fixes is present with canonical recovery switched off, so nothing here
-may say that PCSR caused it.
+may say that PCSR caused it. #3811 was closed unmerged by the repository's bot on 2026-11-26.
 
 ## Using the ladder
 

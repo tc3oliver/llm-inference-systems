@@ -291,7 +291,8 @@ context 的一次性請求照樣加速。不做分類器，也不做自動路由
 [#3762](https://github.com/jundot/omlx/pull/3762) 的範圍只有一件事：讓 Anthropic
 messages 端點也接受 OpenAI 相容端點早就有的三個 per-request SpecPrefill 欄位。在此
 之前，這些欄位送過去會被靜默丟掉，回應裡看不出任何跡象。它不改上游任何一邊的預設
-值，寫這篇的時候也還在 review。
+值，寫這篇的時候也還在 review。（2026-12-05 補記：#3762 在 2026-11-26 被 repo 的 bot
+以 60 天沒有新 commit 為由關閉，沒有合併。）
 
 至於本機 agent 路徑預設關閉，那是我這台機器的部署決定，跟那個 PR 是兩回事，也不是
 對上游的建議。

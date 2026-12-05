@@ -140,7 +140,7 @@ the maintainer closed unmerged on 2026-10-12 (reasons in
 [`README.md`](README.md#upstream)). Validating PCSR exposed
 [omlx#3811](https://github.com/jundot/omlx/pull/3811), a SpecPrefill × mRoPE
 positional-correctness defect that PCSR did not cause and that does not depend
-on #3964. Preparing it for review turned up six further defects in the
+on #3964; #3811 was closed unmerged by the repository's bot on 2026-11-26. Preparing it for review turned up six further defects in the
 mechanism itself, none of them reachable by the workloads in `data/`; they are
 written up with their invariants in
 [`HARDENING.md`](experiments/exp-003-progressive-shadow-prefill/HARDENING.md).

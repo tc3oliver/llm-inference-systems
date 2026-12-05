@@ -246,8 +246,8 @@ setting. Upstream, the change I sent is smaller than that policy:
 [oMLX PR #3762](https://github.com/jundot/omlx/pull/3762) gives the Anthropic
 messages endpoint the same three per-request sparse-prefill fields the
 OpenAI-compatible endpoint already had, so a client that only speaks that API
-can express the intent at all. It changes no default on either endpoint, and
-it is open at the time of writing. The default-off policy is a deployment
+can express the intent at all. It changes no default on either endpoint. It was
+open at the time of writing and was later closed unmerged by the repository's bot on 2026-11-26. The default-off policy is a deployment
 choice for this serving setup and is not something I am recommending upstream.
 
 ## Prototype safety review

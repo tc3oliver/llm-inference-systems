@@ -331,12 +331,13 @@ What went upstream is the control that policy needs, not the policy: oMLX PR
 [#3762](https://github.com/jundot/omlx/pull/3762) adds the per-request
 SpecPrefill fields to the Anthropic `/v1/messages` endpoint, which silently
 dropped them before. That is its whole scope, and it changes no upstream
-default on either endpoint. It is open at the time of writing, not merged. The
+default on either endpoint. It was open at the time of writing, not merged; it was later closed unmerged by the repository's bot on 2026-11-26
+for no new commits in 60 days. The
 default-off choice is a separate deployment decision for this serving
 setup, not a recommendation for anyone else's.
 
-**Evidence level:** a local deployment change and an open upstream pull
-request. Not a measurement.
+**Evidence level:** a local deployment change and an upstream pull request
+that was open at the time of writing and later closed unmerged. Not a measurement.
 
 ---
 
