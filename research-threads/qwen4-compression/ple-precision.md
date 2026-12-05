@@ -72,10 +72,10 @@ and the qwen4-mac rows `kl-oq4h-hc8.jsonl`, `kl-oq3.5h-hc8.jsonl`. Sizes: `tools
 |---|---|---|---|---|
 | oQ4h-hc8 (4-bit table) | 35.18 | 0.0282 | 0.8749 | 0.369 |
 | PLE3 | 32.62 | 0.0325 | 0.8683 | 0.409 |
-| PLE2 | 30.06 | 0.0423 | 0.8624 | 0.583 |
+| PLE2 | 30.06 | 0.0422 | 0.8624 | 0.583 |
 | oQ3.5h-hc8 (control) | 31.82 | 0.0630 | 0.8268 | 0.780 |
 
-- **Measured.** PLE2 is smaller than the control (30.06 vs 31.82 GB) with mean KL 0.0423
+- **Measured.** PLE2 is smaller than the control (30.06 vs 31.82 GB) with mean KL 0.0422
   against 0.0630 and top-1 0.8624 against 0.8268. It meets the "dominates the control"
   reading: 1.8 GB smaller and lower KL on this corpus. It is a text-KL result; no
   task-level score, decode or prefill measurement was taken for it.
@@ -85,7 +85,7 @@ and the qwen4-mac rows `kl-oq4h-hc8.jsonl`, `kl-oq3.5h-hc8.jsonl`. Sizes: `tools
   distinguishable from noise. PLE3 is 32.62 GB, larger than the control, so it cannot
   meet the dominance reading.
 - **Measured.** Cost is not linear in table bits: 4 to 3 bits costs +0.0043, 3 to 2 bits
-  costs +0.0098. The cost lands unevenly: tool_json KL goes from 0.0120 (base) to 0.0152
+  costs +0.0097. The cost lands unevenly: tool_json KL goes from 0.0120 (base) to 0.0152
   to 0.0273, and wikitext from 0.0728 to 0.0832 to 0.1070, while code and prose move
   less in absolute terms.
 - **Not established.** That PLE2 beats the control on tasks, long context, or
@@ -138,7 +138,7 @@ about 26.7 GB; 26.70 GB is the size of that checkpoint with the 2-bit table (arm
 - **Measured.** The 2-bit table does not change speed: PLE2 equals the base in TTFT and
   decode at every cell (inside the round-to-round spread). TTFT is the same across all three
   arms. This is speed with the table resident (offload off); the SSD-offload mode was not run.
-- **Measured.** The oQ3.5h-hc8 control decodes 7-9% faster than PLE2 with MTP off (106.6 vs
+- **Measured.** The oQ3.5h-hc8 control decodes 7-10% faster than PLE2 with MTP off (106.6 vs
   99.5 at 1K) and is level with it at MTP depth 1. PLE2's speed is the base's speed, not the
   control's. The control's lead is its smaller non-table weights, which PLE2 keeps at the
   base's precision.
