@@ -54,6 +54,24 @@ oQ4h-hc8 after #5998 (`_build_oqh_plan`, `fold=False`, no top-k kernel):
 
 Eleven launches against three: eight more per block, 320 per step (Inferred).
 
+### Does #5998 fold the shared expert?
+
+No, on either path (read from `git diff 020e17c5 ffee47d2`).
+- **One-token decode.** `_build_oqh_plan` returns `fold=False`, so `patched_call` runs
+  `self["shared_expert"](x)` and `self["shared_expert_gate"](x)` as composed launches before
+  the routed ones, and the combine launch takes their outputs.
+- **Verify window.** `_oqh_window` runs the shared expert and its gate per row with the
+  row-exact linears (`row_exact_linears`, `row_exact_linear`), then one down-and-combine
+  launch over all rows. The oQh window path is also gated by `plan.oqh.shared_ok`, which is
+  true only when the shared expert has a foldable affine format.
+- The shared expert in oQh checkpoints is plain affine (8-bit, group 128); the Hadamard
+  rotation covers routed experts only, so the same fold the oQ4e plan uses (`_shared_formats`)
+  applies to it unchanged. This is why it is the first candidate and E1's arm B mimics it.
+- **Launch counts.** On stock, oQh falls back to the composed block, about 14 launches per
+  layer against 3 (Inferred, estimated from code by the survey, not traced); after #5998 about 11.
+  The fix removed about 3 of them and the commit-per-launch effect of binding the whole
+  stacked expert array, and left the 8 above.
+
 ### Item by item
 
 **Shared expert path.** Same weights in both checkpoints (8-bit, group 128, gate 8-bit
