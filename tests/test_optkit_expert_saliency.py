@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from tools.optkit.expert_saliency import SaliencyStats, prune_plan, super_experts
+from tools.optkit.expert_saliency import SaliencyStats, norm_topk, prune_plan, super_experts
 
 
 def _logits(probs):
@@ -85,3 +85,7 @@ def test_prune_experts_slices_expert_axis_only(tmp_path):
     assert h["mtp.layers.0.mlp.gate.weight"]["shape"] == [E, 2]
     assert (dst / "tokenizer.json").is_symlink()
     assert json.load(open(dst / "model.safetensors.index.json"))["metadata"]["total_size"] == total
+
+
+def test_norm_topk_defaults_true_when_config_omits_it():
+    assert norm_topk({}) is True and norm_topk({"norm_topk_prob": False}) is False

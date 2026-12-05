@@ -96,6 +96,12 @@ def prune_plan(saliency, protect, frac):
     return out
 
 
+def norm_topk(text_config):
+    """qwen4_exp defaults norm_topk_prob to True when config.json omits it (mlx_vlm and transformers
+    configs agree), so the block combines the renormalized top-k weights, not raw softmax."""
+    return bool(text_config.get("norm_topk_prob", True))
+
+
 def run(a):
     import mlx.core as mx
     import mlx.nn as nn
@@ -148,7 +154,7 @@ def run(a):
             self.max = mx.abs(f).max(-1)
             return y
 
-    E, k, norm = tc["num_experts"], tc["num_experts_per_tok"], bool(tc.get("norm_topk_prob", False))
+    E, k, norm = tc["num_experts"], tc["num_experts_per_tok"], norm_topk(tc)
     gates, exps = [], []
     for layer in lm.model.layers:
         layer.mlp.gate = GateTap(layer.mlp.gate)

@@ -33,7 +33,9 @@ elsewhere, so total stored size is the axis used.
 
 1. **Scoring** (`tools/optkit/expert_saliency.py run`). Forward the calibration mix through oQ4e-mtp, the checkpoint
    the earlier expert-stats run used. Per layer and expert, REAP saliency = the mean over the calibration tokens that
-   route to the expert of router_weight times the L2 norm of that expert's output. The BF16 model (113.65 GB) is
+   route to the expert of router_weight times the L2 norm of that expert's output. The router weight is the
+   renormalized top-8 the block combines with (`norm_topk_prob` defaults to true for this architecture and the
+   checkpoint omits it; corrected before any run, the first draft read it as false). The BF16 model (113.65 GB) is
    not used: the quantized model fits, so no layer streaming is needed. The scores come from oQ4e and are applied to
    oQ4h-hc8; the two are quantizations of the same source with the same expert order, so the indices line up, and
    that the saliency order transfers is **Inferred**, not checked. An expert never routed to scores 0 and is pruned first.
