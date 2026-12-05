@@ -80,7 +80,7 @@ result that matters. Reading digits at 256 px may cost the `number` kind accurac
   points wide, so an arm can lose a real ten points of accuracy and still sit inside it. Passing the rule therefore does not
   show that quality was kept; it shows only that a loss larger than the interval was not seen. The rule is left as
   predeclared (added before the run, 2026-12-06); the outcome will report the paired per-case differences next to it.
-Quality on real photographs or documents (the images are synthetic and simple); other models; MTP interaction; peak memory
+- Quality on real photographs or documents (the images are synthetic and simple); other models; MTP interaction; peak memory
 per arm; whether a pruning method keeps more score than a resize at the same token count; one seed, one build.
 
 ## Outcome 2026-12-06
@@ -121,7 +121,7 @@ would need a re-render at each side and more cases.
 at 896, 2.21 s at 1344. Between 896 and 1344 that is about 1.3 ms per prompt token; between 448 and 896 about 1.2 ms. From the
 main run, the 448-to-256 step is 0.107 s over 132 tokens, about 0.8 ms per token, which puts the fixed part of a 448 request near 0.15 s
 (Derived, two points each, not a fit). So the cut a budget buys grows with image size: at 448 px it saves about 0.1 s,
-at 1344 px the same relative reduction would save more than a second.
+at 1344 px the same relative reduction would save more than a second (Inferred: extrapolated from two points per side).
 
 **Memory.** The sampled peak wired-plus-compressor figure was 43.7 GB in the scoring run and 45.4 GB in the sweep; the
 sampler is system-wide and per run, so it says nothing about the image budget (Not established).
@@ -132,7 +132,7 @@ were not run.
 
 ## Amendment 2026-12-06, before the follow-up run: native rendering of the `number` cases
 
-The lead's note: the 448-reads-digits-worse result most likely comes from the eval rendering, not from the model. The cases were drawn
+The working hypothesis: the 448-reads-digits-worse result most likely comes from the eval rendering, not from the model. The cases were drawn
 at 448 and downscaled, so the 448 arm saw a drawing whose digits were 88 px tall, the others saw a resampled one. The follow-up
 draws each case **directly at the target side**, every length scaled by side/448 (font size, coordinates, shapes), nothing
 resized (`vision_budget.native_case`; at side 448 it is byte-identical to the eval's own render, a unit test checks six cases).

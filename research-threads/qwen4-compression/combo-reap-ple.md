@@ -216,7 +216,7 @@ therefore not run for either arm.
   control, which this thread has no route to (decode reads 8 experts per token whatever the expert count).
 - Not measured: a vision check with image-aware calibration, the MTP head pruned, and the uniform-GDN arm (not built).
 
-**Decision (2026-12-06, lead): the pruned 26.7 GB checkpoint is not a release candidate.** Speed fails, MTP does not
+**Decision (2026-12-06): the pruned 26.7 GB checkpoint is not a release candidate.** Speed fails, MTP does not
 load, and vision is lower.
 
 ## Correction and a code-read on the decode gap (source read only, no run)
