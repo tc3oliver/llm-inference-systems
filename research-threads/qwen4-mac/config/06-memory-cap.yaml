@@ -1,0 +1,30 @@
+# Memory-cap emulation of smaller Macs (release/card-claims-audit.md).
+#
+# The server runs with oMLX's custom memory guard pinned to a ceiling (OMLX_MEMORY_GUARD_GB,
+# passed as --memory-guard-gb), which caps the process and its Metal wired limit. Ceilings are
+# two thirds of RAM, at or below what a 32 GB (21 GB) or 48 GB (32 GB) Mac leaves the GPU by
+# default, so a pass here is conservative. This is an emulation on a 64 GB machine, not a run
+# on those Macs. One 32K-token cold request per cell, three repeats, 256 output tokens, MTP off,
+# thinking off. A cell passes if every repeat completes with 256 output tokens.
+exp: qwen4-mac-memcap
+reload_on_change: true
+defaults:
+  endpoint: openai
+  max_tokens: 256
+  temperature: 0
+  chat_template_kwargs: {enable_thinking: false}
+  seed: 7
+  warmup: 1
+  record_output: false
+  sample_memory: true
+cells:
+  - name: ssd/32k/cold
+    settings: {trust_remote_code: true, mtp_enabled: false, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, specprefill_enabled: false, qwen4_ple_ssd_offload: true}
+    workload: {prompt_tokens: 32768, kind: code, seed: 453, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    repeats: 3
+  - name: resident/32k/cold
+    settings: {trust_remote_code: true, mtp_enabled: false, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 32768, kind: code, seed: 453, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    repeats: 3
