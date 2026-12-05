@@ -1,0 +1,331 @@
+# Qwen4 vs the dense 27B: cold prefill (prefill-vs-dense.md).
+#
+# Four arms, each its own model and settings, so harness.run is invoked once per (arm, round) by
+# scripts/prefill-vs-dense.sh, which keeps the cells whose name starts with the arm and whose repeat_offset is the
+# round. Arm order rotates over three rounds. Every arm switch is a model reload; the first cell after it
+# absorbs it through the per-cell warmup.
+#   dense27b-plain  Qwen3.8-27B-oQ4e-mtp, MTP on, SpecPrefill off, ANE prefill off
+#   dense27b-prod   the same checkpoint with the old production prefill settings: SpecPrefill keep 0.2, threshold 8192, drafter 0.8B; ANE prefill
+#                   seq 1024, dual ANE, MLP 0.47, GDN 0.38, max 64 layers. SpecPrefill is approximate.
+#   qwen4-oq4h      Qwen4-35B-A3B oQ4h-hc8, MTP on, PLE resident
+#   qwen4-oq4e      Qwen4-35B-A3B-oQ4e-mtp, MTP on, PLE resident
+# MTP is on with the adaptive default depth (neither depth key set). Thinking off. Cold cache before every request.
+#
+# max_tokens is 32, not 128 or 256: TTFT is the metric and the 27B is slow to prefill, so the screen is kept cheap.
+# decode_tps over 31 tokens is secondary and not comparable with the other grids.
+# The 64K cells run no warmup: the 32K cell of the same arm and round just before them has already warmed
+# the kernels, and a 64K warmup on the 27B could cost minutes.
+# The prompt is the same generated text for every arm (workloads/generator.py, same seeds as 04-model-pair-grid.yaml
+# plus 454 for 64K); each model reports its own prompt_tokens.
+exp: qwen4-mac-prefill-vs-dense
+reload_on_change: true
+defaults:
+  endpoint: openai
+  max_tokens: 32
+  temperature: 0
+  chat_template_kwargs: {enable_thinking: false}
+  seed: 7
+  warmup: 1
+  record_output: false
+  sample_memory: true
+cells:
+  - name: dense27b-plain/1k/cold
+    settings: {trust_remote_code: true, mtp_enabled: true, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, specprefill_enabled: false, qwen35_ane_prefill_enabled: false}
+    workload: {prompt_tokens: 1024, kind: code, seed: 451, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    repeats: 1
+    repeat_offset: 0
+  - name: dense27b-plain/8k/cold
+    settings: {trust_remote_code: true, mtp_enabled: true, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, specprefill_enabled: false, qwen35_ane_prefill_enabled: false}
+    workload: {prompt_tokens: 8192, kind: code, seed: 452, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    repeats: 1
+    repeat_offset: 0
+  - name: dense27b-plain/32k/cold
+    settings: {trust_remote_code: true, mtp_enabled: true, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, specprefill_enabled: false, qwen35_ane_prefill_enabled: false}
+    workload: {prompt_tokens: 32768, kind: code, seed: 453, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    repeats: 1
+    repeat_offset: 0
+  - name: dense27b-plain/64k/cold
+    settings: {trust_remote_code: true, mtp_enabled: true, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, specprefill_enabled: false, qwen35_ane_prefill_enabled: false}
+    workload: {prompt_tokens: 65536, kind: code, seed: 454, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    warmup: 0
+    repeats: 1
+    repeat_offset: 0
+  - name: dense27b-prod/1k/cold
+    settings: {trust_remote_code: true, mtp_enabled: true, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, specprefill_enabled: true, specprefill_draft_model: mlx-community/Qwen3.5-0.8B-MLX-4bit, specprefill_keep_pct: 0.2, specprefill_threshold: 8192, qwen35_ane_prefill_enabled: true, qwen35_ane_prefill_sequence_length: 1024, qwen35_ane_prefill_dual_ane: true, qwen35_ane_prefill_fraction: 0.47, qwen35_ane_prefill_gdn: true, qwen35_ane_prefill_gdn_fraction: 0.38, qwen35_ane_prefill_max_layers: 64}
+    workload: {prompt_tokens: 1024, kind: code, seed: 451, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    repeats: 1
+    repeat_offset: 0
+  - name: dense27b-prod/8k/cold
+    settings: {trust_remote_code: true, mtp_enabled: true, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, specprefill_enabled: true, specprefill_draft_model: mlx-community/Qwen3.5-0.8B-MLX-4bit, specprefill_keep_pct: 0.2, specprefill_threshold: 8192, qwen35_ane_prefill_enabled: true, qwen35_ane_prefill_sequence_length: 1024, qwen35_ane_prefill_dual_ane: true, qwen35_ane_prefill_fraction: 0.47, qwen35_ane_prefill_gdn: true, qwen35_ane_prefill_gdn_fraction: 0.38, qwen35_ane_prefill_max_layers: 64}
+    workload: {prompt_tokens: 8192, kind: code, seed: 452, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    repeats: 1
+    repeat_offset: 0
+  - name: dense27b-prod/32k/cold
+    settings: {trust_remote_code: true, mtp_enabled: true, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, specprefill_enabled: true, specprefill_draft_model: mlx-community/Qwen3.5-0.8B-MLX-4bit, specprefill_keep_pct: 0.2, specprefill_threshold: 8192, qwen35_ane_prefill_enabled: true, qwen35_ane_prefill_sequence_length: 1024, qwen35_ane_prefill_dual_ane: true, qwen35_ane_prefill_fraction: 0.47, qwen35_ane_prefill_gdn: true, qwen35_ane_prefill_gdn_fraction: 0.38, qwen35_ane_prefill_max_layers: 64}
+    workload: {prompt_tokens: 32768, kind: code, seed: 453, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    repeats: 1
+    repeat_offset: 0
+  - name: dense27b-prod/64k/cold
+    settings: {trust_remote_code: true, mtp_enabled: true, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, specprefill_enabled: true, specprefill_draft_model: mlx-community/Qwen3.5-0.8B-MLX-4bit, specprefill_keep_pct: 0.2, specprefill_threshold: 8192, qwen35_ane_prefill_enabled: true, qwen35_ane_prefill_sequence_length: 1024, qwen35_ane_prefill_dual_ane: true, qwen35_ane_prefill_fraction: 0.47, qwen35_ane_prefill_gdn: true, qwen35_ane_prefill_gdn_fraction: 0.38, qwen35_ane_prefill_max_layers: 64}
+    workload: {prompt_tokens: 65536, kind: code, seed: 454, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    warmup: 0
+    repeats: 1
+    repeat_offset: 0
+  - name: qwen4-oq4h/1k/cold
+    settings: {trust_remote_code: true, mtp_enabled: true, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 1024, kind: code, seed: 451, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    repeats: 1
+    repeat_offset: 0
+  - name: qwen4-oq4h/8k/cold
+    settings: {trust_remote_code: true, mtp_enabled: true, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 8192, kind: code, seed: 452, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    repeats: 1
+    repeat_offset: 0
+  - name: qwen4-oq4h/32k/cold
+    settings: {trust_remote_code: true, mtp_enabled: true, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 32768, kind: code, seed: 453, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    repeats: 1
+    repeat_offset: 0
+  - name: qwen4-oq4h/64k/cold
+    settings: {trust_remote_code: true, mtp_enabled: true, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 65536, kind: code, seed: 454, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    warmup: 0
+    repeats: 1
+    repeat_offset: 0
+  - name: qwen4-oq4e/1k/cold
+    settings: {trust_remote_code: true, mtp_enabled: true, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 1024, kind: code, seed: 451, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    repeats: 1
+    repeat_offset: 0
+  - name: qwen4-oq4e/8k/cold
+    settings: {trust_remote_code: true, mtp_enabled: true, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 8192, kind: code, seed: 452, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    repeats: 1
+    repeat_offset: 0
+  - name: qwen4-oq4e/32k/cold
+    settings: {trust_remote_code: true, mtp_enabled: true, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 32768, kind: code, seed: 453, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    repeats: 1
+    repeat_offset: 0
+  - name: qwen4-oq4e/64k/cold
+    settings: {trust_remote_code: true, mtp_enabled: true, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 65536, kind: code, seed: 454, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    warmup: 0
+    repeats: 1
+    repeat_offset: 0
+  - name: qwen4-oq4e/1k/cold
+    settings: {trust_remote_code: true, mtp_enabled: true, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 1024, kind: code, seed: 451, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    repeats: 1
+    repeat_offset: 1
+  - name: qwen4-oq4e/8k/cold
+    settings: {trust_remote_code: true, mtp_enabled: true, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 8192, kind: code, seed: 452, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    repeats: 1
+    repeat_offset: 1
+  - name: qwen4-oq4e/32k/cold
+    settings: {trust_remote_code: true, mtp_enabled: true, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 32768, kind: code, seed: 453, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    repeats: 1
+    repeat_offset: 1
+  - name: qwen4-oq4e/64k/cold
+    settings: {trust_remote_code: true, mtp_enabled: true, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 65536, kind: code, seed: 454, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    warmup: 0
+    repeats: 1
+    repeat_offset: 1
+  - name: qwen4-oq4h/1k/cold
+    settings: {trust_remote_code: true, mtp_enabled: true, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 1024, kind: code, seed: 451, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    repeats: 1
+    repeat_offset: 1
+  - name: qwen4-oq4h/8k/cold
+    settings: {trust_remote_code: true, mtp_enabled: true, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 8192, kind: code, seed: 452, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    repeats: 1
+    repeat_offset: 1
+  - name: qwen4-oq4h/32k/cold
+    settings: {trust_remote_code: true, mtp_enabled: true, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 32768, kind: code, seed: 453, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    repeats: 1
+    repeat_offset: 1
+  - name: qwen4-oq4h/64k/cold
+    settings: {trust_remote_code: true, mtp_enabled: true, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 65536, kind: code, seed: 454, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    warmup: 0
+    repeats: 1
+    repeat_offset: 1
+  - name: dense27b-prod/1k/cold
+    settings: {trust_remote_code: true, mtp_enabled: true, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, specprefill_enabled: true, specprefill_draft_model: mlx-community/Qwen3.5-0.8B-MLX-4bit, specprefill_keep_pct: 0.2, specprefill_threshold: 8192, qwen35_ane_prefill_enabled: true, qwen35_ane_prefill_sequence_length: 1024, qwen35_ane_prefill_dual_ane: true, qwen35_ane_prefill_fraction: 0.47, qwen35_ane_prefill_gdn: true, qwen35_ane_prefill_gdn_fraction: 0.38, qwen35_ane_prefill_max_layers: 64}
+    workload: {prompt_tokens: 1024, kind: code, seed: 451, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    repeats: 1
+    repeat_offset: 1
+  - name: dense27b-prod/8k/cold
+    settings: {trust_remote_code: true, mtp_enabled: true, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, specprefill_enabled: true, specprefill_draft_model: mlx-community/Qwen3.5-0.8B-MLX-4bit, specprefill_keep_pct: 0.2, specprefill_threshold: 8192, qwen35_ane_prefill_enabled: true, qwen35_ane_prefill_sequence_length: 1024, qwen35_ane_prefill_dual_ane: true, qwen35_ane_prefill_fraction: 0.47, qwen35_ane_prefill_gdn: true, qwen35_ane_prefill_gdn_fraction: 0.38, qwen35_ane_prefill_max_layers: 64}
+    workload: {prompt_tokens: 8192, kind: code, seed: 452, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    repeats: 1
+    repeat_offset: 1
+  - name: dense27b-prod/32k/cold
+    settings: {trust_remote_code: true, mtp_enabled: true, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, specprefill_enabled: true, specprefill_draft_model: mlx-community/Qwen3.5-0.8B-MLX-4bit, specprefill_keep_pct: 0.2, specprefill_threshold: 8192, qwen35_ane_prefill_enabled: true, qwen35_ane_prefill_sequence_length: 1024, qwen35_ane_prefill_dual_ane: true, qwen35_ane_prefill_fraction: 0.47, qwen35_ane_prefill_gdn: true, qwen35_ane_prefill_gdn_fraction: 0.38, qwen35_ane_prefill_max_layers: 64}
+    workload: {prompt_tokens: 32768, kind: code, seed: 453, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    repeats: 1
+    repeat_offset: 1
+  - name: dense27b-prod/64k/cold
+    settings: {trust_remote_code: true, mtp_enabled: true, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, specprefill_enabled: true, specprefill_draft_model: mlx-community/Qwen3.5-0.8B-MLX-4bit, specprefill_keep_pct: 0.2, specprefill_threshold: 8192, qwen35_ane_prefill_enabled: true, qwen35_ane_prefill_sequence_length: 1024, qwen35_ane_prefill_dual_ane: true, qwen35_ane_prefill_fraction: 0.47, qwen35_ane_prefill_gdn: true, qwen35_ane_prefill_gdn_fraction: 0.38, qwen35_ane_prefill_max_layers: 64}
+    workload: {prompt_tokens: 65536, kind: code, seed: 454, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    warmup: 0
+    repeats: 1
+    repeat_offset: 1
+  - name: dense27b-plain/1k/cold
+    settings: {trust_remote_code: true, mtp_enabled: true, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, specprefill_enabled: false, qwen35_ane_prefill_enabled: false}
+    workload: {prompt_tokens: 1024, kind: code, seed: 451, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    repeats: 1
+    repeat_offset: 1
+  - name: dense27b-plain/8k/cold
+    settings: {trust_remote_code: true, mtp_enabled: true, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, specprefill_enabled: false, qwen35_ane_prefill_enabled: false}
+    workload: {prompt_tokens: 8192, kind: code, seed: 452, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    repeats: 1
+    repeat_offset: 1
+  - name: dense27b-plain/32k/cold
+    settings: {trust_remote_code: true, mtp_enabled: true, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, specprefill_enabled: false, qwen35_ane_prefill_enabled: false}
+    workload: {prompt_tokens: 32768, kind: code, seed: 453, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    repeats: 1
+    repeat_offset: 1
+  - name: dense27b-plain/64k/cold
+    settings: {trust_remote_code: true, mtp_enabled: true, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, specprefill_enabled: false, qwen35_ane_prefill_enabled: false}
+    workload: {prompt_tokens: 65536, kind: code, seed: 454, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    warmup: 0
+    repeats: 1
+    repeat_offset: 1
+  - name: dense27b-prod/1k/cold
+    settings: {trust_remote_code: true, mtp_enabled: true, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, specprefill_enabled: true, specprefill_draft_model: mlx-community/Qwen3.5-0.8B-MLX-4bit, specprefill_keep_pct: 0.2, specprefill_threshold: 8192, qwen35_ane_prefill_enabled: true, qwen35_ane_prefill_sequence_length: 1024, qwen35_ane_prefill_dual_ane: true, qwen35_ane_prefill_fraction: 0.47, qwen35_ane_prefill_gdn: true, qwen35_ane_prefill_gdn_fraction: 0.38, qwen35_ane_prefill_max_layers: 64}
+    workload: {prompt_tokens: 1024, kind: code, seed: 451, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    repeats: 1
+    repeat_offset: 2
+  - name: dense27b-prod/8k/cold
+    settings: {trust_remote_code: true, mtp_enabled: true, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, specprefill_enabled: true, specprefill_draft_model: mlx-community/Qwen3.5-0.8B-MLX-4bit, specprefill_keep_pct: 0.2, specprefill_threshold: 8192, qwen35_ane_prefill_enabled: true, qwen35_ane_prefill_sequence_length: 1024, qwen35_ane_prefill_dual_ane: true, qwen35_ane_prefill_fraction: 0.47, qwen35_ane_prefill_gdn: true, qwen35_ane_prefill_gdn_fraction: 0.38, qwen35_ane_prefill_max_layers: 64}
+    workload: {prompt_tokens: 8192, kind: code, seed: 452, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    repeats: 1
+    repeat_offset: 2
+  - name: dense27b-prod/32k/cold
+    settings: {trust_remote_code: true, mtp_enabled: true, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, specprefill_enabled: true, specprefill_draft_model: mlx-community/Qwen3.5-0.8B-MLX-4bit, specprefill_keep_pct: 0.2, specprefill_threshold: 8192, qwen35_ane_prefill_enabled: true, qwen35_ane_prefill_sequence_length: 1024, qwen35_ane_prefill_dual_ane: true, qwen35_ane_prefill_fraction: 0.47, qwen35_ane_prefill_gdn: true, qwen35_ane_prefill_gdn_fraction: 0.38, qwen35_ane_prefill_max_layers: 64}
+    workload: {prompt_tokens: 32768, kind: code, seed: 453, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    repeats: 1
+    repeat_offset: 2
+  - name: dense27b-prod/64k/cold
+    settings: {trust_remote_code: true, mtp_enabled: true, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, specprefill_enabled: true, specprefill_draft_model: mlx-community/Qwen3.5-0.8B-MLX-4bit, specprefill_keep_pct: 0.2, specprefill_threshold: 8192, qwen35_ane_prefill_enabled: true, qwen35_ane_prefill_sequence_length: 1024, qwen35_ane_prefill_dual_ane: true, qwen35_ane_prefill_fraction: 0.47, qwen35_ane_prefill_gdn: true, qwen35_ane_prefill_gdn_fraction: 0.38, qwen35_ane_prefill_max_layers: 64}
+    workload: {prompt_tokens: 65536, kind: code, seed: 454, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    warmup: 0
+    repeats: 1
+    repeat_offset: 2
+  - name: qwen4-oq4e/1k/cold
+    settings: {trust_remote_code: true, mtp_enabled: true, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 1024, kind: code, seed: 451, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    repeats: 1
+    repeat_offset: 2
+  - name: qwen4-oq4e/8k/cold
+    settings: {trust_remote_code: true, mtp_enabled: true, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 8192, kind: code, seed: 452, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    repeats: 1
+    repeat_offset: 2
+  - name: qwen4-oq4e/32k/cold
+    settings: {trust_remote_code: true, mtp_enabled: true, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 32768, kind: code, seed: 453, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    repeats: 1
+    repeat_offset: 2
+  - name: qwen4-oq4e/64k/cold
+    settings: {trust_remote_code: true, mtp_enabled: true, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 65536, kind: code, seed: 454, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    warmup: 0
+    repeats: 1
+    repeat_offset: 2
+  - name: dense27b-plain/1k/cold
+    settings: {trust_remote_code: true, mtp_enabled: true, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, specprefill_enabled: false, qwen35_ane_prefill_enabled: false}
+    workload: {prompt_tokens: 1024, kind: code, seed: 451, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    repeats: 1
+    repeat_offset: 2
+  - name: dense27b-plain/8k/cold
+    settings: {trust_remote_code: true, mtp_enabled: true, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, specprefill_enabled: false, qwen35_ane_prefill_enabled: false}
+    workload: {prompt_tokens: 8192, kind: code, seed: 452, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    repeats: 1
+    repeat_offset: 2
+  - name: dense27b-plain/32k/cold
+    settings: {trust_remote_code: true, mtp_enabled: true, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, specprefill_enabled: false, qwen35_ane_prefill_enabled: false}
+    workload: {prompt_tokens: 32768, kind: code, seed: 453, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    repeats: 1
+    repeat_offset: 2
+  - name: dense27b-plain/64k/cold
+    settings: {trust_remote_code: true, mtp_enabled: true, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, specprefill_enabled: false, qwen35_ane_prefill_enabled: false}
+    workload: {prompt_tokens: 65536, kind: code, seed: 454, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    warmup: 0
+    repeats: 1
+    repeat_offset: 2
+  - name: qwen4-oq4h/1k/cold
+    settings: {trust_remote_code: true, mtp_enabled: true, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 1024, kind: code, seed: 451, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    repeats: 1
+    repeat_offset: 2
+  - name: qwen4-oq4h/8k/cold
+    settings: {trust_remote_code: true, mtp_enabled: true, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 8192, kind: code, seed: 452, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    repeats: 1
+    repeat_offset: 2
+  - name: qwen4-oq4h/32k/cold
+    settings: {trust_remote_code: true, mtp_enabled: true, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 32768, kind: code, seed: 453, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    repeats: 1
+    repeat_offset: 2
+  - name: qwen4-oq4h/64k/cold
+    settings: {trust_remote_code: true, mtp_enabled: true, mtp_adaptive_max_depth: null, mtp_fixed_depth: null, specprefill_enabled: false, qwen4_ple_ssd_offload: false}
+    workload: {prompt_tokens: 65536, kind: code, seed: 454, instruction: "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."}
+    cache_clear: true
+    warmup: 0
+    repeats: 1
+    repeat_offset: 2
