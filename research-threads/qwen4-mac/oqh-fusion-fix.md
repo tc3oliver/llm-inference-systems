@@ -83,5 +83,15 @@ Recorded 2026-12-05. Source: `data/raw/oqh-fusion-fix/`, 9 rows per arm (three r
 - **Not established.** The effect with MTP on, where verify runs a wider window that this
   change does not touch (the window path needs a folded plan, which the oQh plan is not).
 
+## Follow-up: with MTP on
+
+Written 2026-12-05, after the result above and before this run. The recommended setting
+for this checkpoint is `mtp_fixed_depth: 1`, and the change leaves MTP's verify step on the
+composed path (fork tests), so its gain could shrink with MTP on. `config/05-mtp1-build-pair.yaml`
+runs the fixed-depth-1 cells of the MTP grid on both builds, three rounds, build order
+alternating. If patched oQ4h-hc8 is at least 3% faster than stock on code and prose at 1K,
+the change also helps with MTP on; under that, report that its gain is an MTP-off gain.
+oQ4e must stay within 3% between builds, as above.
+
 The change lives in the oMLX fork, not here. It goes upstream as a pull request, and this
 section records its number and state once one exists.

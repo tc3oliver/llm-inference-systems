@@ -5,9 +5,10 @@
 #   SRC_STOCK / SRC_PATCHED   their source checkouts (server_git_sha is read from these)
 #   OUT_DIR                   where the jsonl files go
 #   REV_E / REV_H             revisions of oQ4e and oQ4h-hc8
+#   CFG / TAG                 optional: another round-structured config, and the output file prefix
 # The other OMLX_* env must point at the research server; it must be stopped when this starts.
 set -euo pipefail
-cfg="$(dirname "$0")/../config/04-model-pair-grid.yaml"
+cfg="${CFG:-$(dirname "$0")/../config/04-model-pair-grid.yaml}"; tag="${TAG:-oqhfix}"
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"; uv run python -m harness.server stop >/dev/null 2>&1 || true' EXIT
 E=Qwen4-35B-A3B-oQ4e-mtp; H=Qwen4-35B-A3B-oQ4h-hc8-mtp
 
@@ -27,7 +28,7 @@ PY
     for m in $H $E; do
       if [[ $m == "$H" ]]; then rev=$REV_H; else rev=$REV_E; fi
       OMLX_SRC=$src MODEL=$m MODEL_REVISION="$rev$suffix" uv run python -m harness.run \
-        --config "$tmp/round.yaml" --out "$OUT_DIR/oqhfix-$m$suffix.jsonl"
+        --config "$tmp/round.yaml" --out "$OUT_DIR/$tag-$m$suffix.jsonl"
     done
   done
 done

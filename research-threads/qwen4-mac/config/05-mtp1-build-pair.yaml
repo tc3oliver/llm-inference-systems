@@ -1,0 +1,198 @@
+# MTP fixed depth 1 on the stock and the patched oMLX build (oqh-fusion-fix.md, follow-up).
+#
+# The fixed-depth-1 cells of 02-mtp-grid.yaml, unchanged: same prompts, seeds, settings and
+# warm cache. scripts/oqh-fusion-pair.sh runs it with CFG pointing here, one round at a
+# time, build order alternating.
+exp: qwen4-mac-mtp1-build-pair
+reload_on_change: true
+defaults:
+  endpoint: openai
+  max_tokens: 256
+  temperature: 0
+  chat_template_kwargs:
+    enable_thinking: false
+  seed: 7
+  warmup: 1
+  record_output: false
+  sample_memory: true
+cells:
+- name: fixed1/code/1k
+  settings:
+    mtp_enabled: true
+    mtp_fixed_depth: 1
+    mtp_adaptive_max_depth: null
+    trust_remote_code: true
+    specprefill_enabled: false
+    qwen4_ple_ssd_offload: false
+  workload:
+    prompt_tokens: 1024
+    kind: code
+    seed: 430
+    instruction: Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only.
+  repeats: 1
+  repeat_offset: 0
+- name: fixed1/code/8k
+  settings:
+    mtp_enabled: true
+    mtp_fixed_depth: 1
+    mtp_adaptive_max_depth: null
+    trust_remote_code: true
+    specprefill_enabled: false
+    qwen4_ple_ssd_offload: false
+  workload:
+    prompt_tokens: 8192
+    kind: code
+    seed: 431
+    instruction: Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only.
+  repeats: 1
+  repeat_offset: 0
+- name: fixed1/prose/1k
+  settings:
+    mtp_enabled: true
+    mtp_fixed_depth: 1
+    mtp_adaptive_max_depth: null
+    trust_remote_code: true
+    specprefill_enabled: false
+    qwen4_ple_ssd_offload: false
+  workload:
+    prompt_tokens: 1024
+    kind: prose
+    seed: 440
+    instruction: Continue the text above at length, in the same voice, for at least four hundred words.
+  repeats: 1
+  repeat_offset: 0
+- name: fixed1/prose/8k
+  settings:
+    mtp_enabled: true
+    mtp_fixed_depth: 1
+    mtp_adaptive_max_depth: null
+    trust_remote_code: true
+    specprefill_enabled: false
+    qwen4_ple_ssd_offload: false
+  workload:
+    prompt_tokens: 8192
+    kind: prose
+    seed: 441
+    instruction: Continue the text above at length, in the same voice, for at least four hundred words.
+  repeats: 1
+  repeat_offset: 0
+- name: fixed1/code/1k
+  settings:
+    mtp_enabled: true
+    mtp_fixed_depth: 1
+    mtp_adaptive_max_depth: null
+    trust_remote_code: true
+    specprefill_enabled: false
+    qwen4_ple_ssd_offload: false
+  workload:
+    prompt_tokens: 1024
+    kind: code
+    seed: 430
+    instruction: Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only.
+  repeats: 1
+  repeat_offset: 1
+- name: fixed1/code/8k
+  settings:
+    mtp_enabled: true
+    mtp_fixed_depth: 1
+    mtp_adaptive_max_depth: null
+    trust_remote_code: true
+    specprefill_enabled: false
+    qwen4_ple_ssd_offload: false
+  workload:
+    prompt_tokens: 8192
+    kind: code
+    seed: 431
+    instruction: Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only.
+  repeats: 1
+  repeat_offset: 1
+- name: fixed1/prose/1k
+  settings:
+    mtp_enabled: true
+    mtp_fixed_depth: 1
+    mtp_adaptive_max_depth: null
+    trust_remote_code: true
+    specprefill_enabled: false
+    qwen4_ple_ssd_offload: false
+  workload:
+    prompt_tokens: 1024
+    kind: prose
+    seed: 440
+    instruction: Continue the text above at length, in the same voice, for at least four hundred words.
+  repeats: 1
+  repeat_offset: 1
+- name: fixed1/prose/8k
+  settings:
+    mtp_enabled: true
+    mtp_fixed_depth: 1
+    mtp_adaptive_max_depth: null
+    trust_remote_code: true
+    specprefill_enabled: false
+    qwen4_ple_ssd_offload: false
+  workload:
+    prompt_tokens: 8192
+    kind: prose
+    seed: 441
+    instruction: Continue the text above at length, in the same voice, for at least four hundred words.
+  repeats: 1
+  repeat_offset: 1
+- name: fixed1/code/1k
+  settings:
+    mtp_enabled: true
+    mtp_fixed_depth: 1
+    mtp_adaptive_max_depth: null
+    trust_remote_code: true
+    specprefill_enabled: false
+    qwen4_ple_ssd_offload: false
+  workload:
+    prompt_tokens: 1024
+    kind: code
+    seed: 430
+    instruction: Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only.
+  repeats: 1
+  repeat_offset: 2
+- name: fixed1/code/8k
+  settings:
+    mtp_enabled: true
+    mtp_fixed_depth: 1
+    mtp_adaptive_max_depth: null
+    trust_remote_code: true
+    specprefill_enabled: false
+    qwen4_ple_ssd_offload: false
+  workload:
+    prompt_tokens: 8192
+    kind: code
+    seed: 431
+    instruction: Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only.
+  repeats: 1
+  repeat_offset: 2
+- name: fixed1/prose/1k
+  settings:
+    mtp_enabled: true
+    mtp_fixed_depth: 1
+    mtp_adaptive_max_depth: null
+    trust_remote_code: true
+    specprefill_enabled: false
+    qwen4_ple_ssd_offload: false
+  workload:
+    prompt_tokens: 1024
+    kind: prose
+    seed: 440
+    instruction: Continue the text above at length, in the same voice, for at least four hundred words.
+  repeats: 1
+  repeat_offset: 2
+- name: fixed1/prose/8k
+  settings:
+    mtp_enabled: true
+    mtp_fixed_depth: 1
+    mtp_adaptive_max_depth: null
+    trust_remote_code: true
+    specprefill_enabled: false
+    qwen4_ple_ssd_offload: false
+  workload:
+    prompt_tokens: 8192
+    kind: prose
+    seed: 441
+    instruction: Continue the text above at length, in the same voice, for at least four hundred words.
+  repeats: 1
+  repeat_offset: 2
