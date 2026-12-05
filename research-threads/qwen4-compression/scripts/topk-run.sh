@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # topk-reduction.md. One subcommand per GPU job (run each through the GPU wrapper):
 #   arms    build the config-copy arms under ARMS_DIR (CPU only, no GPU)
-#   kl      quant_kl score of every arm, plus the dynamic-k arms
+#   kl      quant_kl score of every static arm
+#   dynk    quant_kl score of oQ4h-hc8 k8 with the dynamic-k hook, four thresholds
 #   speed   rounds of harness cells, one server start per arm, arm order rotated each round
 # Env: OMLX_SRC (research oMLX checkout; its venv python is used), the harness OMLX_* env for `speed`,
 #   H E C        checkpoint dirs of oQ4h-hc8, oQ4e, oQ3.5h-hc8
@@ -29,8 +30,10 @@ kl)
   mkdir -p "$OUT"
   for a in "${arms[@]}"; do
     "$PY" -m tools.quant_kl score --cache "$KL_CACHE" --model "$ARMS_DIR/$a" --out "$OUT/kl-$a.jsonl"
-  done
-  for tau in 0.004 0.006 0.010 0.020; do
+  done ;;
+dynk)
+  mkdir -p "$OUT"
+  for tau in 0.04 0.06 0.08 0.10; do
     TOPK_TAU=$tau TOPK_STATS_OUT="$OUT/dynk-$tau-stats.json" PYTHONPATH="$here/dynamic-k:$repo" \
       "$PY" -m tools.quant_kl score --cache "$KL_CACHE" --model "$ARMS_DIR/$HN-k8" --out "$OUT/kl-$HN-dynk-$tau.jsonl"
   done ;;

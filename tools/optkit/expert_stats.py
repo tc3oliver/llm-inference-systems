@@ -184,7 +184,9 @@ def run(a):
     for layer in lm.model.layers:
         layer.mlp.gate = Tap(layer.mlp.gate)
         taps.append(layer.mlp.gate)
-    E, k, norm = tc["num_experts"], tc["num_experts_per_tok"], bool(tc.get("norm_topk_prob", False))
+    # The flag is not in config.json; the config class defaults it, so read what the block runs with.
+    blk = lm.model.layers[0].mlp
+    E, k, norm = tc["num_experts"], blk.top_k, bool(blk.norm_topk_prob)
     cats = sorted({c for c, _ in corpus})
     st = {c: [RouterStats(E, k, norm) for _ in taps] for c in cats}
     st["all"] = [RouterStats(E, k, norm, coactivation=True) for _ in taps]

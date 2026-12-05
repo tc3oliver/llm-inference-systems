@@ -1,0 +1,286 @@
+# PLE-precision speed grid (ple-precision.md): 1K/8K/32K cold prefill+decode, MTP off and fixed depth 1.
+# 04-model-pair-grid.yaml's cells with each repeated at MTP depth 1. Run by
+# scripts/ple-pair.sh one round at a time, arm order rotating each round.
+exp: qwen4-compression-ple-pair
+reload_on_change: true
+defaults:
+  endpoint: openai
+  max_tokens: 256
+  temperature: 0
+  chat_template_kwargs:
+    enable_thinking: false
+  seed: 7
+  warmup: 1
+  record_output: false
+  sample_memory: true
+cells:
+- name: 1k/cold
+  settings:
+    trust_remote_code: true
+    mtp_enabled: false
+    specprefill_enabled: false
+    qwen4_ple_ssd_offload: false
+  workload:
+    prompt_tokens: 1024
+    kind: code
+    seed: 451
+    instruction: Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only.
+  cache_clear: true
+  repeats: 1
+  repeat_offset: 0
+- name: 1k/cold-mtp1
+  settings:
+    trust_remote_code: true
+    mtp_enabled: true
+    specprefill_enabled: false
+    qwen4_ple_ssd_offload: false
+    mtp_fixed_depth: 1
+    mtp_adaptive_max_depth: null
+  workload:
+    prompt_tokens: 1024
+    kind: code
+    seed: 451
+    instruction: Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only.
+  cache_clear: true
+  repeats: 1
+  repeat_offset: 0
+- name: 8k/cold
+  settings:
+    trust_remote_code: true
+    mtp_enabled: false
+    specprefill_enabled: false
+    qwen4_ple_ssd_offload: false
+  workload:
+    prompt_tokens: 8192
+    kind: code
+    seed: 452
+    instruction: Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only.
+  cache_clear: true
+  repeats: 1
+  repeat_offset: 0
+- name: 8k/cold-mtp1
+  settings:
+    trust_remote_code: true
+    mtp_enabled: true
+    specprefill_enabled: false
+    qwen4_ple_ssd_offload: false
+    mtp_fixed_depth: 1
+    mtp_adaptive_max_depth: null
+  workload:
+    prompt_tokens: 8192
+    kind: code
+    seed: 452
+    instruction: Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only.
+  cache_clear: true
+  repeats: 1
+  repeat_offset: 0
+- name: 32k/cold
+  settings:
+    trust_remote_code: true
+    mtp_enabled: false
+    specprefill_enabled: false
+    qwen4_ple_ssd_offload: false
+  workload:
+    prompt_tokens: 32768
+    kind: code
+    seed: 453
+    instruction: Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only.
+  cache_clear: true
+  repeats: 1
+  repeat_offset: 0
+- name: 32k/cold-mtp1
+  settings:
+    trust_remote_code: true
+    mtp_enabled: true
+    specprefill_enabled: false
+    qwen4_ple_ssd_offload: false
+    mtp_fixed_depth: 1
+    mtp_adaptive_max_depth: null
+  workload:
+    prompt_tokens: 32768
+    kind: code
+    seed: 453
+    instruction: Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only.
+  cache_clear: true
+  repeats: 1
+  repeat_offset: 0
+- name: 1k/cold
+  settings:
+    trust_remote_code: true
+    mtp_enabled: false
+    specprefill_enabled: false
+    qwen4_ple_ssd_offload: false
+  workload:
+    prompt_tokens: 1024
+    kind: code
+    seed: 451
+    instruction: Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only.
+  cache_clear: true
+  repeats: 1
+  repeat_offset: 1
+- name: 1k/cold-mtp1
+  settings:
+    trust_remote_code: true
+    mtp_enabled: true
+    specprefill_enabled: false
+    qwen4_ple_ssd_offload: false
+    mtp_fixed_depth: 1
+    mtp_adaptive_max_depth: null
+  workload:
+    prompt_tokens: 1024
+    kind: code
+    seed: 451
+    instruction: Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only.
+  cache_clear: true
+  repeats: 1
+  repeat_offset: 1
+- name: 8k/cold
+  settings:
+    trust_remote_code: true
+    mtp_enabled: false
+    specprefill_enabled: false
+    qwen4_ple_ssd_offload: false
+  workload:
+    prompt_tokens: 8192
+    kind: code
+    seed: 452
+    instruction: Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only.
+  cache_clear: true
+  repeats: 1
+  repeat_offset: 1
+- name: 8k/cold-mtp1
+  settings:
+    trust_remote_code: true
+    mtp_enabled: true
+    specprefill_enabled: false
+    qwen4_ple_ssd_offload: false
+    mtp_fixed_depth: 1
+    mtp_adaptive_max_depth: null
+  workload:
+    prompt_tokens: 8192
+    kind: code
+    seed: 452
+    instruction: Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only.
+  cache_clear: true
+  repeats: 1
+  repeat_offset: 1
+- name: 32k/cold
+  settings:
+    trust_remote_code: true
+    mtp_enabled: false
+    specprefill_enabled: false
+    qwen4_ple_ssd_offload: false
+  workload:
+    prompt_tokens: 32768
+    kind: code
+    seed: 453
+    instruction: Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only.
+  cache_clear: true
+  repeats: 1
+  repeat_offset: 1
+- name: 32k/cold-mtp1
+  settings:
+    trust_remote_code: true
+    mtp_enabled: true
+    specprefill_enabled: false
+    qwen4_ple_ssd_offload: false
+    mtp_fixed_depth: 1
+    mtp_adaptive_max_depth: null
+  workload:
+    prompt_tokens: 32768
+    kind: code
+    seed: 453
+    instruction: Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only.
+  cache_clear: true
+  repeats: 1
+  repeat_offset: 1
+- name: 1k/cold
+  settings:
+    trust_remote_code: true
+    mtp_enabled: false
+    specprefill_enabled: false
+    qwen4_ple_ssd_offload: false
+  workload:
+    prompt_tokens: 1024
+    kind: code
+    seed: 451
+    instruction: Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only.
+  cache_clear: true
+  repeats: 1
+  repeat_offset: 2
+- name: 1k/cold-mtp1
+  settings:
+    trust_remote_code: true
+    mtp_enabled: true
+    specprefill_enabled: false
+    qwen4_ple_ssd_offload: false
+    mtp_fixed_depth: 1
+    mtp_adaptive_max_depth: null
+  workload:
+    prompt_tokens: 1024
+    kind: code
+    seed: 451
+    instruction: Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only.
+  cache_clear: true
+  repeats: 1
+  repeat_offset: 2
+- name: 8k/cold
+  settings:
+    trust_remote_code: true
+    mtp_enabled: false
+    specprefill_enabled: false
+    qwen4_ple_ssd_offload: false
+  workload:
+    prompt_tokens: 8192
+    kind: code
+    seed: 452
+    instruction: Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only.
+  cache_clear: true
+  repeats: 1
+  repeat_offset: 2
+- name: 8k/cold-mtp1
+  settings:
+    trust_remote_code: true
+    mtp_enabled: true
+    specprefill_enabled: false
+    qwen4_ple_ssd_offload: false
+    mtp_fixed_depth: 1
+    mtp_adaptive_max_depth: null
+  workload:
+    prompt_tokens: 8192
+    kind: code
+    seed: 452
+    instruction: Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only.
+  cache_clear: true
+  repeats: 1
+  repeat_offset: 2
+- name: 32k/cold
+  settings:
+    trust_remote_code: true
+    mtp_enabled: false
+    specprefill_enabled: false
+    qwen4_ple_ssd_offload: false
+  workload:
+    prompt_tokens: 32768
+    kind: code
+    seed: 453
+    instruction: Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only.
+  cache_clear: true
+  repeats: 1
+  repeat_offset: 2
+- name: 32k/cold-mtp1
+  settings:
+    trust_remote_code: true
+    mtp_enabled: true
+    specprefill_enabled: false
+    qwen4_ple_ssd_offload: false
+    mtp_fixed_depth: 1
+    mtp_adaptive_max_depth: null
+  workload:
+    prompt_tokens: 32768
+    kind: code
+    seed: 453
+    instruction: Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only.
+  cache_clear: true
+  repeats: 1
+  repeat_offset: 2

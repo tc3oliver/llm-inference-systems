@@ -1,4 +1,4 @@
-"""Dynamic-k arm for topk-reduction.md: zero every routed pick whose softmax weight is below TOPK_TAU.
+"""Dynamic-k arm for topk-reduction.md: zero every routed pick whose combine weight (after the block's own top-k normalization) is below TOPK_TAU, without renormalizing.
 
 Wraps the mlx-vlm Qwen3.5-MoE block's call for prefill-shaped input (more than one row per
 sequence); one-row decode and short windows keep whatever call was installed before. The picked
@@ -31,8 +31,8 @@ def _install(mod):
         k = self.top_k
         inds = mx.argpartition(gates, kth=-k, axis=-1)[..., -k:]
         scores = mx.take_along_axis(gates, inds, axis=-1)
-        if self.norm_topk_prob:
-            raise RuntimeError("dynamic-k hook assumes norm_topk_prob false")
+        if self.norm_topk_prob:  # the weight the block multiplies by, as in the original call
+            scores = scores / scores.sum(axis=-1, keepdims=True)
         keep = scores >= _TAU
         kept = int(keep.sum().item())
         s = _STATS.setdefault(_ORDER.setdefault(id(self), len(_ORDER)), [0, 0])
