@@ -32,6 +32,7 @@ KL delta. It is exact over the options it is given and says nothing about option
 
 1. **Additivity is assumed (Inferred).** The summed KL delta adds per-component deltas that were each measured with
    everything else at base. Interactions are not modelled, so every output is a prediction to confirm at step 6.
+   One check exists, and it is a different kind of component: summing single-layer skip deltas predicted three nested layer-skip sets to within about 6% ([layer-skip](../research-threads/qwen4-compression/layer-skip.md), Measured, three sets, one checkpoint). It does not cover quantization-bit options, whose interactions are untested.
 2. **Noise is not modelled.** The thread's own note puts differences under about 0.001 mean KL inside the noise of the
    estimate; an option whose delta is that small is chosen or dropped on noise ([ple-precision](../research-threads/qwen4-compression/ple-precision.md)).
 3. **Only stored bytes.** An option that changes speed without changing bytes (top-k) cannot be expressed. Speed needs
