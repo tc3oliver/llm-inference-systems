@@ -42,7 +42,7 @@ All open at the time of writing (2026-12-05).
 |---|---|---|---|
 | First release: does oQ3.5h-hc8 hold oQ4e's quality at a smaller size? | positive, published | [`release/DECISION-first-release.md`](release/DECISION-first-release.md) | `data/quality/` |
 | Second release: is oQ4h-hc8 oQ4e's size with less KL? | positive, published | [`release/DECISION-oq4h.md`](release/DECISION-oq4h.md) | `data/quality/` |
-| Card claims: verify or remove each claim; 32 and 48 GB Macs emulated by memory cap | 48 GB rows pass for both models; oQ4h-hc8 does not load at 32 GB; oQ3.5h-hc8 completes 5 of 6 at 32 GB, kept on its card with that rate by owner decision | [`release/card-claims-audit.md`](release/card-claims-audit.md) | `data/raw/memcap/`, `data/quality/vision/`, `data/quality/compat-main/` |
+| Card claims: verify or remove each claim; 32 and 48 GB Macs emulated by memory cap | 48 GB rows pass for both models; oQ4h-hc8 does not load at 32 GB; oQ3.5h-hc8 completes 5 of 6 at 32 GB, kept on its card with that completion rate | [`release/card-claims-audit.md`](release/card-claims-audit.md) | `data/raw/memcap/`, `data/quality/vision/`, `data/quality/compat-main/` |
 | Does the n-gram table's precision move KL? | negative: an 8-bit table lowers mean KL by 3.2%, inside the "within 10%" reading | [`ple-table-precision.md`](ple-table-precision.md) | `data/quality/kl-oq4h-hc8*.jsonl` |
 | Does SSD N-gram Offload stay cheap under real memory pressure? | no answer: the page-in validity check failed in every cell | [`ple-memory-pressure.md`](ple-memory-pressure.md) | `data/raw/ple-pressure/` |
 
