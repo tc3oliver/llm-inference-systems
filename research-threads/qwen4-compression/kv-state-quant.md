@@ -124,3 +124,42 @@ medians of three. The needle task runs once per arm, in round 0, after timing, a
 That affine4 or affine8 is lossy or lossless for quality beyond the needle set; that the indexer or GDN byte sizes
 above are right; that anything holds past 64K (128K is Derived only); that the sidecar dtype affects anything
 but SSD-cache bytes and resume.
+
+## Outcome (2026-12-06)
+
+Run through the GPU job wrapper on the research port: oQ4h-hc8, three rounds, five arms, 32K and 64K cold prompts
+(33,460 and 66,844 tokens), 128 output tokens, arm order rotated each round
+(`data/raw/kv-state-quant/raw.jsonl`, 30 rows, `config.yaml`). Medians of three:
+
+| Arm | 32K prefill tok/s | 32K decode tok/s | 64K prefill tok/s | 64K decode tok/s | 32K peak RSS GB | 64K peak RSS GB |
+|---|---|---|---|---|---|---|
+| off | 1665 | 90.3 | 1630 | 84.5 | 32.0 | 32.2 |
+| affine8 | 1666 | 90.6 | 1630 | 83.8 | 32.4 | 32.4 |
+| affine4 | 1664 | 90.0 | 1630 | 84.3 | 32.2 | 32.3 |
+| affine4-all | 1666 | 90.2 | 1629 | 84.5 | 32.4 | 32.5 |
+| turboquant4 | 1666 | 90.4 | 1630 | 84.6 | 32.5 | 32.6 |
+
+**Measured: no arm differs from off.** Every speed is within 1% of off (rule: under 3% is no effect), and the
+greedy 128-token output at 32K has the same SHA-256 in all 15 runs (all five arms, three rounds). Peak RSS is about
+32 GB in every arm, which is the memory-mapped weights; it cannot resolve a 0.5 to 1 GB cache and the arms read
+0.2 to 0.4 GB *higher* than off, inside the noise (the first off row of each length, 2.8 and 2.4 GB, was sampled
+mid-load and is an artefact).
+
+**Inferred, and the reason the table is uninformative: none of the arms quantized anything.** The server logged
+"KV cache compression enabled" for each affine and turboquant arm, but never a "converted N cache layers" line, and
+its cache signature reads `turboquant_kv_bits=None` in every arm. The scheduler's `_turboquant_eligible` returns
+false for a cache with `preserve_auxiliary_kv_state`, which is `QSAKVCache`'s class attribute, and that check is not
+scheme-specific. So the affine arms the predeclaration called the supported path were inert too; the
+"turboquant4 is a no-op" expectation held, but it did not distinguish the arms. This reading is from the source and
+the missing log line; no run isolated it. Identical outputs and speeds are what an inert setting would give.
+
+**Not measured: retrieval.** The needle pass failed in all five arms with HTTP 404: the runner passed the server
+URL without `/v1` to `evals.run`. The failed summaries are kept as `needle-<arm>.failed.jsonl`. The runner is
+fixed (`tools/optkit/kv_arms.py`, and the same line in `compare.py`), but the needle was not rerun, because with the
+cache unquantized every arm serves the identical model state and a needle score would only measure run-to-run noise.
+
+**Verdict:** no arm improves memory at any quality cost, because no arm changed memory. Nothing here supports or
+refutes KV quantization for Qwen4; oMLX on this build cannot quantize its QSA cache. Whether a build that can
+(for example one that quantizes K/V and keeps the indexer keys float, as `QSAQuantizedKVCache` suggests) saves the
+Derived 0.3 to 1.0 GB at 32K to 64K is still open, and by the Derived table it would be small next to 33 GB of
+weights. The sidecar-dtype family (B) was not run.

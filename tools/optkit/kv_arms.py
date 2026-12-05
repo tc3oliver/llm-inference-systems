@@ -88,7 +88,7 @@ def main(argv: list[str] | None = None, run=subprocess.run) -> int:
         for arm, values in (ARMS.items() if a.needle_n else ()):
             server_mod.apply_settings(cfg, values, model=model_dir.name)
             server_mod.reload_model(cfg, model=model_dir.name)
-            run([*py, "evals.run", "--base-url", cfg.url, "--model", model_dir.name, "--tasks", "needle",
+            run([*py, "evals.run", "--base-url", cfg.url + "/v1", "--model", model_dir.name, "--tasks", "needle",
                  "--needle-n", str(a.needle_n), "--needle-lengths", ",".join(map(str, LENGTHS)),
                  "--no-thinking", "--out", str(out / f"needle-{arm}.jsonl")], check=False)
     finally:

@@ -163,7 +163,7 @@ def compare(arms: dict[str, pathlib.Path], out_dir: pathlib.Path, rounds: int, p
                     run(_py("harness.run", "--config", str(conf), "--out", str(out_dir / f"raw-{name}.jsonl")), env)
                     if r == 0 and eval_tasks:
                         ev = out_dir / f"evals-{name}.jsonl"
-                        run(_py("evals.run", "--base-url", cfg.url, "--model", name, "--tasks", eval_tasks,
+                        run(_py("evals.run", "--base-url", cfg.url + "/v1", "--model", name, "--tasks", eval_tasks,
                                 "--n", str(eval_n), "--no-thinking", "--out", str(ev)), env, check=False)
                         evals[name] = {x["task"]: x["score"] for x in read_jsonl(ev) if x.get("kind") == "summary"} or None
                 finally:

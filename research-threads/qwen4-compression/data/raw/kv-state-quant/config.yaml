@@ -1,0 +1,418 @@
+exp: qwen4-kv-state-quant
+model: Qwen4-35B-A3B-oQ4h-hc8-mtp
+reload_on_change: true
+defaults:
+  endpoint: openai
+  max_tokens: 128
+  temperature: 0
+  chat_template_kwargs:
+    enable_thinking: false
+  seed: 7
+  warmup: 1
+  sample_memory: true
+cells:
+- name: off/32k
+  settings: &id001
+    trust_remote_code: true
+    mtp_enabled: false
+    mtp_fixed_depth: null
+    mtp_adaptive_max_depth: null
+    specprefill_enabled: false
+    turboquant_kv_enabled: false
+    turboquant_kv_scheme: turboquant
+    turboquant_kv_bits: 4
+    turboquant_skip_last: true
+  cache_clear: true
+  repeats: 1
+  repeat_offset: 0
+  record_output: true
+  workload:
+    prompt_tokens: 32768
+    kind: code
+    seed: 453
+    instruction: Continue the module above. Write three more functions in the same
+      style, each with a one-line docstring. Output code only.
+- name: off/64k
+  settings: *id001
+  cache_clear: true
+  repeats: 1
+  repeat_offset: 0
+  record_output: false
+  workload:
+    prompt_tokens: 65536
+    kind: code
+    seed: 453
+    instruction: Continue the module above. Write three more functions in the same
+      style, each with a one-line docstring. Output code only.
+- name: affine8/32k
+  settings: &id002
+    trust_remote_code: true
+    mtp_enabled: false
+    mtp_fixed_depth: null
+    mtp_adaptive_max_depth: null
+    specprefill_enabled: false
+    turboquant_kv_enabled: true
+    turboquant_kv_scheme: affine8
+    turboquant_kv_bits: 8
+    turboquant_skip_last: true
+  cache_clear: true
+  repeats: 1
+  repeat_offset: 0
+  record_output: true
+  workload:
+    prompt_tokens: 32768
+    kind: code
+    seed: 453
+    instruction: Continue the module above. Write three more functions in the same
+      style, each with a one-line docstring. Output code only.
+- name: affine8/64k
+  settings: *id002
+  cache_clear: true
+  repeats: 1
+  repeat_offset: 0
+  record_output: false
+  workload:
+    prompt_tokens: 65536
+    kind: code
+    seed: 453
+    instruction: Continue the module above. Write three more functions in the same
+      style, each with a one-line docstring. Output code only.
+- name: affine4/32k
+  settings: &id003
+    trust_remote_code: true
+    mtp_enabled: false
+    mtp_fixed_depth: null
+    mtp_adaptive_max_depth: null
+    specprefill_enabled: false
+    turboquant_kv_enabled: true
+    turboquant_kv_scheme: affine4
+    turboquant_kv_bits: 4
+    turboquant_skip_last: true
+  cache_clear: true
+  repeats: 1
+  repeat_offset: 0
+  record_output: true
+  workload:
+    prompt_tokens: 32768
+    kind: code
+    seed: 453
+    instruction: Continue the module above. Write three more functions in the same
+      style, each with a one-line docstring. Output code only.
+- name: affine4/64k
+  settings: *id003
+  cache_clear: true
+  repeats: 1
+  repeat_offset: 0
+  record_output: false
+  workload:
+    prompt_tokens: 65536
+    kind: code
+    seed: 453
+    instruction: Continue the module above. Write three more functions in the same
+      style, each with a one-line docstring. Output code only.
+- name: affine4-all/32k
+  settings: &id004
+    trust_remote_code: true
+    mtp_enabled: false
+    mtp_fixed_depth: null
+    mtp_adaptive_max_depth: null
+    specprefill_enabled: false
+    turboquant_kv_enabled: true
+    turboquant_kv_scheme: affine4
+    turboquant_kv_bits: 4
+    turboquant_skip_last: false
+  cache_clear: true
+  repeats: 1
+  repeat_offset: 0
+  record_output: true
+  workload:
+    prompt_tokens: 32768
+    kind: code
+    seed: 453
+    instruction: Continue the module above. Write three more functions in the same
+      style, each with a one-line docstring. Output code only.
+- name: affine4-all/64k
+  settings: *id004
+  cache_clear: true
+  repeats: 1
+  repeat_offset: 0
+  record_output: false
+  workload:
+    prompt_tokens: 65536
+    kind: code
+    seed: 453
+    instruction: Continue the module above. Write three more functions in the same
+      style, each with a one-line docstring. Output code only.
+- name: turboquant4/32k
+  settings: &id005
+    trust_remote_code: true
+    mtp_enabled: false
+    mtp_fixed_depth: null
+    mtp_adaptive_max_depth: null
+    specprefill_enabled: false
+    turboquant_kv_enabled: true
+    turboquant_kv_scheme: turboquant
+    turboquant_kv_bits: 4
+    turboquant_skip_last: true
+  cache_clear: true
+  repeats: 1
+  repeat_offset: 0
+  record_output: true
+  workload:
+    prompt_tokens: 32768
+    kind: code
+    seed: 453
+    instruction: Continue the module above. Write three more functions in the same
+      style, each with a one-line docstring. Output code only.
+- name: turboquant4/64k
+  settings: *id005
+  cache_clear: true
+  repeats: 1
+  repeat_offset: 0
+  record_output: false
+  workload:
+    prompt_tokens: 65536
+    kind: code
+    seed: 453
+    instruction: Continue the module above. Write three more functions in the same
+      style, each with a one-line docstring. Output code only.
+- name: affine8/32k
+  settings: *id002
+  cache_clear: true
+  repeats: 1
+  repeat_offset: 1
+  record_output: true
+  workload:
+    prompt_tokens: 32768
+    kind: code
+    seed: 453
+    instruction: Continue the module above. Write three more functions in the same
+      style, each with a one-line docstring. Output code only.
+- name: affine8/64k
+  settings: *id002
+  cache_clear: true
+  repeats: 1
+  repeat_offset: 1
+  record_output: false
+  workload:
+    prompt_tokens: 65536
+    kind: code
+    seed: 453
+    instruction: Continue the module above. Write three more functions in the same
+      style, each with a one-line docstring. Output code only.
+- name: affine4/32k
+  settings: *id003
+  cache_clear: true
+  repeats: 1
+  repeat_offset: 1
+  record_output: true
+  workload:
+    prompt_tokens: 32768
+    kind: code
+    seed: 453
+    instruction: Continue the module above. Write three more functions in the same
+      style, each with a one-line docstring. Output code only.
+- name: affine4/64k
+  settings: *id003
+  cache_clear: true
+  repeats: 1
+  repeat_offset: 1
+  record_output: false
+  workload:
+    prompt_tokens: 65536
+    kind: code
+    seed: 453
+    instruction: Continue the module above. Write three more functions in the same
+      style, each with a one-line docstring. Output code only.
+- name: affine4-all/32k
+  settings: *id004
+  cache_clear: true
+  repeats: 1
+  repeat_offset: 1
+  record_output: true
+  workload:
+    prompt_tokens: 32768
+    kind: code
+    seed: 453
+    instruction: Continue the module above. Write three more functions in the same
+      style, each with a one-line docstring. Output code only.
+- name: affine4-all/64k
+  settings: *id004
+  cache_clear: true
+  repeats: 1
+  repeat_offset: 1
+  record_output: false
+  workload:
+    prompt_tokens: 65536
+    kind: code
+    seed: 453
+    instruction: Continue the module above. Write three more functions in the same
+      style, each with a one-line docstring. Output code only.
+- name: turboquant4/32k
+  settings: *id005
+  cache_clear: true
+  repeats: 1
+  repeat_offset: 1
+  record_output: true
+  workload:
+    prompt_tokens: 32768
+    kind: code
+    seed: 453
+    instruction: Continue the module above. Write three more functions in the same
+      style, each with a one-line docstring. Output code only.
+- name: turboquant4/64k
+  settings: *id005
+  cache_clear: true
+  repeats: 1
+  repeat_offset: 1
+  record_output: false
+  workload:
+    prompt_tokens: 65536
+    kind: code
+    seed: 453
+    instruction: Continue the module above. Write three more functions in the same
+      style, each with a one-line docstring. Output code only.
+- name: off/32k
+  settings: *id001
+  cache_clear: true
+  repeats: 1
+  repeat_offset: 1
+  record_output: true
+  workload:
+    prompt_tokens: 32768
+    kind: code
+    seed: 453
+    instruction: Continue the module above. Write three more functions in the same
+      style, each with a one-line docstring. Output code only.
+- name: off/64k
+  settings: *id001
+  cache_clear: true
+  repeats: 1
+  repeat_offset: 1
+  record_output: false
+  workload:
+    prompt_tokens: 65536
+    kind: code
+    seed: 453
+    instruction: Continue the module above. Write three more functions in the same
+      style, each with a one-line docstring. Output code only.
+- name: affine4/32k
+  settings: *id003
+  cache_clear: true
+  repeats: 1
+  repeat_offset: 2
+  record_output: true
+  workload:
+    prompt_tokens: 32768
+    kind: code
+    seed: 453
+    instruction: Continue the module above. Write three more functions in the same
+      style, each with a one-line docstring. Output code only.
+- name: affine4/64k
+  settings: *id003
+  cache_clear: true
+  repeats: 1
+  repeat_offset: 2
+  record_output: false
+  workload:
+    prompt_tokens: 65536
+    kind: code
+    seed: 453
+    instruction: Continue the module above. Write three more functions in the same
+      style, each with a one-line docstring. Output code only.
+- name: affine4-all/32k
+  settings: *id004
+  cache_clear: true
+  repeats: 1
+  repeat_offset: 2
+  record_output: true
+  workload:
+    prompt_tokens: 32768
+    kind: code
+    seed: 453
+    instruction: Continue the module above. Write three more functions in the same
+      style, each with a one-line docstring. Output code only.
+- name: affine4-all/64k
+  settings: *id004
+  cache_clear: true
+  repeats: 1
+  repeat_offset: 2
+  record_output: false
+  workload:
+    prompt_tokens: 65536
+    kind: code
+    seed: 453
+    instruction: Continue the module above. Write three more functions in the same
+      style, each with a one-line docstring. Output code only.
+- name: turboquant4/32k
+  settings: *id005
+  cache_clear: true
+  repeats: 1
+  repeat_offset: 2
+  record_output: true
+  workload:
+    prompt_tokens: 32768
+    kind: code
+    seed: 453
+    instruction: Continue the module above. Write three more functions in the same
+      style, each with a one-line docstring. Output code only.
+- name: turboquant4/64k
+  settings: *id005
+  cache_clear: true
+  repeats: 1
+  repeat_offset: 2
+  record_output: false
+  workload:
+    prompt_tokens: 65536
+    kind: code
+    seed: 453
+    instruction: Continue the module above. Write three more functions in the same
+      style, each with a one-line docstring. Output code only.
+- name: off/32k
+  settings: *id001
+  cache_clear: true
+  repeats: 1
+  repeat_offset: 2
+  record_output: true
+  workload:
+    prompt_tokens: 32768
+    kind: code
+    seed: 453
+    instruction: Continue the module above. Write three more functions in the same
+      style, each with a one-line docstring. Output code only.
+- name: off/64k
+  settings: *id001
+  cache_clear: true
+  repeats: 1
+  repeat_offset: 2
+  record_output: false
+  workload:
+    prompt_tokens: 65536
+    kind: code
+    seed: 453
+    instruction: Continue the module above. Write three more functions in the same
+      style, each with a one-line docstring. Output code only.
+- name: affine8/32k
+  settings: *id002
+  cache_clear: true
+  repeats: 1
+  repeat_offset: 2
+  record_output: true
+  workload:
+    prompt_tokens: 32768
+    kind: code
+    seed: 453
+    instruction: Continue the module above. Write three more functions in the same
+      style, each with a one-line docstring. Output code only.
+- name: affine8/64k
+  settings: *id002
+  cache_clear: true
+  repeats: 1
+  repeat_offset: 2
+  record_output: false
+  workload:
+    prompt_tokens: 65536
+    kind: code
+    seed: 453
+    instruction: Continue the module above. Write three more functions in the same
+      style, each with a one-line docstring. Output code only.
