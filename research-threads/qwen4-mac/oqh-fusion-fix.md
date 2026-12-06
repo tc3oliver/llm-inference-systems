@@ -282,9 +282,9 @@ oMLX main with review fixes. The served numbers above were taken on `fc488a1d` a
 2026-12-05 head-commit entry under Changes. Both
 measured commits stay reachable on the fork as branches `perf/qwen4-oqh-routed-decode` and
 `perf/qwen4-oqh-verify-window`. Opened upstream 2026-12-05 as [jundot/omlx#5998](https://github.com/jundot/omlx/pull/5998),
-head `ffee47d2`, open at the time of writing. On 2026-12-06 a rebase onto oMLX main `8603909e`, commit
-`e731d91e`, was prepared and re-measured (see Changes). It is not yet pushed to the pull request
-at the time of writing.
+head `ffee47d2`. On 2026-12-06 the pull request was rebased onto oMLX main
+`8603909e` as `e731d91e`, re-measured (see Changes), and force-pushed; its head is `e731d91e`,
+open at the time of writing.
 
 The change lives in the oMLX fork, not here. It goes upstream as a pull request, and this
 section records its number and state once one exists.
