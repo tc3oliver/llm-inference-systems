@@ -75,13 +75,18 @@ Stored bytes of the published oQ4h-hc8 (35.18 GB), by tensor, from `tools.optkit
 | | `k_proj`, `v_proj`, indexer | about 40 | 0.11 |
 | shared expert (40 layers) | gate, up, down | 133 | 0.38 |
 
-Rule: a class under 3% of stored bytes cannot matter to a low-rank arm. Only GDN reaches 3.1%, and its largest tensor
-is 1.52%. All candidates together are 5.6%, so even halving them saves at most 2.8%. Head or layer pruning of the
-non-expert trunk is bounded the same way (attention is 0.9%), and layer removal is separately covered by `layer-skip.md`.
+Size rule: a class under 3% of stored bytes cannot change the model's size by more than that share, so it is not worth
+an arm **for size**. Only GDN reaches 3.1%, and its largest tensor is 1.52%. All candidates together are 5.6%, so even
+halving them would save at most 2.8% of bytes. This rule is about size only. Decode time depends on what is read per
+token, and the trunk is read for every token while only 8 experts are, so a small byte share does not by itself
+say a trunk arm cannot speed up decode.
 
-Verdict: low-rank factorization and structured non-expert pruning are killed. The spectra above need rank above 1,780
-of 2,048 for 99% of GDN energy, far over half the break-even rank. Activation-whitened factorization is not run: it is
-bounded by about 2.3% of bytes (GDN `in_proj_qkv` and `out_proj`) and the equal-error comparison already loses. Byte
-share is not decode-time share (the trunk is read every token), which is why the weight-space result, not bytes alone,
-carries the verdict.
-
+Verdict: low-rank factorization of these tensors is killed on the weight-space result in the table above, not on bytes.
+"Break-even" here means the rank at which the two 4-bit factors cost as many bytes as the 3-bit quantization of the
+same tensor; the "factor bytes over 3-bit bytes" column is above 1 for the median tensor of every family except
+attention k (0.96), so the rank needed for equal error already sits above break-even. Separately, reaching 99% of the
+energy needs a median of 1,780 to 1,915 of 2,048 ranks for the GDN projections (a different number from the 1,346 to
+1,547 equal-error ranks in the table). Activation-whitened factorization was not run: weight-space energy is not output
+error, so it is untested, and what it could save is bounded by about 2.3% of bytes (GDN `in_proj_qkv` and `out_proj`).
+Structured pruning of the non-expert trunk is bounded by size the same way (attention is 0.9%); layer removal is
+covered by `layer-skip.md`.
