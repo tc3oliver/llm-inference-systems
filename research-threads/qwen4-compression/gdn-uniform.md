@@ -203,3 +203,40 @@ build with its own rounding should do at least as well on KL (Inferred).
 - Prompts longer than 8K, concurrency, and the table on SSD.
 - Whether other oQ levels have mixed GDN widths. Not read.
 - How the gain splits between the verify path and the decode in-projection.
+
+## Release gates for oQ3.5h-hc8-ple2-u5
+
+Written 2026-12-06, before any of these checks was run, and before the `ple2` speed pair was graded.
+Owner decision, through the lead: if `ple2-u5` passes, it is published in place of the held
+`oQ3.5h-hc8-ple2`. If any gate fails, nothing is published and the failure is reported. The thresholds are
+those of the `oQ3.5h-hc8-ple2` release (`ple-precision.md`, "Release gates" and "Task quality"). The
+comparison is `ple2-u5` against the published `oQ3.5h-hc8-ple2`.
+
+**Gate A, the predeclared follow-up above.** `ple2-u5` passes this file's own rule against the published
+`ple2`: gate with the probe, mean KL at most 1.05 ×, MTP depth 1 tok/s and per-cycle ratios at least 1.03 at 1K
+and 8K, and MTP off no slower than 0.99 ×.
+
+**Gate B, speed floor (the `ple-precision.md` Gate 1 thresholds).** In every cell of the same pair:
+- median decode tok/s at least 0.95 of the published `ple2`'s;
+- median TTFT at most 1.05 of its;
+- median MTP accept rate within 0.05 of its.
+
+The pair has 1K and 8K cells only. The 32K cells of the original Gate 1 are **not run**, and the card will
+not claim 32K speed for this build beyond what the original release measured.
+
+**Gate C, long-context multi-turn tool use (the `ple-precision.md` Gate 2 rule).**
+`evals.run --tasks tools_long --n 25 --needle-lengths 32768 --seed 0 --no-thinking`: 100 scored turns per arm.
+Pass, all of:
+- `ple2-u5` score at least the published `ple2`'s score − 0.05;
+- `ple2-u5`'s share of turns with no parsable call at most the published share + 0.03;
+- the published `ple2` scores at least 0.70. Below that, the gate is uninformative, not passed.
+
+**Gate D, task quality (the `ple-precision.md` "Task quality" reading).**
+`evals.run --tasks tools,gsm8k --n 200` and `--tasks vision --n 60`, seed 0, greedy, thinking off. Fail if, on any
+of the three tasks, `ple2-u5`'s Wilson 95% upper bound is below the published `ple2`'s score, which is a loss the
+interval resolves. Otherwise pass. Differences under about 5 points on n=200, and about 15 on vision n=60, cannot
+be resolved.
+
+**Session.** Gates C and D run both arms in one server session, after the speed pair, in one GPU job, the
+published arm first for each task. MTP is at its stored setting, the same for both arms. The data go under
+`data/evals/` with a `-u5` suffix.
