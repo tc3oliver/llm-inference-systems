@@ -18,7 +18,7 @@ _FUNCS = ("fetch", "merge", "split", "score", "load", "scan", "reduce", "pack")
 _TOOLS = ("search_files", "read_file", "run_tests", "edit_file", "list_dir")
 _WIKI_URL = (
     "https://datasets-server.huggingface.co/rows?dataset=Salesforce/wikitext"
-    "&config=wikitext-2-raw-v1&split=test&length=100&offset="
+    "&config=wikitext-2-raw-v1&split={split}&length=100&offset="
 )
 
 
@@ -52,12 +52,12 @@ def _prose(r: random.Random) -> str:
     )
 
 
-def _wikitext(n_seq: int, seed: int) -> list[str]:
+def _wikitext(n_seq: int, seed: int, split: str = "test", pages: int = 3) -> list[str]:
     import httpx
 
     rows = []
-    for off in (0, 100, 200):
-        rows += httpx.get(_WIKI_URL + str(off), timeout=30).raise_for_status().json()["rows"]
+    for off in range(0, 100 * pages, 100):
+        rows += httpx.get(_WIKI_URL.format(split=split) + str(off), timeout=30).raise_for_status().json()["rows"]
     lines = [x["row"]["text"].strip() for x in rows]
     lines = [t for t in lines if len(t) > 200 and not t.startswith("=")]
     random.Random(seed).shuffle(lines)
@@ -68,14 +68,14 @@ def _wikitext(n_seq: int, seed: int) -> list[str]:
     return [" ".join(lines[i * per : (i + 1) * per]) for i in range(n_seq)]
 
 
-def build_texts(n_seq: int, seed: int, categories=CATEGORIES) -> list[tuple[str, str]]:
+def build_texts(n_seq: int, seed: int, categories=CATEGORIES, wiki_split: str = "test", wiki_pages: int = 3) -> list[tuple[str, str]]:
     """[(category, text)] with n_seq split round-robin over categories."""
     gens = {"code": _code, "tool_json": _tool_json, "prose": _prose}
     counts = {c: len(range(i, n_seq, len(categories))) for i, c in enumerate(categories)}
     out = []
     for c in categories:
         if c == "wikitext":
-            out += [(c, t) for t in _wikitext(counts[c], seed)]
+            out += [(c, t) for t in _wikitext(counts[c], seed, wiki_split, wiki_pages)]
         else:
             out += [(c, gens[c](random.Random(f"{seed}/{c}/{j}"))) for j in range(counts[c])]
     return out
