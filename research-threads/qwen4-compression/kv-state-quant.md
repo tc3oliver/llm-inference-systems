@@ -166,7 +166,7 @@ weights. The sidecar-dtype family (B) was not run.
 
 ## Upstream
 
-The no-op was confirmed on upstream main `8b153658` by the oMLX session, and upstream already tracks it. Each entry
+The no-op was confirmed on upstream main `8b153658`, and upstream already tracks it. Each entry
 is open at the time of writing (2026-12-06):
 
 - jundot/omlx issue #5986: QSA KV quantization is accepted and logged as enabled but never applied. Open at the

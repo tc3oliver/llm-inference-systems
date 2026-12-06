@@ -121,8 +121,8 @@ pass the speed line with MTP off and fail it with MTP depth 1. `head4` fails bot
 
 Passed. In the gate and in every speed-session server start of `gdn4` and `gdn5`, all 30 GDN layers built the
 fused decode plan with the tuned one-row kernels on the in- and out-projections (`plan=1 in_qmv=1 out_qmv=1`).
-All 30 also built the verify plan. Over the speed session, the cumulative plan lookups show `decode_none=0` and
-`verify_none=0` for these arms, for example `gdn4`: `decode_plan=31900`, `verify_plan=8100` (Observed, probe log
+All 30 also built the verify plan. In each speed-session start's snapshot at the 40,000th plan lookup, the counts
+show `decode_none=0` and `verify_none=0` for these arms, for example `gdn4`: `decode_plan=31900`, `verify_plan=8100` (Observed, probe log
 `data/raw/gdn-bits/gate/`, speed-session lines in the server log). In the gate, the exit-time counters printed 0;
 the session's periodic lines show the counters do count in the server process. The plans are built only on a
 lookup, so the gate's build lines already showed that decode looked them up.
@@ -198,7 +198,10 @@ Not predeclared, and recorded as an observation only. The probe also ran on the 
 
 - In 22 of its 30 GDN layers, the verify plan is rejected (`plan=0`), and decode runs the four input projections
   without the fused in-projection (`in_qmv=0`).
-- Over a session, `verify_none=5940` against `verify_plan=2160`.
+- In the snapshot at the 40,000th plan lookup of a server start, `verify_none=5940` against `verify_plan=2160`:
+  22:8 over 270 verify steps, so the 22 layers found no verify plan on any step. The probe prints its cumulative
+  counts each time their total reaches a multiple of 20,000 and the exit-time line never reached the log, so these
+  are snapshots, not session totals.
 - Cause, from its `config.json`: oQ's plan gives some GDN input projections 5-bit g128 and leaves the others at
   the 3-bit g64 default. Only 8 layers have all four input projections at one setting (4 with all four at 5-bit
   g128, 4 with all four at the default). That is exactly the share-bits condition of the fused path.

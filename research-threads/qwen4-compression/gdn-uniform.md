@@ -8,7 +8,8 @@ Written 2026-12-06, before any run of this experiment. Arms are built; nothing h
 GDN path in 22 of its 30 GDN layers. In those layers oQ's bit plan gives some of the four GDN input projections
 (`in_proj_qkv`, `in_proj_z`, `in_proj_a`, `in_proj_b`) 5-bit group 128 and leaves the rest at the checkpoint
 default of 3-bit group 64. The fused Qwen4 GDN plan needs all four to share bits, group and mode. The probe showed the
-verify plan rejected in those 22 layers (`verify_none` 5,940 against `verify_plan` 2,160 lookups per session), and
+verify plan rejected in those 22 layers on every verify step (`verify_none` 5,940 against `verify_plan` 2,160, 22:8
+over 270 verify steps, in the snapshot at the 40,000th plan lookup of a server start), and
 the one-row decode in-projection unfused (`in_qmv=0`). In the same session oQ3.5h-hc8 was 11% to 13% faster than
 oQ4h-hc8 with MTP off but only 1% to 4% faster with MTP depth 1. The question is whether a layer-uniform bit
 width brings back the fused path, and whether that recovers MTP-on decode at an acceptable KL.
@@ -122,11 +123,12 @@ Passed for both arms, in all three of each arm's server starts (Observed, `data/
 - **Decode:** all 30 GDN layers built the fused decode plan with `in_qmv=1`, on each of the two loads per start
   (MTP off, then on).
 - **Verify:** all 30 built the verify plan, and no plan build was rejected.
-- **Lookups:** the cumulative counts at the end of each start show `decode_none=0` and `verify_none=0`, with
-  `verify_plan` 8,095 to 8,160.
+- **Lookups:** the cumulative counts in each start's snapshot at the 40,000th plan lookup show `decode_none=0` and
+  `verify_none=0`, with `verify_plan` 8,095 to 8,160. The probe prints its cumulative counts each time their total
+  reaches a multiple of 20,000; the exit-time line never reached the log, so these are snapshots, not session totals.
 - **Published arm:** reproduces the `gdn-bits.md` observation in all three starts. 22 layers reject the verify
-  plan, and 44 decode builds (22 layers × 2 loads) have `in_qmv=0`. The counts are `verify_plan` 2,160 against
-  `verify_none` 5,940.
+  plan, and 44 decode builds (22 layers × 2 loads) have `in_qmv=0`. In the same snapshot the counts are
+  `verify_plan` 2,160 against `verify_none` 5,940: 22:8 over 270 verify steps.
 
 ### KL
 
@@ -154,8 +156,8 @@ within ±2.1% of their median. Brackets give the ratio to the base. ms per cycle
 | `u3` | 116.0 (1.028) | 107.1 (1.028) | 142.2 (**1.093**) | 126.7 (**1.076**) | 13.18 (1.102) | 15.48 (1.036) | 0.868 / 0.921 |
 
 - **MTP depth 1.** Both arms are 7.4% to 9.6% faster. The worst arm round against the best base round is still
-  at least 1.064. Per-cycle cost falls 3.5% to 10.2%, so the gain does not come from acceptance: `u5`'s acceptance
-  is within 1.4 points of base, and the arm with the larger 8K acceptance (`u3`, 0.921) has the same 8K per-cycle
+  at least 1.064. Per-cycle cost is 3.4% to 9.2% lower (ratios 1.035 to 1.102), so the gain does not come
+  from acceptance: `u5`'s acceptance is within 1.4 points of base, and the arm with the larger 8K acceptance (`u3`, 0.921) has the same 8K per-cycle
   ratio as `u5`. The per-cycle 8K margins (1.035, 1.036) are close to the 1.03 line.
 - **MTP off.** Both arms are 2.4% to 2.8% faster, which is consistent with the fused one-row in-projection now
   serving decode in the 22 layers. The rule only required no loss here.
@@ -168,7 +170,7 @@ in-projection.
 ### Against oQ4h-hc8
 
 Context only, from `gdn-bits.md`; not part of this rule, and a different session. oQ4h-hc8 ran 129.3 and 114.7
-tok/s with MTP depth 1 at 1K and 8K. Here `u5` ran 142.6 and 126.5 at 2.9 GB less storage. That comparison is
+tok/s with MTP depth 1 at 1K and 8K. Here `u5` ran 142.6 and 126.5 at 3.3 GB less storage (3,279,659,008 bytes). That comparison is
 across sessions, so it is not a matched pair.
 
 ## Next steps (predeclared)
@@ -188,7 +190,7 @@ layer loses the fused one-row decode in-projection and is rejected by the fused 
 runs the stock path there.
 
 Making each layer's four input projections uniform restores the fused plan in all 30 layers. Matched in time on
-one M4 Max, MTP depth 1 decode is 7.4% to 9.6% faster and per-cycle cost 3.5% to 10.2% lower; MTP-off decode is
+one M4 Max, MTP depth 1 decode is 7.4% to 9.6% faster, and `u5`'s per-cycle cost is 6.7% (1K) and 3.4% (8K) lower; MTP-off decode is
 2.4% to 2.8% faster. Raising them all to the layer's widest setting (+82.7 MB, +0.26%) also lowered mean KL against
 BF16 by 10% (0.0630 to 0.0567). Lowering them all to the narrowest (−39 MB) cost 2.6% KL.
 
@@ -207,7 +209,7 @@ build with its own rounding should do at least as well on KL (Inferred).
 ## Release gates for oQ3.5h-hc8-ple2-u5
 
 Written 2026-12-06, before any of these checks was run, and before the `ple2` speed pair was graded.
-Owner decision, through the lead: if `ple2-u5` passes, it is published in place of the held
+Release decision: if `ple2-u5` passes, it is published in place of the held
 `oQ3.5h-hc8-ple2`. If any gate fails, nothing is published and the failure is reported. The thresholds are
 those of the `oQ3.5h-hc8-ple2` release (`ple-precision.md`, "Release gates" and "Task quality"). The
 comparison is `ple2-u5` against the published `oQ3.5h-hc8-ple2`.
@@ -221,8 +223,7 @@ and 8K, and MTP off no slower than 0.99 ×.
 - median TTFT at most 1.05 of its;
 - median MTP accept rate within 0.05 of its.
 
-The pair has 1K and 8K cells only. The 32K cells of the original Gate 1 are **not run**, and the card will
-not claim 32K speed for this build beyond what the original release measured.
+The pair has 1K and 8K cells only. [Superseded by the 32K amendment below: a 32K pair is added to Gate B.]
 
 **Gate C, long-context multi-turn tool use (the `ple-precision.md` Gate 2 rule).**
 `evals.run --tasks tools_long --n 25 --needle-lengths 32768 --seed 0 --no-thinking`: 100 scored turns per arm.
@@ -241,12 +242,11 @@ be resolved.
 published arm first for each task. MTP is at its stored setting, the same for both arms. The data go under
 `data/evals/` with a `-u5` suffix.
 
-**Amendment, 2026-12-06, before any gate result was read.** At the lead's request, Gate B gets the 32K cells
+**Amendment, 2026-12-06, before any gate result was read.** Gate B gets the 32K cells
 the original Gate 1 covered, because the current card shows 32K rows. The 32K pair compares the published
 `ple2` and `ple2-u5` only. Settings as above: three rounds rotated, 256 output tokens, cold cache, MTP off then
 depth 1. It runs as its own job after the 1K/8K pair. The Gate B thresholds apply to its cells unchanged. Gate A
-stays at 1K and 8K as predeclared, and the 32K cells are reported, not graded under Gate A. The "not run"
-sentence for 32K above is void.
+stays at 1K and 8K as predeclared, and the 32K cells are reported, not graded under Gate A.
 
 
 ## Planner results for the upstream quantizer change, 2026-12-06
