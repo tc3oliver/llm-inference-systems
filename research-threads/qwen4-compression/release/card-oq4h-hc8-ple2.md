@@ -37,7 +37,7 @@ vision, tool calling and fast MTP decoding.
 
 | Your Mac | Best fit | Why |
 |---|---|---|
-| 32 GB | [oQ3.5h-hc8](https://huggingface.co/tc3oliver/Qwen4-35B-A3B-oQ3.5h-hc8-mtp) | this one does not load under a 32 GB Mac's cap |
+| 32 GB | [oQ3.5h-hc8-ple2](https://huggingface.co/tc3oliver/Qwen4-35B-A3B-oQ3.5h-hc8-ple2-mtp) | 3 of 3 32K requests completed under a 21 GB cap with offload on; this one does not load under a 32 GB Mac's cap |
 | 48 GB | **this one**, offload on | 3 of 3 32K requests completed under a 32 GB cap at 20 s to first token |
 | 64 GB, fidelity first | [oQ4h-hc8](https://huggingface.co/tc3oliver/Qwen4-35B-A3B-oQ4h-hc8-mtp) | lowest drift from BF16 |
 | 64 GB, smaller download | **this one** | 5.1 GB less than oQ4h-hc8 at the same speed |
@@ -163,7 +163,7 @@ Mac's RAM. One 32K-token cold request per run, 256 output tokens, MTP off, three
 | emulated Mac (cap) | SSD N-gram Offload on | offload off |
 |---|---|---|
 | 48 GB (32 GB cap) | 3 of 3 completed, 20 s to first token, 83.4 tok/s | 3 of 3 completed, 47 to 58 s to first token, 91.2 tok/s |
-| 32 GB (21 GB cap) | refused to load; use oQ3.5h-hc8 | refused to load |
+| 32 GB (21 GB cap) | refused to load; use [oQ3.5h-hc8-ple2](https://huggingface.co/tc3oliver/Qwen4-35B-A3B-oQ3.5h-hc8-ple2-mtp), which completed 3 of 3 32K requests under this cap with offload on | refused to load |
 
 On a 48 GB Mac, turn SSD N-gram Offload on.
 

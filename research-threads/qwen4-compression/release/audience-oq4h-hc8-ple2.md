@@ -18,7 +18,7 @@ vision, tool calling and fast MTP decoding.
 
 | Your Mac | Best fit | Why |
 |---|---|---|
-| 32 GB | [oQ3.5h-hc8](https://huggingface.co/tc3oliver/Qwen4-35B-A3B-oQ3.5h-hc8-mtp) | this one does not load under a 32 GB Mac's cap |
+| 32 GB | [oQ3.5h-hc8-ple2](https://huggingface.co/tc3oliver/Qwen4-35B-A3B-oQ3.5h-hc8-ple2-mtp) | 3 of 3 32K requests completed under a 21 GB cap with offload on; this one does not load under a 32 GB Mac's cap |
 | 48 GB | **this one**, offload on | 3 of 3 32K requests completed under a 32 GB cap at 20 s to first token |
 | 64 GB, fidelity first | [oQ4h-hc8](https://huggingface.co/tc3oliver/Qwen4-35B-A3B-oQ4h-hc8-mtp) | lowest drift from BF16 |
 | 64 GB, smaller download | **this one** | 5.1 GB less than oQ4h-hc8 at the same speed |

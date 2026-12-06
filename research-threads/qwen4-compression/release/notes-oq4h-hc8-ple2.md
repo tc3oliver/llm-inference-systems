@@ -46,7 +46,7 @@ Mac's RAM. One 32K-token cold request per run, 256 output tokens, MTP off, three
 | emulated Mac (cap) | SSD N-gram Offload on | offload off |
 |---|---|---|
 | 48 GB (32 GB cap) | 3 of 3 completed, 20 s to first token, 83.4 tok/s | 3 of 3 completed, 47 to 58 s to first token, 91.2 tok/s |
-| 32 GB (21 GB cap) | refused to load; use oQ3.5h-hc8 | refused to load |
+| 32 GB (21 GB cap) | refused to load; use [oQ3.5h-hc8-ple2](https://huggingface.co/tc3oliver/Qwen4-35B-A3B-oQ3.5h-hc8-ple2-mtp), which completed 3 of 3 32K requests under this cap with offload on | refused to load |
 
 On a 48 GB Mac, turn SSD N-gram Offload on.
 
