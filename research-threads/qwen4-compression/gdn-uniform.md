@@ -175,7 +175,7 @@ across sessions, so it is not a matched pair.
 
 - `oQ3.5h-hc8-ple2` with the same `u5` and `u3` changes is queued: same gate, KL and speed, against the published
   `oQ3.5h-hc8-ple2`, same rule.
-- Quantizer finding for the lead to hand to the oMLX session: see the section below.
+- Quantizer finding, written for an oQ pull request: see the section below.
 
 ### Quantizer finding (for an oQ pull request)
 
