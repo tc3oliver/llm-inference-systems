@@ -273,16 +273,24 @@ four are 8-bit group 64 in every layer, so the layer is uniform already.
 
 **2. The branch's widest-in-group rule (Observed).** Every layer is uniform (30 of 30). With the floor the 120 projections become 104 at
 5/g128 and 16 at 3/g64 (those 4 layers were already uniform at 3/g64); without it 60 at 6/g64 and 60 at 5/g128. Never 8-bit, because the widest member
-in any layer is 5/g128 (or 6/g64). Bytes against main with the floor:
+in any layer is 5/g128 (or 6/g64). Bytes against main with the same floor setting:
 
-| arm (oQ3.5) | boosts | bpw | in_proj bytes | vs main+floor | plan's summed tensor bytes vs main+floor |
-|---|---:|---:|---:|---:|---:|
-| main + floor (published) | 491 | 4.012 | 393.2 MB | | |
-| branch + floor, widest | 524 | 4.030 | 475.9 MB | +82.7 MB | +82.7 MB |
-| branch + floor, largest member (`qkv`) | 493 | 4.004 | 359.7 MB | -33.5 MB | -33.5 MB |
-| main, no floor | 505 | 4.012 | 461.1 MB | +67.9 MB | -92.0 MB |
-| branch, no floor, widest | 521 | 4.033 | 557.3 MB | +164.1 MB | +4.2 MB |
-| branch, no floor, `qkv` | 505 | 4.002 | 414.2 MB | +21.0 MB | -138.9 MB |
+| arm (oQ3.5) | floor | boosts | bpw | in_proj bytes | in_proj vs main, same floor setting | all planned tensors vs main, same floor setting |
+|---|---|---:|---:|---:|---:|---:|
+| main (published configuration) | yes | 491 | 4.012 | 393.2 MB | baseline | baseline |
+| branch, widest | yes | 524 | 4.030 | 475.9 MB | +82.7 MB | +82.7 MB |
+| branch, largest member (`qkv`) | yes | 493 | 4.004 | 359.7 MB | -33.5 MB | -33.5 MB |
+| main | no | 505 | 4.012 | 461.1 MB | baseline | baseline |
+| branch, widest | no | 521 | 4.033 | 557.3 MB | +96.2 MB | +96.2 MB |
+| branch, `qkv` | no | 505 | 4.002 | 414.2 MB | -46.9 MB | -46.9 MB |
+
+"All planned tensors" is the sum, over every tensor of the plan with two or more dimensions that the quantizer would quantize, of its quantized bytes at the
+format `_get_predicate_bits` gives it under the plan's boost map (Derived from the planner output; the plan before the oQh pass, which was not run,
+so it is not a checkpoint size). Each arm is differenced against the main plan **with the same floor setting**. An earlier version of this table differenced every
+arm against main with the floor, which mixed the floor's own effect into the no-floor rows: the floor moves the plan's other tensors by +159.9 MB
+(summed bytes +92.0 MB with the in_proj bytes -67.9 MB, main with the floor against main without), so a no-floor arm showed +164.1 MB of in_proj but only +4.2 MB
+summed. Against its own baseline the no-floor branch adds +96.2 MB in both columns, about +0.021 bpw over the 35.9 billion planned weights, and
+in every pair here the two columns agree: the unification step moves only the in_proj tensors and nothing re-spends the budget afterwards (Derived).
 
 The widest-rule figure, +82.7 MB with the floor, is the byte increase the earlier `u5` arm measured from stored headers (+82.7 MB), so the
 planner's plan and the built arm agree on the bytes (Derived: same number from two methods; `u5` re-quantized the same 22 layers to the same
