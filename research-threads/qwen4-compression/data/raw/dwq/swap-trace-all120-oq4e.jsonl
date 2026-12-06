@@ -1,0 +1,21 @@
+{"note": "all-120 run (layers 0-39), 2 s samples; t_s from first sample; swap_used_mb from vm.swapusage; free_pct from memory_pressure"}
+{"t_s": 0, "swap_used_mb": 26924.50, "free_pct": 86}
+{"t_s": 2, "swap_used_mb": 26924.50, "free_pct": 86}
+{"t_s": 4, "swap_used_mb": 26924.50, "free_pct": 86}
+{"t_s": 6, "swap_used_mb": 26924.50, "free_pct": 83}
+{"t_s": 8, "swap_used_mb": 26924.50, "free_pct": 82}
+{"t_s": 10, "swap_used_mb": 26924.50, "free_pct": 82}
+{"t_s": 12, "swap_used_mb": 26924.50, "free_pct": 77}
+{"t_s": 15, "swap_used_mb": 26924.50, "free_pct": 58}
+{"t_s": 17, "swap_used_mb": 26924.50, "free_pct": 55}
+{"t_s": 19, "swap_used_mb": 26924.50, "free_pct": 46}
+{"t_s": 21, "swap_used_mb": 26994.56, "free_pct": 33}
+{"t_s": 23, "swap_used_mb": 30892.38, "free_pct": 33}
+{"t_s": 25, "swap_used_mb": 34719.75, "free_pct": 33}
+{"t_s": 27, "swap_used_mb": 38458.62, "free_pct": 34}
+{"t_s": 29, "swap_used_mb": 41749.25, "free_pct": 33}
+{"t_s": 31, "swap_used_mb": 45423.50, "free_pct": 33}
+{"t_s": 33, "swap_used_mb": 50315.44, "free_pct": 19}
+{"t_s": 35, "swap_used_mb": 54653.00, "free_pct": 17}
+{"t_s": 37, "swap_used_mb": 57633.62, "free_pct": 27}
+{"t_s": 39, "swap_used_mb": 30238.00, "free_pct": 74}

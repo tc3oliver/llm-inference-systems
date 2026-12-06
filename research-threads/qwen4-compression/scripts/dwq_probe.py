@@ -10,6 +10,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--model", required=True); ap.add_argument("--scope", default="experts")
 ap.add_argument("--batch", type=int, default=1); ap.add_argument("--steps", type=int, default=3)
 ap.add_argument("--layer", type=int, default=-1)
+ap.add_argument("--layers", default="", help="inclusive range a-b; overrides --layer")
 ap.add_argument("--dry", type=int, default=0)
 ap.add_argument("--ckpt", type=int, default=1); ap.add_argument("--limit-gib", type=float, default=51)
 ap.add_argument("--cache", default=str(Path.home()/".cache/quant-kl/qwen4-35b-a3b-bf16-r849378c"))
@@ -38,7 +39,8 @@ if a.dry: print('dry run reached model load OK; modules', type(lm).__name__); sy
 lm.freeze()
 n = 0
 for _nm, m in tree_flatten(lm.leaf_modules(), is_leaf=lambda m: isinstance(m, nn.Module)):
-    if a.layer >= 0 and f"layers.{a.layer}." not in _nm: continue
+    _ly = range(*(lambda x: (x[0], x[1] + 1))(list(map(int, a.layers.split("-"))))) if a.layers else ([a.layer] if a.layer >= 0 else None)
+    if _ly is not None and not any(f"layers.{i}." in _nm for i in _ly): continue
     if getattr(m, "mode", None) == "affine" and hasattr(m, "scales"):
         isexp = type(m).__name__ == "QuantizedSwitchLinear"
         if (a.scope == "experts" and isexp) or (a.scope == "all" and m.bits < 8) or a.scope == "everything":

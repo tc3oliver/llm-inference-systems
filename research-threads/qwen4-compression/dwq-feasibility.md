@@ -1,6 +1,6 @@
 # Can DWQ (distilled weight quantization) run on Qwen4-35B-A3B here?
 
-Written 2026-12-06. **Status: static findings plus one reduced training run (one layer). The full-scale run did not complete.** Survey item 6 in [`survey.md`](survey.md), question 1.
+Written 2026-12-06. **Status: static findings plus reduced training runs (one layer; layer ranges up to 114 of 120 modules). The all-120 run did not complete.** Survey item 6 in [`survey.md`](survey.md), question 1.
 
 ## Verdict
 
@@ -11,6 +11,13 @@ Written 2026-12-06. **Status: static findings plus one reduced training run (one
   about 40 s after "modules unfrozen 120", before its first step, while the machine held about 28 GB of swap and
   other jobs. The cause is **not established**: memory pressure is the likely reading, but nothing here isolated it
   from an outside kill. The derived arithmetic below says the job alone should fit; that is untested.
+- **Update, 2026-12-06: 114 of the 120 modules ran three steps; the kill is tied to layers 0 and 1.** With no other
+  GPU job running, the all-120 run was killed again before its first step. Swap rose from 26.9 GB to 57.6 GB over
+  the run (Observed, [`data/raw/dwq/swap-trace-all120-oq4e.jsonl`](data/raw/dwq/swap-trace-all120-oq4e.jsonl); system-wide, not
+  per process).
+  A layer-range bisection (below) shows every range that includes layer 0 or layer 1 is killed, and every range
+  from layer 2 up ran its three steps, including layers 2 to 39 (114 modules, peak 39.46 GiB). A longer run with the
+  6 expert modules of layers 0 and 1 frozen is the next step; three steps do not show that it completes.
 
 ## Measured: one layer
 
@@ -28,6 +35,37 @@ top-64 KL against the cached BF16 reference, fused HC and attention kernels swit
 **Observed:** peak 23.95 GiB; 19.98 GiB stays resident (the student's weights). Step 0 includes loading weights
 lazily from disk; steps 1 to 2 are still settling, so 2.1 s is one sample, not a rate. The sparse QSA kernel was
 also replaced by the dense masked path for this run, so the forward is not the served forward.
+
+## Measured: layer ranges (2026-12-06)
+
+`scripts/dwq_probe.py --layers a-b --steps 3` on oQ4e, same settings as the one-layer run, the GPU otherwise idle,
+swap and free memory sampled every 2 s. Rows: [`data/raw/dwq/layer-range-oq4e.jsonl`](data/raw/dwq/layer-range-oq4e.jsonl).
+
+| layers trained | modules | outcome | peak (MLX counter) | step 1, step 2 |
+|---|---:|---|---:|---|
+| 0-39 | 120 | killed before step 0 | n/a | n/a |
+| 0-1 | 6 | killed before step 0 | n/a | n/a |
+| 1 | 3 | killed before step 0 | n/a | n/a |
+| 2 | 3 | ran | 23.95 GiB | 3.0 s, 2.0 s |
+| 3 | 3 | ran | 23.95 GiB | 3.2 s, 1.9 s |
+| 4-5 | 6 | ran | 24.33 GiB | 2.5 s, 2.3 s |
+| 10-11 | 6 | ran | 24.33 GiB | 3.5 s, 1.9 s |
+| 20-21 | 6 | ran | 24.33 GiB | 3.0 s, 1.8 s |
+| 20-23 | 12 | ran | 25.12 GiB | 3.4 s, 1.6 s |
+| 2-39 | 114 | ran | 39.46 GiB | 10.3 s, 13.9 s |
+
+- **Observed.** The boundary is between layer 1 and layer 2: every range with a trained module at layer 0 or 1 was
+  killed, and every range starting at layer 2 or later ran. `config.json` lists `ple_layer_ids: [2]`: layer 2
+  carries the PLE block.
+- **Inferred.** A trained module at layer 0 or 1 makes the gradient flow back through all of layer 2's PLE block to
+  its input, which no range starting at layer 2 needs. Something in that backward pass (its n-gram embedding read, the gated key/query
+  product, or the depthwise dilated `Conv1d`) allocates far beyond what the forward needs. No control here isolated
+  which part, and the swap trace cannot say how much of the growth was this process.
+- **Measured.** With layers 2 to 39 trained (0.956B elements), the peak is 39.46 GiB, near the 38.6 GiB the
+  arithmetic below derives for all 120. Steps 1 and 2 took 10.3 s and 13.9 s per 512 tokens (step 0, 34.0 s,
+  includes loading). These are two settling samples, not a rate. They are above the 2 to 4 s extrapolated below.
+- **Derived.** At about 12 s per step, `mlx_lm.dwq`'s default 4,100 steps would take about 14 h. A run sized to
+  finish in about 3 h is about 900 steps, roughly 0.46M training tokens.
 
 ## Extrapolation to all 120 modules (Derived, none of it measured)
 
@@ -80,7 +118,8 @@ run in this session.
 
 ## Not established
 
-- That all 120 expert modules train within memory here. The full attempt died before a step; the cause is unknown.
+- Which operation in the backward pass through layer 2's PLE block causes the kill, and whether layers 0 and 1 can be
+  trained with that block's gradient handled differently.
 - That the plain-MLX replacements give the served forward's numbers. The student tuned must be the student served;
   that needs a logit comparison between the two paths.
 - Whether DWQ lowers KL at all (survey question 2). The loss rose slightly across the three steps
