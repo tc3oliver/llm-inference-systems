@@ -101,6 +101,54 @@ MTP at depth 1 (`config/05-mtp1-build-pair.yaml`):
 - **Not established.** The cause of the stock round-0 difference, and end-to-end output
   identity on the head; the run records keep no completion text.
 
+**2026-12-06, rebased head re-measured.** oMLX main moved to `8603909e`, and #5953 (merged
+2026-12-05) rewrote parts of `qwen35_moe_routed_decode.py`. The pull request was rebased onto it
+as `e731d91e`. That commit is the conflict resolution plus a `scales` argument to the MLX format
+reader, which the oQh path needs after #5953. The same script and method ran main `8603909e`
+against `e731d91e`, three rounds, build order alternating, with main first in round 0. Both
+builds' environments were synced from one package freeze. Source: `data/raw/oqh-fusion-fix-rebase/`
+(`pr5998r-*.jsonl` with MTP off, 9 rows per file; `pr5998r-mtp1-*.jsonl`, 12 rows per file).
+`server_git_sha` is `8603909e` on every main row and `e731d91e` on every patched row. Every row
+is 256 output tokens. Decode tok/s, median of three, MTP off:
+
+| arm | 1K | 8K | 32K |
+|---|---|---|---|
+| oQ4e, main | 117.1 | 105.7 | 104.1 |
+| oQ4e, rebased head | 116.8 | 105.2 | 103.6 |
+| oQ4h-hc8, main | 101.0 | 92.4 | 90.6 |
+| oQ4h-hc8, rebased head | 111.6 | 100.8 | 98.7 |
+
+MTP at depth 1:
+
+| arm | code 1K | code 8K | prose 1K | prose 8K |
+|---|---|---|---|---|
+| oQ4e, main | 156.8 | 147.5 | 138.4 | 130.3 |
+| oQ4e, rebased head | 156.9 | 147.3 | 138.7 | 130.5 |
+| oQ4h-hc8, main | 136.4 | 134.7 | 118.5 | 112.0 |
+| oQ4h-hc8, rebased head | 148.6 | 147.0 | 129.9 | 122.9 |
+
+- **Measured.** With MTP off the rebased head decodes oQ4h-hc8 10.5% faster at 1K, 9.1% at 8K
+  and 8.9% at 32K. With MTP at depth 1 it is 9.0% faster on code at 1K, 9.1% on code at 8K, and
+  9.7% on prose at both lengths. The speed claims measured on `ffee47d2` hold after the rebase.
+- **Measured.** oQ4e moves by -0.3% to -0.5% with MTP off and by -0.1% to +0.2% with MTP on,
+  inside the 3% neutrality check.
+- **Derived.** From unrounded medians, the rebased head closes 65.8%, 63.1% and 60.0% of the
+  oQ4e-to-oQ4h-hc8 gap with MTP off (1K, 8K, 32K), and 60.0%, 95.8%, 57.3% and 59.6% with MTP
+  at depth 1 (code 1K, code 8K, prose 1K, prose 8K). The code-8K figure is large because main's
+  gap in that cell is small (12.8 tok/s). That narrow gap is main's, not the change's.
+- **Derived.** MTP acceptance (accepted over drafted) is identical across the rebased head's three
+  rounds and equals main's rounds 1 and 2 in every cell on both models. Main's round 0, which
+  ran first, differs in 6 of the 8 cells, the same first-arm round-0 pattern recorded for the
+  earlier runs in `data/README.md`. Its cause is not identified.
+- **Observed.** 64-token greedy output identity on the server. Three cells (code 1K, prose 1K and code
+  8K from the workload generator, greedy, seed 7, MTP off, 64 tokens, `record_output` on) were run
+  with a config that is not tracked, because no tracked config may record completion text. Both builds returned identical
+  completion text on oQ4h-hc8 and on oQ4e, 6 of 6 pairs (`identity-*.jsonl`). The text was
+  compared outside the repository and is not kept here; each row carries `correctness.output_sha256`,
+  and the six pairs of hashes match. The 9-10% oQ4h-hc8 speedup above shows
+  that the fused path ran in the patched build. This is end-to-end identity for these prompts,
+  not a proof of bit-identity for every input.
+
 ## Result
 
 Recorded 2026-12-05. Source: `data/raw/oqh-fusion-fix/`, 9 rows per arm (three rounds of
@@ -234,7 +282,9 @@ oMLX main with review fixes. The served numbers above were taken on `fc488a1d` a
 2026-12-05 head-commit entry under Changes. Both
 measured commits stay reachable on the fork as branches `perf/qwen4-oqh-routed-decode` and
 `perf/qwen4-oqh-verify-window`. Opened upstream 2026-12-05 as [jundot/omlx#5998](https://github.com/jundot/omlx/pull/5998),
-head `ffee47d2`, open at the time of writing.
+head `ffee47d2`, open at the time of writing. On 2026-12-06 a rebase onto oMLX main `8603909e`, commit
+`e731d91e`, was prepared and re-measured (see Changes). It is not yet pushed to the pull request
+at the time of writing.
 
 The change lives in the oMLX fork, not here. It goes upstream as a pull request, and this
 section records its number and state once one exists.
