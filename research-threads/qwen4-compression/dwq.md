@@ -88,7 +88,7 @@ All on the 32,704 held-out positions unless stated, and matched in time where a 
 reported. A pass on Gate 1 with a failure of Gate 2 or 3 is reported as a quality trade, not a positive.
 A pass says what this one run did on this corpus; it does not say DWQ generalizes to other text.
 
-Nothing is published. The checkpoint stays local.
+This run publishes nothing. If all four gates pass, a release follows the separate release-gate process, as with ple2.
 
 ## Result
 
