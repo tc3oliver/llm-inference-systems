@@ -64,6 +64,7 @@ if ck.exists():
     for k in params: opt.state[k]["m"], opt.state[k]["v"] = d["m/" + k], d["v/" + k]
     opt.state["step"] = d["step"]
     step0 = int(meta["step"]); mx.eval(params, opt.state)
+    del d; mx.clear_cache()  # the loaded dict would otherwise pin the first step's old arrays (+9 GiB seen on a resume)
     print(f"resumed at step {step0}", flush=True)
 
 def save_ckpt(step):

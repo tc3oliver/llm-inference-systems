@@ -92,4 +92,50 @@ This run publishes nothing. If all four gates pass, a release follows the separa
 
 ## Result
 
-Not yet run.
+Recorded 2026-12-06. **This is a deviation from the predeclared budget.** The 861-step run was stopped by the lead
+after step 130 because the training loss was rising, and Gate 1 was graded on the checkpoint written after step 100
+(the last one saved), not on a finished run. Gates 2 to 4 were not run: Gate 1 failed, and the checkpoint was not
+exported to a served directory. Rows: [`data/raw/dwq/train-log-oq4e-r1.jsonl`](data/raw/dwq/train-log-oq4e-r1.jsonl),
+[`data/raw/dwq/kl-heldout-step100.jsonl`](data/raw/dwq/kl-heldout-step100.jsonl).
+
+### Training loss rose (Observed)
+
+Each training sequence was seen once, so every logged loss is the loss on a sequence the student had not trained on
+yet. Mean loss in bins of 32 steps (bin sizes 1 to 13 sequences, so each mean is noisy):
+
+| category | steps 0-31 | 32-63 | 64-95 | 96-127 |
+|---|---:|---:|---:|---:|
+| code | 0.0155 | 0.0273 | 0.0223 | 0.0260 |
+| prose | 0.0505 | 0.0624 | 0.0906 | 0.0853 |
+| tool_json | 0.0199 | 0.0493 | 0.0315 | 0.0318 |
+| wikitext | 0.0727 | 0.0940 | 0.1172 | 0.1154 |
+
+The loss is higher than in the first bin in all four categories. The learning rate was at its 1e-5 peak from step 19.
+Step 0 was the unmodified student, so the first bin is close to the control.
+
+### Gate 1, held-out KL (Measured, one session, control first)
+
+| arm | mean KL | p99 KL | top-1 | code | prose | tool_json | wikitext |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| oQ4e (control) | 0.03075 | 0.3693 | 0.8785 | 0.00704 | 0.02274 | 0.01547 | 0.07777 |
+| oQ4e + DWQ, step 100 | 0.06437 | 0.6984 | 0.8223 | 0.02986 | 0.07151 | 0.02869 | 0.12742 |
+
+- **Gate 1 fails.** The requirement was a mean KL at most 0.95 times the control's. The step-100 student's mean KL is
+  2.09 times the control's, and it is worse in every category, including the wikitext category the gate also checked.
+  Top-1 agreement fell from 0.8785 to 0.8223.
+- **Not established:** why training hurt. The learning rate, the 1e-5 step size relative to the scales' bf16 spacing,
+  batch size 1, and a mismatch between the plain-MLX forward trained through and the fused forward `quant_kl score`
+  runs were all candidate causes; no control here separated them. The in-graph loss matched `kl.topk_kl` on the same
+  logits at step 0 (0.006438 against 0.006438), so the loss itself was computed as intended.
+- **Not established:** that DWQ cannot lower KL on this model. One run, one learning rate, a checkpoint at step 100
+  of a schedule that decays to step 861, 114 of 120 modules. The result is that this configuration made the student
+  worse, not that the method fails.
+- Gates 2 to 4 are ungraded.
+
+### Pace, observed context (cause not established)
+
+Steps 1 and 2 took about 16 and 18 s; later steps took 30 to 90 s (median 60 s from step 11), against 10 to 14 s in
+[`dwq-feasibility.md`](dwq-feasibility.md). During the run swap was about 34.0 to 34.6 GB of 34.8 to 35.8 GB used
+and the compressor held about 32 GB, with other resident jobs on the machine. Peak MLX memory was 38.94 GiB throughout.
+The cause was not isolated. One untested possibility is page-cache eviction of the memory-mapped weights on the
+external disk under memory pressure.
