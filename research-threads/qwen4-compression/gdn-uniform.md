@@ -105,3 +105,101 @@ same session.
 
 Gate about 10 minutes, KL about 10 minutes (three models), speed about 40 minutes (three arms × three rounds × two
 loads). All GPU work goes through the program's GPU-job wrapper.
+
+## Result
+
+Run 2026-12-06 on the research build (`46a31ded` with this program's patches), one 64 GB machine. KL and speed
+were one GPU job ending 08:17. Graded by [`scripts/grade_gdn_uniform.py`](scripts/grade_gdn_uniform.py) on
+`data/raw/gdn-uniform/` and `data/quality/kl-gdnuniform-*.jsonl`.
+
+**Verdict: `u5` and `u3` are both positive. `u5` is carried forward, because its mean KL is 12% below `u3`'s,
+outside the 3% band.**
+
+### Gate
+
+Passed for both arms, in all three of each arm's server starts (Observed, `data/raw/gdn-uniform/probe.log`).
+
+- **Decode:** all 30 GDN layers built the fused decode plan with `in_qmv=1`, on each of the two loads per start
+  (MTP off, then on).
+- **Verify:** all 30 built the verify plan, and no plan build was rejected.
+- **Lookups:** the cumulative counts at the end of each start show `decode_none=0` and `verify_none=0`, with
+  `verify_plan` 8,095 to 8,160.
+- **Published arm:** reproduces the `gdn-bits.md` observation in all three starts. 22 layers reject the verify
+  plan, and 44 decode builds (22 layers × 2 loads) have `in_qmv=0`. The counts are `verify_plan` 2,160 against
+  `verify_none` 5,940.
+
+### KL
+
+Same session, 32,704 positions, lower bound on full KL (Measured, one run each). The published arm reproduces
+its recorded 0.06303.
+
+| arm | stored bytes | mean KL | top-1 | KL / base |
+|---|---:|---:|---:|---:|
+| `base` (published oQ3.5h-hc8) | 31,819,471,482 | 0.06303 | 0.8268 | 1.000 |
+| `u5` | 31,902,175,866 (+0.26%) | 0.05671 | 0.8219 | **0.900** |
+| `u3` | 31,780,434,554 (−0.12%) | 0.06465 | 0.8276 | **1.026** |
+
+`u5` lowers mean KL by 10% for 82.7 MB. It is lower in every category except prose top-1 (0.578 against 0.620),
+where its prose KL is still lower (0.0523 against 0.0537). `u3` is within the 1.05 line.
+
+### Speed
+
+Median decode tok/s over three rounds, matched in time (Measured). No cell is noisy: every arm's rounds fall
+within ±2.1% of their median. Brackets give the ratio to the base. ms per cycle is `decode_s` / MTP cycles.
+
+| arm | MTP off 1K | MTP off 8K | MTP 1 1K | MTP 1 8K | ms/cycle 1K | ms/cycle 8K | acceptance 1K / 8K |
+|---|---:|---:|---:|---:|---:|---:|---|
+| `base` | 112.8 | 104.1 | 130.1 | 117.8 | 14.52 | 16.04 | 0.881 / 0.881 |
+| `u5` | 115.5 (1.024) | 106.9 (1.027) | 142.6 (**1.096**) | 126.5 (**1.074**) | 13.55 (1.072) | 15.50 (1.035) | 0.885 / 0.867 |
+| `u3` | 116.0 (1.028) | 107.1 (1.028) | 142.2 (**1.093**) | 126.7 (**1.076**) | 13.18 (1.102) | 15.48 (1.036) | 0.868 / 0.921 |
+
+- **MTP depth 1.** Both arms are 7.4% to 9.6% faster. The worst arm round against the best base round is still
+  at least 1.064. Per-cycle cost falls 3.5% to 10.2%, so the gain does not come from acceptance: `u5`'s acceptance
+  is within 1.4 points of base, and the arm with the larger 8K acceptance (`u3`, 0.921) has the same 8K per-cycle
+  ratio as `u5`. The per-cycle 8K margins (1.035, 1.036) are close to the 1.03 line.
+- **MTP off.** Both arms are 2.4% to 2.8% faster, which is consistent with the fused one-row in-projection now
+  serving decode in the 22 layers. The rule only required no loss here.
+- **TTFT** is unchanged: 0.69 to 0.72 s at 1K and 4.94 to 5.15 s at 8K in every arm.
+
+Mechanism (Inferred): the fused verify and decode plans now serve all 30 GDN layers (Observed in the probe), and
+the speed and per-cycle changes are consistent with that. No arm isolates the verify path from the decode
+in-projection.
+
+### Against oQ4h-hc8
+
+Context only, from `gdn-bits.md`; not part of this rule, and a different session. oQ4h-hc8 ran 129.3 and 114.7
+tok/s with MTP depth 1 at 1K and 8K. Here `u5` ran 142.6 and 126.5 at 2.9 GB less storage. That comparison is
+across sessions, so it is not a matched pair.
+
+## Next steps (predeclared)
+
+- `oQ3.5h-hc8-ple2` with the same `u5` and `u3` changes is queued: same gate, KL and speed, against the published
+  `oQ3.5h-hc8-ple2`, same rule.
+- Quantizer finding for the lead to hand to the oMLX session: see the section below.
+
+### Quantizer finding (for an oQ pull request)
+
+oQ's sensitivity plan sets bits per tensor. In Qwen4 GDN layers it can give the four input projections
+(`in_proj_qkv`, `in_proj_z`, `in_proj_a`, `in_proj_b`) different widths. In the published oQ3.5h-hc8 it does so in
+22 of 30 layers: 5-bit g128 for some, the 3-bit g64 default for the rest.
+
+oMLX's fused Qwen4 GDN path concatenates the four into one quantized matvec and needs one bits/group/mode. A mixed
+layer loses the fused one-row decode in-projection and is rejected by the fused verify plan, so MTP verification
+runs the stock path there.
+
+Making each layer's four input projections uniform restores the fused plan in all 30 layers. Matched in time on
+one M4 Max, MTP depth 1 decode is 7.4% to 9.6% faster and per-cycle cost 3.5% to 10.2% lower; MTP-off decode is
+2.4% to 2.8% faster. Raising them all to the layer's widest setting (+82.7 MB, +0.26%) also lowered mean KL against
+BF16 by 10% (0.0630 to 0.0567). Lowering them all to the narrowest (−39 MB) cost 2.6% KL.
+
+The change asked of oQ: after the bit plan is chosen, lift every GDN input projection of a layer to the widest
+bits/group in that layer, the same kind of post-plan floor jundot/omlx#6000 applies to the HC projections, and
+charge the bytes to the budget. The arms here used round-to-nearest for the re-quantized projections, so an oQ
+build with its own rounding should do at least as well on KL (Inferred).
+
+## Not established
+
+- Task accuracy of either arm.
+- Prompts longer than 8K, concurrency, and the table on SSD.
+- Whether other oQ levels have mixed GDN widths. Not read.
+- How the gain splits between the verify path and the decode in-projection.
