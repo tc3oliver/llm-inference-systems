@@ -14,8 +14,9 @@ weights would round most of the update away, and says only projections inside th
 (`"Switch"` in the module type name, or a name in `_MOE_PROJECTIONS`, `:63`).
 
 So routed experts, the PLE table, `lm_head` and embeddings cannot carry an adapter. What is reachable is the attention
-q/k/v/o, GDN in_proj/out_proj and shared-expert projections of layers 3 to 39 (layers 0 and 1 cannot be trained,
-[`dwq-feasibility.md`](dwq-feasibility.md)).
+q/k/v/o, GDN in_proj/out_proj and shared-expert projections of layers 2 to 39 (layers 0 and 1 cannot be trained,
+[`dwq-feasibility.md`](dwq-feasibility.md)). Whether an adapter in layer 2 itself trains was not tested: layer 2 holds
+the PLE block whose backward pass caused the kill, so a first attempt would start at layer 3.
 
 ## Byte shares (Derived)
 
@@ -29,7 +30,7 @@ addendum in [`low-rank.md`](low-rank.md). The oQ3.5h and ple2 builds differ main
 | experts + PLE | 30.909 | 87.8 |
 | `lm_head` | 0.413 | 1.2 |
 | experts + PLE + `lm_head` | 31.322 | 89.0 |
-| reachable trunk (GDN 1.076, attention 0.304, shared expert 0.130) | 1.510 | 4.3 |
+| reachable trunk (GDN 1.076, attention 0.304 including the 0.014 indexer, shared expert 0.130; decoder layers only, the MTP head is not counted) | 1.510 | 4.3 |
 
 The adapter cannot reach 87.8% of the bytes (89.0% with `lm_head`), which is where most quantization error sits. That
 last clause is Inferred: no per-component error attribution was measured here.

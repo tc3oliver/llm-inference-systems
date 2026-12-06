@@ -60,7 +60,7 @@ error, and the whitening needs a calibration forward pass this stage did not run
 read, so the table result is a sample. The same flat spectrum may not hold for the other PLE layers. KL and decode were not measured because nothing
 was built.
 
-## Addendum, 2026-12-06: byte share and the 3% rule (Derived from safetensors headers and the rows above)
+## Addendum, 2026-12-06: byte share and the 3% rule (Derived from safetensors headers and the rows above; decoder-layer tensors only, the MTP head is excluded; attention includes the indexer, 0.304 GB in all)
 
 Stored bytes of the published oQ4h-hc8 (35.18 GB), by tensor, from `tools.optkit.adapter` and the shard headers:
 
@@ -70,14 +70,14 @@ Stored bytes of the published oQ4h-hc8 (35.18 GB), by tensor, from `tools.optkit
 | | `in_proj_z` | 267 | 0.76 |
 | | `out_proj` | 267 | 0.76 |
 | lm_head | `lm_head` | 413 | 1.17 |
-| attention (10 layers, 0.9% in all) | `q_proj` | 196 | 0.56 |
-| | `o_proj` | 98 | 0.28 |
-| | `k_proj`, `v_proj`, indexer | about 40 | 0.11 |
-| shared expert (40 layers) | gate, up, down | 133 | 0.38 |
+| attention (10 layers, 0.9% in all) | `q_proj` | 178 | 0.51 |
+| | `o_proj` | 89 | 0.25 |
+| | `k_proj`, `v_proj`, indexer (indexer 14) | 36 | 0.10 |
+| shared expert (40 layers) | gate, up, down | 130 | 0.37 |
 
 Size rule: a class under 3% of stored bytes cannot change the model's size by more than that share, so it is not worth
-an arm **for size**. Only GDN reaches 3.1%, and its largest tensor is 1.52%. All candidates together are 5.6%, so even
-halving them would save at most 2.8% of bytes. This rule is about size only. Decode time depends on what is read per
+an arm **for size**. Only GDN reaches 3.1%, and its largest tensor is 1.52%. All candidates together are 5.5%, so even
+halving them would save at most 2.7% of bytes. This rule is about size only. Decode time depends on what is read per
 token, and the trunk is read for every token while only 8 experts are, so a small byte share does not by itself
 say a trunk arm cannot speed up decode.
 
