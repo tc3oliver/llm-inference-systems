@@ -92,10 +92,10 @@ This run publishes nothing. If all four gates pass, a release follows the separa
 
 ## Result
 
-Recorded 2026-12-06. **This is a deviation from the predeclared budget.** The 861-step run was stopped by the lead
+Recorded 2026-12-06. **This is a deviation from the predeclared budget.** The 861-step run was stopped by decision
 after step 130 because the training loss was rising, and Gate 1 was graded on the checkpoint written after step 100
-(the last one saved), not on a finished run. Gates 2 to 4 were not run: Gate 1 failed, and the checkpoint was not
-exported to a served directory. Rows: [`data/raw/dwq/train-log-oq4e-r1.jsonl`](data/raw/dwq/train-log-oq4e-r1.jsonl),
+(the last one saved), not on a finished run. Gates 2 to 4 were not run: Gate 1 failed, and the student was exported only to a staging
+directory for scoring, not to a served one. Rows: [`data/raw/dwq/train-log-oq4e-r1.jsonl`](data/raw/dwq/train-log-oq4e-r1.jsonl),
 [`data/raw/dwq/kl-heldout-step100.jsonl`](data/raw/dwq/kl-heldout-step100.jsonl).
 
 ### Training loss rose (Observed)
