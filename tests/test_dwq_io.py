@@ -77,3 +77,17 @@ def test_lr_schedule():
     lrs = [d.lr_at(i, 900, 1e-5) for i in range(900)]
     assert lrs[0] == pytest.approx(1e-5 / 20) and lrs[19] == pytest.approx(1e-5)
     assert lrs[-1] == pytest.approx(1e-6, rel=0.01) and max(lrs) == pytest.approx(1e-5)
+
+
+def test_overlap_prune_drops_only_sequences_sharing_a_window():
+    import dwq_overlap_check as oc
+    held = np.arange(100, dtype=np.int32)[None]
+    bad = np.concatenate([np.arange(1000, 1020), np.arange(10, 50)])[None].astype(np.int32)  # shares a 32-window
+    ok = np.arange(2000, 2060, dtype=np.int32)[None]
+    ref = {"tokens": np.concatenate([bad, ok]), "x": np.array([0, 1])}
+
+    class R(dict):
+        files = ["tokens", "x"]
+    kept, dropped = oc.prune(R(ref), held)
+    assert dropped == 1 and kept["x"].tolist() == [1]
+    assert oc.overlap(kept["tokens"], held) == (0, 0) and oc.overlap(bad, held)[1] > 0

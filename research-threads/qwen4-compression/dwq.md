@@ -30,8 +30,11 @@ modules (6 of 120) stay at their oQ4e values, so this is a 114-of-120 DWQ, not a
 - **Loss:** KL(teacher || student) on the teacher's top-64 ids plus one tail bucket, the same quantity
   `tools/quant_kl` scores (`kl.topk_kl`), computed in float32.
 - **Optimizer:** Adam, learning rate 1e-5 with a 20-step linear warmup and cosine decay to 10%, batch 1 sequence
-  of 512 tokens, one pass over the training cache. The rate is a first choice, not a tuned one.
-- **Budget:** 900 steps over 900 sequences of 512 tokens (0.46M tokens), about 3 hours at the measured step time.
+  of 512 tokens, one pass over the training cache in a fixed shuffled order. The rate is a first choice, not a tuned one.
+- **Budget:** 861 steps over 861 sequences of 512 tokens (0.44M tokens), about 3 hours at the measured step time.
+  900 sequences were built; 39 (38 code, 1 tool_json) share a 32-token window with a held-out sequence, because the
+  synthetic templates repeat short spans across seeds, and were dropped before any training (amended 2026-12-06,
+  before the first step).
   One run. A negative result here does not say anything about other rates, longer runs or the 6 frozen modules.
 - **Teacher targets:** the BF16 checkpoint through `quant_kl reference`, k=64.
 
