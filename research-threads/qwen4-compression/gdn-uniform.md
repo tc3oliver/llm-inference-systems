@@ -291,6 +291,8 @@ floor, so the gate is informative (Measured).
 `ple2-u5` is 0.901, below 0.92. GSM8K is 0.97 for both (upper bound 0.986). Vision is 0.800 against 0.833 (upper
 bound 0.882), not resolved (Measured). In the paired tools samples, 24 are right only on the published arm and 12
 only on `ple2-u5`; 27 `ple2-u5` samples pick the wrong tool name against 15 for the published arm (Observed).
+On that 24 against 12 split, an exact two-sided sign test gives p ≈ 0.065 (Derived; descriptive only, because no
+paired test was predeclared and Gate D is graded by the Wilson rule above).
 **Not established:** which tensor change causes the tools loss. The arms differ in the GDN input projections only,
 and the KL gain shows the change is not a loss on the KL corpus.
 
