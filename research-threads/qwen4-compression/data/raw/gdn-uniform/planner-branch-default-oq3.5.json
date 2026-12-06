@@ -1,0 +1,1450 @@
+{
+ "level": 3.5,
+ "rule": "default",
+ "effective_bpw": 4.033388558299187,
+ "boosts": 521,
+ "in_proj_bytes": 557322240,
+ "planned_tensor_bytes": 18089630848,
+ "rows": [
+  {
+   "layer": 0,
+   "proj": "a",
+   "shape": [
+    32,
+    2048
+   ],
+   "bits": 6,
+   "group_size": 64,
+   "mode": "affine",
+   "bytes": 53248
+  },
+  {
+   "layer": 0,
+   "proj": "b",
+   "shape": [
+    32,
+    2048
+   ],
+   "bits": 6,
+   "group_size": 64,
+   "mode": "affine",
+   "bytes": 53248
+  },
+  {
+   "layer": 0,
+   "proj": "qkv",
+   "shape": [
+    8192,
+    2048
+   ],
+   "bits": 6,
+   "group_size": 64,
+   "mode": "affine",
+   "bytes": 13631488
+  },
+  {
+   "layer": 0,
+   "proj": "z",
+   "shape": [
+    4096,
+    2048
+   ],
+   "bits": 6,
+   "group_size": 64,
+   "mode": "affine",
+   "bytes": 6815744
+  },
+  {
+   "layer": 1,
+   "proj": "a",
+   "shape": [
+    32,
+    2048
+   ],
+   "bits": 5,
+   "group_size": 128,
+   "mode": "affine",
+   "bytes": 43008
+  },
+  {
+   "layer": 1,
+   "proj": "b",
+   "shape": [
+    32,
+    2048
+   ],
+   "bits": 5,
+   "group_size": 128,
+   "mode": "affine",
+   "bytes": 43008
+  },
+  {
+   "layer": 1,
+   "proj": "qkv",
+   "shape": [
+    8192,
+    2048
+   ],
+   "bits": 5,
+   "group_size": 128,
+   "mode": "affine",
+   "bytes": 11010048
+  },
+  {
+   "layer": 1,
+   "proj": "z",
+   "shape": [
+    4096,
+    2048
+   ],
+   "bits": 5,
+   "group_size": 128,
+   "mode": "affine",
+   "bytes": 5505024
+  },
+  {
+   "layer": 10,
+   "proj": "a",
+   "shape": [
+    32,
+    2048
+   ],
+   "bits": 5,
+   "group_size": 128,
+   "mode": "affine",
+   "bytes": 43008
+  },
+  {
+   "layer": 10,
+   "proj": "b",
+   "shape": [
+    32,
+    2048
+   ],
+   "bits": 5,
+   "group_size": 128,
+   "mode": "affine",
+   "bytes": 43008
+  },
+  {
+   "layer": 10,
+   "proj": "qkv",
+   "shape": [
+    8192,
+    2048
+   ],
+   "bits": 5,
+   "group_size": 128,
+   "mode": "affine",
+   "bytes": 11010048
+  },
+  {
+   "layer": 10,
+   "proj": "z",
+   "shape": [
+    4096,
+    2048
+   ],
+   "bits": 5,
+   "group_size": 128,
+   "mode": "affine",
+   "bytes": 5505024
+  },
+  {
+   "layer": 12,
+   "proj": "a",
+   "shape": [
+    32,
+    2048
+   ],
+   "bits": 6,
+   "group_size": 64,
+   "mode": "affine",
+   "bytes": 53248
+  },
+  {
+   "layer": 12,
+   "proj": "b",
+   "shape": [
+    32,
+    2048
+   ],
+   "bits": 6,
+   "group_size": 64,
+   "mode": "affine",
+   "bytes": 53248
+  },
+  {
+   "layer": 12,
+   "proj": "qkv",
+   "shape": [
+    8192,
+    2048
+   ],
+   "bits": 6,
+   "group_size": 64,
+   "mode": "affine",
+   "bytes": 13631488
+  },
+  {
+   "layer": 12,
+   "proj": "z",
+   "shape": [
+    4096,
+    2048
+   ],
+   "bits": 6,
+   "group_size": 64,
+   "mode": "affine",
+   "bytes": 6815744
+  },
+  {
+   "layer": 13,
+   "proj": "a",
+   "shape": [
+    32,
+    2048
+   ],
+   "bits": 6,
+   "group_size": 64,
+   "mode": "affine",
+   "bytes": 53248
+  },
+  {
+   "layer": 13,
+   "proj": "b",
+   "shape": [
+    32,
+    2048
+   ],
+   "bits": 6,
+   "group_size": 64,
+   "mode": "affine",
+   "bytes": 53248
+  },
+  {
+   "layer": 13,
+   "proj": "qkv",
+   "shape": [
+    8192,
+    2048
+   ],
+   "bits": 6,
+   "group_size": 64,
+   "mode": "affine",
+   "bytes": 13631488
+  },
+  {
+   "layer": 13,
+   "proj": "z",
+   "shape": [
+    4096,
+    2048
+   ],
+   "bits": 6,
+   "group_size": 64,
+   "mode": "affine",
+   "bytes": 6815744
+  },
+  {
+   "layer": 14,
+   "proj": "a",
+   "shape": [
+    32,
+    2048
+   ],
+   "bits": 6,
+   "group_size": 64,
+   "mode": "affine",
+   "bytes": 53248
+  },
+  {
+   "layer": 14,
+   "proj": "b",
+   "shape": [
+    32,
+    2048
+   ],
+   "bits": 6,
+   "group_size": 64,
+   "mode": "affine",
+   "bytes": 53248
+  },
+  {
+   "layer": 14,
+   "proj": "qkv",
+   "shape": [
+    8192,
+    2048
+   ],
+   "bits": 6,
+   "group_size": 64,
+   "mode": "affine",
+   "bytes": 13631488
+  },
+  {
+   "layer": 14,
+   "proj": "z",
+   "shape": [
+    4096,
+    2048
+   ],
+   "bits": 6,
+   "group_size": 64,
+   "mode": "affine",
+   "bytes": 6815744
+  },
+  {
+   "layer": 16,
+   "proj": "a",
+   "shape": [
+    32,
+    2048
+   ],
+   "bits": 6,
+   "group_size": 64,
+   "mode": "affine",
+   "bytes": 53248
+  },
+  {
+   "layer": 16,
+   "proj": "b",
+   "shape": [
+    32,
+    2048
+   ],
+   "bits": 6,
+   "group_size": 64,
+   "mode": "affine",
+   "bytes": 53248
+  },
+  {
+   "layer": 16,
+   "proj": "qkv",
+   "shape": [
+    8192,
+    2048
+   ],
+   "bits": 6,
+   "group_size": 64,
+   "mode": "affine",
+   "bytes": 13631488
+  },
+  {
+   "layer": 16,
+   "proj": "z",
+   "shape": [
+    4096,
+    2048
+   ],
+   "bits": 6,
+   "group_size": 64,
+   "mode": "affine",
+   "bytes": 6815744
+  },
+  {
+   "layer": 17,
+   "proj": "a",
+   "shape": [
+    32,
+    2048
+   ],
+   "bits": 6,
+   "group_size": 64,
+   "mode": "affine",
+   "bytes": 53248
+  },
+  {
+   "layer": 17,
+   "proj": "b",
+   "shape": [
+    32,
+    2048
+   ],
+   "bits": 6,
+   "group_size": 64,
+   "mode": "affine",
+   "bytes": 53248
+  },
+  {
+   "layer": 17,
+   "proj": "qkv",
+   "shape": [
+    8192,
+    2048
+   ],
+   "bits": 6,
+   "group_size": 64,
+   "mode": "affine",
+   "bytes": 13631488
+  },
+  {
+   "layer": 17,
+   "proj": "z",
+   "shape": [
+    4096,
+    2048
+   ],
+   "bits": 6,
+   "group_size": 64,
+   "mode": "affine",
+   "bytes": 6815744
+  },
+  {
+   "layer": 18,
+   "proj": "a",
+   "shape": [
+    32,
+    2048
+   ],
+   "bits": 6,
+   "group_size": 64,
+   "mode": "affine",
+   "bytes": 53248
+  },
+  {
+   "layer": 18,
+   "proj": "b",
+   "shape": [
+    32,
+    2048
+   ],
+   "bits": 6,
+   "group_size": 64,
+   "mode": "affine",
+   "bytes": 53248
+  },
+  {
+   "layer": 18,
+   "proj": "qkv",
+   "shape": [
+    8192,
+    2048
+   ],
+   "bits": 6,
+   "group_size": 64,
+   "mode": "affine",
+   "bytes": 13631488
+  },
+  {
+   "layer": 18,
+   "proj": "z",
+   "shape": [
+    4096,
+    2048
+   ],
+   "bits": 6,
+   "group_size": 64,
+   "mode": "affine",
+   "bytes": 6815744
+  },
+  {
+   "layer": 2,
+   "proj": "a",
+   "shape": [
+    32,
+    2048
+   ],
+   "bits": 5,
+   "group_size": 128,
+   "mode": "affine",
+   "bytes": 43008
+  },
+  {
+   "layer": 2,
+   "proj": "b",
+   "shape": [
+    32,
+    2048
+   ],
+   "bits": 5,
+   "group_size": 128,
+   "mode": "affine",
+   "bytes": 43008
+  },
+  {
+   "layer": 2,
+   "proj": "qkv",
+   "shape": [
+    8192,
+    2048
+   ],
+   "bits": 5,
+   "group_size": 128,
+   "mode": "affine",
+   "bytes": 11010048
+  },
+  {
+   "layer": 2,
+   "proj": "z",
+   "shape": [
+    4096,
+    2048
+   ],
+   "bits": 5,
+   "group_size": 128,
+   "mode": "affine",
+   "bytes": 5505024
+  },
+  {
+   "layer": 20,
+   "proj": "a",
+   "shape": [
+    32,
+    2048
+   ],
+   "bits": 5,
+   "group_size": 128,
+   "mode": "affine",
+   "bytes": 43008
+  },
+  {
+   "layer": 20,
+   "proj": "b",
+   "shape": [
+    32,
+    2048
+   ],
+   "bits": 5,
+   "group_size": 128,
+   "mode": "affine",
+   "bytes": 43008
+  },
+  {
+   "layer": 20,
+   "proj": "qkv",
+   "shape": [
+    8192,
+    2048
+   ],
+   "bits": 5,
+   "group_size": 128,
+   "mode": "affine",
+   "bytes": 11010048
+  },
+  {
+   "layer": 20,
+   "proj": "z",
+   "shape": [
+    4096,
+    2048
+   ],
+   "bits": 5,
+   "group_size": 128,
+   "mode": "affine",
+   "bytes": 5505024
+  },
+  {
+   "layer": 21,
+   "proj": "a",
+   "shape": [
+    32,
+    2048
+   ],
+   "bits": 6,
+   "group_size": 64,
+   "mode": "affine",
+   "bytes": 53248
+  },
+  {
+   "layer": 21,
+   "proj": "b",
+   "shape": [
+    32,
+    2048
+   ],
+   "bits": 6,
+   "group_size": 64,
+   "mode": "affine",
+   "bytes": 53248
+  },
+  {
+   "layer": 21,
+   "proj": "qkv",
+   "shape": [
+    8192,
+    2048
+   ],
+   "bits": 6,
+   "group_size": 64,
+   "mode": "affine",
+   "bytes": 13631488
+  },
+  {
+   "layer": 21,
+   "proj": "z",
+   "shape": [
+    4096,
+    2048
+   ],
+   "bits": 6,
+   "group_size": 64,
+   "mode": "affine",
+   "bytes": 6815744
+  },
+  {
+   "layer": 22,
+   "proj": "a",
+   "shape": [
+    32,
+    2048
+   ],
+   "bits": 6,
+   "group_size": 64,
+   "mode": "affine",
+   "bytes": 53248
+  },
+  {
+   "layer": 22,
+   "proj": "b",
+   "shape": [
+    32,
+    2048
+   ],
+   "bits": 6,
+   "group_size": 64,
+   "mode": "affine",
+   "bytes": 53248
+  },
+  {
+   "layer": 22,
+   "proj": "qkv",
+   "shape": [
+    8192,
+    2048
+   ],
+   "bits": 6,
+   "group_size": 64,
+   "mode": "affine",
+   "bytes": 13631488
+  },
+  {
+   "layer": 22,
+   "proj": "z",
+   "shape": [
+    4096,
+    2048
+   ],
+   "bits": 6,
+   "group_size": 64,
+   "mode": "affine",
+   "bytes": 6815744
+  },
+  {
+   "layer": 24,
+   "proj": "a",
+   "shape": [
+    32,
+    2048
+   ],
+   "bits": 6,
+   "group_size": 64,
+   "mode": "affine",
+   "bytes": 53248
+  },
+  {
+   "layer": 24,
+   "proj": "b",
+   "shape": [
+    32,
+    2048
+   ],
+   "bits": 6,
+   "group_size": 64,
+   "mode": "affine",
+   "bytes": 53248
+  },
+  {
+   "layer": 24,
+   "proj": "qkv",
+   "shape": [
+    8192,
+    2048
+   ],
+   "bits": 6,
+   "group_size": 64,
+   "mode": "affine",
+   "bytes": 13631488
+  },
+  {
+   "layer": 24,
+   "proj": "z",
+   "shape": [
+    4096,
+    2048
+   ],
+   "bits": 6,
+   "group_size": 64,
+   "mode": "affine",
+   "bytes": 6815744
+  },
+  {
+   "layer": 25,
+   "proj": "a",
+   "shape": [
+    32,
+    2048
+   ],
+   "bits": 6,
+   "group_size": 64,
+   "mode": "affine",
+   "bytes": 53248
+  },
+  {
+   "layer": 25,
+   "proj": "b",
+   "shape": [
+    32,
+    2048
+   ],
+   "bits": 6,
+   "group_size": 64,
+   "mode": "affine",
+   "bytes": 53248
+  },
+  {
+   "layer": 25,
+   "proj": "qkv",
+   "shape": [
+    8192,
+    2048
+   ],
+   "bits": 6,
+   "group_size": 64,
+   "mode": "affine",
+   "bytes": 13631488
+  },
+  {
+   "layer": 25,
+   "proj": "z",
+   "shape": [
+    4096,
+    2048
+   ],
+   "bits": 6,
+   "group_size": 64,
+   "mode": "affine",
+   "bytes": 6815744
+  },
+  {
+   "layer": 26,
+   "proj": "a",
+   "shape": [
+    32,
+    2048
+   ],
+   "bits": 6,
+   "group_size": 64,
+   "mode": "affine",
+   "bytes": 53248
+  },
+  {
+   "layer": 26,
+   "proj": "b",
+   "shape": [
+    32,
+    2048
+   ],
+   "bits": 6,
+   "group_size": 64,
+   "mode": "affine",
+   "bytes": 53248
+  },
+  {
+   "layer": 26,
+   "proj": "qkv",
+   "shape": [
+    8192,
+    2048
+   ],
+   "bits": 6,
+   "group_size": 64,
+   "mode": "affine",
+   "bytes": 13631488
+  },
+  {
+   "layer": 26,
+   "proj": "z",
+   "shape": [
+    4096,
+    2048
+   ],
+   "bits": 6,
+   "group_size": 64,
+   "mode": "affine",
+   "bytes": 6815744
+  },
+  {
+   "layer": 28,
+   "proj": "a",
+   "shape": [
+    32,
+    2048
+   ],
+   "bits": 5,
+   "group_size": 128,
+   "mode": "affine",
+   "bytes": 43008
+  },
+  {
+   "layer": 28,
+   "proj": "b",
+   "shape": [
+    32,
+    2048
+   ],
+   "bits": 5,
+   "group_size": 128,
+   "mode": "affine",
+   "bytes": 43008
+  },
+  {
+   "layer": 28,
+   "proj": "qkv",
+   "shape": [
+    8192,
+    2048
+   ],
+   "bits": 5,
+   "group_size": 128,
+   "mode": "affine",
+   "bytes": 11010048
+  },
+  {
+   "layer": 28,
+   "proj": "z",
+   "shape": [
+    4096,
+    2048
+   ],
+   "bits": 5,
+   "group_size": 128,
+   "mode": "affine",
+   "bytes": 5505024
+  },
+  {
+   "layer": 29,
+   "proj": "a",
+   "shape": [
+    32,
+    2048
+   ],
+   "bits": 6,
+   "group_size": 64,
+   "mode": "affine",
+   "bytes": 53248
+  },
+  {
+   "layer": 29,
+   "proj": "b",
+   "shape": [
+    32,
+    2048
+   ],
+   "bits": 6,
+   "group_size": 64,
+   "mode": "affine",
+   "bytes": 53248
+  },
+  {
+   "layer": 29,
+   "proj": "qkv",
+   "shape": [
+    8192,
+    2048
+   ],
+   "bits": 6,
+   "group_size": 64,
+   "mode": "affine",
+   "bytes": 13631488
+  },
+  {
+   "layer": 29,
+   "proj": "z",
+   "shape": [
+    4096,
+    2048
+   ],
+   "bits": 6,
+   "group_size": 64,
+   "mode": "affine",
+   "bytes": 6815744
+  },
+  {
+   "layer": 30,
+   "proj": "a",
+   "shape": [
+    32,
+    2048
+   ],
+   "bits": 5,
+   "group_size": 128,
+   "mode": "affine",
+   "bytes": 43008
+  },
+  {
+   "layer": 30,
+   "proj": "b",
+   "shape": [
+    32,
+    2048
+   ],
+   "bits": 5,
+   "group_size": 128,
+   "mode": "affine",
+   "bytes": 43008
+  },
+  {
+   "layer": 30,
+   "proj": "qkv",
+   "shape": [
+    8192,
+    2048
+   ],
+   "bits": 5,
+   "group_size": 128,
+   "mode": "affine",
+   "bytes": 11010048
+  },
+  {
+   "layer": 30,
+   "proj": "z",
+   "shape": [
+    4096,
+    2048
+   ],
+   "bits": 5,
+   "group_size": 128,
+   "mode": "affine",
+   "bytes": 5505024
+  },
+  {
+   "layer": 32,
+   "proj": "a",
+   "shape": [
+    32,
+    2048
+   ],
+   "bits": 5,
+   "group_size": 128,
+   "mode": "affine",
+   "bytes": 43008
+  },
+  {
+   "layer": 32,
+   "proj": "b",
+   "shape": [
+    32,
+    2048
+   ],
+   "bits": 5,
+   "group_size": 128,
+   "mode": "affine",
+   "bytes": 43008
+  },
+  {
+   "layer": 32,
+   "proj": "qkv",
+   "shape": [
+    8192,
+    2048
+   ],
+   "bits": 5,
+   "group_size": 128,
+   "mode": "affine",
+   "bytes": 11010048
+  },
+  {
+   "layer": 32,
+   "proj": "z",
+   "shape": [
+    4096,
+    2048
+   ],
+   "bits": 5,
+   "group_size": 128,
+   "mode": "affine",
+   "bytes": 5505024
+  },
+  {
+   "layer": 33,
+   "proj": "a",
+   "shape": [
+    32,
+    2048
+   ],
+   "bits": 6,
+   "group_size": 64,
+   "mode": "affine",
+   "bytes": 53248
+  },
+  {
+   "layer": 33,
+   "proj": "b",
+   "shape": [
+    32,
+    2048
+   ],
+   "bits": 6,
+   "group_size": 64,
+   "mode": "affine",
+   "bytes": 53248
+  },
+  {
+   "layer": 33,
+   "proj": "qkv",
+   "shape": [
+    8192,
+    2048
+   ],
+   "bits": 6,
+   "group_size": 64,
+   "mode": "affine",
+   "bytes": 13631488
+  },
+  {
+   "layer": 33,
+   "proj": "z",
+   "shape": [
+    4096,
+    2048
+   ],
+   "bits": 6,
+   "group_size": 64,
+   "mode": "affine",
+   "bytes": 6815744
+  },
+  {
+   "layer": 34,
+   "proj": "a",
+   "shape": [
+    32,
+    2048
+   ],
+   "bits": 5,
+   "group_size": 128,
+   "mode": "affine",
+   "bytes": 43008
+  },
+  {
+   "layer": 34,
+   "proj": "b",
+   "shape": [
+    32,
+    2048
+   ],
+   "bits": 5,
+   "group_size": 128,
+   "mode": "affine",
+   "bytes": 43008
+  },
+  {
+   "layer": 34,
+   "proj": "qkv",
+   "shape": [
+    8192,
+    2048
+   ],
+   "bits": 5,
+   "group_size": 128,
+   "mode": "affine",
+   "bytes": 11010048
+  },
+  {
+   "layer": 34,
+   "proj": "z",
+   "shape": [
+    4096,
+    2048
+   ],
+   "bits": 5,
+   "group_size": 128,
+   "mode": "affine",
+   "bytes": 5505024
+  },
+  {
+   "layer": 36,
+   "proj": "a",
+   "shape": [
+    32,
+    2048
+   ],
+   "bits": 6,
+   "group_size": 64,
+   "mode": "affine",
+   "bytes": 53248
+  },
+  {
+   "layer": 36,
+   "proj": "b",
+   "shape": [
+    32,
+    2048
+   ],
+   "bits": 6,
+   "group_size": 64,
+   "mode": "affine",
+   "bytes": 53248
+  },
+  {
+   "layer": 36,
+   "proj": "qkv",
+   "shape": [
+    8192,
+    2048
+   ],
+   "bits": 6,
+   "group_size": 64,
+   "mode": "affine",
+   "bytes": 13631488
+  },
+  {
+   "layer": 36,
+   "proj": "z",
+   "shape": [
+    4096,
+    2048
+   ],
+   "bits": 6,
+   "group_size": 64,
+   "mode": "affine",
+   "bytes": 6815744
+  },
+  {
+   "layer": 37,
+   "proj": "a",
+   "shape": [
+    32,
+    2048
+   ],
+   "bits": 5,
+   "group_size": 128,
+   "mode": "affine",
+   "bytes": 43008
+  },
+  {
+   "layer": 37,
+   "proj": "b",
+   "shape": [
+    32,
+    2048
+   ],
+   "bits": 5,
+   "group_size": 128,
+   "mode": "affine",
+   "bytes": 43008
+  },
+  {
+   "layer": 37,
+   "proj": "qkv",
+   "shape": [
+    8192,
+    2048
+   ],
+   "bits": 5,
+   "group_size": 128,
+   "mode": "affine",
+   "bytes": 11010048
+  },
+  {
+   "layer": 37,
+   "proj": "z",
+   "shape": [
+    4096,
+    2048
+   ],
+   "bits": 5,
+   "group_size": 128,
+   "mode": "affine",
+   "bytes": 5505024
+  },
+  {
+   "layer": 38,
+   "proj": "a",
+   "shape": [
+    32,
+    2048
+   ],
+   "bits": 5,
+   "group_size": 128,
+   "mode": "affine",
+   "bytes": 43008
+  },
+  {
+   "layer": 38,
+   "proj": "b",
+   "shape": [
+    32,
+    2048
+   ],
+   "bits": 5,
+   "group_size": 128,
+   "mode": "affine",
+   "bytes": 43008
+  },
+  {
+   "layer": 38,
+   "proj": "qkv",
+   "shape": [
+    8192,
+    2048
+   ],
+   "bits": 5,
+   "group_size": 128,
+   "mode": "affine",
+   "bytes": 11010048
+  },
+  {
+   "layer": 38,
+   "proj": "z",
+   "shape": [
+    4096,
+    2048
+   ],
+   "bits": 5,
+   "group_size": 128,
+   "mode": "affine",
+   "bytes": 5505024
+  },
+  {
+   "layer": 4,
+   "proj": "a",
+   "shape": [
+    32,
+    2048
+   ],
+   "bits": 5,
+   "group_size": 128,
+   "mode": "affine",
+   "bytes": 43008
+  },
+  {
+   "layer": 4,
+   "proj": "b",
+   "shape": [
+    32,
+    2048
+   ],
+   "bits": 5,
+   "group_size": 128,
+   "mode": "affine",
+   "bytes": 43008
+  },
+  {
+   "layer": 4,
+   "proj": "qkv",
+   "shape": [
+    8192,
+    2048
+   ],
+   "bits": 5,
+   "group_size": 128,
+   "mode": "affine",
+   "bytes": 11010048
+  },
+  {
+   "layer": 4,
+   "proj": "z",
+   "shape": [
+    4096,
+    2048
+   ],
+   "bits": 5,
+   "group_size": 128,
+   "mode": "affine",
+   "bytes": 5505024
+  },
+  {
+   "layer": 5,
+   "proj": "a",
+   "shape": [
+    32,
+    2048
+   ],
+   "bits": 5,
+   "group_size": 128,
+   "mode": "affine",
+   "bytes": 43008
+  },
+  {
+   "layer": 5,
+   "proj": "b",
+   "shape": [
+    32,
+    2048
+   ],
+   "bits": 5,
+   "group_size": 128,
+   "mode": "affine",
+   "bytes": 43008
+  },
+  {
+   "layer": 5,
+   "proj": "qkv",
+   "shape": [
+    8192,
+    2048
+   ],
+   "bits": 5,
+   "group_size": 128,
+   "mode": "affine",
+   "bytes": 11010048
+  },
+  {
+   "layer": 5,
+   "proj": "z",
+   "shape": [
+    4096,
+    2048
+   ],
+   "bits": 5,
+   "group_size": 128,
+   "mode": "affine",
+   "bytes": 5505024
+  },
+  {
+   "layer": 6,
+   "proj": "a",
+   "shape": [
+    32,
+    2048
+   ],
+   "bits": 5,
+   "group_size": 128,
+   "mode": "affine",
+   "bytes": 43008
+  },
+  {
+   "layer": 6,
+   "proj": "b",
+   "shape": [
+    32,
+    2048
+   ],
+   "bits": 5,
+   "group_size": 128,
+   "mode": "affine",
+   "bytes": 43008
+  },
+  {
+   "layer": 6,
+   "proj": "qkv",
+   "shape": [
+    8192,
+    2048
+   ],
+   "bits": 5,
+   "group_size": 128,
+   "mode": "affine",
+   "bytes": 11010048
+  },
+  {
+   "layer": 6,
+   "proj": "z",
+   "shape": [
+    4096,
+    2048
+   ],
+   "bits": 5,
+   "group_size": 128,
+   "mode": "affine",
+   "bytes": 5505024
+  },
+  {
+   "layer": 8,
+   "proj": "a",
+   "shape": [
+    32,
+    2048
+   ],
+   "bits": 5,
+   "group_size": 128,
+   "mode": "affine",
+   "bytes": 43008
+  },
+  {
+   "layer": 8,
+   "proj": "b",
+   "shape": [
+    32,
+    2048
+   ],
+   "bits": 5,
+   "group_size": 128,
+   "mode": "affine",
+   "bytes": 43008
+  },
+  {
+   "layer": 8,
+   "proj": "qkv",
+   "shape": [
+    8192,
+    2048
+   ],
+   "bits": 5,
+   "group_size": 128,
+   "mode": "affine",
+   "bytes": 11010048
+  },
+  {
+   "layer": 8,
+   "proj": "z",
+   "shape": [
+    4096,
+    2048
+   ],
+   "bits": 5,
+   "group_size": 128,
+   "mode": "affine",
+   "bytes": 5505024
+  },
+  {
+   "layer": 9,
+   "proj": "a",
+   "shape": [
+    32,
+    2048
+   ],
+   "bits": 5,
+   "group_size": 128,
+   "mode": "affine",
+   "bytes": 43008
+  },
+  {
+   "layer": 9,
+   "proj": "b",
+   "shape": [
+    32,
+    2048
+   ],
+   "bits": 5,
+   "group_size": 128,
+   "mode": "affine",
+   "bytes": 43008
+  },
+  {
+   "layer": 9,
+   "proj": "qkv",
+   "shape": [
+    8192,
+    2048
+   ],
+   "bits": 5,
+   "group_size": 128,
+   "mode": "affine",
+   "bytes": 11010048
+  },
+  {
+   "layer": 9,
+   "proj": "z",
+   "shape": [
+    4096,
+    2048
+   ],
+   "bits": 5,
+   "group_size": 128,
+   "mode": "affine",
+   "bytes": 5505024
+  }
+ ]
+}

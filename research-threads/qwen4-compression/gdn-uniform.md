@@ -247,3 +247,54 @@ the original Gate 1 covered, because the current card shows 32K rows. The 32K pa
 depth 1. It runs as its own job after the 1K/8K pair. The Gate B thresholds apply to its cells unchanged. Gate A
 stays at 1K and 8K as predeclared, and the 32K cells are reported, not graded under Gate A. The "not run"
 sentence for 32K above is void.
+
+
+## Planner results for the upstream quantizer change, 2026-12-06
+
+Question from the quantizer PR: what does oMLX's bit planner give the four GDN input projections of the real Qwen4-35B-A3B, on upstream
+main and on the branch that gives the four one format ("widest in the group")? Method: `tools/optkit/gdn_planner.py` runs the
+real `quantize_oq_streaming` up to its bit plan and stops. Nothing is calibrated and no weight is quantized or written; the cached imatrix and
+the layer-sensitivity map the published builds measured go in. Revisions: upstream main `8b153658`; the branch `cffade21`; the hyper-connection
+8-bit floor (the open `hc8` change the published builds carried) applied as a second arm of each, because the published checkpoints
+are not on plain main. All planner output is under `data/raw/gdn-uniform/planner-*.json`.
+
+**The instrument reproduces the published build (Observed).** With the floor applied, main's plan at oQ3.5 gives 4.01 bpw and 491 boosts, the
+count in the published build's log, and the format of all 120 GDN input projections (30 layers x 4) equals the published
+checkpoint's `config.json` entry for entry (0 of 120 differ). At oQ4 it gives 625 boosts, as the published oQ4h-hc8 build logged, and
+every one of the 120 is 8-bit group 64, as the published oQ4h-hc8 config has. Without the floor, main plans 505 boosts at oQ3.5 where the
+earlier build at `46a31ded` logged 512; that difference is not attributed (main and `46a31ded` differ by more than the floor, and the saved
+sensitivity values carry only 4 decimals).
+
+**1. Does main give `in_proj_a`/`in_proj_b` 5-bit group 128, or 8-bit? (Observed.)** Neither extreme. At oQ3.5 with the floor (the published
+configuration) main gives `a` 5/g128 in 22 layers and 3/g64 in 8, `b` 5/g128 in 21 and 3/g64 in 9, `z` 5/g128 in 23 and 3/g64 in 7,
+`qkv` 3/g64 in 25 and 5/g128 in 5; the four differ within a layer in 22 of 30 layers, the mixed layers the first section of this file starts from. Without the
+floor, main plans 6/g64 and 5/g128 for those tensors and still leaves 24 layers mixed. Nothing lands at 8-bit at oQ3.5. At oQ4 all
+four are 8-bit group 64 in every layer, so the layer is uniform already.
+
+**2. The branch's widest-in-group rule (Observed).** Every layer is uniform (30 of 30). With the floor the 120 projections become 104 at
+5/g128 and 16 at 3/g64 (those 4 layers were already uniform at 3/g64); without it 60 at 6/g64 and 60 at 5/g128. Never 8-bit, because the widest member
+in any layer is 5/g128 (or 6/g64). Bytes against main with the floor:
+
+| arm (oQ3.5) | boosts | bpw | in_proj bytes | vs main+floor | plan's summed tensor bytes vs main+floor |
+|---|---:|---:|---:|---:|---:|
+| main + floor (published) | 491 | 4.012 | 393.2 MB | | |
+| branch + floor, widest | 524 | 4.030 | 475.9 MB | +82.7 MB | +82.7 MB |
+| branch + floor, largest member (`qkv`) | 493 | 4.004 | 359.7 MB | -33.5 MB | -33.5 MB |
+| main, no floor | 505 | 4.012 | 461.1 MB | +67.9 MB | -92.0 MB |
+| branch, no floor, widest | 521 | 4.033 | 557.3 MB | +164.1 MB | +4.2 MB |
+| branch, no floor, `qkv` | 505 | 4.002 | 414.2 MB | +21.0 MB | -138.9 MB |
+
+The widest-rule figure, +82.7 MB with the floor, is the byte increase the earlier `u5` arm measured from stored headers (+82.7 MB), so the
+planner's plan and the built arm agree on the bytes (Derived: same number from two methods; `u5` re-quantized the same 22 layers to the same
+5/g128). The first row also carries the cost: widest takes the whole plan 82.7 MB above the published size at the same level, the plan's own
+hard cap being exceeded by design ("may end slightly above the hard cap" in the function's docstring). At oQ4 every arm is identical (4.789 bpw, 625 boosts,
+806.3 MB of input projections), so the branch changes nothing there.
+
+**3. The "format of the largest member" rule.** Computed although widest did not land at 8-bit, as it bounds the choice. With the floor it gives 100
+projections at 3/g64 and 20 at 5/g128 (5 layers whose `qkv` is 5/g128 raise the other three to match; elsewhere the three smaller projections drop to
+`qkv`'s 3/g64), 33.5 MB below the published size. It is not the `u3` arm (-39.0 MB), which lowered all 22 mixed layers to 3/g64.
+Quality of the `qkv` rule's plan was not measured; only `u5` and `u3` were built and scored.
+
+**Limits (Not established).** The plan, not a checkpoint: the layers' actual KL and speed under the widest or `qkv` plans are not measured here
+(the earlier sections measured the two bounding arms, `u5` and `u3`). The sensitivity map is the logged values, rounded to 4 decimals; the
+exact reproduction above is evidence the rounding did not change this plan, not proof it cannot at another level. One model, two levels.
