@@ -286,8 +286,7 @@ in any layer is 5/g128 (or 6/g64). Bytes against main with the floor:
 
 The widest-rule figure, +82.7 MB with the floor, is the byte increase the earlier `u5` arm measured from stored headers (+82.7 MB), so the
 planner's plan and the built arm agree on the bytes (Derived: same number from two methods; `u5` re-quantized the same 22 layers to the same
-5/g128). The first row also carries the cost: widest takes the whole plan 82.7 MB above the published size at the same level, the plan's own
-hard cap being exceeded by design ("may end slightly above the hard cap" in the function's docstring). At oQ4 every arm is identical (4.789 bpw, 625 boosts,
+5/g128). Widest therefore makes the checkpoint 82.7 MB larger than the published size at the same level. The level's budget is 3.8 bpw target and 4.0 bpw cap (read from `_bpw_targets_for_level`); every arm reports an effective bpw of 4.00 to 4.03, main included, so how the reported figure is counted against the cap is not established here. At oQ4 every arm is identical (4.789 bpw, 625 boosts,
 806.3 MB of input projections), so the branch changes nothing there.
 
 **3. The "format of the largest member" rule.** Computed although widest did not land at 8-bit, as it bounds the choice. With the floor it gives 100
