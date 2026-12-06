@@ -284,7 +284,7 @@ went 0.881 → 0.867. **Not established:** whether `ple2-u5` accepts less on 8K 
 cannot separate a model property from that prompt.
 
 **Gate C: pass.** tools_long, 100 scored turns per arm: `ple2-u5` scores 0.97 against 0.99, inside the 0.05
-margin. Neither arm has a turn without a parsable call (0 of 100 each). The published arm is above the 0.70
+margin. `ple2-u5` has 1 turn of 100 without a parsable call (case 11, turn 0) against 0 for the published arm, within the predeclared 0.03 allowance. The published arm is above the 0.70
 floor, so the gate is informative (Measured).
 
 **Gate D: fail on tools.** The tools score is 0.86 against 0.92 at n=200, and the Wilson 95% upper bound of
