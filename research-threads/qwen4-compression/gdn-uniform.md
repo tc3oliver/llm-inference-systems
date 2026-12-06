@@ -249,6 +249,53 @@ depth 1. It runs as its own job after the 1K/8K pair. The Gate B thresholds appl
 stays at 1K and 8K as predeclared, and the 32K cells are reported, not graded under Gate A.
 
 
+## Release gate outcome for oQ3.5h-hc8-ple2-u5, 2026-12-06
+
+**`ple2-u5` fails Gates A, B and D and passes Gate C. Nothing is published, and the held `oQ3.5h-hc8-ple2`
+stays held.** All data from one machine and session on research build `46a31ded`: the speed pair
+`data/raw/gdn-uniform-ple2/`, the 32K pair `data/raw/gdn-uniform-ple2-32k/`, KL
+`data/quality/kl-gdnuniform-oQ3.5h-hc8-ple2{,-u5,-u3}.jsonl`, and evals `data/evals/u5gate-*.jsonl`. Ratios are
+`ple2-u5` over the published `ple2`, medians of three rotated rounds.
+
+**Gate A: fail.** The probe gate passes: every `ple2-u5` and `ple2-u3` start builds decode and verify plans in
+all 30 layers with no rejected build, and the published `ple2` starts reject 66 builds, as on main (Observed).
+KL passes: 0.06617 vs 0.07121, 0.929 × (Measured; the published arm reproduces its 0.0712). MTP off passes
+(1.028 × at 1K, 1.013 × at 8K), and per-cycle cost passes at both lengths (1.110 × and 1.107 ×). MTP depth 1
+tok/s fails at 8K: 120.15 vs 121.54, 0.989 × (edge 0.973), against a floor of 1.03; at 1K it is 1.135 ×.
+`grade_gdn_uniform.py` returns "negative". `ple2-u3` is also negative, at 1.016 × (edge 0.994) for 8K.
+
+**Gate B: fail, in one cell.** At 8K with MTP depth 1 the median accept rate is 0.814 against 0.942, a 0.128
+drop, over the 0.05 limit. Its decode ratio (0.989) and TTFT ratio (0.998) are within the limits. The other five
+cells pass all three limits:
+
+| cell | decode ratio | TTFT ratio | accept rate, ple2 → u5 |
+|---|---:|---:|---|
+| MTP off, 1K | 1.028 | 1.004 | |
+| MTP off, 8K | 1.013 | 0.997 | |
+| MTP 1, 1K | 1.135 | 1.006 | 0.854 → 0.896 |
+| MTP 1, 8K | 0.989 | 0.998 | 0.942 → 0.814 (fail) |
+| MTP off, 32K | 1.021 | 0.996 | |
+| MTP 1, 32K | 1.043 | 0.997 | 0.860 → 0.841 |
+
+The accept rate is the same in all three rounds of each arm (greedy decoding, one prompt per cell), so this
+difference comes from the text each arm generated for that one prompt, not from timing noise (Observed). Per-cycle
+cost still falls by 10% in that cell, and the lower acceptance cancels it (Derived). On main the same 8K cell
+went 0.881 → 0.867. **Not established:** whether `ple2-u5` accepts less on 8K prompts in general. One prompt
+cannot separate a model property from that prompt.
+
+**Gate C: pass.** tools_long, 100 scored turns per arm: `ple2-u5` scores 0.97 against 0.99, inside the 0.05
+margin. Neither arm has a turn without a parsable call (0 of 100 each). The published arm is above the 0.70
+floor, so the gate is informative (Measured).
+
+**Gate D: fail on tools.** The tools score is 0.86 against 0.92 at n=200, and the Wilson 95% upper bound of
+`ple2-u5` is 0.901, below 0.92. GSM8K is 0.97 for both (upper bound 0.986). Vision is 0.800 against 0.833 (upper
+bound 0.882), not resolved (Measured). In the paired tools samples, 24 are right only on the published arm and 12
+only on `ple2-u5`; 27 `ple2-u5` samples pick the wrong tool name against 15 for the published arm (Observed).
+**Not established:** which tensor change causes the tools loss. The arms differ in the GDN input projections only,
+and the KL gain shows the change is not a loss on the KL corpus.
+
+The checkpoint stays local and unpublished.
+
 ## Planner results for the upstream quantizer change, 2026-12-06
 
 Question from the quantizer PR: what does oMLX's bit planner give the four GDN input projections of the real Qwen4-35B-A3B, on upstream
