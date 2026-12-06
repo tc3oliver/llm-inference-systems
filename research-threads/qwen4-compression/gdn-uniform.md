@@ -240,3 +240,10 @@ be resolved.
 **Session.** Gates C and D run both arms in one server session, after the speed pair, in one GPU job, the
 published arm first for each task. MTP is at its stored setting, the same for both arms. The data go under
 `data/evals/` with a `-u5` suffix.
+
+**Amendment, 2026-12-06, before any gate result was read.** At the lead's request, Gate B gets the 32K cells
+the original Gate 1 covered, because the current card shows 32K rows. The 32K pair compares the published
+`ple2` and `ple2-u5` only. Settings as above: three rounds rotated, 256 output tokens, cold cache, MTP off then
+depth 1. It runs as its own job after the 1K/8K pair. The Gate B thresholds apply to its cells unchanged. Gate A
+stays at 1K and 8K as predeclared, and the 32K cells are reported, not graded under Gate A. The "not run"
+sentence for 32K above is void.
