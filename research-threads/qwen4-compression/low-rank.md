@@ -59,3 +59,29 @@ Whether an activation-whitened factorization (SVD-LLM, ASVD) would change this: 
 error, and the whitening needs a calibration forward pass this stage did not run. Only 4 of 128 PLE shards of one layer were
 read, so the table result is a sample. The same flat spectrum may not hold for the other PLE layers. KL and decode were not measured because nothing
 was built.
+
+## Addendum, 2026-12-06: byte share and the 3% rule (Derived from safetensors headers and the rows above)
+
+Stored bytes of the published oQ4h-hc8 (35.18 GB), by tensor, from `tools.optkit.adapter` and the shard headers:
+
+| class | tensor | MB | % of bytes |
+|---|---|---:|---:|
+| GDN (30 layers, 3.1% in all) | `in_proj_qkv` | 535 | 1.52 |
+| | `in_proj_z` | 267 | 0.76 |
+| | `out_proj` | 267 | 0.76 |
+| lm_head | `lm_head` | 413 | 1.17 |
+| attention (10 layers, 0.9% in all) | `q_proj` | 196 | 0.56 |
+| | `o_proj` | 98 | 0.28 |
+| | `k_proj`, `v_proj`, indexer | about 40 | 0.11 |
+| shared expert (40 layers) | gate, up, down | 133 | 0.38 |
+
+Rule: a class under 3% of stored bytes cannot matter to a low-rank arm. Only GDN reaches 3.1%, and its largest tensor
+is 1.52%. All candidates together are 5.6%, so even halving them saves at most 2.8%. Head or layer pruning of the
+non-expert trunk is bounded the same way (attention is 0.9%), and layer removal is separately covered by `layer-skip.md`.
+
+Verdict: low-rank factorization and structured non-expert pruning are killed. The spectra above need rank above 1,780
+of 2,048 for 99% of GDN energy, far over half the break-even rank. Activation-whitened factorization is not run: it is
+bounded by about 2.3% of bytes (GDN `in_proj_qkv` and `out_proj`) and the equal-error comparison already loses. Byte
+share is not decode-time share (the trunk is read every token), which is why the weight-space result, not bytes alone,
+carries the verdict.
+
