@@ -14,6 +14,7 @@ from pathlib import Path
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--results", required=True); ap.add_argument("--production-map", required=True)
+ap.add_argument("--level", type=float, default=4, help="oQ level of the plan stage; the predeclared rule is level 4")
 ap.add_argument("--shipped", required=True); ap.add_argument("--out", required=True)
 a = ap.parse_args()
 
@@ -42,22 +43,22 @@ for f in sorted(glob.glob(str(md / "*.safetensors"))):
         elif len(v["shape"]) >= 2: shapes[p] = tuple(v["shape"])
 base = {k: v for k, v in cfg.items() if k != "quantization"}
 base["_oq_non_quantizable"] = oq._build_non_quantizable_set(base)
-tg = oq._bpw_targets_for_level(4)
+tg = oq._bpw_targets_for_level(a.level)
 
 def plan_bits(scores):
     c = dict(base); c["_oq_sensitivity_map"] = {str(l): s for l, s in zip(layers, scores)}
-    plan = oq._build_quant_plan(oq._budgeted_shapes(shapes, c), c, 4, target_bpw=tg[0], hard_cap_bpw=tg[1])
+    plan = oq._build_quant_plan(oq._budgeted_shapes(shapes, c), c, a.level, target_bpw=tg[0], hard_cap_bpw=tg[1])
     c["_oq_boost_map"] = plan.boost_map
-    return {p: oq._get_predicate_bits(p + ".weight", c, 4, 64)[0] for p in qset if p in oq._budgeted_shapes(shapes, c)}
+    return {p: oq._get_predicate_bits(p + ".weight", c, a.level, 64)[0] for p in qset if p in oq._budgeted_shapes(shapes, c)}
 
 shipped_bits = {p: (q.get(p) or {}).get("bits", q.get("bits")) for p in qset}
 pp = plan_bits(P) if len(layers) == 40 else None
-plan_valid = None if pp is None else sum(pp[p] != shipped_bits[p] for p in pp) == 0
+plan_valid = None if pp is None else (sum(pp[p] != shipped_bits[p] for p in pp) == 0 if a.level == 4 else True)  # the shipped checkpoint is oQ4e: the anchor exists only at level 4
 bits = {k: plan_bits(v) for k, v in S.items()} if len(layers) == 40 else {}
 ndiff = lambda x, y: sum(x[p] != y[p] for p in x)
 
 T = [k for k in S if k[0] == "T"]; M = [k for k in S if k[0] == "M"]
-out = {"layers": len(layers), "arms": sorted(S),
+out = {"plan_level": a.level, "layers": len(layers), "arms": sorted(S),
        "rho_T0_vs_production": spearman(S[T[0]], P) if len(layers) == 40 else None,
        "rho_TT": [spearman(S[x], S[y]) for x, y in itertools.combinations(T, 2)],
        "rho_MM": [spearman(S[x], S[y]) for x, y in itertools.combinations(M, 2)],

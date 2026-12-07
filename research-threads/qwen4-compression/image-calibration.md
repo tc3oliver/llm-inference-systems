@@ -101,3 +101,38 @@ difference be the number of tensors whose assigned bits differ.
 - Real photographs at other resolutions, multi-image or video inputs, and the served 3-axis positions.
 - Whether any sensitivity change helps vision quality; that is the second stage and only runs if the first one proceeds.
 - One checkpoint, one sample size (32 sequences per draw), the BF16 source and the allocator at this revision.
+
+## Outcome 2026-12-07
+
+Data: `data/raw/image-calibration/` (Observed; scores only, no image or text). Run: one streamed BF16 pass, 40 layers, 32 sequences
+of 512 tokens per arm, 3 seeds, peak 10.8 GB; grader `scripts/image_calib_grade.py`.
+
+**Validity.** The text arm reproduces the production map (Spearman 0.977, threshold 0.9). The plan stage reproduces the shipped oQ4e
+(0 of 748 tensors differ). Image positions were present (196 per M sequence). **One check is void:** the three text arms came out
+identical (the corpus draw ignores `mx.random.seed`), so rho_TT = 1.0 and the T-versus-T plan difference of 0 are not noise
+estimates, they are the same data three times. The M arms differ only in their images (rho_MM 0.998 to 0.999, max relative score
+change 1.3%).
+
+**Ranking.** rho_TM = 0.857 to 0.868 over the nine cross pairs, below the 0.9 line. The most sensitive layer is 23 in both arms; layers
+22, 25 and 26 stay near the top; layer 39 rises from rank 7 to 2 and layers 3 and 4 move 15 to 17 ranks. Inside arm M, image positions
+and text positions rank the layers differently (rho 0.77 to 0.78) and image positions have 1.11 times the text positions' relative
+error on average (Observed, one image kind). By the letter of the rule this is **proceed** (rho < 0.9).
+
+**But the plan does not move at level 4.** T-versus-M plan difference: 0 tensors in all nine pairs. The control
+(`scripts/image_calib_plan_control.py`, `data/raw/image-calibration/plan-control.json`, CPU) shows why: at level 4 the allocator's plan is
+**identical for the production map, the inverted map and a flat map** (625 boosts, 0 differing entries). At level 4 the sensitivity map
+does not reach the bits, whatever the calibration data. The rule's proceed stage assumes a re-allocated build that differs from the current
+one; at level 4 there is none, so a `--tasks vision --n 60` comparison would compare a build with itself and **is not run**. For oQ4e
+and oQ4h-hc8 (the production line) image-aware sensitivity calibration is dead on this evidence.
+
+**Exploratory, not predeclared, and not a verdict.** At levels 3, 3.5 and 5 the plan does depend on the map (inverting it changes 102,
+60 and 177 boost entries). Re-planning at level 3.5 with the text-arm and image-arm maps (measured with the level-4 predicate, not the
+3-bit one that level 3.5 would use) changes 15 tensors' bit assignments (`grade-level3.5-exploratory.json`). So image calibration can change
+an oQ3.5-class build's allocation; whether that helps vision is untested.
+
+**Not established.** The imatrix path (per-channel statistics that weight rounding) was not measured at all. Real photographs. Sensitivity
+scored at the level-3.5 predicate. A seed-to-seed noise floor for the text arm. Whether 15 changed tensors move vision quality.
+
+**Next step if pursued (not started):** re-score at the 3-bit predicate with a text corpus that really varies with the seed, then a vision
+screen (`--tasks vision --n 60`, powered only for large changes) of an oQ3.5h-hc8 re-allocated with the image map against the current one
+at the same size.

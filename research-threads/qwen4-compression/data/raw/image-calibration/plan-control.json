@@ -1,0 +1,30 @@
+[
+ {
+  "level": 3,
+  "boosts": 628,
+  "entries_differing_inverted": 102,
+  "entries_differing_flat": 149,
+  "bpw": 3.817
+ },
+ {
+  "level": 3.5,
+  "boosts": 473,
+  "entries_differing_inverted": 60,
+  "entries_differing_flat": 132,
+  "bpw": 4.012
+ },
+ {
+  "level": 4,
+  "boosts": 625,
+  "entries_differing_inverted": 0,
+  "entries_differing_flat": 0,
+  "bpw": 4.789
+ },
+ {
+  "level": 5,
+  "boosts": 625,
+  "entries_differing_inverted": 177,
+  "entries_differing_flat": 78,
+  "bpw": 5.7
+ }
+]
