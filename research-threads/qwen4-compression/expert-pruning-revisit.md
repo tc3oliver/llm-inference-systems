@@ -197,3 +197,40 @@ check is a repeated-n-gram share per output (the fraction of 4-grams that occurr
 two outputs are identical; only these two numbers are reported, no text. A P19m share above 0.5 with the base below 0.2 would
 read as degenerate repetition; anything else leaves the cause not established.
 
+
+## Result: reap12m quality gate (2026-12-07)
+
+One GPU job, one research-server session, KL first, then tools. **Verdict: not killed, but it does not matter.** reap12m
+(224 experts, stored size 32.92 GB = 30.7 GiB) passes the kill rule and fails the "matters" rule on KL.
+Rows: [`data/quality/kl-oq4h-hc8-reap12m.jsonl`](data/quality/kl-oq4h-hc8-reap12m.jsonl),
+[`data/evals/tools-oQ4h-hc8-base-reap12gate.jsonl`](data/evals/tools-oQ4h-hc8-base-reap12gate.jsonl),
+[`data/evals/tools-oQ4h-hc8-reap12m-gate.jsonl`](data/evals/tools-oQ4h-hc8-reap12m-gate.jsonl).
+
+**KL against the BF16 cache (Measured, 32,704 positions):**
+
+| arm | size GB | mean KL | top-1 | code | prose | tool_json | wikitext | mean without wikitext |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| reap12m | 32.92 | 0.03834 | 0.8576 | 0.00866 | 0.03338 | 0.01508 | 0.09624 | 0.01904 |
+| ple3 (recorded) | 32.62 | 0.03251 | 0.8683 | 0.00802 | 0.02360 | 0.01524 | 0.08319 | 0.01562 |
+| ple2 (recorded) | 30.06 | 0.04225 | 0.8624 | 0.00898 | 0.02572 | 0.02731 | 0.10699 | 0.02067 |
+
+The three non-wikitext categories have equal position counts (8,176), so the pooled figure is their plain mean (Derived).
+reap12m's mean KL is 0.0383, above the 0.0315 threshold, and its without-wikitext KL is above ple3's, so rule 2 fails on both
+conditions. It is worse than ple3 in every category except tool_json (0.01508 against 0.01524, a difference far inside what
+the tool can resolve) and is 18% higher overall at 0.9% larger size. Against ple2 it is lower (0.0383 against 0.0423) but 2.9 GB larger, which
+the predeclaration said is not a frontier point.
+
+**Tools, n=200, seed 0, no thinking, MTP off, same session (Measured):** base oQ4h-hc8 0.950 (Wilson 0.910 to 0.973),
+reap12m 0.950 (0.910 to 0.973); malformed tool calls 0 and 0. The upper bound of reap12m is not below the base's score, so
+rule 1 does not kill. Recorded earlier scores (ple2 0.950; not matched in time) are the same. Tools cannot separate the arms
+at this n; a null difference here is not evidence of equal quality given the KL gap above.
+
+**Repetition check on the P19m 1K MTP anomaly (Measured, 3 requests each, text kept outside the repository):** repeated
+4-gram share 0.160 for P19m and 0.147 for the base, identical across the three requests of each arm (greedy). That is far
+from the predeclared degenerate reading (P19m above 0.5 with the base below 0.2), so **repetition is not the explanation**.
+Decode speed was 227 to 231 tok/s with MTP accept rate 1.000 for P19m, against 141 to 142 tok/s and 0.905 for the base. The cause
+of the accept rate of 1.000 remains **Not established**; one possibility not tested is that the pruned model's draft head
+agrees with its backbone more often because the output is more predictable, which would need a controlled comparison.
+
+**Not established:** that pruning cannot help at other counts or with recovery training; one build per count, one session.
+reap12m+PLE2 was not built, per the rule.
