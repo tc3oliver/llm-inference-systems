@@ -221,3 +221,41 @@ KL at 400 sequences; the Gates 2 to 4 of `dwq.md` (task evals, a served speed pa
 Not established in advance: that a 16-sequence subset predicts the 64-sequence set; that layers 30 to 39 predict 2 to 39;
 that the plain-path gradient stays useful at 114 modules; that the second subset is not easier or harder than the first.
 
+## Result of d(a) and the float32 HC arm (2026-12-07)
+
+Rows: [`data/raw/dwq/replicate-layers30-39.jsonl`](data/raw/dwq/replicate-layers30-39.jsonl),
+[`data/raw/dwq/parity-fp32-oq4e.jsonl`](data/raw/dwq/parity-fp32-oq4e.jsonl). Measured, one session each.
+
+**d(a) holds: both settings are at least 3% below the control on the new subset B.** Mean top-64 plus tail KL, the control
+scored first in the same session (control: A 0.02957, B 0.03049):
+
+| setting | A mean KL | A change | B mean KL | B change |
+|---|---:|---:|---:|---:|
+| lr 3e-6, nearest | 0.02668 | -9.80% | 0.02807 | -7.95% |
+| lr 1e-6, stochastic rounding | 0.02684 | -9.24% | 0.02783 | -8.72% |
+
+Per category, change against the control (A / B):
+
+| setting | code | prose | tool_json | wikitext |
+|---|---:|---:|---:|---:|
+| lr 3e-6 | -5.6% / -9.0% | -15.7% / -18.2% | -31.6% / -24.7% | -4.3% / -1.1% |
+| sr 1e-6 | -5.5% / -8.1% | -15.2% / -18.3% | -34.5% / -28.6% | -3.0% / -1.5% |
+
+- **The gain is carried by the synthetic categories.** Code, prose and tool_json are generated from the same seeded
+  templates as the training cache (a different seed, so different sequences but the same distribution), and they fall 5% to
+  35%. Wikitext, the only real text, falls 1% to 4%, and it has the largest KL, so it weighs most in the mean. A full-set
+  gain of about 9% is therefore not implied: the 16-sequence subsets are 4 per category, the full cache 16, and the mean
+  weights categories equally. **Not established:** how much of the gain carries to text that does not come from these
+  generators.
+- The stochastic-rounding setting at a third of the learning rate matches the nearest-rounding one (B: 0.02783 against
+  0.02807). The two differ by less than anything the 16-sequence subsets can resolve.
+- Replicate, not independent: the same 160 training sequences, the same order and the same layers; the second subset
+  is a different set of held-out sequences, and the stochastic arm draws different noise.
+
+**Float32 HC arm (4 sequences).** Mean top-64 KL to BF16: fused 0.03189, plain bf16 0.03199, plain float32 0.03038. The
+float32 arm is 4.7% below the fused path, under the predeclared 10%, so it is not a serving gain by that rule (four
+sequences could not confirm one in any case). KL(fp32 || fused) is 0.0165 and KL(fp32 || plain bf16) 0.0164, about the
+size of the 0.0190 between the two bf16 paths: float32 is not close to either. **Observed:** the HC operation amplifies
+rounding differences, and neither bf16 path is the odd one out. Not established: which bf16 path is closer to the
+float32 one per sequence beyond these means, or why the amplification is that large.
+
