@@ -132,3 +132,59 @@ not run. Sixteen sequences from one cache is a small subset; a pass is not a res
 Not established in advance: that the straight-through gradient points the right way when the plain and fused forwards
 differ by 0.019; that layers 30 to 39 behave like 2 to 39; that 40 steps move anything.
 
+## Result of stage (c) (2026-12-07)
+
+Rows: [`data/raw/dwq/parity-isolate-oq4e.jsonl`](data/raw/dwq/parity-isolate-oq4e.jsonl),
+[`data/raw/dwq/sweep-layers30-39.jsonl`](data/raw/dwq/sweep-layers30-39.jsonl). All Measured, one session per file.
+
+**c1, the kernel.** The fused hyper-connection (HC) kernel carries the whole difference. With only fused attention off,
+KL(fused || that path) is exactly 0.0 and top-1 agreement 1.0 on all 4 sequences (with no KV cache the attention switch
+changes nothing). With only fused HC off it is 0.01898 mean, identical to both off. Against BF16, both paths are equally
+far (top-64 KL 0.0319 fused, 0.0320 HC off): the two HC implementations differ by KL 0.019 on the same weights, and this
+does not show which one is the more accurate. A "numerically off" finding is not established; a reference HC computed in
+float32 would say which implementation deviates. That was not run.
+
+**c2, the straight-through wrapper.** Wrapping the HC module as `plain(x) + stop_gradient(fused(x) - plain(x))`
+(combined in float32, cast back) reproduces the served forward **exactly**: KL(fused || wrapped) is 0.0 on all 4
+sequences (limit 1e-4, passed). On the layers 30-39 setup one micro-step (512 tokens, forward and backward) took
+1.7, 2.2 and 1.5 s on the plain path and 1.5, 1.4 and 1.5 s wrapped, with a peak of 26.2 GiB plain and 26.3 GiB
+wrapped (the three timings include warm-up, so these are not rates, and the wrapped path was run second). The wrapper cost no
+measurable extra step time or memory here. The gradient is finite and non-zero on both (norms 0.71 plain, 0.78 wrapped).
+Not checked: that the plain-path gradient is a good gradient of the fused forward, beyond the loss falling below.
+
+**c3, the mini-sweep** (16-sequence held-out subset, served path, the control scored first in the same session; control
+mean KL 0.02957):
+
+| setting | lr | rounding | subset mean KL | change vs control | bf16 values changed | job seconds |
+|---|---:|---|---:|---:|---:|---:|
+| lr1e-7 | 1e-7 | nearest | 0.02957 | -0.03% | 3e-8 | 470 |
+| lr1e-6 | 1e-6 | nearest | 0.02755 | -6.84% | 0.8% | 431 |
+| lr3e-6 | 3e-6 | nearest | 0.02689 | -9.08% | 11.2% | 666 |
+| sr1e-6 | 1e-6 | stochastic | 0.02688 | -9.12% | 6.5% | 593 |
+
+- **Predeclared kill rule: not triggered.** Three settings lower the subset mean KL by at least 3%. The straight-through
+  wrapper is what changed against run r1: there, a stage-(a) forward that differed from the served one went with a rise
+  to 2.09 times the control's KL; here, training through the served value lowers KL. That is consistent with the forward
+  mismatch being the cause of r1's failure; it is not a controlled test of it, because the layers (30 to 39 against 2 to 39),
+  the learning rates, the batch (4 against 1) and the step count differ too. **Inferred, not established.**
+- **Not a result yet.** The subset is 16 sequences, mean only (no per-category split was kept), the settings were compared
+  on the same sequences they are scored on, and there is no interval. The stochastic-rounding variant matches lr 3e-6 with
+  round-to-nearest at a third of the lr, as a1 suggested it might, but with one sequence order and one noise draw the
+  difference between the two is not resolved.
+- **Paired training evidence.** All four settings saw the same 160 sequences in the same order. The mean loss of the last 5
+  steps was 0.02989 at lr 1e-7 (which changes almost nothing) and 0.02736, 0.02742 and 0.02710 at the other three, 8% to 9%
+  lower on the same sequences. Each loss is the first sight of its sequence.
+- **Time:** about 37 minutes of GPU for the sweep job (control 55 s, settings 431 to 666 s), plus loading and the checks.
+  The job did not use the production pause wrapper because production is stopped (hold file in place).
+- **Not established:** whether the gain holds on the full held-out set, whether it carries from layers 30-39 to layers 2-39,
+  and whether the training mode flag matters: the wrapper parity ran with the model in its loaded (evaluation) mode,
+  and the training and scoring forwards ran after the model was set to training mode. A logit comparison between the two
+  modes was not made, though the control scored in training mode (0.02957 on the subset) is close to the full-set eval
+  mean (0.0308), which is not a test.
+
+**Proposed, not run: a full run.** Layers 2-39 (114 modules) through the wrapper, 861 sequences, lr about 3e-6 with
+stochastic rounding or round-to-nearest, held-out KL on the full 64-sequence cache and the Gate 2-4 checks of
+[`dwq.md`](dwq.md). The sweep's peak memory on 30 modules was 31 GiB; the r1 run on 114 modules peaked at 38.9 GiB, and the
+wrapper added no measurable memory here. Before it, a re-run of the sweep's best setting on a second 16-sequence subset,
+and a per-category read, would say whether the 9% is real.
+
