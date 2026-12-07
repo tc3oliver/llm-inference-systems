@@ -284,3 +284,25 @@ wrapper, lr 1e-6 with stochastic rounding (the lower subset-B KL of d(a)), 2 seq
 - **What it would take to rerun:** a window in which the machine is not swapping (the same GPU job, no code change), or a
   smaller swap footprint from other jobs. Nothing about the method failed here.
 
+## Amendment to d(b), 2026-12-07: a candidate gate, added before any d(b) KL exists
+
+Written after the d(b) job had started once and stopped itself at optimizer step 4 on the step-time rule (see "Result of d(b)"
+above), so no d(b) KL at step 100 or 200 had been seen when this was written. The run's kill rules are unchanged. This adds a
+separate **candidate gate**, which does not stop a run.
+
+oQ4e+DWQ counts as a **production candidate** only if, at the graded checkpoint (the last full 64-sequence evaluation the run
+reaches: step 200 if it gets there), **both** hold:
+
+1. the full-set mean KL is at or below oQ4h-hc8's 0.0282 (the published figure, from the earlier held-out score; the in-session
+   control is about 0.0304 to 0.0308, so this needs a drop of about 7%); and
+2. the wikitext-category KL is at least 3% below the control's, scored in the same session. Wikitext is the one category that
+   does not share generators with the training cache, so it is the check that the gain is not in-distribution only.
+
+If the run passes its kill rules and (1) but not (2), the result is recorded as **"lowers in-distribution KL only"**, not as a
+candidate. Passing the candidate gate is not a release: Gates 2 to 4 of [`dwq.md`](dwq.md) (task evals, a served speed pair,
+size) and the separate release-gate process still apply. For reference, the d(a) replicate's wikitext changes were -1.1% to
+-4.3% at 40 steps on 30 modules, so condition 2 is not met by those settings on subset B.
+
+Note, not routed: the float32 HC arm (4 sequences) was 4.7% closer to BF16 than the fused path, under the 10% line set for
+routing it as a serving change.
+
