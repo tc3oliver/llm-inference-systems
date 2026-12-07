@@ -259,3 +259,28 @@ size of the 0.0190 between the two bf16 paths: float32 is not close to either. *
 rounding differences, and neither bf16 path is the odd one out. Not established: which bf16 path is closer to the
 float32 one per sequence beyond these means, or why the amplification is that large.
 
+## Result of d(b), 2026-12-07: stopped by the step-time rule, not trained
+
+Rows: [`data/raw/dwq/full-layers2-39.jsonl`](data/raw/dwq/full-layers2-39.jsonl). Layers 2 to 39 (114 modules) through the
+wrapper, lr 1e-6 with stochastic rounding (the lower subset-B KL of d(a)), 2 sequences per optimizer step.
+
+- **Observed: the run aborted itself after optimizer step 4, by the predeclared rule.** Mean time per 512-token sequence over
+  the first 5 steps was 33.6 s against the 20 s limit. By step: 11.2 s, 41.9 s, 34.1 s, 43.1 s, 37.8 s. The first step ran
+  at about the 10 to 14 s `dwq-feasibility.md` measured for 114 modules; the following four ran three to four times
+  slower. No evaluation at step 100 or 200 happened, so **d(b) is neither passed nor failed on KL**: there is no KL for
+  layers 2 to 39 through the wrapper.
+- **Observed: peak memory 43.07 GiB** (MLX counter), about 4 GiB over r1's 38.94 GiB on the same 114 modules, against the 51 GiB
+  limit. The wrapper's extra forward adds memory at this scale, though it added none at 30 modules (26.3 against
+  26.2 GiB). Not isolated: whether the 4 GiB is the wrapper or the 2-sequence accumulation.
+- **Observed: the machine was swapping.** Swap was about 36.4 of 37.9 GB used at the abort, and other jobs were resident
+  (the production-release job and a long-running service among them, by the lock log and the process list). The
+  slowdown from step 1 on is the same pattern as in run r1 (13 s then 30 to 90 s). The cause is not established; the same
+  untested page-cache-eviction possibility as in `dwq.md` applies.
+- **Full-set control, same session (Measured):** mean top-64 plus tail KL 0.030405 (code 0.00730, prose 0.02348, tool_json
+  0.01461, wikitext 0.07623), the same control the earlier sessions found within 0.001 (0.03075 through `quant_kl score`).
+- **Derived:** at 34 s per sequence, the 400 sequences of the budgeted run would take about 3.8 hours, over the 2.5-hour
+  budget; at the 11 s of step 0 they would take about 1.2 hours. The budget decides on whether the swap goes away, not on
+  the method.
+- **What it would take to rerun:** a window in which the machine is not swapping (the same GPU job, no code change), or a
+  smaller swap footprint from other jobs. Nothing about the method failed here.
+

@@ -1,0 +1,8 @@
+{"kind": "ste_parity", "seqs": [0, 16, 32, 48], "kl_fused_to_ste": [0.0, 0.0, 0.0, 0.0], "mean": 0.0, "limit": 0.0001, "module_training_flag": false}
+{"kind": "control_full", "subset_n": 64, "mean_kl": 0.030405449349635443, "by_category": {"code": 0.007303593487731913, "prose": 0.023482132931519177, "tool_json": 0.014609157386675838, "wikitext": 0.07622691359261485}, "seconds": 80}
+{"kind": "step", "setting": "sr1e-6", "step": 0, "loss_mean": 0.0283561572432518, "lr": 1e-06, "stochastic_rounding": true, "seq_s_mean": 11.15, "peak_gib": 40.67}
+{"kind": "step", "setting": "sr1e-6", "step": 1, "loss_mean": 0.012583469972014427, "lr": 1e-06, "stochastic_rounding": true, "seq_s_mean": 41.85, "peak_gib": 43.07}
+{"kind": "step", "setting": "sr1e-6", "step": 2, "loss_mean": 0.0061357475351542234, "lr": 1e-06, "stochastic_rounding": true, "seq_s_mean": 34.09, "peak_gib": 43.07}
+{"kind": "step", "setting": "sr1e-6", "step": 3, "loss_mean": 0.020183080807328224, "lr": 1e-06, "stochastic_rounding": true, "seq_s_mean": 43.11, "peak_gib": 43.07}
+{"kind": "step", "setting": "sr1e-6", "step": 4, "loss_mean": 0.04431648179888725, "lr": 1e-06, "stochastic_rounding": true, "seq_s_mean": 37.78, "peak_gib": 43.07}
+{"kind": "abort", "reason": "mean 33.6 s per sequence over 5 steps exceeds 20.0"}
