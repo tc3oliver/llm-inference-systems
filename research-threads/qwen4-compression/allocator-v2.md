@@ -255,6 +255,26 @@ Vision (n = 60, interval about +-11 points): 50 of 60 for oQ3.5h-hc8 + PLE2, 44 
 - Stage 2, only if Stage 1 implicates the GDN projections: two arms built from oQ4h-hc8, one with only the four `in_proj` tensors at 4 bits and one with only `out_proj` at 4 bits, `tools` at n = 400 each (seeds 0 and 1) because the expected effect per tensor group is smaller than the 5-point effect of the full set.
   About 10 minutes of GPU per arm. This is the measurement that separates in_proj from out_proj.
 
+## Stage 1 predeclaration, 2026-12-07 (written before any run)
+
+Approved by the lead on 2026-12-07 for one GPU job of 25 minutes or less, queued only after the lead says resume (the GPU is lent elsewhere until then). Question: is the tools loss of the structure builds a property of round-to-nearest (RTN) requantization, of the lower GDN width, or neither?
+
+**Arms and setup.** One research-server session, `evals.run --tasks tools --n 200 --seed 0`, thinking off, MTP off, settings applied and read back before the first request, the same recipe as gate A (`scripts/allocator-stage1.sh`). Order: oQ4h-hc8 (base) first, then `gdn8rtn`, `gdn5`, `gdn4`, `head4`, all already built from the base by `scripts/requant_tensors.py`. No build, no KL (their KL is in `gdn-bits.md`: 0.02929, 0.03446, 0.04459, 0.04343; base 0.02820). Greedy decoding on the same 200 cases, so the arms are paired per case. The base is run once, first; a repeat would be identical (greedy), so it would not be a drift check.
+
+**Quantities.** Per arm: score, Wilson 95% interval, and for the pairing the counts b (cases the base passes and the arm fails) and c (the reverse) with an exact two-sided sign test on b against c. "Resolved" means that test has p < 0.05. Line prediction: the six-build width-only fit from the task-quality section (`0.9751 - 0.7393 * KL`), giving `gdn8rtn` 0.953, `gdn5` 0.950, `gdn4` 0.942, `head4` 0.943. Loss means base score minus arm score, in points.
+
+**Reading rules** (applied in this order; none changed after the numbers are read):
+
+1. `gdn8rtn`, **RTN is implicated**: loss of 3 points or more and resolved. The width is 8 bits, so width cannot be the cause; the cause is the RTN build from BF16 instead of oQ's imatrix-refined rounding. Consequence: u5's and C1's tools loss may be the build method, and GDN at fewer bits is reopened with a calibrated quantizer (Stage 2 is then a calibrated 4-bit arm, not the in/out split).
+2. `gdn8rtn`, **RTN at 8 bits is not implicated**: loss of 1.5 points or less. Says nothing about RTN at lower widths. Anything between 1.5 and 3 points, or 3 or more and unresolved, is **unresolved** and is not used for either reading.
+3. `gdn5` and `gdn4`: an arm **shows the structure signature** if its score is 4 points or more under its line prediction and its Wilson upper bound is below the line prediction (the criterion of the task-quality table, `ci_excludes_line`).
+   - Rule 2 holds and `gdn4` shows it: width matters at 4 bits under RTN. This does not separate "RTN at low width" from "low width"; only a calibrated 4-bit arm could, and that is the next step.
+   - Rule 2 holds and neither `gdn5` nor `gdn4` shows it: GDN requantization alone is not the cause on oQ4h-hc8. The remaining differences for C1 and u5 are then the PLE bits (C1 used PLE3, u5 used PLE2 on oQ3.5h) and the interaction with a different base; the `untested` PLE3 arm becomes the next measurement. This does not clear u5 itself, which also changed 22 layers' formats.
+   - Rule 1 holds: `gdn5` and `gdn4` are read as RTN plus width; the extra loss over `gdn8rtn` is the width term, and I do not apportion it from three points.
+4. `head4`: it shows the signature by the same criterion, or it does not. If not, the result is "no evidence of a penalty at n = 200", not "no penalty": a loss under about 5 points is not resolvable here.
+
+**What this cannot show.** Five arms, one seed, one task. n = 200 resolves differences of about 5 points unpaired; the pairing helps by an amount not known in advance. The arms have one build each and RTN here means this script's group-64 RTN, not RTN in general. A positive reading is **Measured** for these builds and **Inferred** as a mechanism. No Stage 1 outcome establishes why a calibrated quantizer would or would not recover the loss. Stage 2 is not run until the outcome is graded and the lead decides.
+
 ## Closing notes, 2026-12-07
 
 - **Second oQe build: not run, untested.** The lead decided against measuring oQ3.5e: production and every candidate are oQh, so the oQe term cannot change what is built. The oQe term stays "reproduced for one build" (oQ4e twice), and oQe builds stay out of the front.
