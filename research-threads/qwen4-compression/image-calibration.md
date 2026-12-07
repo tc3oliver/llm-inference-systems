@@ -27,8 +27,8 @@ Paths are relative to the `omlx` fork's `omlx/oq.py` unless stated.
   0.2 gives +2, otherwise +1, applied to the non-expert tensors of that layer under a byte budget. The decision is a
   threshold on a ratio, so a layer sitting near 0.2 of the maximum flips tier on small score changes.
 - **Baseline available without a run.** The shipped oQ4e/oQ4h build recorded its 40 text-only layer scores in its imatrix report
-  (Observed; maximum at layer 23, 0.0737; layers 22 and 23 are above ratio 0.5; layers 14, 15, 21, 25, 26, 29, 33 and 36 are within
-  about 30% of the 0.2 ratio line). It is the check that this study's own text-only arm reproduces the production statistic.
+  (Observed; maximum at layer 23, 0.0737; layers 22 and 23 are above ratio 0.5; layers 0, 13, 14, 18, 29, 33, 36 and 39 are within
+  30% of the 0.2 ratio line, 0.0147). It is the check that this study's own text-only arm reproduces the production statistic.
 
 ## Question
 
