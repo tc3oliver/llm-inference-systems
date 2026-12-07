@@ -1,0 +1,734 @@
+{
+ "reference": "oQ4h-hc8",
+ "fit_rows": 31,
+ "params": {
+  "p": 0.007140768108783496,
+  "q": 2.257714837623125,
+  "c": {
+   "1k": 0.9307282444947265,
+   "32k": 0.6119517022312126,
+   "8k": 0.7150348908971488
+  }
+ },
+ "candidates": [
+  {
+   "base": "oQ4h-hc8",
+   "options": [],
+   "built": false,
+   "total_gb": 35.181834874,
+   "kl": 0.028200596043236,
+   "decode_1k": 1.0,
+   "decode_8k": 1.0,
+   "basis": {
+    "size": "additive bytes",
+    "kl": "additive (Inferred)"
+   },
+   "on_front": true
+  },
+  {
+   "base": "oQ4h-hc8",
+   "options": [
+    "reap19"
+   ],
+   "built": true,
+   "total_gb": 31.78287577,
+   "kl": 0.05023124491241413,
+   "decode_1k": 1.0012940644870743,
+   "decode_8k": 1.0013417003313,
+   "basis": {
+    "size": "measured",
+    "kl": "measured"
+   },
+   "on_front": false
+  },
+  {
+   "base": "oQ4h-hc8",
+   "options": [
+    "head4"
+   ],
+   "built": true,
+   "total_gb": 35.054695034,
+   "kl": 0.0434330714384419,
+   "decode_1k": 1.021346902747418,
+   "decode_8k": 1.0221490327084832,
+   "basis": {
+    "size": "measured",
+    "kl": "measured"
+   },
+   "on_front": false
+  },
+  {
+   "base": "oQ4h-hc8",
+   "options": [
+    "head4",
+    "reap19"
+   ],
+   "built": false,
+   "total_gb": 31.655735929999995,
+   "kl": 0.06546372030762003,
+   "decode_1k": 1.0226968427556853,
+   "decode_8k": 1.0235508676385476,
+   "basis": {
+    "size": "additive bytes",
+    "kl": "additive (Inferred)"
+   },
+   "on_front": false
+  },
+  {
+   "base": "oQ4h-hc8",
+   "options": [
+    "gdn4"
+   ],
+   "built": true,
+   "total_gb": 34.676552314,
+   "kl": 0.04459213242522176,
+   "decode_1k": 1.0905889751593052,
+   "decode_8k": 1.0942329955434815,
+   "basis": {
+    "size": "measured",
+    "kl": "measured"
+   },
+   "on_front": true
+  },
+  {
+   "base": "oQ4h-hc8",
+   "options": [
+    "gdn4",
+    "reap19"
+   ],
+   "built": false,
+   "total_gb": 31.277593209999996,
+   "kl": 0.06662278129439989,
+   "decode_1k": 1.0921282956113245,
+   "decode_8k": 1.0958396780019288,
+   "basis": {
+    "size": "additive bytes",
+    "kl": "additive (Inferred)"
+   },
+   "on_front": false
+  },
+  {
+   "base": "oQ4h-hc8",
+   "options": [
+    "gdn4",
+    "head4"
+   ],
+   "built": false,
+   "total_gb": 34.54941247399999,
+   "kl": 0.05982460782042766,
+   "decode_1k": 1.1160278399378118,
+   "decode_8k": 1.1208085155261567,
+   "basis": {
+    "size": "additive bytes",
+    "kl": "additive (Inferred)"
+   },
+   "on_front": false
+  },
+  {
+   "base": "oQ4h-hc8",
+   "options": [
+    "gdn4",
+    "head4",
+    "reap19"
+   ],
+   "built": false,
+   "total_gb": 31.15045336999999,
+   "kl": 0.08185525668960579,
+   "decode_1k": 1.1176398627713766,
+   "decode_8k": 1.1224942484569063,
+   "basis": {
+    "size": "additive bytes",
+    "kl": "additive (Inferred)"
+   },
+   "on_front": false
+  },
+  {
+   "base": "oQ4h-hc8",
+   "options": [
+    "gdn5"
+   ],
+   "built": true,
+   "total_gb": 34.802872954,
+   "kl": 0.03446175719121242,
+   "decode_1k": 1.0664371138553055,
+   "decode_8k": 1.0690480944631533,
+   "basis": {
+    "size": "measured",
+    "kl": "measured"
+   },
+   "on_front": true
+  },
+  {
+   "base": "oQ4h-hc8",
+   "options": [
+    "gdn5",
+    "reap19"
+   ],
+   "built": false,
+   "total_gb": 31.40391385,
+   "kl": 0.05649240606039055,
+   "decode_1k": 1.067908964560892,
+   "decode_8k": 1.0705816173085763,
+   "basis": {
+    "size": "additive bytes",
+    "kl": "additive (Inferred)"
+   },
+   "on_front": true
+  },
+  {
+   "base": "oQ4h-hc8",
+   "options": [
+    "gdn5",
+    "head4"
+   ],
+   "built": false,
+   "total_gb": 34.675733113999996,
+   "kl": 0.049694232586418315,
+   "decode_1k": 1.0907491727107186,
+   "decode_8k": 1.0944001949739224,
+   "basis": {
+    "size": "additive bytes",
+    "kl": "additive (Inferred)"
+   },
+   "on_front": true
+  },
+  {
+   "base": "oQ4h-hc8",
+   "options": [
+    "gdn5",
+    "head4",
+    "reap19"
+   ],
+   "built": false,
+   "total_gb": 31.276774009999993,
+   "kl": 0.07172488145559644,
+   "decode_1k": 1.0922889457394003,
+   "decode_8k": 1.0960073688344734,
+   "basis": {
+    "size": "additive bytes",
+    "kl": "additive (Inferred)"
+   },
+   "on_front": false
+  },
+  {
+   "base": "oQ4h-hc8",
+   "options": [
+    "ple2"
+   ],
+   "built": true,
+   "total_gb": 30.061720186,
+   "kl": 0.042248840429485165,
+   "decode_1k": 1.0,
+   "decode_8k": 1.0,
+   "basis": {
+    "size": "measured",
+    "kl": "measured"
+   },
+   "on_front": true
+  },
+  {
+   "base": "oQ4h-hc8",
+   "options": [
+    "ple2",
+    "reap19"
+   ],
+   "built": true,
+   "total_gb": 26.662761082,
+   "kl": 0.058998604500655694,
+   "decode_1k": 1.0012940644870743,
+   "decode_8k": 1.0013417003313,
+   "basis": {
+    "size": "measured",
+    "kl": "measured"
+   },
+   "on_front": true
+  },
+  {
+   "base": "oQ4h-hc8",
+   "options": [
+    "head4",
+    "ple2"
+   ],
+   "built": false,
+   "total_gb": 29.934580345999994,
+   "kl": 0.057481315824691064,
+   "decode_1k": 1.021346902747418,
+   "decode_8k": 1.0221490327084832,
+   "basis": {
+    "size": "additive bytes",
+    "kl": "additive (Inferred)"
+   },
+   "on_front": false
+  },
+  {
+   "base": "oQ4h-hc8",
+   "options": [
+    "head4",
+    "ple2",
+    "reap19"
+   ],
+   "built": false,
+   "total_gb": 26.53562124199999,
+   "kl": 0.0795119646938692,
+   "decode_1k": 1.0226968427556853,
+   "decode_8k": 1.0235508676385476,
+   "basis": {
+    "size": "additive bytes",
+    "kl": "additive (Inferred)"
+   },
+   "on_front": false
+  },
+  {
+   "base": "oQ4h-hc8",
+   "options": [
+    "gdn4",
+    "ple2"
+   ],
+   "built": false,
+   "total_gb": 29.556437625999994,
+   "kl": 0.058640376811470926,
+   "decode_1k": 1.0905889751593052,
+   "decode_8k": 1.0942329955434815,
+   "basis": {
+    "size": "additive bytes",
+    "kl": "additive (Inferred)"
+   },
+   "on_front": true
+  },
+  {
+   "base": "oQ4h-hc8",
+   "options": [
+    "gdn4",
+    "ple2",
+    "reap19"
+   ],
+   "built": false,
+   "total_gb": 26.15747852199999,
+   "kl": 0.08067102568064906,
+   "decode_1k": 1.0921282956113245,
+   "decode_8k": 1.0958396780019288,
+   "basis": {
+    "size": "additive bytes",
+    "kl": "additive (Inferred)"
+   },
+   "on_front": true
+  },
+  {
+   "base": "oQ4h-hc8",
+   "options": [
+    "gdn4",
+    "head4",
+    "ple2"
+   ],
+   "built": false,
+   "total_gb": 29.42929778599999,
+   "kl": 0.07387285220667683,
+   "decode_1k": 1.1160278399378118,
+   "decode_8k": 1.1208085155261567,
+   "basis": {
+    "size": "additive bytes",
+    "kl": "additive (Inferred)"
+   },
+   "on_front": false
+  },
+  {
+   "base": "oQ4h-hc8",
+   "options": [
+    "gdn4",
+    "head4",
+    "ple2",
+    "reap19"
+   ],
+   "built": false,
+   "total_gb": 26.030338681999986,
+   "kl": 0.09590350107585496,
+   "decode_1k": 1.1176398627713766,
+   "decode_8k": 1.1224942484569063,
+   "basis": {
+    "size": "additive bytes",
+    "kl": "additive (Inferred)"
+   },
+   "on_front": true
+  },
+  {
+   "base": "oQ4h-hc8",
+   "options": [
+    "gdn5",
+    "ple2"
+   ],
+   "built": false,
+   "total_gb": 29.682758265999997,
+   "kl": 0.04851000157746158,
+   "decode_1k": 1.0664371138553055,
+   "decode_8k": 1.0690480944631533,
+   "basis": {
+    "size": "additive bytes",
+    "kl": "additive (Inferred)"
+   },
+   "on_front": true
+  },
+  {
+   "base": "oQ4h-hc8",
+   "options": [
+    "gdn5",
+    "ple2",
+    "reap19"
+   ],
+   "built": false,
+   "total_gb": 26.283799161999994,
+   "kl": 0.07054065044663971,
+   "decode_1k": 1.067908964560892,
+   "decode_8k": 1.0705816173085763,
+   "basis": {
+    "size": "additive bytes",
+    "kl": "additive (Inferred)"
+   },
+   "on_front": true
+  },
+  {
+   "base": "oQ4h-hc8",
+   "options": [
+    "gdn5",
+    "head4",
+    "ple2"
+   ],
+   "built": false,
+   "total_gb": 29.55561842599999,
+   "kl": 0.06374247697266748,
+   "decode_1k": 1.0907491727107186,
+   "decode_8k": 1.0944001949739224,
+   "basis": {
+    "size": "additive bytes",
+    "kl": "additive (Inferred)"
+   },
+   "on_front": true
+  },
+  {
+   "base": "oQ4h-hc8",
+   "options": [
+    "gdn5",
+    "head4",
+    "ple2",
+    "reap19"
+   ],
+   "built": false,
+   "total_gb": 26.15665932199999,
+   "kl": 0.08577312584184561,
+   "decode_1k": 1.0922889457394003,
+   "decode_8k": 1.0960073688344734,
+   "basis": {
+    "size": "additive bytes",
+    "kl": "additive (Inferred)"
+   },
+   "on_front": true
+  },
+  {
+   "base": "oQ4h-hc8",
+   "options": [
+    "ple3"
+   ],
+   "built": true,
+   "total_gb": 32.62177753,
+   "kl": 0.03251317962766408,
+   "decode_1k": 1.0,
+   "decode_8k": 1.0,
+   "basis": {
+    "size": "measured",
+    "kl": "measured"
+   },
+   "on_front": true
+  },
+  {
+   "base": "oQ4h-hc8",
+   "options": [
+    "ple3",
+    "reap19"
+   ],
+   "built": false,
+   "total_gb": 29.222818426,
+   "kl": 0.05454382849684221,
+   "decode_1k": 1.0012940644870743,
+   "decode_8k": 1.0013417003313,
+   "basis": {
+    "size": "additive bytes",
+    "kl": "additive (Inferred)"
+   },
+   "on_front": true
+  },
+  {
+   "base": "oQ4h-hc8",
+   "options": [
+    "head4",
+    "ple3"
+   ],
+   "built": false,
+   "total_gb": 32.49463769,
+   "kl": 0.047745655022869975,
+   "decode_1k": 1.021346902747418,
+   "decode_8k": 1.0221490327084832,
+   "basis": {
+    "size": "additive bytes",
+    "kl": "additive (Inferred)"
+   },
+   "on_front": false
+  },
+  {
+   "base": "oQ4h-hc8",
+   "options": [
+    "head4",
+    "ple3",
+    "reap19"
+   ],
+   "built": false,
+   "total_gb": 29.095678585999995,
+   "kl": 0.06977630389204811,
+   "decode_1k": 1.0226968427556853,
+   "decode_8k": 1.0235508676385476,
+   "basis": {
+    "size": "additive bytes",
+    "kl": "additive (Inferred)"
+   },
+   "on_front": false
+  },
+  {
+   "base": "oQ4h-hc8",
+   "options": [
+    "gdn4",
+    "ple3"
+   ],
+   "built": false,
+   "total_gb": 32.11649497,
+   "kl": 0.04890471600964984,
+   "decode_1k": 1.0905889751593052,
+   "decode_8k": 1.0942329955434815,
+   "basis": {
+    "size": "additive bytes",
+    "kl": "additive (Inferred)"
+   },
+   "on_front": true
+  },
+  {
+   "base": "oQ4h-hc8",
+   "options": [
+    "gdn4",
+    "ple3",
+    "reap19"
+   ],
+   "built": false,
+   "total_gb": 28.717535865999995,
+   "kl": 0.07093536487882797,
+   "decode_1k": 1.0921282956113245,
+   "decode_8k": 1.0958396780019288,
+   "basis": {
+    "size": "additive bytes",
+    "kl": "additive (Inferred)"
+   },
+   "on_front": false
+  },
+  {
+   "base": "oQ4h-hc8",
+   "options": [
+    "gdn4",
+    "head4",
+    "ple3"
+   ],
+   "built": false,
+   "total_gb": 31.989355129999993,
+   "kl": 0.06413719140485574,
+   "decode_1k": 1.1160278399378118,
+   "decode_8k": 1.1208085155261567,
+   "basis": {
+    "size": "additive bytes",
+    "kl": "additive (Inferred)"
+   },
+   "on_front": false
+  },
+  {
+   "base": "oQ4h-hc8",
+   "options": [
+    "gdn4",
+    "head4",
+    "ple3",
+    "reap19"
+   ],
+   "built": false,
+   "total_gb": 28.59039602599999,
+   "kl": 0.08616784027403387,
+   "decode_1k": 1.1176398627713766,
+   "decode_8k": 1.1224942484569063,
+   "basis": {
+    "size": "additive bytes",
+    "kl": "additive (Inferred)"
+   },
+   "on_front": false
+  },
+  {
+   "base": "oQ4h-hc8",
+   "options": [
+    "gdn5",
+    "ple3"
+   ],
+   "built": false,
+   "total_gb": 32.24281561,
+   "kl": 0.038774340775640494,
+   "decode_1k": 1.0664371138553055,
+   "decode_8k": 1.0690480944631533,
+   "basis": {
+    "size": "additive bytes",
+    "kl": "additive (Inferred)"
+   },
+   "on_front": true
+  },
+  {
+   "base": "oQ4h-hc8",
+   "options": [
+    "gdn5",
+    "ple3",
+    "reap19"
+   ],
+   "built": false,
+   "total_gb": 28.843856505999998,
+   "kl": 0.060804989644818626,
+   "decode_1k": 1.067908964560892,
+   "decode_8k": 1.0705816173085763,
+   "basis": {
+    "size": "additive bytes",
+    "kl": "additive (Inferred)"
+   },
+   "on_front": true
+  },
+  {
+   "base": "oQ4h-hc8",
+   "options": [
+    "gdn5",
+    "head4",
+    "ple3"
+   ],
+   "built": false,
+   "total_gb": 32.115675769999996,
+   "kl": 0.05400681617084639,
+   "decode_1k": 1.0907491727107186,
+   "decode_8k": 1.0944001949739224,
+   "basis": {
+    "size": "additive bytes",
+    "kl": "additive (Inferred)"
+   },
+   "on_front": true
+  },
+  {
+   "base": "oQ4h-hc8",
+   "options": [
+    "gdn5",
+    "head4",
+    "ple3",
+    "reap19"
+   ],
+   "built": false,
+   "total_gb": 28.716716665999993,
+   "kl": 0.07603746504002452,
+   "decode_1k": 1.0922889457394003,
+   "decode_8k": 1.0960073688344734,
+   "basis": {
+    "size": "additive bytes",
+    "kl": "additive (Inferred)"
+   },
+   "on_front": false
+  },
+  {
+   "base": "oQ3.5h-hc8",
+   "options": [],
+   "built": false,
+   "total_gb": 31.819471482,
+   "kl": 0.0630329151904181,
+   "decode_1k": 1.1097629378083365,
+   "decode_8k": 1.1142590541340998,
+   "basis": {
+    "size": "additive bytes",
+    "kl": "additive (Inferred)"
+   },
+   "on_front": true
+  },
+  {
+   "base": "oQ3.5h-hc8",
+   "options": [
+    "u5"
+   ],
+   "built": true,
+   "total_gb": 31.902175866,
+   "kl": 0.05671423368736101,
+   "decode_1k": 1.1250317113292192,
+   "decode_8k": 1.130226661283475,
+   "basis": {
+    "size": "measured",
+    "kl": "measured"
+   },
+   "on_front": true
+  },
+  {
+   "base": "oQ3.5h-hc8",
+   "options": [
+    "u3"
+   ],
+   "built": true,
+   "total_gb": 31.780434554,
+   "kl": 0.06464884684958797,
+   "decode_1k": 1.1509458981971683,
+   "decode_8k": 1.157368167223128,
+   "basis": {
+    "size": "measured",
+    "kl": "measured"
+   },
+   "on_front": true
+  },
+  {
+   "base": "oQ3.5h-hc8",
+   "options": [
+    "ple2"
+   ],
+   "built": true,
+   "total_gb": 26.699356794,
+   "kl": 0.07121196709791122,
+   "decode_1k": 1.1097629378083365,
+   "decode_8k": 1.1142590541340998,
+   "basis": {
+    "size": "measured",
+    "kl": "measured"
+   },
+   "on_front": true
+  },
+  {
+   "base": "oQ3.5h-hc8",
+   "options": [
+    "ple2",
+    "u5"
+   ],
+   "built": true,
+   "total_gb": 26.782061178,
+   "kl": 0.06616809977932209,
+   "decode_1k": 1.1250317113292192,
+   "decode_8k": 1.130226661283475,
+   "basis": {
+    "size": "measured",
+    "kl": "measured"
+   },
+   "on_front": true
+  },
+  {
+   "base": "oQ3.5h-hc8",
+   "options": [
+    "ple2",
+    "u3"
+   ],
+   "built": true,
+   "total_gb": 26.660319866,
+   "kl": 0.07355440570648934,
+   "decode_1k": 1.1509458981971683,
+   "decode_8k": 1.157368167223128,
+   "basis": {
+    "size": "measured",
+    "kl": "measured"
+   },
+   "on_front": true
+  }
+ ]
+}

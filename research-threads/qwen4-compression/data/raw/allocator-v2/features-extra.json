@@ -1,0 +1,26 @@
+[
+ {
+  "name": "oQ4h-hc8-ple3",
+  "read_gb": 2.894588416,
+  "total_gb": 32.62177753,
+  "routed_gb": 18.086207488,
+  "experts": 256,
+  "top_k": 8,
+  "unfused_gdn_layers": 0,
+  "gdn_layers": 30,
+  "oqh_experts": 1,
+  "per_layer_in_proj_entries": 30
+ },
+ {
+  "name": "P19",
+  "read_gb": 2.8867267544615385,
+  "total_gb": 31.78287577,
+  "routed_gb": 14.695112704,
+  "experts": 208,
+  "top_k": 8,
+  "unfused_gdn_layers": 0,
+  "gdn_layers": 30,
+  "oqh_experts": 1,
+  "per_layer_in_proj_entries": 30
+ }
+]

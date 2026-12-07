@@ -95,3 +95,55 @@ ple-pair session's +2% to +5% residuals sit inside it.
 **What would change the verdict (a new measurement, not a rewording).** A second non-oQh build measured in a matched session with an oQh build (for example the oQe and oQh pair at one bit level),
 which makes `q` testable out of sample. That is a GPU job, outside this CPU-only task, and needs the lead's decision. Not established: MTP-on speed, prefill, peak memory, and the hyper-connection kernel rule (no build here
 carries unfused hyper-connections, so `U` for them is not modelled).
+
+## Deviation after the kill, 2026-12-07: scope restricted to the oQh family (not a pass)
+
+The backtest above **failed** the predeclared criterion. This section is a change of scope the lead decided after seeing that result, recorded so it cannot be read as
+a pass. The kill criterion and its verdict stand and are not reworded. A new matched oQ4e / oQ4h-hc8 / oQ3.5h-hc8 decode session is queued
+(`scripts/allocator-session.sh`), to make the oQe term testable leave-one-session-out; it will be graded under the same rule. Until it is in, the oQe term is
+**unvalidated** and no oQe build appears below.
+
+**What was built (CPU, Derived and Inferred).** `tools/optkit/pareto_front.py` enumerates every build that takes at most one option per component of one of two measured bases (oQ4h-hc8, oQ3.5h-hc8),
+and keeps the non-dominated set over size (minimise), mean KL (minimise) and predicted MTP-off decode ratio at 1K (maximise). Options and their measured KL files are in
+`data/raw/allocator-v2/oqh-options.json`; the full output is `front-oqh.json` (42 candidates, 26 on the front, 16 of those not built).
+
+- Size: exact bytes, the options change disjoint tensors (**Derived**); a measured build uses its own bytes.
+- KL: the base's KL plus the sum of option deltas (**Inferred**: additivity). Where a build exists its measured KL is used. Three checks of additivity against built pairs exist: ple2+u5 on oQ3.5h-hc8 (additive 0.0649, measured 0.0662),
+  ple2+u3 (0.0728, measured 0.0736), REAP 19 + ple2 on oQ4h-hc8 (0.0642, measured 0.0590, so additivity over-predicted by 0.005); the layer-skip result also summed within about 6%. The first two are within 0.0013; the third is not.
+  The PLE option's KL cost differs by base (ple2: +0.0140 on oQ4h-hc8, +0.0082 on oQ3.5h-hc8), so options are combined within one base and never across.
+- Decode: the cost model of the backtest, refitted on every session **without oQ4e** (31 ratios), predicting the ratio over oQ4h-hc8 from bytes read and the number of unfused GDN layers (**Derived**). The model is
+  validated only for builds already measured (max 5.1% error leave-one-session-out, 31 of 31 predictions); for an unbuilt combination the prediction extrapolates bytes read linearly and assumes the fused-plan rule.
+  It is an MTP-**off** objective. REAP-pruned builds read the same 8 experts per token, so pruning moves size and KL but not predicted decode (consistent with the measured P19 result).
+
+**MTP-on and peak memory, from existing matched sessions only (Observed ratios; null where no matched pair exists).** The MTP-off ranking does not carry over to MTP depth 1, which is how production serves:
+
+| build | MTP-off 1K | MTP-on 1K | MTP-on 8K | notes |
+|---|---:|---:|---:|---|
+| oQ3.5h-hc8 over oQ4h-hc8 | 1.07 to 1.12 (3 sessions) | 1.00 (0.997 to 1.014) | 0.95 to 1.04 | the lower-bit build gains nothing at MTP-on |
+| oQ4h-hc8 + gdn4 | 1.060 | 1.049 | 1.059 | gdn-bits session |
+| oQ4h-hc8 + gdn5 | 1.059 | 1.002 | 0.987 | |
+| oQ4h-hc8 + head4 | 1.019 | 1.007 | 0.992 | |
+| oQ4h-hc8 + ple2 | 1.000 | 1.011 | 0.995 | PLE changes bytes stored, not decode |
+| oQ3.5h-hc8 + u5 / u3 (over oQ3.5h-hc8) | 1.024 / 1.028 | 1.096 / 1.093 | 1.074 / 1.076 | the fused plan restored: the MTP-on gain |
+| oQ3.5h-hc8 + ple2 + u5 / u3 (over its ple2) | 1.028 / 1.018 | 1.135 / 1.137 | 0.989 / 1.016 | 8K cells disagree with 1K: noisy |
+| oQ4h-hc8 + ple3, oQ4h-hc8 + reap19, P19+ple2 | null | null | null | no matched speed pair (ple3, reap19 alone); P19+ple2 cannot serve MTP |
+
+Peak memory: process RSS exists in every session's rows but is comparable only inside a session. Only the ple-pair session has a usable one (oQ4h-hc8 32.3 GB, its PLE2 27.7 GB, oQ3.5h-hc8 30.0 GB, 1K cold, Observed); other
+sessions report 0.9 to 8 GB for similar builds (a different measurement condition that was not investigated), so those are null here. The front carries no memory term; stored size is its proxy.
+
+**The two unbuilt candidates (predictions, not results).** Both sit on the front, both use only options that were each measured on oQ4h-hc8, and both pick GDN 4-bit because it is the one option with a measured MTP-on gain at that base.
+
+| candidate | size | mean KL | MTP-off decode over oQ4h-hc8 | MTP-on |
+|---|---:|---:|---:|---|
+| C1: oQ4h-hc8 + PLE3 + GDN 4-bit | 32.12 GB | 0.0489 (additive, Inferred) | 1.091 (Derived) | null; the GDN 4-bit arm alone measured 1.049 and PLE shows no MTP-on effect, so about 1.05 is Inferred |
+| C2: oQ4h-hc8 + PLE2 + GDN 4-bit | 29.56 GB | 0.0586 (additive, Inferred) | 1.091 (Derived) | null, same reading |
+
+Against what exists: C1 is 0.22 GB above the built oQ3.5h-hc8-u5 (31.90 GB, KL 0.0567, MTP-on 1.096) with 14% lower predicted KL and about half its MTP-on gain; C2 fills the gap between the built oQ4h-hc8-ple2 (30.06 GB, KL 0.0422)
+and the built oQ3.5h-hc8-ple2-u5 (26.78 GB, KL 0.0662) at an extra 0.016 KL for 0.5 GB and 9% MTP-off decode. C2 is the weaker proposal; I include it because it tests the same two-component additivity on the PLE2 side.
+
+**Cost to verify (estimates from the earlier arms, the build time was not recorded).** Build: re-quantize the GDN input projections of the existing PLE3 and PLE2 checkpoints with `scripts/requant_tensors.py`, round-to-nearest
+as the earlier 4-bit arm, CPU only, two checkpoints of about 32 and 30 GB (disk: both fit the 200 GB free-space rule, check before writing). GPU: KL scoring about 1 minute per model plus load; one matched MTP-off and MTP-on speed session of the two
+candidates and the oQ4h-hc8 reference, 1K and 8K, three rounds, about 40 minutes by the earlier GDN sessions' own estimate. Not built, not queued, awaiting a decision.
+
+**Not established.** Any speed of an unbuilt build; KL additivity beyond the three pairs above (and the third of them failed); MTP-on speed of any candidate; whether the cost model holds for a layer-uniform GDN plan on the oQ4h-hc8 base (no such arm exists);
+anything about oQe builds.

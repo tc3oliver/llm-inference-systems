@@ -1,0 +1,179 @@
+{
+ "reference": "oQ4h-hc8",
+ "features": [
+  "raw/allocator-v2/features.json",
+  "raw/allocator-v2/features-extra.json"
+ ],
+ "ratios": "raw/allocator-v2/ratios.jsonl",
+ "kl": {
+  "oQ4h-hc8": "quality/kl-gdnbits-oQ4h-hc8.jsonl",
+  "oQ4h-hc8-ple2": "quality/kl-oq4h-hc8-ple2.jsonl",
+  "oQ4h-hc8-ple3": "quality/kl-oq4h-hc8-ple3.jsonl",
+  "oQ4h-hc8-gdn4": "quality/kl-gdnbits-oQ4h-hc8-gdn4.jsonl",
+  "oQ4h-hc8-gdn5": "quality/kl-gdnbits-oQ4h-hc8-gdn5.jsonl",
+  "oQ4h-hc8-head4": "quality/kl-gdnbits-oQ4h-hc8-head4.jsonl",
+  "P19": "quality/kl-oq4h-hc8-reap19.jsonl",
+  "P19-ple2": "quality/kl-oq4h-hc8-reap19-ple2.jsonl",
+  "oQ3.5h-hc8": "quality/kl-gdnbits-oQ3.5h-hc8.jsonl",
+  "oQ3.5h-hc8-ple2": "quality/kl-oq3.5h-hc8-ple2.jsonl",
+  "oQ3.5h-hc8-u5": "quality/kl-gdnuniform-oQ3.5h-hc8-u5.jsonl",
+  "oQ3.5h-hc8-u3": "quality/kl-gdnuniform-oQ3.5h-hc8-u3.jsonl",
+  "oQ3.5h-hc8-ple2-u5": "quality/kl-gdnuniform-oQ3.5h-hc8-ple2-u5.jsonl",
+  "oQ3.5h-hc8-ple2-u3": "quality/kl-gdnuniform-oQ3.5h-hc8-ple2-u3.jsonl"
+ },
+ "bases": [
+  {
+   "name": "oQ4h-hc8",
+   "feature": "oQ4h-hc8",
+   "built": [
+    {
+     "options": [
+      "ple2"
+     ],
+     "feature": "oQ4h-hc8-ple2"
+    },
+    {
+     "options": [
+      "ple3"
+     ],
+     "feature": "oQ4h-hc8-ple3"
+    },
+    {
+     "options": [
+      "gdn4"
+     ],
+     "feature": "oQ4h-hc8-gdn4"
+    },
+    {
+     "options": [
+      "gdn5"
+     ],
+     "feature": "oQ4h-hc8-gdn5"
+    },
+    {
+     "options": [
+      "head4"
+     ],
+     "feature": "oQ4h-hc8-head4"
+    },
+    {
+     "options": [
+      "reap19"
+     ],
+     "feature": "P19"
+    },
+    {
+     "options": [
+      "ple2",
+      "reap19"
+     ],
+     "feature": "P19-ple2"
+    }
+   ],
+   "components": [
+    {
+     "options": [
+      {
+       "name": "ple2",
+       "feature": "oQ4h-hc8-ple2"
+      },
+      {
+       "name": "ple3",
+       "feature": "oQ4h-hc8-ple3"
+      }
+     ]
+    },
+    {
+     "options": [
+      {
+       "name": "gdn4",
+       "feature": "oQ4h-hc8-gdn4"
+      },
+      {
+       "name": "gdn5",
+       "feature": "oQ4h-hc8-gdn5"
+      }
+     ]
+    },
+    {
+     "options": [
+      {
+       "name": "head4",
+       "feature": "oQ4h-hc8-head4"
+      }
+     ]
+    },
+    {
+     "options": [
+      {
+       "name": "reap19",
+       "feature": "P19"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "oQ3.5h-hc8",
+   "feature": "oQ3.5h-hc8",
+   "built": [
+    {
+     "options": [
+      "ple2"
+     ],
+     "feature": "oQ3.5h-hc8-ple2"
+    },
+    {
+     "options": [
+      "u5"
+     ],
+     "feature": "oQ3.5h-hc8-u5"
+    },
+    {
+     "options": [
+      "u3"
+     ],
+     "feature": "oQ3.5h-hc8-u3"
+    },
+    {
+     "options": [
+      "ple2",
+      "u5"
+     ],
+     "feature": "oQ3.5h-hc8-ple2-u5"
+    },
+    {
+     "options": [
+      "ple2",
+      "u3"
+     ],
+     "feature": "oQ3.5h-hc8-ple2-u3"
+    }
+   ],
+   "components": [
+    {
+     "options": [
+      {
+       "name": "ple2",
+       "feature": "oQ3.5h-hc8-ple2"
+      }
+     ]
+    },
+    {
+     "options": [
+      {
+       "name": "u5",
+       "feature": "oQ3.5h-hc8-u5",
+       "sets_unfused": 0
+      },
+      {
+       "name": "u3",
+       "feature": "oQ3.5h-hc8-u3",
+       "sets_unfused": 0
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

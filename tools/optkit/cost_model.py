@@ -52,8 +52,8 @@ def features(name: str, path: str) -> dict:
             "per_layer_in_proj_entries": len(layers)}
 
 
-def median_tps(rows: list[dict], cell: str) -> float | None:
-    v = [r["decode_tps"] for r in rows if r.get("cell") == cell and r.get("decode_tps")]
+def median_tps(rows: list[dict], cell: str, key: str = "decode_tps") -> float | None:
+    v = [r[key] for r in rows if r.get("cell") == cell and r.get(key)]
     return statistics.median(v) if v else None
 
 
@@ -64,13 +64,14 @@ def ratios(spec: dict, data: Path) -> list[dict]:
         def med(entry, cell):
             rows = [json.loads(x) for x in open(data / entry["file"]) if x.strip()]
             rows = [r for r in rows if r.get("model_id") == entry.get("model_id", r.get("model_id"))] or rows
-            return median_tps(rows, cell), sum(1 for r in rows if r.get("cell") == cell and r.get("decode_tps"))
+            return (median_tps(rows, cell), sum(1 for r in rows if r.get("cell") == cell and r.get("decode_tps")),
+                    median_tps(rows, cell, "peak_rss_gb"))
         for ctx, cell in s["cells"].items():
-            ref, nref = med(s["ref"], cell)
+            ref, nref, ref_rss = med(s["ref"], cell)
             for arm in s["arms"]:
-                v, n = med(arm, cell)
+                v, n, arm_rss = med(arm, cell)
                 out.append({"session": sess, "ctx": ctx, "ref": s["ref"]["name"], "arm": arm["name"], "ref_tps": ref,
-                            "arm_tps": v, "ratio": v / ref if v and ref else None, "n_ref": nref, "n_arm": n,
+                            "arm_tps": v, "ref_rss_gb": ref_rss, "arm_rss_gb": arm_rss, "ratio": v / ref if v and ref else None, "n_ref": nref, "n_arm": n,
                             "source_ref": s["ref"]["file"], "source_arm": arm["file"], "cell": cell})
     return [r for r in out if r["ratio"] is not None]
 
