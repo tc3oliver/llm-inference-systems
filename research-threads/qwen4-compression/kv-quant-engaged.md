@@ -166,3 +166,54 @@ cell fails to complete.
 
 Not established, as before: lossless output, accuracy of retrieval, and anything about a longer needle set or multiple
 resident conversations.
+
+## Stage 2 outcome (2026-12-07)
+
+Run as predeclared (`data/raw/kv-quant-engaged/stage2/`; graded by `scripts/grade_kv_quant.py`). The log shows "affine4:
+converted 9/40 cache layers" for the affine4 arm. Cells are named 62k and 125k from their targets (64,000 and 128,000);
+the server counted 65,328 and 130,966 prompt tokens. Per cell, two rounds in the order off, affine4, affine4, off.
+
+| | 65K off | 65K affine4 | 131K off | 131K affine4 |
+|---|---|---|---|---|
+| TTFT, two cells (s) | 40.05, 40.03 | 39.88, 39.90 | 82.51, 82.48 | 82.29, 82.26 |
+| decode tok/s, two cells | 93.5, 94.1 | 94.2, 94.0 | 74.4, 73.6 | 74.3, 82.7 |
+| first token differing from off | | 7 | | 1 |
+| needle, 4 per length (prompt tokens) | 4 of 4 (65.2K to 65.4K) | 4 of 4 | 4 of 4 (130.2K to 130.6K) | 4 of 4 |
+
+**Speed (Measured, matched in time).** TTFT is 0.4% and 0.3% lower with affine4, under the 3% bar. Decode at 65K is
+equal. At 131K one affine4 cell decoded at 82.7 tok/s against 74.3 for its twin and 73.6 to 74.4 for off; the end-to-end
+times of the two affine4 cells are equal (84.0 and 83.8 s), the cause of the outlier is not known, and the 131K decode
+comparison is not resolved.
+
+**Divergence (Observed).** Each arm's two repeats produce identical text (deterministic), and the two arms differ. The
+first differing token is index 14 at 33K (the earlier POC), 7 at 65K and 1 at 131K, one prompt per length. The outputs
+differ from the start of the answer at every length, and the index falls as the context grows. That is three single
+prompts, so no trend is claimed; per the rule it is not read as a quality loss by itself.
+
+**Needle: no collapse (Measured, arms one after the other).** 8 of 8 for off and 8 of 8 for affine4, 4 per length. With
+4 per length this can only expose a collapse; no gap of two or more appeared, and the stop condition (affine4 0 of 4
+where off retrieves 3 or more) did not fire.
+
+**Memory: not resolved.** The sampler recorded system-wide wired plus compressor memory (1,113 samples). Per cell, peak
+minus the median of the 15 s before the request:
+
+| cell | pre-request GB | peak GB | delta GB |
+|---|---|---|---|
+| off 65K | 45.98, 47.75 | 45.00, 47.37 | -0.98, -0.38 |
+| affine4 65K | 45.68, 45.17 | 45.56, 45.17 | -0.12, 0.00 |
+| off 131K | 50.52, 53.55 | 54.46, 55.30 | 3.95, 1.75 |
+| affine4 131K | 48.32, 48.91 | 49.41, 51.24 | 1.09, 2.33 |
+
+The 65K deltas are zero or negative: the same-size warm-up request just before each cell leaves its buffers pooled, so
+the timed request allocates nothing new. At 131K the within-arm spread is 2.2 GB (off) and 1.2 GB (affine4) against a
+between-arm difference of means of 1.1 GB, under the three-times rule, so no memory difference is read. The Derived
+saving of 0.87 GB and 1.7 GB is neither confirmed nor refuted. The raw peaks at 131K read 4.6 GB lower for affine4
+(49.4 and 51.2 against 54.5 and 55.3), but the pre-request levels also differ by 3.5 GB between the off cells and the
+level is system-wide, so this is not read as the cache saving.
+
+**Verdict.** The patch engages and costs no measurable TTFT at 65K or 131K, retrieval does not collapse at either, and
+decode at 65K is unchanged. What it saves in memory on a served request was not resolved, and the greedy output departs
+from off within the first 15 tokens at every length tested. Nothing here shows a quality loss and nothing shows
+lossless. Not established: accuracy of retrieval (4 per length), `tools_long` at these lengths, decode speed at 131K, and
+the served-request memory. For the owner: any note for upstream PR #6015 stays a draft until approved; this thread has
+posted nothing there.

@@ -1,0 +1,91 @@
+{
+ "memory": [
+  {
+   "cell": "off/62k",
+   "repeat": 0,
+   "prompt_tokens": 65328,
+   "peak_gb": 45.0,
+   "pre_median_gb": 45.98,
+   "delta_gb": -0.98
+  },
+  {
+   "cell": "affine4/62k",
+   "repeat": 0,
+   "prompt_tokens": 65328,
+   "peak_gb": 45.56,
+   "pre_median_gb": 45.68,
+   "delta_gb": -0.12
+  },
+  {
+   "cell": "affine4/62k",
+   "repeat": 1,
+   "prompt_tokens": 65328,
+   "peak_gb": 45.17,
+   "pre_median_gb": 45.17,
+   "delta_gb": 0.0
+  },
+  {
+   "cell": "off/62k",
+   "repeat": 1,
+   "prompt_tokens": 65328,
+   "peak_gb": 47.37,
+   "pre_median_gb": 47.75,
+   "delta_gb": -0.38
+  },
+  {
+   "cell": "off/125k",
+   "repeat": 0,
+   "prompt_tokens": 130966,
+   "peak_gb": 54.46,
+   "pre_median_gb": 50.52,
+   "delta_gb": 3.95
+  },
+  {
+   "cell": "affine4/125k",
+   "repeat": 0,
+   "prompt_tokens": 130966,
+   "peak_gb": 49.41,
+   "pre_median_gb": 48.32,
+   "delta_gb": 1.09
+  },
+  {
+   "cell": "affine4/125k",
+   "repeat": 1,
+   "prompt_tokens": 130966,
+   "peak_gb": 51.24,
+   "pre_median_gb": 48.91,
+   "delta_gb": 2.33
+  },
+  {
+   "cell": "off/125k",
+   "repeat": 1,
+   "prompt_tokens": 130966,
+   "peak_gb": 55.3,
+   "pre_median_gb": 53.55,
+   "delta_gb": 1.75
+  }
+ ],
+ "divergence": {
+  "32k": {
+   "first_differing_token": 14,
+   "tokens_off": 128,
+   "tokens_affine4": 128,
+   "off_repeats_identical": true,
+   "affine4_repeats_identical": true
+  },
+  "62k": {
+   "first_differing_token": 7,
+   "tokens_off": 128,
+   "tokens_affine4": 128,
+   "off_repeats_identical": true,
+   "affine4_repeats_identical": true
+  },
+  "125k": {
+   "first_differing_token": 1,
+   "tokens_off": 128,
+   "tokens_affine4": 128,
+   "off_repeats_identical": true,
+   "affine4_repeats_identical": true
+  }
+ }
+}
