@@ -409,3 +409,38 @@ there would be recorded, not read as a failure of the gate.
 Not established in advance: that 16 wikitext sequences in the held-out cache resolve a 3% change (the per-category noise is not
 known; the stage-e wikitext figure moved 1.0% and the stage-d subset figures 1% to 4%).
 
+## Result of stage f (2026-12-07): trained on real text, wikitext sits on the 3% line and the mean does not move enough
+
+Rows: [`data/raw/dwq/blocks-wiki-only.jsonl`](data/raw/dwq/blocks-wiki-only.jsonl). Measured, one run, one session. Training
+cache: 420 wikitext-2 train sequences (seed 2), none dropped by the overlap check, 400 used. Every block passed its step-5 check
+(1-4 step seconds 2.9, 5.8, 4.1 and 3.6; peak 27.5 to 29.9 GiB). The job took about 30 minutes.
+
+| | mean | code | prose | tool_json | wikitext |
+|---|---:|---:|---:|---:|---:|
+| oQ4e control | 0.030405 | 0.007304 | 0.023482 | 0.014609 | 0.076227 |
+| trained on wikitext only | 0.029729 | 0.007016 | 0.022391 | 0.015582 | 0.073927 |
+| change | -2.22% | -3.9% | -4.6% | **+6.7%** | -3.02% |
+
+Against the predeclared readings:
+
+- **Kill (wikitext less than 3% below control): not triggered, by a hair.** Wikitext is 3.02% below (0.07393 against 0.07623).
+  The margin over the line is 0.02 percentage points, inside what 16 held-out wikitext sequences can resolve. This is on the
+  line, not a clear pass of it.
+- **Pass (wikitext at least 3% below AND full-set mean at or below 0.0282): not met.** The mean is 0.02973, 2.2% below the
+  control and 5% above oQ4h-hc8's 0.0282. **It is not a production candidate** and the evals and speed pair of `dwq.md`
+  are not run.
+- **Observed.** Training on real text moved real text by about the amount the earlier synthetic-heavy run moved it in the
+  other direction (stage e: +1.0%). It also helped code and prose (4% to 5%) and made tool_json worse by 6.7%. The
+  training text had no tool JSON. Nothing here shows why tool_json rose; a possible reading, that the update drifts on text
+  unlike the training text, was not tested.
+- **Comparing the two runs (Inferred).** Stage e (synthetic-heavy: -9.3% mean, wikitext +1.0%) and stage f (wikitext only:
+  -2.2% mean, wikitext -3.0%) both fit a reading in which the tuning helps the text it was trained on and little else at 400
+  sequences, lr 1e-6 and 4 blocks. The two runs differ in training text, seed and sequence order, and each has one run, so this
+  is a reading of two points and not a controlled comparison.
+- **What this does not say.** It does not show that DWQ cannot generalize: the budget was 400 sequences, one learning rate,
+  one seed. A larger real-text training set was not tried. Within this budget, the real-text gain is about 3% at the
+  noise floor, and the held-out set cannot distinguish 3% from 2% or 4% on wikitext.
+
+Both stage-e and stage-f outcomes together: no run of this line produced a candidate. The line is closed at this budget; any
+reopening would need a larger real-text training set and a held-out set whose per-category noise is measured.
+
