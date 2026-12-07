@@ -3,7 +3,7 @@
 **Run 2026-12-07 on one MI300X per run.** Every container saw only the leased GPU's render
 node. Data is in [`data/raw/qsa/`](data/raw/qsa/), with provenance in
 [`data/README.md`](data/README.md); scripts are in [`scripts/qsa/`](scripts/qsa/). Labels
-follow [`EVIDENCE.md`](../../EVIDENCE.md). These are findings F11, F12 and F30 in
+follow [`EVIDENCE.md`](../../EVIDENCE.md). These are findings F11, F12, F30 and a follow-up in
 [`FINDINGS.md`](FINDINGS.md). No pull request is open for any of them.
 
 Two questions, both raised by [`dispatch-map.md`](dispatch-map.md):
@@ -32,6 +32,14 @@ Two questions, both raised by [`dispatch-map.md`](dispatch-map.md):
   shows no crossover up to 128K. The prefix-hit regression is unexplained, and an open gfx950
   pull request claims the same vLLM call site
   ([Threshold and serving scenarios](#threshold-and-serving-scenarios-f30)).
+- **AITER side: a 304-CU calibration and the per-head split.**
+  - A 304-CU routing calibration of the kernel gains a geomean 1.06x over the shipped 80-CU row
+    across 28 shapes: up to 1.48x, and 2.4% slower at its worst shape.
+  - aiter#7556's strided K/V runs on gfx942 once its gfx950-only rule is lifted. Its microbenchmark
+    gain comes from splitting the two KV heads into separate calls, not from the stride.
+  - In serving, the split alone gains 2.4% at 32K. vLLM's padded pages make the pool unusable
+    as-is, and the prefix-hit regression remains
+    ([304-CU calibration and strided K/V](#304-cu-calibration-and-strided-kv-aiter-side)).
 
 ## Setup
 
@@ -237,14 +245,106 @@ Not checked on hardware: gfx950 and CUDA. There the route is unreachable (`_kern
 None unless ROCm and gfx942), and the forward keeps its single Triton call. That is a source
 read, not a run.
 
+### 304-CU calibration and strided K/V (AITER side)
+
+AITER calibrates `qsa_sparse_prefill` per platform in `PLATFORMS[("gfx942", 80)]`
+(`aiter/ops/flydsl/kernels/qsa/sparse_prefill_common.py`); MI300X has 304 CUs, so these are the
+80-CU costs scaled by CU count. Every field can be overridden through `AITER_QSA_PLATFORM`.
+`../scripts/qsa/platform_sweep.py` times the kernel on packed K/V under each override, the
+configurations rotating every round, and checks each output against an FP32 reference and
+bitwise against the default.
+
+**Sweeps 1-3** (`aiter-platform-sweep/sweep1-3.jsonl`) varied the cost fields one at a time and
+in pairs. Only the routing between the union and direct paths moved anything: forcing the union
+path gave 1.49x at a 16K full prefill. The candidate `cand_a` is `union_min_rows=4096`,
+`pack_tokens_per_row=0`, `union_ratio=5`. **Measured** (matched in time).
+
+**Sweep 4** (`sweep4.jsonl`): 28 shapes, ctx 8K-128K, chunks 2,048/4,096/8,192/16,384 rows,
+8 rounds of 40 samples. Speedup over the shipped 80-CU row:
+
+| config | geomean | min (shape) | max (shape) |
+|---|---|---|---|
+| `cand_a` | 1.061 | 0.976 (32K, 8,192) | 1.482 (16K, 16,384) |
+| `cand_a`, `union_ratio=4` | 1.058 | 0.991 | 1.478 |
+| `cand_a`, `union_ratio=6` | 1.019 | 0.698 (48K, 4,096) | 1.475 |
+
+`cand_a` gains 1.40x and 1.48x at 16K with 8,192- and 16,384-row chunks, 1.15-1.17x at 4,096-row
+chunks up to 16K, and 1.02-1.08x at 2,048-row chunks at every context. Its worst shape is 2.4%
+slower. `union_ratio` is a cliff: 4 loses most of the 32K/16,384 gain (1.022 against 1.152),
+and 6 is 30% slower at 48K/4,096. Every output is finite, and every config's maximum error
+against the reference is 2.3e-3, the default's. **Measured** (matched in time); correctness
+**Observed** on synthetic inputs.
+
+**Strided K/V on gfx942.** aiter#7556 (open, gfx950 only) reads K/V in place through a
+paged pool and a per-token slot table. One rule refuses it off gfx950. With that rule lifted
+locally (no other change; flydsl 0.5.3), the op runs on gfx942. `qsa_paged_kv_pool` needs a
+token's KV heads to be dense. vLLM's Qwen4 cache keeps K|V per head, so the two-head cache is
+refused, but each KV head alone is a pool. The arm `aiter_pool` therefore runs once per KV
+head, with q sliced to that head's 8 query heads.
+
+Microbenchmark (`strided2-default-gfx942.jsonl`, `strided2-cand_a-gfx942.jsonl`; one process per
+config, all arms interleaved, 30 samples). `aiter_kernel_perhead` is the control: the same
+per-head split on packed contiguous K/V.
+
+| ctx, chunk | gather + HK=2 call / pool | HK=2 call / per-head packed | pool / per-head packed |
+|---|---|---|---|
+| 8K, 2,048 | 0.92 | 0.89 | 0.99 |
+| 8K, 16,384 | 0.85 | 0.85 | 1.01 |
+| 16K, 2,048 | 1.29 | 1.28 | 1.02 |
+| 16K, 16,384 | 1.36 | 1.34 | 1.00 |
+| 32K, 2,048 | 1.34 | 1.30 | 1.01 |
+| 32K, 16,384 | 1.22 | 1.21 | 1.00 |
+| 64K, 2,048 | 1.40 | 1.26 | 1.00 |
+| 64K, 16,384 | 1.15 | 1.14 | 1.01 |
+| 128K, 2,048 | 1.16 | 1.16 | 1.25 |
+| 128K, 16,384 | 1.16 | 1.13 | 1.00 |
+
+(Default calibration. Pool and per-head outputs are bitwise equal to the packed HK=2 kernel at
+every shape.) The pool is 1.15-1.40x faster than gather plus one call from 16K up. Almost all of
+that is the split, not the stride: two HK=1 calls beat one HK=2 call by the same margin on packed
+K/V, and the pool matches the per-head packed control within 2%. The exception is 128K with a
+2,048-row chunk, where the pool is 25% slower than the control. **Measured** (matched in time).
+Building the slot table costs about 160-185 µs per call, eager. Why the HK=2 schedule loses to
+two HK=1 launches on gfx942 is **Not established**.
+
+**The pool does not apply to vLLM's real cache.** The pool requires a page to hold a multiple of
+four pool rows. In the served model, the QSA layer's per-head view is `(blocks, 1088, 1, 256)`,
+with a block stride of 11,050 rows. The page is padded to the hybrid page size, and 11,050 is 2 mod 4. Every pool
+arm in the server fell back to the gather. **Observed** (server log). Making the kernels accept
+unaligned pool rows touches the slot-table path of the prepare, union and direct kernels. A
+partial local patch exists and is untested: **Not established**.
+
+**End to end, per-head split** (`e2e-prefill-perhead/`). Since the pool cannot run on the served
+cache, the served arm tests the part of the microbenchmark gain that does not need it: the
+split. The image and its stock AITER are used. `gather` is the F30 prototype (gather, one HK=2
+call). `perhead` gathers each KV head separately, so the bytes are the same, and makes one HK=1
+call per head. Rounds: off, gather, perhead, perhead, gather, off; otherwise as F30.
+
+| | off (Triton) | gather | perhead | gather/perhead |
+|---|---|---|---|---|
+| TTFT 8,192 tokens, s | 0.2522 | 0.2188 | 0.2211 | 0.989 |
+| TTFT 32,000 tokens, s | 0.9864 | 0.9040 | 0.8830 | 1.024 |
+| Prefix: 18K cold, s | 0.5610 | 0.5027 | 0.4975 | 1.011 |
+| Prefix hit (about 2K recomputed), s, reps 1-3 | 0.0883 | 0.0966 | 0.0978 | 0.988 |
+
+Medians over the two starts per arm (8 requests per TTFT cell, 6 for the hit). At 32K the split
+gains 2.4%, and both perhead rounds beat both gather rounds. It does not help at 8K, as the
+microbenchmark predicts. The prefix-hit regression reproduces in both AITER arms and in every
+round: 0.094-0.100 s against 0.088 s off, about 9%, larger than F30's 4%. The split leaves it
+unchanged. **Measured** (matched in time). Each start logged 18 requests, and every AITER start
+logged its path line. **Observed**. Whether removing the gather would close the prefix-hit gap
+stays untested on the served cache: **Not established**.
+
 ## Limitations
 
 - One GPU model (MI300X), one image build, one session per table.
 - **Upstream overlap.** vllm#67036 (open, conflicting) wires AITER's sparse prefill at the same
   vLLM call site for gfx950 only, reading strided K/V through aiter#7556 (open, gfx950 only).
   A separate gfx942 vLLM pull request would duplicate that call site. The route taken instead is
-  AITER-side: tune the gfx942 kernel for 304 CUs and make strided K/V legal on gfx942, which
-  removes the gather.
+  AITER-side: tune the gfx942 kernel for 304 CUs and make strided K/V legal on gfx942. Removing
+  the gather in vLLM also needs pool rows that are not 4-aligned (see above).
+- The 304-CU sweep and the strided microbenchmark use synthetic selections on one GPU. The `cand_a`
+  calibration was not served end to end.
 - All microbenchmark inputs and selections are synthetic. The real-model checks are GSM8K-50
   (one seed, no thinking) and the probe logs.
 - The gate's end-to-end check covers decode at 32K only; prefill-heavy and long-decode mixes were

@@ -1,0 +1,12 @@
+{"arm": 0, "rep": 0, "n_intervals": 6, "mean_interval_acceptance_pct": 39.28}
+{"arm": 0, "rep": 1, "n_intervals": 7, "mean_interval_acceptance_pct": 38.49}
+{"arm": 0, "rep": 2, "n_intervals": 6, "mean_interval_acceptance_pct": 41.75}
+{"arm": 1, "rep": 0, "n_intervals": 7, "mean_interval_acceptance_pct": 39.29}
+{"arm": 1, "rep": 1, "n_intervals": 6, "mean_interval_acceptance_pct": 41.55}
+{"arm": 1, "rep": 2, "n_intervals": 6, "mean_interval_acceptance_pct": 35.1}
+{"arm": 2, "rep": 0, "n_intervals": 6, "mean_interval_acceptance_pct": 48.13}
+{"arm": 2, "rep": 1, "n_intervals": 6, "mean_interval_acceptance_pct": 43.58}
+{"arm": 2, "rep": 2, "n_intervals": 6, "mean_interval_acceptance_pct": 34.27}
+{"arm": 3, "rep": 0, "n_intervals": 6, "mean_interval_acceptance_pct": 36.12}
+{"arm": 3, "rep": 1, "n_intervals": 6, "mean_interval_acceptance_pct": 44.02}
+{"arm": 3, "rep": 2, "n_intervals": 6, "mean_interval_acceptance_pct": 40.25}

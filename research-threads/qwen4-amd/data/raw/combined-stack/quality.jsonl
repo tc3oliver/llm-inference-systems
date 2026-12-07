@@ -1,0 +1,13 @@
+{"metric": "kl", "arm": 1, "category": "all", "n_tokens": 32704, "kl_mean": 0.017849967873387298, "kl_p99": 0.22473602746985896, "top1_agreement": 0.9089408023483366, "ppl_ref": 6.9338226318359375, "ppl_cand": 6.912356853485107}
+{"metric": "kl", "arm": 1, "category": "code", "n_tokens": 8176, "kl_mean": 0.005016427161731911, "kl_p99": 0.06900181996574922, "top1_agreement": 0.9726027397260274, "ppl_ref": 1.9836468696594238, "ppl_cand": 1.9857099056243896}
+{"metric": "kl", "arm": 1, "category": "prose", "n_tokens": 8176, "kl_mean": 0.015625311896348765, "kl_p99": 0.1035553269023444, "top1_agreement": 0.8089530332681018, "ppl_ref": 40.831356048583984, "ppl_cand": 40.579383850097656}
+{"metric": "kl", "arm": 1, "category": "tool_json", "n_tokens": 8176, "kl_mean": 0.006723938894339079, "kl_p99": 0.08814615993284323, "top1_agreement": 0.9438600782778865, "ppl_ref": 2.7256650924682617, "ppl_cand": 2.724241018295288}
+{"metric": "kl", "arm": 1, "category": "wikitext", "n_tokens": 8176, "kl_mean": 0.04403419354112944, "kl_p99": 0.49103456039655574, "top1_agreement": 0.9103473581213307, "ppl_ref": 10.470327377319336, "ppl_cand": 10.40011215209961}
+{"metric": "kl", "arm": 3, "category": "all", "n_tokens": 32704, "kl_mean": 0.018655484121093042, "kl_p99": 0.2273741242825664, "top1_agreement": 0.9035897749510763, "ppl_ref": 6.9338226318359375, "ppl_cand": 6.924131870269775}
+{"metric": "kl", "arm": 3, "category": "code", "n_tokens": 8176, "kl_mean": 0.005117064775397725, "kl_p99": 0.06253599633486254, "top1_agreement": 0.9697896281800391, "ppl_ref": 1.9836468696594238, "ppl_cand": 1.979394555091858}
+{"metric": "kl", "arm": 3, "category": "prose", "n_tokens": 8176, "kl_mean": 0.018031590233345128, "kl_p99": 0.12237828833384423, "top1_agreement": 0.7906066536203522, "ppl_ref": 40.831356048583984, "ppl_cand": 40.845977783203125}
+{"metric": "kl", "arm": 3, "category": "tool_json", "n_tokens": 8176, "kl_mean": 0.007234880803173304, "kl_p99": 0.09083159206607692, "top1_agreement": 0.9455724070450098, "ppl_ref": 2.7256650924682617, "ppl_cand": 2.7218453884124756}
+{"metric": "kl", "arm": 3, "category": "wikitext", "n_tokens": 8176, "kl_mean": 0.04423840067245601, "kl_p99": 0.4982251222104141, "top1_agreement": 0.9083904109589042, "ppl_ref": 10.470327377319336, "ppl_cand": 10.44518756866455}
+{"metric": "gsm8k", "arm": 1, "n": 400, "score": 0.9675, "ci_low": 0.9451953401262605, "ci_high": 0.9809103409130382, "ci_method": "wilson"}
+{"metric": "gsm8k", "arm": 3, "n": 400, "score": 0.9725, "ci_low": 0.951434030711826, "ci_high": 0.984576523921476, "ci_method": "wilson"}
+{"metric": "gsm8k_paired", "arms": [1, 3], "n": 400, "arm1_only": 1, "arm3_only": 3, "mcnemar_exact_p": 0.625}

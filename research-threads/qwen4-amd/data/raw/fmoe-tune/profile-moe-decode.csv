@@ -1,0 +1,9 @@
+run,arm,order,scenario,steps,moe_gemm_launches_per_step,moe_gemm_us_per_step,moe_gemm_avg_us,moe_grid,kernel_time_per_step_us,span_per_step_us,isolation
+default-1,default,1,decode:1,8,80.0,1262.4,15.78,16384x1x1,7965.7,7421.1,CLEAN
+default-1,default,1,decode:8,8,80.0,1884.4,23.56,131072x1x1,10492.1,9608.0,CLEAN
+tuned-1,tuned,2,decode:1,8,80.0,725.6,9.07,65536x1x1,7461.1,7114.1,CLEAN
+tuned-1,tuned,2,decode:8,8,80.0,1729.2,21.62,131072x1x1,10408.1,9463.8,CLEAN
+default-2,default,3,decode:1,8,80.0,1253.6,15.67,16384x1x1,8262.9,8134.8,CLEAN
+default-2,default,3,decode:8,8,80.0,1876.3,23.45,131072x1x1,10711.0,9786.2,CLEAN
+tuned-2,tuned,4,decode:1,8,80.0,719.0,8.99,65536x1x1,7808.4,7452.0,CLEAN
+tuned-2,tuned,4,decode:8,8,80.0,1723.7,21.55,131072x1x1,10670.7,9695.1,CLEAN

@@ -18,7 +18,8 @@ for f in sorted(glob.glob(os.path.join(run, "mtp*", "*.json"))):
     m = re.fullmatch(r"(mtp\d)-a(\d)-c(\d+)-r(\d)\.json", os.path.basename(f))
     if not m:
         continue
-    d = json.load(open(f))
+    with open(f) as fh:
+        d = json.load(fh)
     rows.append(
         {
             "mode": m[1],

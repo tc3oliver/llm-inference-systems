@@ -1,0 +1,1 @@
+[qsa_aiter_prefill.py:138] QSA AITER prefill: cache is not a pool; gathering (shape (7068, 1088, 1, 256) stride (11315200, 1024, 512, 1) ptr%16 k=0 v=0)

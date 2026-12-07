@@ -145,9 +145,11 @@ session. The AITER pair ran on one GPU back to back (off first), not interleaved
 - **Caveat that matters.** The prompts are random tokens, so the acceptance numbers describe the MTP head on random text
   continuations, not on real prompts. A random-token workload may understate or overstate acceptance for code or chat.
   **Not established:** the acceptance rate on real traffic.
-- **Observed, unexplained.** Median TTFT at c8 and c32 is 3 to 4 times lower in the MTP arms than in the MTP-off arm (98 vs 279 ms at ISL 1024
-  c8; 187 vs 676 ms at c32), while the control cells on the MTP GPU match the MTP-off arm. Something in the MTP configuration changes how prompts are
-  scheduled or batched; no control here isolated it.
+- **Explained (F40, [`mtp-variance.md`](mtp-variance.md) section 2).** Median TTFT at c8 and c32 is 3 to 4 times lower in the MTP arms than in
+  the MTP-off arm (98 vs 279 ms at ISL 1024 c8; 187 vs 676 ms at c32) because fixed-length requests (`--ignore-eos`, no length range) finish in
+  lockstep without MTP, so the 8 replacements are prefilled as one batch; MTP desynchronizes completions and each replacement is prefilled alone.
+  With output lengths varied (`--random-range-ratio 0.5`) the MTP-off median TTFT is 88 ms, level with MTP. **Measured** (matched pair, two
+  GPUs at the same time). The MTP TTFT advantage in the table above is a workload-shape effect, not faster prefill.
 
 ## Failures and unsupported cells
 
@@ -172,7 +174,7 @@ rows in `data/raw/baseline/opdiff.jsonl`. Octave KV was not run.
 
 1. Decode at c1 runs at about 1160 to 1390 kernel launches per step; whether the step is bound by launch count rather than bytes
    is what [`kernel-profile.md`](kernel-profile.md) asks first.
-2. What is the TTFT difference between MTP and non-MTP at c8/c32 (above)?
+2. ~~What is the TTFT difference between MTP and non-MTP at c8/c32?~~ Answered in [`mtp-variance.md`](mtp-variance.md): a lockstep artefact of fixed-length requests.
 3. AITER on gives +23% at c1 but little at c32 for the dense GEMMs; which AITER ops are active at which M?
 4. QSA sparse prefill/decode fall back to Triton, and the Triton MoE config is missing: how much of 8K prefill do they own?
 5. MTP acceptance on real prompts, not random tokens.

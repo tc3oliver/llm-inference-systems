@@ -99,8 +99,9 @@ Every TP1 job from batch 16 up was killed with exit code 134, as was batch 4096:
 
 The tuner walks its pruned search space in a fixed order. Replaying that order puts every crash on the
 same config: `BLOCK_SIZE_M 128, BLOCK_SIZE_N 256, BLOCK_SIZE_K 32, GROUP_SIZE_M 1, num_warps 1`.
-**Derived**. Smaller batches never reach this config, because their pruned space does not contain
-it.
+**Derived**. Batch 8's pruned space does contain it, and the batch 8 job finished. That is not
+because the space skips the config: at M = 8 the kernel takes a different code path, and there the
+config compiles (see the M = 8 pair below). Batches 1 to 4 do not contain it.
 
 The tuner catches only `OutOfResources` and `RuntimeError`, so an LLVM abort ends the whole job and
 loses every config it had already timed.
@@ -145,7 +146,7 @@ GPU showed 100% activity when sampled.
 Moving each job onto this path restarted it on the same GPU, with the journal resuming. Each move
 left the lease released for a few seconds.
 
-### Abort census and the pruning rule (vLLM PR in prep, task #28)
+### Abort census and the pruning rule (draft vllm#72424, open at the time of writing)
 
 All 16 batch sizes finished at 08:45 UTC, each with exit 0 and CLEAN isolation. They merge into one
 TP1 file with 16 keys (sha256 prefix `9d1b0024`).
@@ -161,9 +162,23 @@ TP1 file with 16 keys (sha256 prefix `9d1b0024`).
   compile-ahead restarts. A `crashed` row only means a config started and never finished. These 6 are
   interrupted configs, not compiler aborts. **Observed** (index against `queue/done.log`).
 
+**The abort depends on M through the kernel's code path (M = 8 pair).** The three configs that abort
+in the standalone repro were run at M = 8 and then at M = 16, back to back on one GPU, CLEAN.
+- At M = 8 all three compile and run (2.5 to 3.7 ms per call). At M = 16 all three abort with the same
+  `Bad machine code` error. **Observed** (`data/raw/fmoe-tune/llvm-abort-repro.jsonl`, session `m8-pair`).
+- vLLM sets `naive_block_assignment` (skip `moe_align_block_size`, index tokens directly) when
+  `M x top_k x 4 <= E`. That holds at M = 8 (256 <= 256) and not at M = 16. **Observed** (source).
+- The two first-GEMM TTIRs differ in that region. At M = 8 there is one `tt.load` and four pointer
+  operands fewer, and one `arith.select` more. **Observed** (IR dumps).
+- That the abort needs the sorted-token variant together with the large `num_warps = 1` tile is
+  **Inferred**. The flag was not toggled on its own at a fixed M, and the IR was not reduced further.
+- The M = 8 result is consistent with batch 8 tuning through the family without an abort.
+
 **The pruning rule.** The proposed rule drops `num_warps == 1` with `BLOCK_SIZE_M * BLOCK_SIZE_N >=
 128 * 256` (`scripts/fmoe-tune/verify_prune.py`, which reads the rule from the PR's file).
-- It removes all 10 aborting configs and the 3 from the standalone repro matrix, at every batch size.
+- It removes all 11 distinct aborting configs at every batch size: the 10 from the journals plus one
+  more from the standalone repro matrix (`BLOCK_SIZE_K 32, waves_per_eu 0, GROUP_SIZE_M 1`). The other
+  two repro aborts are among the 10.
 - It keeps all 16 tuned bests.
 - It shrinks the space from 7,280 to 7,100 configs (-2.5%) at batch 1024 and up.
 - **Derived**.
@@ -186,8 +201,134 @@ best is `GROUP_SIZE_M 8, num_warps 1, waves_per_eu 2`. Both share the tile 16×6
 were not matched in time, and the difference between them is **Not established** as more than tuning
 noise.
 
-Pending: kernel microbenchmark (default vs tuned, M = 1 to 4096) and the serving A/B, both running from
-08:45 UTC.
+### Results: the tuned TP1 config (draft vllm#72433, open at the time of writing)
+
+**Serving, AITER off.** The tuned file lowers TPOT at c = 1, 32 and 128. At c = 8 the change is
+within noise. Arms ran A B A B A B on one GPU, 08:45 to 09:29 UTC, all rounds CLEAN. Each cell is the
+median of 3 rounds (`data/raw/fmoe-tune/serve-triton-e256n512.jsonl`).
+
+| c | median TPOT, ms (default → tuned) | output tok/s | median TTFT, ms |
+|---:|---:|---:|---:|
+| 1 | 5.76 → 5.20 (−9.7%) | 165 → 181 (+10.1%) | 84 → 84 |
+| 8 | 8.71 → 8.55 (−1.9%) | 816 → 824 (+1.0%) | 286 → 285 |
+| 32 | 14.60 → 14.15 (−3.1%) | 1854 → 1893 (+2.1%) | 865 → 848 |
+| 128 | 33.68 → 32.13 (−4.6%) | 3306 → 3450 (+4.4%) | 1325 → 1296 |
+
+**Measured** (matched in time, 3 repeats). Notes on the table:
+- At c = 1, 32 and 128, every round improves.
+- At c = 8 the per-round TPOT changes are −2.3%, +0.1% and −1.9%, so that gain is **Not established**.
+- The server logged 3 to 4 Triton JIT compiles during inference per server, in both arms. Some fell in
+  measured windows: round 1 c128 in both arms, and round 3 c1/c8 in the tuned arm. That tuned c1 round
+  is the 174 tok/s outlier. The medians are robust to one such round, but a cell is not clean of
+  them. **Observed** (server log timestamps against result-file times).
+
+**Port and container check.**
+- The A/B served on port 8212 under the container name `fmoe-ab-triton-tp1`. Both are used by no
+  other script in the experiment directories or in this repository.
+- Every server log holds exactly its own requests, and no `address already in use`:
+  - rounds 2 and 3: 1,368 completions = 8 warm-up + 1,360 bench;
+  - round 1: 2,687 = 1,368 + 1,319 lm_eval, plus 50 chat requests for the 50-question GSM8K.
+- No other job's traffic reached these servers. **Observed** (server logs).
+- The task #36 runs started no server. Their container names (`fmoe-mb36`, `fmoe-mb36b`, `fmoe-rot-<bs>`,
+  `fmoe-prof`) are likewise unique.
+
+**Accuracy.** GSM8K results, round 1, one run per arm:
+- `lm_eval` 5-shot (1,319, strict match): 0.8810 default, 0.8863 tuned.
+- 50-question `evals.run`: 0.98 in both arms.
+
+The lm_eval difference is within one stderr (about 0.009). **Measured**.
+
+**Why c = 1 gains.** The in-model MoE kernel accounts for the TPOT drop. A `rocprofv3` trace of the
+offline engine ran default, tuned, default, tuned on one GPU, 09:53 to 10:03 UTC, all CLEAN
+(`data/raw/fmoe-tune/profile-moe-decode.csv`).
+- At batch 1, `fused_moe_kernel` drops from 1,262 / 1,254 µs to 726 / 719 µs per decode step, over 80
+  launches. That saves 0.53 ms per step against the 0.56 ms TPOT drop.
+- At batch 8 it drops from 1,884 / 1,876 to 1,729 / 1,724 µs. That saves 0.15 ms against a 0.17 ms
+  TPOT drop.
+- **Measured**, with traced durations as upper bounds. The match between kernel saving and TPOT drop
+  is **Derived**.
+- At batch 1 the tuned config's first GEMM launches 8× the workgroups: 512 of 128 threads against 64
+  of 256 (grid 65,536 against 16,384 threads), from smaller N tiles. That this extra parallelism is the reason it is faster is **Inferred**; no counter was
+  collected.
+
+**Kernel microbenchmark.** `benchmark_moe.py` timing the whole fused-MoE call was run with 3
+interleaved reps, all CLEAN (`data/raw/fmoe-tune/micro-triton-e256n512.jsonl`). The tuned config is
+faster or equal at every M from 1 to 4,096:
+- 1.15× at M = 1;
+- 1.24× at 2;
+- 1.18× at 128 and 256;
+- 1.09× at 4,096;
+- 1.01 to 1.03× at 8, 32, 64, 1,024 and 2,048.
+
+**Measured**. At M = 1 the microbenchmark gain (−13%) is well below the in-model kernel gain (−43%).
+The microbenchmark runs synthetic routing outside the served cudagraph, and includes the full call
+rather than the GEMM kernel alone. Which of these differences explains the gap is **Not
+established**. The page's c = 1 claim rests on the serving and trace numbers, not on this table.
+
+### Why the microbenchmark understates the gain (task #36)
+
+At M = 1, `benchmark_moe.py` reports −13% for the tuned config, while in the model the MoE kernel drops
+43%. The gap comes from how `benchmark_moe` builds its graph, and the tuner's choice does not depend
+on it. Data: `data/raw/fmoe-tune/mb-methodology.jsonl`. Tool: `scripts/fmoe-tune/mb_moe.py`, a
+standalone graph benchmark that runs the same `fused_topk` and `fused_experts` path and lets vLLM select
+the config.
+
+**Routing reuse is the cause.**
+- `benchmark_config` captures 10 calls in one graph, and all 10 use the same gating tensor, so the
+  same 8 experts are read 10 times in a row. In the model, every layer has its own weights and its own
+  routing.
+- Table: `fused_moe_kernel` per call at M = 1, first GEMM + second GEMM, default config → tuned. From
+  the kernel trace, both arms on one GPU.
+
+| setup | default (µs) | tuned (µs) | change |
+|---|---:|---:|---:|
+| in the model (`profile-moe-decode.csv`, raw trace split by GEMM) | 23.43 + 8.13 | 12.36 + 5.78 | −42.5% |
+| `cold`: 40 weight sets, independent routing per call | 23.95 + 8.22 | 12.80 + 5.89 | −41.9% |
+| `rot1`: 1 weight set, independent routing per call | 23.40 + 7.85 | 12.29 + 5.47 | −43.2% |
+| `bm`: 1 weight set, shared routing (the `benchmark_moe` method) | 15.49 + 6.25 | 10.22 + 4.57 | −32.0% |
+| `bmdyn`: as `bm`, dynamic activation quant | 15.33 + 6.16 | 10.27 + 4.68 | −30.4% |
+
+- `cold` and `rot1` reproduce the in-model kernel times within 4%. **Measured**.
+- `rot1` matches `cold`, so what matters is reading the same experts again, not the number of weight
+  sets. **Measured**.
+- The static random activation scales that `benchmark_moe` passes change nothing (`bm` against
+  `bmdyn`). **Measured**.
+- With shared routing, the default config's first GEMM runs 34% faster (23.4 → 15.5 µs) and the tuned
+  one's only 17% faster (12.3 → 10.2). That gap is what shrinks the reported gain.
+- That the repeated experts' weights (about 24 MB of FP8 at M = 1) are served from L2 and MALL
+  instead of HBM, and that the default config's 64 workgroups of 256 threads (against the tuned 512 of 128) suffer more from
+  HBM latency, is **Inferred**. No cache counters were collected.
+
+**Whole-call timing dilutes the percentage further.**
+- `benchmark_moe` times the whole call. Besides the two GEMMs, that includes `fused_topk`, the
+  activation quant, `silu_and_mul` and the sum, about 20 µs at M = 1.
+- In event time per call, `bm` gives 44.0 → 37.0 µs (−15.8%), which reproduces the −13% of the
+  `benchmark_moe` run. `cold` gives 54.7 → 41.1 µs (−24.7%).
+- The absolute saving under `cold` is 13.5 µs per call, against 13.4 µs per layer in the model. The
+  `bm` saving is 7.0 µs. **Measured**.
+
+**Other batch sizes.**
+- At M = 128 every method agrees on −16%, since all experts are touched anyway.
+- At M = 8 and 16 the differences are small: `bm` gives 0.0% and −5.0%, `cold` gives −1.8% and −3.3%.
+- **Measured**.
+
+**The tuner's choice does not depend on it.** A tuner variant gives each of the 10 captured calls its
+own routing (`scripts/fmoe-tune/benchmark_moe-per-call-routing.diff`, 5 lines).
+- At batch 1, 4 and 8 it picks a different config than the shared-routing tuner. For example, at
+  batch 1 it picks `num_warps 4, waves_per_eu 4` instead of `2, 2`, with the same tile.
+- Swapping those three entries into the file changes nothing outside noise under either method:
+  `cold` −0.7% to +0.2%, `bm` −0.3% to +1.1%, 3 interleaved reps. The kernel traces agree: 18.72 against
+  18.79 µs at M = 1. **Measured**.
+- So the configs near the top are tied, and the shared-routing method only misreports the size of the
+  gain over the default. That holds for this shape at these batch sizes. Whether it holds for other
+  shapes, or at the batch sizes not re-tuned here, is **Not established**.
+- A vLLM change to `benchmark_moe` (per-call routing in the captured graph) would make its reported
+  speedups match the model, but no tuned config in this study would change. It is a reporting fix, not
+  a tuning fix.
+
+**Not established.** This does not show that the tuned file helps TP2, which resolves to the
+DeepSeek-V3 `N=256` file. Nor does it show anything with AITER on, which reads AITER's tables, not
+this file.
 
 ## AITER arm (AITER on)
 

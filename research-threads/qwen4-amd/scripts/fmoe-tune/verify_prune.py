@@ -31,13 +31,15 @@ for f in glob.glob(f"{T}/tp1-bs*/*.json") + glob.glob(f"{T}/tp1/*.json"):
 fam = lambda c: c["BLOCK_SIZE_M"] * c["BLOCK_SIZE_N"] >= 128 * 256 and c["num_warps"] == 1
 other = [c for c in crashed if not fam(c)]
 crashed = [c for c in crashed if fam(c)]
-out = {"crash_configs": len(crashed) + len(repro_crash), "other_unfinished": len(other), "per_bs": {}}
+norm0 = lambda c: json.dumps(c, sort_keys=True)
+crashed = list({norm0(c): c for c in crashed + repro_crash}.values())  # dedupe by full config
+out = {"crash_configs": len(crashed), "other_unfinished": len(other), "per_bs": {}}
 for bs in [1, 2, 4, 8, 16, 24, 32, 48, 64, 96, 128, 256, 512, 1024, 2048, 4096]:
     sp = ns["prune_rocm_search_space"](bs, 1024, 2048, cs, False, 8)
     norm = lambda c: {k: c[k] for k in keys}
     spn = [norm(c) for c in sp]
     out["per_bs"][bs] = {"space": len(sp),
-                         "crash_configs_in_space": sum(norm(c) in spn for c in crashed + repro_crash),
+                         "crash_configs_in_space": sum(norm(c) in spn for c in crashed),
                          "other_unfinished_in_space": sum(norm(c) in spn for c in other),
                          "tuned_best_in_space": (norm(best[bs]) in spn) if bs in best else None}
 json.dump(out, open(sys.argv[3], "w"), indent=1); print(json.dumps(out))

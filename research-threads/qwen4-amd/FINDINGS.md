@@ -13,6 +13,118 @@ pair), **Derived** (arithmetic), **Inferred** (consistent mechanism, not isolate
 
 ## 2026-12-07
 
+### F42. QSA on gfx942, AITER side: a 304-CU calibration row gains 1.06x geomean; the strided-K/V gain is the per-head split; the strided pool cannot read vLLM's served cache (corrects F30's prefix-hit numbers)
+- 304-CU calibration, sweep 4 (28 shapes, 8K-128K x chunks 2K-16K, 8 rounds), vs the shipped 80-CU row:
+  `union_min_rows=4096, pack_tokens_per_row=0, union_ratio=5` gives geomean 1.061, max 1.48 (16K/16384),
+  min 0.976; `union_ratio=4` gives geomean 1.058, min 0.991; `union_ratio=6` falls to 0.698 (a cliff).
+  Errors unchanged. **Measured** (`data/raw/qsa/aiter-platform-sweep/sweep4.jsonl`). BF16 only; not served.
+- aiter#7556's strided pool vs gather + one HK=2 call: 1.15-1.40x at ≥16K, but one HK=1 call per KV head
+  on packed contiguous K/V is equally fast (pool within 2% of that control, except 25% slower at
+  128K/2048); at 8K the split loses (0.85-0.89). **Measured** (`data/raw/qsa/strided2-*-gfx942.jsonl`).
+  Why the HK=2 schedule loses on gfx942 is **Not established**.
+- The pool refuses vLLM's served QSA cache: the per-head page is padded to the hybrid page size, 11,050 rows,
+  and the pool needs rows_per_page % 4 == 0, so every call fell back to the gather. **Observed**
+  (`data/raw/qsa/e2e-prefill-perhead/pool-fallback-log.txt`).
+- e2e with the per-head split on stock AITER (rounds off/gather/perhead/perhead/gather/off): TTFT 32K
+  0.986 / 0.904 / 0.883 s (perhead 2.4% under gather, both rounds); 8K no gain. Prefix hit 0.0883 /
+  0.0966 / 0.0978 s: both AITER arms ~9% slower than off in every round; the split does not change it.
+  **Measured** (`data/raw/qsa/e2e-prefill-perhead/scenarios.jsonl`). Cause **Not established**.
+- Correction to F30: its prefix-hit medians, excluding rep 0, are 0.0897 → 0.0932 s (0.962), not
+  0.090 → 0.094. The direction stands.
+- Feeds: upstream (AITER: a ("gfx942", 304) platform row; per-head dispatch built on aiter#7556 in our own
+  branch); article (a microbench gain attributed to the wrong change).
+
+### F41. `benchmark_moe.py` understates in-model fused-MoE gains at small M because its 10 captured calls share one routing; the tuner's picks are unaffected
+- Kernel time per call at M=1, first + second GEMM, default → tuned (F36 shape): in the model 23.43 + 8.13
+  → 12.36 + 5.78 µs (−42.5%); standalone with independent routing per call −41.9% (40 weight sets) and
+  −43.2% (1 weight set); `benchmark_moe`'s shared routing 15.49 + 6.25 → 10.22 + 4.57 (−32.0%). Whole-call
+  timing dilutes it further: shared 44.0 → 37.0 µs (−15.8%), independent 54.7 → 41.1 µs (−24.7%, 13.5 µs
+  saved per call vs 13.4 µs per layer in the model). At M=128 every method gives −16%. **Measured**
+  (`data/raw/fmoe-tune/mb-methodology.jsonl`).
+- That re-read expert weights stay in L2/MALL and the default config suffers more from HBM latency is
+  **Inferred**; no cache counters were collected.
+- Re-tuning bs 1/4/8 with per-call routing picks different configs that tie the originals (−0.7% to +1.1%,
+  3 interleaved reps). **Measured**. So the tuned file is unaffected; other shapes **Not established**.
+- Decision: no vLLM PR (it would change reported speedups only). Feeds: article (benchmark methodology).
+
+### F40. The 3-4x lower TTFT under MTP at c=8/32 (baseline.md) is a synchronisation artefact of fixed-length benchmarks
+- With fixed output length and `--ignore-eos`, MTP-off requests finish together and their replacements
+  prefill as one batch of 8 (~290 ms TTFT); MTP desynchronises request speeds, so replacements prefill
+  alone (~100 ms). Prefix-cache hits were 0 in every cell. With `--random-range-ratio 0.5` on output length,
+  MTP-off c=8 TTFT drops to 88 ms, against 98-103 ms with MTP k=3. **Measured** (one run per cell;
+  `data/raw/mtp/ttft-*.jsonl`); the mechanism is from client-side per-request TTFT clusters only.
+- MTP does not make prefill faster. Feeds: article (benchmark hazard: fixed-length runs inflate TTFT).
+
+### F39. AITER's fused MoE makes temperature-0 decoding non-repeatable on MI300X, which is why MTP acceptance varies (F35)
+- 12 fixed prompts, temperature 0, c=1, 256 tokens, 3 passes per server. AITER off with MTP k=3: 3 fresh
+  servers × 3 passes give identical output hashes and acceptance 0.5088 every time. AITER on: no prompt
+  repeats on the same server (0 of 12); aggregate acceptance 0.500-0.523, per request 0.36-0.67.
+  **Observed** (`data/raw/mtp/acceptance.jsonl`).
+- It is the base path, not MTP: AITER on without MTP is also non-repeatable. Only
+  `VLLM_ROCM_USE_AITER_MOE=0` restores exact repeats (acceptance 0.5237); disabling AITER linear, RMSNorm
+  or MHA alone does not, and `AITER_KSPLIT=1` does not. **Observed** (consistent with F22).
+- Which operation inside AITER's MoE is order-dependent is **Not established**; c > 1 and
+  `VLLM_BATCH_INVARIANT` were not tested.
+- Feeds: article (MTP benchmarks on AITER need many rounds); upstream (AITER MoE determinism issue).
+
+### F38. Retracted: the "server unreachable with MTP k=1 + AITER on at c=4" was two benchmark scripts colliding
+- Not reproducible: official FP8, AITER on, MTP k=1, c=4, 6 benches of 16 requests per server, on the nightly
+  and on `qwen4-gfx942`: 6/6 complete, `/health` fine, no error lines. **Observed**
+  (`data/raw/mtp/f38-repro.jsonl`).
+- The failing runs used `scripts/fusion/ab_seq.sh`, which hardcodes port 8311 and container name `ab-S` and
+  removes the container after each cell. Two jobs (the F37 MTP arm and the #35 sort e2e) ran it at the same
+  time; their cell boundaries are seconds apart, 7 of 18 MTP cells failed 0/32, and 4 of 6 server logs are
+  empty. A prior run without the second job was 18/18. The collision itself was not captured: **Inferred**
+  (`data/raw/mtp/f38-collision-timeline.jsonl`).
+- Consequences: the F37 MTP k=1 cells are invalid; any number from runs of that script during the overlap
+  window is unusable until its server log shows the requests arrived.
+
+### F37. AITER's CK MoE split-K heuristic splits at M=2-8 on this shape, where no split is faster
+- `get_ksplit` returns 8 / 4 / 2 / 2 / 2 for M = 1 / 2 / 4 / 6 / 8 on E256, top-8, inter 512, 304 CUs, and
+  0 from M=12. Per `fused_moe` call, `AITER_KSPLIT=1` vs default: M=1 +4.2% (split wins), M=2 −5.4%, M=4
+  −4.2%, M=6 −6.1%, M=8 −8.1%, M=12-32 ±0.4% (same path, control). Forcing splits at M ≥ 12 is 2-16%
+  slower. **Measured** (`data/raw/moe-memset/ksplit-microbench.csv`).
+- e2e, official FP8, AITER on, one server per GPU, ABAB × 3, MTP off, TPOT: c=2 5.336 → 5.266 ms
+  (−1.3%), c=4 6.332 → 6.211 (−1.9%), c=8 8.198 → 7.988 (−2.6%), c=16 control −0.3%; c=1 flat.
+  **Measured** (`ksplit-e2e.csv`). Output differences between settings are at the atomics noise level;
+  quality was not graded.
+- A rule "split only when tg_num × 8 ≤ cu_num" (M=1 only here) fits this one shape on one GPU; whether it
+  holds for other shapes or CU counts is **Not established**.
+- Feeds: upstream (AITER heuristic change or tuned `ksplit` rows; needs a second shape first); article.
+
+### F36. A tuned Triton MoE config for MI300X (E=256, N=512, FP8 block) cuts default-stack c=1 TPOT 9.7%
+- vLLM's default ROCm path (AITER off) has no MI300X config for this shape. With the tuned 16-key JSON,
+  one GPU, ABAB × 3, all rounds clean, median TPOT: c=1 5.76 → 5.20 ms (−9.7%; 165 → 181 tok/s), c=8
+  8.71 → 8.55 (−1.9%, rounds −2.3 / +0.1 / −1.9%, within noise), c=32 14.60 → 14.15 (−3.1%), c=128
+  33.68 → 32.13 (−4.6%). GSM8K 5-shot 1,319: 0.881 → 0.886. **Measured**
+  (`data/raw/fmoe-tune/serve-triton-e256n512.jsonl`). 3-4 Triton JIT compiles per server fell into some
+  timed windows in both arms; the table uses medians.
+- In-model trace at batch 1: `fused_moe_kernel` 1.26 → 0.72 ms per decode step (80 launches, −43%),
+  against a 0.56 ms TPOT drop; at batch 8, 0.15 ms against 0.17 ms. **Measured**; the match is
+  **Derived**. The tuned grid at batch 1 is 4× larger; that the parallelism explains it is **Inferred**.
+- The standalone `benchmark_moe` microbench shows only −13% at M=1 (never slower at any M); why it
+  understates the in-model gain is **Not established**.
+- Feeds: upstream (draft [vllm#72433](https://github.com/vllm-project/vllm/pull/72433), open at the time of writing); article (tune and validate in the model, not only in
+  `benchmark_moe`).
+
+### F35. Stacked, our runtime and checkpoint changes give −3.8% c=1 TPOT over AITER-on stock: under the 5% release gate
+- Full-build trees, one GPU per block, arm order 0123 / 3210 / 0123, gate declared before the run in
+  `combined-stack.md`. TPOT relative to arm 1 (official FP8, AITER on), MTP off: arm 0 (AITER off)
+  1.251 / 1.058 / 1.121 at c=1 / 8 / 32; arm 2 (+ `wvSplitK` vllm#72420 at `b679d14d`) 0.989 / 0.994 /
+  1.000; arm 3 (+ shared-expert block FP8 variant S with AITER shared-expert fusion) 0.962 / 0.963 / 0.986
+  (c=32 ranges overlap). c=1: 4.584 → 4.409 ms, 203.9 → 213.4 tok/s. **Measured**
+  (`data/raw/combined-stack/`).
+- The two steps add up (−1.1% and −2.7% at c=1) with no visible interaction. **Derived**.
+- Quality, arm 3 vs arm 1: KL 0.01866 vs 0.01785, top-1 0.9036 vs 0.9089; GSM8K n=400 0.9725 vs 0.9675
+  (McNemar p = 0.63). No resolvable difference. **Measured**.
+- MTP k=3 at c=1 is unresolved: within-arm spread ~20%, and TPOT follows the logged draft acceptance,
+  34-48% for the same arm and prompts, which is larger than any arm difference. **Observed**. Ranking
+  arms under MTP is **Not established**.
+- Decision: no Line B release on this evidence. About 2.7 of the 3.8 points need the checkpoint; the rest
+  reaches users through the runtime PR.
+- Feeds: OSS model (negative release decision); article (what a third of a 2.7%-per-step stack is worth;
+  MTP acceptance noise as a benchmarking hazard).
+
 ### F34. The upstream nightly serves Qwen4-35B-A3B-FP8 on one MI300X once the recipe drops `--monokernel` (follows F32)
 - The recipe's AMD command (AITER on, `--monokernel`, MTP k=3 AMD override) on the nightly image stops at
   engine start with a validation error: `--monokernel` supports gfx950 only. A clean refusal, not a
@@ -21,7 +133,11 @@ pair), **Derived** (arithmetic), **Inferred** (consistent mechanism, not isolate
 - Same command without `--monokernel`, AITER on: `max_model_len` auto = 1,048,576 with 5.97M KV tokens;
   thinking, tool call and image input work; pass-key 9/9 at 2K/8K/35K and 5/50/95% depth; GSM8K 5-shot
   1,319, thinking off = 0.9575 (the B200 verify PR #72007 reported 0.955). **Measured** (task #30).
-  Throughput and MTP acceptance runs (AITER on and off) are in progress.
+  Full run (nightly, AITER on, MTP k=3): pass-key 12/12 at 2K/35K/143K/572K; GSM8K 0.954 (AITER off
+  0.956); MTP mean acceptance length 2.66; image input partial (one of four objects missed). Output tok/s
+  AITER on / off: c1 336 / 284, c16 1918 / 1799, c64 3845 / 3659. **Measured**, one run per cell; the
+  AITER-off arm ran at the same time on another GPU, so the on/off ratio is not a matched pair.
+  Recipe change committed locally (task #30), awaiting verification.
 - Feeds: upstream (recipe "verify MI300X" PR: nightly image override, no `--monokernel`, no MXFP4);
   article.
 
@@ -110,7 +226,11 @@ pair), **Derived** (arithmetic), **Inferred** (consistent mechanism, not isolate
   tighter bounds. The e2e ran one revision before the final bounds (one call site at 1 row differs).
 - Not established: MTP k=3 cells (acceptance length moved up to 5% between arms).
 - Overlap: nothing upstream covers gfx942; vllm#69879 (gfx1100, 6-8 rows) touches the same switch.
-- Feeds: upstream (gfx942 `wvSplitK` PR, task #25); article (where the dense-GEMM third of decode goes).
+- Independent verification of the final commit `b679d14d`: tests 520 passed / 2,534 skipped; c=1, 4 reps vs main,
+  matched in time but main always first in each rep, PR lower in 4/4 pairs, mean ratio 0.989
+  (`data/raw/skinny-gemm/verify-b679d14d-e2e.csv`). **Measured**. Opened as draft
+  [vllm#72420](https://github.com/vllm-project/vllm/pull/72420), open at the time of writing.
+- Feeds: upstream (vllm#72420); article (where the dense-GEMM third of decode goes).
 
 ### F28. The 215 µs/step memset at c=1 decode is launched inside each layer's routed experts
 - **Superseded by F31**: the owner inferred below is wrong; see F31 for the controlled attribution.
@@ -230,7 +350,15 @@ pair), **Derived** (arithmetic), **Inferred** (consistent mechanism, not isolate
   wv1, BK64 wv0, and the abort can also exit as rc 139; passes at BK32 wv2/wv4, BK128 wv0, and with BK32
   wv0 fixed at num_warps 2/4/8, BN128, BM64 or BM256. **Observed**. This narrows the attribution above to a
   family (num_warps=1, large tile, low waves_per_eu) rather than one config.
-- Feeds: upstream (Triton/LLVM issue with a single-config repro; tuner robustness); article.
+- M-dependence: the same 3 configs compile and run at M=8 (2.5-3.7 ms per call) and abort at M=16, back to
+  back on one GPU. **Observed** (`data/raw/fmoe-tune/llvm-abort-repro.jsonl`, session `m8-pair`). M=8 is
+  where vLLM switches to `naive_block_assignment` (M × top_k × 4 ≤ E), and the M=8 TTIR has one load and
+  four pointer operands fewer. That the abort needs the sorted-token variant is **Inferred** (the flag
+  was not toggled alone at a fixed M).
+- Tuning-tool fix: ROCm pruning of the num_warps=1, BM×BN ≥ 128×256 family (11 distinct aborting configs, all
+  inside it; every tuned best kept) opened as draft [vllm#72424](https://github.com/vllm-project/vllm/pull/72424),
+  open at the time of writing. Existing Triton issue: triton#12136.
+- Feeds: upstream (vllm#72424; triton#12136); article.
 
 ### F20. Tuned AITER decode rows for Qwen4 on gfx942 are slower than the default (follows F6)
 - AITER on, default vs tuned rows (tokens 1-512, all 1-stage ASM), one GPU, ABAB × 3, all rounds

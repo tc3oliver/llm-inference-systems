@@ -7,9 +7,8 @@
 - **1.1% at c=8** (8.206 → 8.114 ms).
 
 That is matched in time: one GPU, one server at a time, arms alternated, 3 reps each (**Measured**). GSM8K did not
-move (0.8506 → 0.8522, McNemar p = 0.94). The change is a candidate vLLM kernel PR. Its draft is on
-branch `rocm/gfx942-wvsplitk-6to16` of the vLLM fork, commit `b679d14d`, not yet submitted at the time of writing
-(see "Full build" below). Data is in
+move (0.8506 → 0.8522, McNemar p = 0.94). The change is draft vllm#72420, open at the time of writing
+(branch `rocm/gfx942-wvsplitk-6to16` of the vLLM fork, commit `b679d14d`; see "Full build" below). Data is in
 [`data/raw/skinny-gemm/`](data/raw/skinny-gemm/), described in [`data/README.md`](data/README.md#rawskinny-gemm).
 Labels follow [`EVIDENCE.md`](../../EVIDENCE.md).
 

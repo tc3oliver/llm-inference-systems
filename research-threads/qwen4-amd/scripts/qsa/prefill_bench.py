@@ -184,7 +184,21 @@ def main():
                         qsa_paged_kv_slots(ql, pl, c["block_table"], pool.page_size,
                                            pool.rows_per_page)
 
+                    # Control for the per-head split itself: packed contiguous K/V of one KV
+                    # head per call, no strides, no slot table.
+                    kp_h = [kp[:, h:h + 1].contiguous() for h in range(HK)]
+                    vp_h = [vp[:, h:h + 1].contiguous() for h in range(HK)]
+                    out_k = torch.empty_like(c["q"])
+
+                    def aiter_kernel_perhead():
+                        for h in range(HK):
+                            qsa_sparse_prefill(c["q"][:, h * G:(h + 1) * G].contiguous(),
+                                               kp_h[h], vp_h[h], c["idx"], query_lens=ql,
+                                               prefix_lens=pl, softmax_scale=SCALE, out=out_h)
+                            out_k[:, h * G:(h + 1) * G].copy_(out_h)
+
                     arms["aiter_pool"] = aiter_pool
+                    arms["aiter_kernel_perhead"] = aiter_kernel_perhead
                     arms["slots_only"] = slots_only
                 if a.no_triton:
                     arms.pop("triton")
@@ -201,6 +215,7 @@ def main():
                 aiter_kernel()
                 if a.pool:
                     aiter_pool()
+                    aiter_kernel_perhead()
                 torch.cuda.synchronize()
                 g = torch.Generator().manual_seed(7)
                 sample = sorted({0, rows - 1, *torch.randint(0, rows, (62,), generator=g).tolist()})
@@ -219,7 +234,8 @@ def main():
                          "tag": a.tag, "triton_ran": not a.no_triton,
                          **({"pool_vs_kernel_full_max_abs": (out_p.float() - out_a.float()).abs().max().item(),
                              "pool_vs_ref_max_abs": (out_p[sample].float() - ref).abs().max().item(),
-                             "pool_bitwise_equal_kernel": bool(torch.equal(out_p, out_a))}
+                             "pool_bitwise_equal_kernel": bool(torch.equal(out_p, out_a)),
+                             "perhead_bitwise_equal_kernel": bool(torch.equal(out_k, out_a))}
                             if a.pool else {})})
 
                 samples = {k: [] for k in arms}
