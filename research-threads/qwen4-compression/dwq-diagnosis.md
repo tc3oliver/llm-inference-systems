@@ -383,3 +383,29 @@ GiB, against 43 GiB for the 114-module run, and no block paged. **Observed.** Th
 - A passing candidate would still need the task evals, a served speed pair and a size check of `dwq.md`; none was run, and the
   checkpoint was not exported (the rounded blocks are saved as masters in a run directory outside the repository).
 
+## Stage (f), predeclared 2026-12-07 before it ran: does DWQ move real text when it is trained on real text?
+
+Stage e lowered the full-set KL by 9.3% but not wikitext (+1.0%). Its training cache was three quarters synthetic. The
+question left is whether the real-text category moves at all when the training text is real.
+
+**Setup.** The same block-wise run as stage e (blocks 32-39, 22-31, 12-21, 2-11; lr 1e-6, stochastic rounding, 2 sequences per
+optimizer step, 50 steps per block, earlier blocks rounded once and frozen, the straight-through wrapper), with one change:
+the 400 training sequences are all wikitext-2 **train** split (fetched at run time, never written to disk, a seed different from
+the stage-e cache's), with BF16 top-64 targets built by `quant_kl reference --categories wikitext`. The 32-token overlap check
+against the held-out cache is kept, and sequences that share a window are dropped before training (the cache is built
+with 420 sequences so 400 remain). Evaluation: the full 64-sequence held-out cache on the served path, per category, the
+control scored first in the same session. About 25 minutes of GPU.
+
+**Kill.** The wikitext-category KL is less than 3% below the control's. Then DWQ on this model, at this budget (400 sequences,
+lr 1e-6, 4 blocks), does not generalize beyond its training distribution; that is recorded and the line is closed.
+This is a statement about this budget, one learning rate and one seed, not about DWQ in general.
+
+**Pass.** The wikitext KL is at least 3% below the control's **and** the full-set mean KL is at or below oQ4h-hc8's 0.0282.
+Only then are task evals and a served speed pair discussed (Gates 2 to 4 of `dwq.md`).
+
+The other three categories are reported but not gated: training only on wikitext is not expected to lower them, and a rise
+there would be recorded, not read as a failure of the gate.
+
+Not established in advance: that 16 wikitext sequences in the held-out cache resolve a 3% change (the per-category noise is not
+known; the stage-e wikitext figure moved 1.0% and the stage-d subset figures 1% to 4%).
+

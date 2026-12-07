@@ -29,12 +29,13 @@ def _oq():
     return oq
 
 
-def _tokenize(source: Path, n_seq: int, seq_len: int, seed: int, wiki_split: str = "test", wiki_pages: int = 3):
+def _tokenize(source: Path, n_seq: int, seq_len: int, seed: int, wiki_split: str = "test", wiki_pages: int = 3,
+              categories=corpus.CATEGORIES):
     from mlx_lm.tokenizer_utils import load
 
     tok = load(source, {"trust_remote_code": True})
     toks, cats = [], []
-    for cat, text in corpus.build_texts(n_seq, seed, wiki_split=wiki_split, wiki_pages=wiki_pages):
+    for cat, text in corpus.build_texts(n_seq, seed, categories, wiki_split=wiki_split, wiki_pages=wiki_pages):
         ids = tok.encode(text)
         if len(ids) < seq_len:
             raise RuntimeError(f"{cat} text gave {len(ids)} < {seq_len} tokens; lower --seq-len")
@@ -77,7 +78,7 @@ def reference(a):
         sys.exit(f"{len(missing)} of {len(shards)} shards missing; download incomplete")
 
     t0 = time.time()
-    tokens, cats = _tokenize(src, a.n_seq, a.seq_len, a.seed, a.wiki_split, a.wiki_pages)
+    tokens, cats = _tokenize(src, a.n_seq, a.seq_len, a.seed, a.wiki_split, a.wiki_pages, tuple(a.categories.split(",")))
     config = json.load(open(src / "config.json"))
     ids = mx.array(tokens)
     embed_w = oq._streamed_embed_weight(src, config)
@@ -187,6 +188,7 @@ def main():
     r.add_argument("--seq-len", type=int, default=512)
     r.add_argument("--k", type=int, default=64)
     r.add_argument("--seed", type=int, default=0)
+    r.add_argument("--categories", default=",".join(corpus.CATEGORIES), help="comma list from code,tool_json,prose,wikitext")
     r.add_argument("--wiki-split", default="test", help="wikitext-2 split; a training cache must not use test")
     r.add_argument("--wiki-pages", type=int, default=3, help="pages of 100 rows fetched, from offset 0")
     r.add_argument("--micro-batch", type=int, default=8)
