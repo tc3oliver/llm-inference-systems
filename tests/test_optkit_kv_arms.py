@@ -30,10 +30,9 @@ def test_affine_arms_pass_omlx_validation_rule():
         assert v["turboquant_kv_scheme"] == name.split("-")[0]
 
 
-def test_only_the_agreement_prompt_records_output_and_plan_has_unique_ids():
+def test_every_cell_records_output_and_plan_has_unique_ids():
     cfg = K.build_config("m", 2)
-    assert {c["record_output"] for c in cfg["cells"] if c["name"].endswith("/32k")} == {True}
-    assert {c["record_output"] for c in cfg["cells"] if c["name"].endswith("/64k")} == {False}
+    assert {c["record_output"] for c in cfg["cells"]} == {True}
     ids = [e["run_id"] for e in hrun.plan(cfg, __import__("pathlib").Path("/nonexistent/x.jsonl"))]
     assert len(ids) == len(set(ids))
 
@@ -52,3 +51,11 @@ def test_arm_and_length_subsets_for_the_poc():
     cfg = K.build_config("m", 2, arms={k: K.ARMS[k] for k in ("off", "affine4")}, lengths=(32768,))
     order = [c["name"] for c in cfg["cells"]]
     assert order == ["off/32k", "affine4/32k", "affine4/32k", "off/32k"]  # ABBA: matched in time
+
+
+def test_mem_sampler_writes_timestamped_rows(tmp_path):
+    import json, time
+    s = K.MemSampler(tmp_path / "m.jsonl", lambda: 41.5, interval=0.01)
+    s.start(); time.sleep(0.08); s.stop()
+    rows = [json.loads(x) for x in (tmp_path / "m.jsonl").read_text().splitlines()]
+    assert len(rows) >= 2 and rows[0]["wired_plus_compressor_gb"] == 41.5 and rows[1]["t"] > rows[0]["t"]

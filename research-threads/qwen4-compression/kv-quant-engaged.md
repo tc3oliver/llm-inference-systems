@@ -131,3 +131,38 @@ saved at 32K (322 of 756 MB kept) and about 0.87 GB at 64K, matching the convert
 is established: the patch engages, costs no measurable speed at 33K, and does not lower a 100-turn tool-use score at
 57K. Not established: lossless output (the greedy text differs), retrieval at any length, memory measured on a served
 request, and anything at 64K or 128K. For production the Derived saving at 32K stays about 1.3% of weights (see above).
+
+## Stage 2, reduced (predeclared 2026-12-07, before any run of it)
+
+The POC passed. This stage was cut to at most 45 minutes of GPU because production memory is not binding: 64K and
+128K only, `tools_long` skipped, one build and checkpoint as the POC (hpcp16 plus #6015, oQ4h-hc8, MTP and SpecPrefill
+off, thinking off), arms off and affine4 (skip-last).
+
+Prompt sizes: timing prompts use the code generator at targets 64,000 and 128,000 (about 65.4K and 130.7K tokens by the
+server's count, ratio 1.021 as at 32K). Needle prompts use the eval's own filler, which the model's tokenizer counts at
+1.73 tokens for each token the eval assumes, so targets 37,800 and 75,500 give about 65K and 131K tokens; the real count
+is read from the server's usage and recorded.
+
+Design: per length, two rounds with the arm order rotated (off, affine4, affine4, off), cold cache before every timed
+request, 128 output tokens, greedy, one warm-up of the same prompt per cell (not counted). Each length is its own
+`harness.run`, so a failure at 128K keeps the 64K rows. Then the needle task per arm: 4 samples per length (depths
+0.125, 0.375, 0.625, 0.875), arms run one after the other, not matched in time.
+
+Added measures:
+- **Served-request memory.** The server exposes no MLX active or peak memory, so a sampler records system-wide wired
+  plus compressor memory (`harness.server.wired_plus_compressor_gb`) once per second for the whole timing phase
+  (`mem-samples.jsonl`). A cell's reading is its peak over the request window minus the median of the 15 s before it.
+  System-wide, so other processes add noise; per-process RSS is not used. A difference between arms is read only if it
+  exceeds three times the spread between the two cells of one arm; otherwise it is reported "not resolved". Derived
+  expectation: float KV 3.0 GB against 1.3 GB at 131K (1.7 GB saved), 1.5 against 0.65 GB at 65K (0.87 GB saved).
+- **Where outputs diverge.** Every cell records its completion text to a sidecar outside the repository. The grader
+  tokenizes the off and affine4 outputs with the served model's tokenizer and records the first differing token index
+  (and the shared prefix length), per length. Only indices and counts enter the repository, never the text.
+
+Reading rules (same as above): speed under 3% is no effect; retrieval at 4 per length can only expose a collapse and
+not measure accuracy, so a gap of two or more of four at a length is reported as "worth a larger run", and nothing
+smaller is read. Stop and report at once if affine4 retrieves 0 of 4 at a length where off retrieves 3 or more, or if a
+cell fails to complete.
+
+Not established, as before: lossless output, accuracy of retrieval, and anything about a longer needle set or multiple
+resident conversations.
