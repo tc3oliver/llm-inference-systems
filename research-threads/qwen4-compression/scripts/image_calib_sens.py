@@ -53,6 +53,7 @@ def image_tokens(i, seed):
 
 def build_arm(seed, with_image):
     mx.random.seed(seed)
+    oq._CALIB_SAMPLE_SEED = seed  # the corpus draw reads this constant, not mx.random.seed: without it every seed draws the same text
     ids = oq._load_calibration_data(tok, dataset=a.dataset, num_samples=a.n, seq_length=a.seq)
     ids = np.array(ids)
     mask = np.zeros(ids.shape, dtype=bool)

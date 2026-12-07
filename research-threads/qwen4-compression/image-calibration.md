@@ -118,12 +118,11 @@ change 1.3%).
 and text positions rank the layers differently (rho 0.77 to 0.78) and image positions have 1.11 times the text positions' relative
 error on average (Observed, one image kind). By the letter of the rule this is **proceed** (rho < 0.9).
 
-**But the plan does not move at level 4.** T-versus-M plan difference: 0 tensors in all nine pairs. The control
-(`scripts/image_calib_plan_control.py`, `data/raw/image-calibration/plan-control.json`, CPU) shows why: at level 4 the allocator's plan is
-**identical for the production map, the inverted map and a flat map** (625 boosts, 0 differing entries). At level 4 the sensitivity map
-does not reach the bits, whatever the calibration data. The rule's proceed stage assumes a re-allocated build that differs from the current
-one; at level 4 there is none, so a `--tasks vision --n 60` comparison would compare a build with itself and **is not run**. For oQ4e
-and oQ4h-hc8 (the production line) image-aware sensitivity calibration is dead on this evidence.
+**The affine (oQ4e) plan does not move at level 4.** T-versus-M plan difference: 0 tensors in all nine pairs. The control
+(`scripts/image_calib_plan_control.py`, `data/raw/image-calibration/plan-control.json`, CPU) shows the oQ4e plan is **identical for the
+production map, an inverted map and a flat map** (625 boosts, 0 differing entries). The first version of this section went on to call
+image calibration dead for the production line. **That was wrong**, because production is oQ4h-hc8 and its widths come from a second
+stage; see the correction below.
 
 **Exploratory, not predeclared, and not a verdict.** At levels 3, 3.5 and 5 the plan does depend on the map (inverting it changes 102,
 60 and 177 boost entries). Re-planning at level 3.5 with the text-arm and image-arm maps (measured with the level-4 predicate, not the
@@ -136,3 +135,31 @@ scored at the level-3.5 predicate. A seed-to-seed noise floor for the text arm. 
 **Next step if pursued (not started):** re-score at the 3-bit predicate with a text corpus that really varies with the seed, then a vision
 screen (`--tasks vision --n 60`, powered only for large changes) of an oQ3.5h-hc8 re-allocated with the image map against the current one
 at the same size.
+
+## Correction and code read, 2026-12-07
+
+Why the oQ4e plan ignores the map (`omlx/oq.py`, Observed in code and in a CPU run): the plan is a fixed ladder, not a skipped branch. For an MoE
+the always-on tensors climb `_ALWAYS_ON_LADDER = (3, 4, 5, 6, 8)` one width per round, most sensitive first (`:1732-1768`, ladder `:1266`),
+then a sensitivity-capped greedy pass (`:1768-1830`). Routed experts hold almost every parameter and stay at 4 bits, so the 4.8 bpw cap
+(`_OQ_BPW_TARGETS[4]`, `:340`) leaves room for the whole trunk: in the level-4 plan 654 of the non-expert tensors reach 8 bits, with
+`lm_head` at 6 and one at 4 (CPU count). When every candidate reaches the ladder's top, the order the map imposes cannot change the final
+set. It is a saturation, by design of the byte budget, not a defect. It does make the documented sentence "extra bits to the most sensitive
+tensors until the level's size budget is used" (`docs/oQ_Quantization.md:80`) misleading for MoE at level 4: the ladder ceiling, not the
+budget, ends the pass.
+
+**Production oQ4h-hc8 is not map-invariant.** Its 120 routed-expert widths (91 at 4 bits, 29 at 5) come from `reinvest`
+(`omlx/oqh/targets.py:199-248`): the bytes the rotated format frees are spent water-filling the narrowest target first, ties broken by
+`_reinvest_rank` and then by layer sensitivity (`:227`). The CPU control: inverting the map changes 22 of 120 targets, a flat map 14.
+Anchor: with the recorded production map the plan reproduces the shipped checkpoint's widths on 118 of 120 targets (2 differ, not
+explained here) and its 91/29 split exactly.
+
+**Rerun of the rule on the oQh plan** (`grade-level4.json`, key `oqh`): text arm against mixed arm changes **6 of 120** expert widths in all nine
+pairs (the 4/5 split stays 91/29, so the size is unchanged). So the proceed stage is not vacuous for production: image calibration moves the
+sensitivity ranking (rho 0.86), and through `reinvest` it moves 6 expert tensors by one bit each. Whether 6 one-bit swaps change vision
+quality is not established, and a 60-case vision eval cannot see an effect that small (interval about +-11 points); an image-prompt KL
+against BF16 would be the instrument. I have not run either; the lead deferred the level-3.5 follow-up.
+
+**Known defect in this study's seed handling.** The corpus draw reads the module constant `_CALIB_SAMPLE_SEED` (`omlx/oq.py:8605`, used at
+`:8793`), not `mx.random.seed`, so the three "seeds" of the text arm drew the same text and the text-arm noise floor in the data above is
+void (rho_TT = 1.0, T-versus-T plan difference 0 are one draw counted three times). `scripts/image_calib_sens.py` now sets that constant
+per seed; the committed data predate the fix and were not rerun (GPU paused).

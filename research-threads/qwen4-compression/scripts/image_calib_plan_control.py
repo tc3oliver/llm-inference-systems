@@ -27,7 +27,16 @@ vals = {int(k): v for k, v in json.load(open(a.production_map)).items()}
 def plan(m, lvl):
     c = dict(base); c["_oq_sensitivity_map"] = {str(k): v for k, v in m.items()}; t = oq._bpw_targets_for_level(lvl)
     return oq._build_quant_plan(oq._budgeted_shapes(shapes, c), c, lvl, target_bpw=t[0], hard_cap_bpw=t[1])
+def oqh_bits(m, lvl):
+    c = dict(base); c["_oq_sensitivity_map"] = {str(k): v for k, v in m.items()}; t = oq._bpw_targets_for_level(lvl)
+    pl = oq._build_quant_plan(oq._budgeted_shapes(shapes, c), c, lvl, target_bpw=t[0], hard_cap_bpw=t[1]); c["_oq_boost_map"] = pl.boost_map
+    return oq._plan_oqh_bits(oq._budgeted_shapes(shapes, c), c, lvl, 64, lambda _p: None)
 out = []
+for lvl in (4, 3.5):
+    ob, oi, of = oqh_bits(vals, lvl), oqh_bits({k: 0.05 - v for k, v in vals.items()}, lvl), oqh_bits({k: 0.01 for k in vals}, lvl)
+    hist = lambda x: {b: sum(1 for v in x.values() if v == b) for b in sorted(set(x.values()))}
+    out.append({"oqh_level": lvl, "targets": len(ob), "bits_histogram": hist(ob), "targets_differing_inverted": sum(ob[p] != oi[p] for p in ob), "targets_differing_flat": sum(ob[p] != of[p] for p in ob)})
+    print(out[-1], flush=True)
 for lvl in (3, 3.5, 4, 5):
     p, inv, flat = plan(vals, lvl), plan({k: 0.05 - v for k, v in vals.items()}, lvl), plan({k: 0.01 for k in vals}, lvl)
     diff = lambda x, y: sum(x.boost_map.get(k) != y.boost_map.get(k) for k in set(x.boost_map) | set(y.boost_map))
