@@ -273,7 +273,7 @@ Approved on 2026-12-07 for one GPU job of 25 minutes or less, queued only after 
    - Rule 1 holds: `gdn5` and `gdn4` are read as RTN plus width; the extra loss over `gdn8rtn` is the width term, and I do not apportion it from three points.
 4. `head4`: it shows the signature by the same criterion, or it does not. If not, the result is "no evidence of a penalty at n = 200", not "no penalty": a loss under about 5 points is not resolvable here.
 
-**What this cannot show.** Five arms, one seed, one task. n = 200 resolves differences of about 5 points unpaired; the pairing helps by an amount not known in advance. The arms have one build each and RTN here means this script's group-64 RTN, not RTN in general. A positive reading is **Measured** for these builds and **Inferred** as a mechanism. No Stage 1 outcome establishes why a calibrated quantizer would or would not recover the loss. Stage 2 is not run until the outcome is graded and the lead decides.
+**What this cannot show.** Five arms, one seed, one task. n = 200 resolves differences of about 5 points unpaired; the pairing helps by an amount not known in advance. The arms have one build each and RTN here means this script's group-64 RTN, not RTN in general. A positive reading is **Measured** for these builds and **Inferred** as a mechanism. No Stage 1 outcome establishes why a calibrated quantizer would or would not recover the loss. Stage 2 is not run until the outcome is graded and the owner decides.
 
 ## Stage 1 result, 2026-12-07
 
