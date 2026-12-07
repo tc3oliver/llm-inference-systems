@@ -1,0 +1,1 @@
+{"backend": "vllm", "model": "Qwen4-35B-A3B-FP8", "seed": 0, "n_seq": 64, "seq_len": 512, "k": 64, "wiki_split": "test", "max_num_seqs": 1, "enforce_eager": false, "seconds": 131.35013222694397}

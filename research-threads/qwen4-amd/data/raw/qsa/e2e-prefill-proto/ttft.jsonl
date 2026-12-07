@@ -1,0 +1,48 @@
+{"kind": "request", "arm": "off", "round": 0, "conc": 1, "rep": 0, "slot": 0, "prompt_tokens": 8192, "completion_tokens": 1, "chunks": 1, "ttft_s": 0.9218211639963556, "tpot_ms": null, "e2e_s": 0.921890909987269}
+{"kind": "request", "arm": "off", "round": 0, "conc": 1, "rep": 1, "slot": 0, "prompt_tokens": 8193, "completion_tokens": 1, "chunks": 1, "ttft_s": 0.6529516119917389, "tpot_ms": null, "e2e_s": 0.6530278869904578}
+{"kind": "request", "arm": "off", "round": 0, "conc": 1, "rep": 2, "slot": 0, "prompt_tokens": 8192, "completion_tokens": 1, "chunks": 1, "ttft_s": 0.2509773970232345, "tpot_ms": null, "e2e_s": 0.25104598101461306}
+{"kind": "request", "arm": "off", "round": 0, "conc": 1, "rep": 3, "slot": 0, "prompt_tokens": 8192, "completion_tokens": 1, "chunks": 1, "ttft_s": 0.2517573169898242, "tpot_ms": null, "e2e_s": 0.2518091449746862}
+{"kind": "request", "arm": "off", "round": 0, "conc": 1, "rep": 4, "slot": 0, "prompt_tokens": 8192, "completion_tokens": 1, "chunks": 1, "ttft_s": 0.2503496370045468, "tpot_ms": null, "e2e_s": 0.2504031780117657}
+{"kind": "summary", "arm": "off", "round": 0, "conc": 1, "requests": 5, "tpot_ms_median": null, "prompt_tokens_median": 8192}
+{"kind": "request", "arm": "off", "round": 0, "conc": 1, "rep": 0, "slot": 0, "prompt_tokens": 32000, "completion_tokens": 1, "chunks": 1, "ttft_s": 1.026376789988717, "tpot_ms": null, "e2e_s": 1.0264481180056464}
+{"kind": "request", "arm": "off", "round": 0, "conc": 1, "rep": 1, "slot": 0, "prompt_tokens": 32000, "completion_tokens": 1, "chunks": 1, "ttft_s": 0.9948085189971607, "tpot_ms": null, "e2e_s": 0.994876993005164}
+{"kind": "request", "arm": "off", "round": 0, "conc": 1, "rep": 2, "slot": 0, "prompt_tokens": 32000, "completion_tokens": 1, "chunks": 1, "ttft_s": 0.9981791550235357, "tpot_ms": null, "e2e_s": 0.9982361420115922}
+{"kind": "request", "arm": "off", "round": 0, "conc": 1, "rep": 3, "slot": 0, "prompt_tokens": 32000, "completion_tokens": 1, "chunks": 1, "ttft_s": 0.9953246859950013, "tpot_ms": null, "e2e_s": 0.995384395995643}
+{"kind": "request", "arm": "off", "round": 0, "conc": 1, "rep": 4, "slot": 0, "prompt_tokens": 32001, "completion_tokens": 1, "chunks": 1, "ttft_s": 1.071775353018893, "tpot_ms": null, "e2e_s": 1.0719873839989305}
+{"kind": "summary", "arm": "off", "round": 0, "conc": 1, "requests": 5, "tpot_ms_median": null, "prompt_tokens_median": 32000}
+{"kind": "request", "arm": "on", "round": 1, "conc": 1, "rep": 0, "slot": 0, "prompt_tokens": 8192, "completion_tokens": 1, "chunks": 1, "ttft_s": 0.48984859298798256, "tpot_ms": null, "e2e_s": 0.4899183879897464}
+{"kind": "request", "arm": "on", "round": 1, "conc": 1, "rep": 1, "slot": 0, "prompt_tokens": 8192, "completion_tokens": 1, "chunks": 1, "ttft_s": 0.2227745860000141, "tpot_ms": null, "e2e_s": 0.22283313400112092}
+{"kind": "request", "arm": "on", "round": 1, "conc": 1, "rep": 2, "slot": 0, "prompt_tokens": 8192, "completion_tokens": 1, "chunks": 1, "ttft_s": 0.2200803209852893, "tpot_ms": null, "e2e_s": 0.2201516380009707}
+{"kind": "request", "arm": "on", "round": 1, "conc": 1, "rep": 3, "slot": 0, "prompt_tokens": 8192, "completion_tokens": 1, "chunks": 1, "ttft_s": 0.22090014000423253, "tpot_ms": null, "e2e_s": 0.22095157799776644}
+{"kind": "request", "arm": "on", "round": 1, "conc": 1, "rep": 4, "slot": 0, "prompt_tokens": 8192, "completion_tokens": 1, "chunks": 1, "ttft_s": 0.22057557897642255, "tpot_ms": null, "e2e_s": 0.220619275001809}
+{"kind": "summary", "arm": "on", "round": 1, "conc": 1, "requests": 5, "tpot_ms_median": null, "prompt_tokens_median": 8192}
+{"kind": "request", "arm": "on", "round": 1, "conc": 1, "rep": 0, "slot": 0, "prompt_tokens": 32000, "completion_tokens": 1, "chunks": 1, "ttft_s": 1.0256942639825866, "tpot_ms": null, "e2e_s": 1.0257581409823615}
+{"kind": "request", "arm": "on", "round": 1, "conc": 1, "rep": 1, "slot": 0, "prompt_tokens": 32000, "completion_tokens": 1, "chunks": 1, "ttft_s": 0.9089719380135648, "tpot_ms": null, "e2e_s": 0.9090475020057056}
+{"kind": "request", "arm": "on", "round": 1, "conc": 1, "rep": 2, "slot": 0, "prompt_tokens": 32000, "completion_tokens": 1, "chunks": 1, "ttft_s": 0.9130714769999031, "tpot_ms": null, "e2e_s": 0.9131457690091338}
+{"kind": "request", "arm": "on", "round": 1, "conc": 1, "rep": 3, "slot": 0, "prompt_tokens": 32000, "completion_tokens": 1, "chunks": 1, "ttft_s": 0.9105266770056915, "tpot_ms": null, "e2e_s": 0.9105820410186425}
+{"kind": "request", "arm": "on", "round": 1, "conc": 1, "rep": 4, "slot": 0, "prompt_tokens": 32000, "completion_tokens": 1, "chunks": 1, "ttft_s": 0.9087531140248757, "tpot_ms": null, "e2e_s": 0.9088142469990999}
+{"kind": "summary", "arm": "on", "round": 1, "conc": 1, "requests": 5, "tpot_ms_median": null, "prompt_tokens_median": 32000}
+{"kind": "request", "arm": "on", "round": 2, "conc": 1, "rep": 0, "slot": 0, "prompt_tokens": 8192, "completion_tokens": 1, "chunks": 1, "ttft_s": 0.48622793299728073, "tpot_ms": null, "e2e_s": 0.48630636199959554}
+{"kind": "request", "arm": "on", "round": 2, "conc": 1, "rep": 1, "slot": 0, "prompt_tokens": 8192, "completion_tokens": 1, "chunks": 1, "ttft_s": 0.21996117301750928, "tpot_ms": null, "e2e_s": 0.22001884001656435}
+{"kind": "request", "arm": "on", "round": 2, "conc": 1, "rep": 2, "slot": 0, "prompt_tokens": 8192, "completion_tokens": 1, "chunks": 1, "ttft_s": 0.21939205200760625, "tpot_ms": null, "e2e_s": 0.21944913899642415}
+{"kind": "request", "arm": "on", "round": 2, "conc": 1, "rep": 3, "slot": 0, "prompt_tokens": 8192, "completion_tokens": 1, "chunks": 1, "ttft_s": 0.21741942799417302, "tpot_ms": null, "e2e_s": 0.2174686430080328}
+{"kind": "request", "arm": "on", "round": 2, "conc": 1, "rep": 4, "slot": 0, "prompt_tokens": 8192, "completion_tokens": 1, "chunks": 1, "ttft_s": 0.21883788300328888, "tpot_ms": null, "e2e_s": 0.21888581599341705}
+{"kind": "summary", "arm": "on", "round": 2, "conc": 1, "requests": 5, "tpot_ms_median": null, "prompt_tokens_median": 8192}
+{"kind": "request", "arm": "on", "round": 2, "conc": 1, "rep": 0, "slot": 0, "prompt_tokens": 32000, "completion_tokens": 1, "chunks": 1, "ttft_s": 1.0318113070097752, "tpot_ms": null, "e2e_s": 1.031897047010716}
+{"kind": "request", "arm": "on", "round": 2, "conc": 1, "rep": 1, "slot": 0, "prompt_tokens": 32000, "completion_tokens": 1, "chunks": 1, "ttft_s": 0.8989256600034423, "tpot_ms": null, "e2e_s": 0.8990007030079141}
+{"kind": "request", "arm": "on", "round": 2, "conc": 1, "rep": 2, "slot": 0, "prompt_tokens": 32000, "completion_tokens": 1, "chunks": 1, "ttft_s": 0.8963506759901065, "tpot_ms": null, "e2e_s": 0.8964418639952783}
+{"kind": "request", "arm": "on", "round": 2, "conc": 1, "rep": 3, "slot": 0, "prompt_tokens": 32000, "completion_tokens": 1, "chunks": 1, "ttft_s": 0.897177685983479, "tpot_ms": null, "e2e_s": 0.8972529799793847}
+{"kind": "request", "arm": "on", "round": 2, "conc": 1, "rep": 4, "slot": 0, "prompt_tokens": 32000, "completion_tokens": 1, "chunks": 1, "ttft_s": 0.8971169229771476, "tpot_ms": null, "e2e_s": 0.8971867490035947}
+{"kind": "summary", "arm": "on", "round": 2, "conc": 1, "requests": 5, "tpot_ms_median": null, "prompt_tokens_median": 32000}
+{"kind": "request", "arm": "off", "round": 3, "conc": 1, "rep": 0, "slot": 0, "prompt_tokens": 8192, "completion_tokens": 1, "chunks": 1, "ttft_s": 0.9574290869932156, "tpot_ms": null, "e2e_s": 0.9575012059940491}
+{"kind": "request", "arm": "off", "round": 3, "conc": 1, "rep": 1, "slot": 0, "prompt_tokens": 8192, "completion_tokens": 1, "chunks": 1, "ttft_s": 0.25393522600643337, "tpot_ms": null, "e2e_s": 0.25399478600593284}
+{"kind": "request", "arm": "off", "round": 3, "conc": 1, "rep": 2, "slot": 0, "prompt_tokens": 8192, "completion_tokens": 1, "chunks": 1, "ttft_s": 0.2529976980003994, "tpot_ms": null, "e2e_s": 0.2530507989868056}
+{"kind": "request", "arm": "off", "round": 3, "conc": 1, "rep": 3, "slot": 0, "prompt_tokens": 8192, "completion_tokens": 1, "chunks": 1, "ttft_s": 0.2520175260142423, "tpot_ms": null, "e2e_s": 0.2520645170006901}
+{"kind": "request", "arm": "off", "round": 3, "conc": 1, "rep": 4, "slot": 0, "prompt_tokens": 8192, "completion_tokens": 1, "chunks": 1, "ttft_s": 0.25200787201174535, "tpot_ms": null, "e2e_s": 0.2520513170165941}
+{"kind": "summary", "arm": "off", "round": 3, "conc": 1, "requests": 5, "tpot_ms_median": null, "prompt_tokens_median": 8192}
+{"kind": "request", "arm": "off", "round": 3, "conc": 1, "rep": 0, "slot": 0, "prompt_tokens": 32000, "completion_tokens": 1, "chunks": 1, "ttft_s": 1.0660520209930837, "tpot_ms": null, "e2e_s": 1.0661171800165903}
+{"kind": "request", "arm": "off", "round": 3, "conc": 1, "rep": 1, "slot": 0, "prompt_tokens": 32000, "completion_tokens": 1, "chunks": 1, "ttft_s": 0.989002543996321, "tpot_ms": null, "e2e_s": 0.9890596100012772}
+{"kind": "request", "arm": "off", "round": 3, "conc": 1, "rep": 2, "slot": 0, "prompt_tokens": 32000, "completion_tokens": 1, "chunks": 1, "ttft_s": 0.9878673469938803, "tpot_ms": null, "e2e_s": 0.9879484899865929}
+{"kind": "request", "arm": "off", "round": 3, "conc": 1, "rep": 3, "slot": 0, "prompt_tokens": 32000, "completion_tokens": 1, "chunks": 1, "ttft_s": 0.988855951000005, "tpot_ms": null, "e2e_s": 0.9889293010055553}
+{"kind": "request", "arm": "off", "round": 3, "conc": 1, "rep": 4, "slot": 0, "prompt_tokens": 32000, "completion_tokens": 1, "chunks": 1, "ttft_s": 0.9915880009939428, "tpot_ms": null, "e2e_s": 0.9916573060036171}
+{"kind": "summary", "arm": "off", "round": 3, "conc": 1, "requests": 5, "tpot_ms_median": null, "prompt_tokens_median": 32000}

@@ -13,6 +13,75 @@ pair), **Derived** (arithmetic), **Inferred** (consistent mechanism, not isolate
 
 ## 2026-12-07
 
+### F17. Component sensitivity on a BF16 reference: the noise floor is the model's, and experts are the costly component
+- A transformers 5.26 BF16-dequantized reference (exact full-vocab KL, 22 arms, one corpus, one seed)
+  against vLLM's FP8 serving gives KL 0.0159 / top-1 0.912, the same size as vLLM's own
+  serving-setting shift (F15). Any 2^-9 relative perturbation of one trunk component (a BF16
+  half-ulp) gives 0.014-0.016; 2^-12 and smaller vanish in BF16. So about 0.016 is this model's
+  resolution limit for a single-component arm, not a vLLM artefact. **Measured**; mechanism
+  **Inferred** (`data/raw/sensitivity/noise-*.jsonl`).
+- Arms against that reference (control 0.014-0.016): routed experts INT4 g32 RTN 0.0336 and MXFP4
+  (emulated) 0.0488 are clearly worse; GDN FP8 0.020, PLE INT4 0.0203 and the trunkA set
+  0.0218-0.0222 sit 0.004-0.007 above control; QSA FP8 0.0167, shared expert 0.0173 and PLE FP8
+  0.0171 cannot be told from control. Per-channel vs block FP8 differ by at most 0.0007 (not
+  resolved). Fake-quant trunkA 0.0218 vs the real checkpoint in vLLM 0.0242. **Measured**; additivity
+  not tested; INT4/MXFP4 are uncalibrated requantizations of FP8 values
+  (`data/raw/sensitivity/`, `options.jsonl` in the `bit_alloc` format).
+- Where the F15 divergence starts, in eager mode: the first differing module in 8- and 16-sequence
+  calls is a hyper-connection input-mix projection (a small BF16 GEMM), at about 1e-8 relative,
+  growing to about 1e-3 by layer 39. Not one MoE or attention kernel. `VLLM_BATCH_INVARIANT=1` refuses
+  to start (`not supported for GDN_ATTN`). The graph-mode threshold itself is not located.
+  **Observed** (`data/raw/kl/layer-divergence-eager.txt`).
+- Feeds: OSS model (an expert-precision change must beat 0.034 KL to be worth its kernel; QSA and
+  shared expert can drop to FP8 at no resolvable quality cost); article (a quantization claim on
+  this model needs to clear about 0.016 KL first).
+
+### F16. Two vLLM servers sharing one MI300X hung together under concurrent load
+- Two `qwen4-gfx942` servers co-resident on one GPU (`gpu_memory_utilization` 0.45 each,
+  `max_num_seqs` 32), both serving batched load (about 14-16 running requests each), stopped at the
+  same second: GFX activity 100%, 0 tokens/s for more than 10 minutes, both engines silent; the GPU
+  recovered when the containers were removed. Alternating traffic (one server loaded at a time) did
+  not hang. **Observed**, n=1. Mechanism **Not established**.
+- Rule adopted: timed pairs serve one arm at a time.
+- Feeds: article (operational note); upstream issue only if it reproduces.
+
+### F15. Batch composition changes Qwen4's logits on gfx942 by about the size of a quantization step
+- With identical weights and kernels, changing batch or graph settings moves mean KL by about 0.015
+  and top-1 agreement to 0.90-0.92 over 32,704 positions (`enforce_eager` 0.0168; `max_num_seqs` 8
+  0.0148; 64 0.0163); the same settings run twice give exactly 0. In a 64-sequence call, sequences
+  1-3 differ from the same prompt run alone while sequence 0 is identical. **Measured** (one seed,
+  one GPU, 512-token sequences; `quality-instrument.md`, `data/raw/kl/`). Cause: **Not established**.
+- Consequence: every KL comparison in this thread runs both arms at `max_num_seqs=1` with identical
+  settings; arm differences under ~0.015 at other settings are not resolved.
+- The dependence is deterministic per step composition: a sequence equals its alone result in calls of
+  2 or 4 sequences, and differs in every row in calls of 8 or 16; repeating a call, or the same prompt
+  twice within a call, gives identical values. **Observed** (`data/raw/kl/batch-threshold-diag.txt`).
+  Candidate mechanisms under test: chunked-prefill boundaries, M-dependent MoE kernel configs.
+- First use: trunkA (F13) against official at `max_num_seqs=1` gives mean KL 0.0242, p99 0.312, top-1
+  0.896 (code 0.0074, tool_json 0.0112, prose 0.0190, wikitext 0.0595); official against itself, three
+  repeats, exactly 0. **Measured** (`data/raw/kl/trunkA-vs-official.jsonl`). That is about 1.6x the
+  batch-composition shift, so trunkA is not shown to be worse than a numerically perturbed official.
+- Feeds: article (the noise floor a quantization claim must clear); possibly upstream (batch
+  invariance on ROCm), once the cause is isolated.
+
+### F14. The all-FP8 trunk decodes slower than the official checkpoint on MI300X (follows F13)
+- Official FP8 vs trunkA, input 1024, output 256, MTP off, one GPU, arms alternated A O O A A O,
+  3 reps, rep spread under 0.2%: AITER off, TPOT c=1 6.90 vs 5.72 ms (A slower by 20.5%), c=8 9.58 vs
+  8.72 ms (about 10% slower). AITER on (first attempt): c=1 5.07 vs 4.61 ms, c=8 8.25 vs 8.24 ms.
+  **Measured**, with one design caveat: both servers were resident on the GPU during timing; a
+  one-server-per-rep rerun is pending.
+- 25% fewer weight bytes per token did not become time: at M = 1-8 the block-FP8 GEMMs with dynamic
+  per-token-group activation quantization cost more than the BF16 GEMMs they replace (**Inferred**,
+  GEMM microbenchmark pending).
+- Fails the predeclared speed gate (≥5% faster). Not a release in this form.
+- Quality, same harness and GPU, one arm served at a time: GSM8K 5-shot on all 1,319, A 0.8415 vs
+  official 0.8620 (−2.05 pp; 81 only-A vs 108 only-official, exact McNemar p = 0.058), which fails the
+  predeclared −1.5 pp margin; tool calls (n=200) 0.865 vs 0.890, within the −3 pp margin, 0 malformed
+  in both. AITER-on speed final: c=1 TPOT 5.08 vs 4.58 ms, c=8 1.012x. **Measured**
+  (`data/raw/fp8-trunk/`). Which projection carries the loss: **Not established**.
+- Feeds: article (bytes are not time on gfx942: a clean negative); upstream (skinny-M FP8 GEMM tuning
+  for these shapes); OSS model only if a different FP8 scheme wins the microbenchmark.
+
 ### F13. An all-FP8 trunk loads and generates on gfx942; FP8 `lm_head` needs a runtime change (follows F3)
 - Variant A quantizes 260 trunk tensors (GDN `in_proj_qkv/z`, `out_proj`; QSA `q/k/v/o`,
   `index_qk_proj`; shared expert `gate/up/down`) to the experts' own block-FP8 convention
@@ -38,6 +107,11 @@ pair), **Derived** (arithmetic), **Inferred** (consistent mechanism, not isolate
   per token, so a gather is needed each step. The gather costs 43-383 µs per layer and cuts the 128K
   chunk gain to 1.03x; the 8K chunk keeps 2.70x. **Measured**. A zero-copy path needs strided K/V
   or the paged-pool API of aiter#7556 on gfx942 (**Inferred**). End-to-end TTFT: **Not established**.
+- End to end, prototype (opt-in flag, gfx942, contexts ≤ 32K routed to AITER with a K/V gather) on
+  vs off, one GPU, order off/on/on/off, 8 warm requests from 2 server starts per arm: TTFT 0.252 →
+  0.220 s at 8K (1.145x), 0.993 → 0.904 s at 32K (1.099x); GSM8K-50 49/50 in both arms, same item
+  wrong. **Measured** (`data/raw/qsa/e2e-prefill-proto/`). Not yet run: mixed prefill+decode batches,
+  32K-128K, prefix-cache hits.
 - Feeds: upstream (vLLM wiring for short and mid contexts; AITER stride support), article.
 
 ### F11. Routing gfx942's FP8 indexer to AITER is correct but slower at decode sizes (follows F4)

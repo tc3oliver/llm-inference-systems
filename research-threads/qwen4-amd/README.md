@@ -19,9 +19,9 @@ Setup: 8x MI300X (gfx942), `Qwen/Qwen4-35B-A3B-FP8` revision `4d35041f`, image
 | [`dispatch-map.md`](dispatch-map.md) | op-by-op kernel dispatch, gfx942 vs gfx950, from source | source read |
 | [`gap-feasibility.md`](gap-feasibility.md) | AITER GDN wiring and fMoE tuned rows: what each needs | source read |
 | `baseline.md` | smoke, correctness, perf matrix, fallback inventory | running |
-| `quality-instrument.md` | KL instrument on AMD, noise floor, component bytes | running |
-| `fp8-trunk.md` | all-FP8-trunk checkpoint arm | running |
+| [`quality-instrument.md`](quality-instrument.md) | KL instrument on AMD, noise floor, component bytes | done |
+| [`fp8-trunk.md`](fp8-trunk.md) | all-FP8-trunk checkpoint arm | dropped ([`DECISION-fp8-trunk.md`](DECISION-fp8-trunk.md)) |
 | `fmoe-tune.md` | AITER and Triton MoE tuning A/B on gfx942 | running |
-| `qsa-gfx942.md` | FP8 indexer fnuz path and FlyDSL sparse prefill | running |
+| [`qsa-gfx942.md`](qsa-gfx942.md) | FP8 indexer fnuz path (negative) and FlyDSL sparse prefill (prototype) | measured |
 
 Data provenance and row counts: [`data/README.md`](data/README.md).

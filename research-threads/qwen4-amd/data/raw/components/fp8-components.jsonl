@@ -1,0 +1,11 @@
+{"component": "routed_experts", "tensors": 61440, "stored_bytes": 32220119040, "stored_share": 0.5356043691573557, "decode_bytes_per_token": 1006878720.0, "checkpoint": "Qwen4-35B-A3B-FP8"}
+{"component": "ple", "tensors": 138, "stored_bytes": 20522516762, "stored_share": 0.34115173907912005, "decode_bytes_per_token": null, "checkpoint": "Qwen4-35B-A3B-FP8"}
+{"component": "gdn", "tensors": 270, "stored_bytes": 2023107840, "stored_share": 0.03363070747923905, "decode_bytes_per_token": 2023107840, "checkpoint": "Qwen4-35B-A3B-FP8"}
+{"component": "lm_head", "tensors": 1, "stored_bytes": 1017118720, "stored_share": 0.016907859021483524, "decode_bytes_per_token": 1017118720, "checkpoint": "Qwen4-35B-A3B-FP8"}
+{"component": "embed", "tensors": 1, "stored_bytes": 1017118720, "stored_share": 0.016907859021483524, "decode_bytes_per_token": 4096, "checkpoint": "Qwen4-35B-A3B-FP8"}
+{"component": "mtp", "tensors": 1565, "stored_bytes": 912139776, "stored_share": 0.015162763635395052, "decode_bytes_per_token": 0, "checkpoint": "Qwen4-35B-A3B-FP8"}
+{"component": "vision", "tensors": 333, "stored_bytes": 893142496, "stored_share": 0.014846966348691244, "decode_bytes_per_token": 0, "checkpoint": "Qwen4-35B-A3B-FP8"}
+{"component": "hc", "tensors": 323, "stored_bytes": 686047232, "stored_share": 0.011404361804229697, "decode_bytes_per_token": 686047232, "checkpoint": "Qwen4-35B-A3B-FP8"}
+{"component": "attention", "tensors": 90, "stored_bytes": 571489280, "stored_share": 0.009500031794252222, "decode_bytes_per_token": 571489280, "checkpoint": "Qwen4-35B-A3B-FP8"}
+{"component": "shared_expert", "tensors": 160, "stored_bytes": 251822080, "stored_share": 0.004186111358895002, "decode_bytes_per_token": 251822080, "checkpoint": "Qwen4-35B-A3B-FP8"}
+{"component": "router", "tensors": 40, "stored_bytes": 41943040, "stored_share": 0.0006972312998549906, "decode_bytes_per_token": 41943040, "checkpoint": "Qwen4-35B-A3B-FP8"}

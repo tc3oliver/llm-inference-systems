@@ -24,8 +24,9 @@ Two questions, both raised by [`dispatch-map.md`](dispatch-map.md):
 - **(b) The AITER prefill kernel is faster than vLLM's Triton kernel at every measured shape.**
   The margin shrinks with context: 2.78x on a 2048-row chunk at 8K, 1.28x at 128K. vLLM's cache
   forces a K/V gather, which costs 43-383 µs per layer and leaves 2.70x at 8K, 1.50x at 32K and
-  1.03x at 128K. A prototype that routes prefill rows to it for contexts up to 32K is in a local
-  vLLM branch; its end-to-end numbers are in [Prototype](#prototype-gfx942-prefill-through-aiter).
+  1.03x at 128K. A prototype in a local vLLM branch routes prefill rows to it for contexts up to
+  32K. End to end it cuts TTFT from 0.252 to 0.220 s at 8K and from 0.993 to 0.904 s at 32K, with
+  GSM8K-50 unchanged ([Prototype](#prototype-gfx942-prefill-through-aiter)).
 
 ## Setup
 
@@ -150,7 +151,32 @@ the largest measured context with a clear gain (1.50x with gather). The next mea
 kernel on one to three requests with prefixes. The image overlay is the image's `amd/qsa.py`
 with the same call site plus the new module.
 
-Prototype results: pending (this section is updated when the runs finish).
+**Unit test.** It passes 4/4 on gfx942 in the `qwen4-gfx942` image with the new module mounted:
+a gate test and three Triton comparisons at atol/rtol 1.6e-2. **Observed**. That is not a
+measurement.
+
+**End to end.** The `qwen4-gfx942` image with the prototype overlaid; the two arms differ only in
+the flag. One GPU, one server start per round, order off, on, on, off. Max-num-batched-tokens is
+16,384, so the 32K prompt arrives as two chunks, both within the 32,768 limit. Each `on` start
+logged that the AITER path ran. **Observed**.
+
+| | off (Triton) | on (AITER) | off/on |
+|---|---|---|---|
+| TTFT, 8,192-token prompt, s (median of 8 warm requests, 2 starts) | 0.252 | 0.220 | 1.145 |
+| TTFT, 32,000-token prompt, s (same) | 0.993 | 0.904 | 1.099 |
+| GSM8K-50 (seed 0, no thinking, greedy) | 49/50 | 49/50 | same item wrong; completion tokens equal on 16 of 50 |
+
+**Measured** (matched in time; the two starts per arm agree within 3 ms at 8K and 13 ms at
+32K). TTFT falls by 32 ms at 8K and 89 ms at 32K: 13% and 9% of the whole first-token time. The
+whole time also includes 30 GDN layers, MoE and the indexer, so this is the attention kernel's
+gain diluted by the rest of the model. The kernel attribution itself (10 layers times the
+microbenchmark's per-layer difference) is **Inferred**. Greedy outputs differ on 34 of 50
+GSM8K items in length, which is expected when attention numerics change by an ulp. The score is
+unchanged, but one seed of 50 items cannot show that quality is equal. **Not established** beyond
+that.
+
+Not run yet: prefill under concurrent decode (mixed batches), contexts between 32K and 128K
+with a raised limit, and prefix-cache hits (where the gather copies the cached prefix too).
 
 ## Limitations
 
