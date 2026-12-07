@@ -170,3 +170,42 @@ shards hard-link); free space of at least 200 GB is checked before and after.
 
 If both pass, gate A is passed, which is **only** permission to run the matched MTP-off and MTP-on speed session (about 40 minutes). It says nothing about speed, vision or long-context quality, and C1 would still
 have to clear the release gates the PLE2 candidate was held to. The result of gate A is reported as soon as it is read.
+
+## Outcome of the second oQ4e session, 2026-12-07: the same kill rule, re-graded
+
+The matched session the lead approved ran (`data/raw/allocator-v2/session2/`, three builds, three rounds, arm order rotated, MTP off, 1K and 8K, one server start per arm per round). Ratios over oQ4h-hc8
+(Observed): oQ4e 1.147 at 1K and 1.139 at 8K, oQ3.5h-hc8 1.126 and 1.138. The first oQ4e session gave 1.148 and 1.143, so the oQe over oQh gap reproduced to within 0.5%.
+
+Backtest with the 33 earlier ratios plus these 4 (`backtest-with-session2.json`, leave-one-session-out, the kill rule unchanged, Derived):
+
+| | full model | bytes only |
+|---|---:|---:|
+| held-out ratio predictions | 37 | 37 |
+| within 7% of the measured ratio | 37 (100%) | 27 (73%) |
+| largest error | 5.1% | 14.7% |
+| rank inversions among pairs >3% apart (34 pairs) | 0 | 4 |
+
+**The cost model now passes the predeclared criterion.** The four oQ4e predictions, previously off by +39% and +43%, are now off by -0.6%, +0.2%, -0.3% and +0.7%, because each oQ4e session is held out in turn while the other still
+identifies the oQe/oQh term (q is 0.74 to 0.76 in every fold). The bytes-only model still fails (it cannot represent the oQe kernel, 12% to 13% low on oQ4e).
+
+**What this validates and what it does not.** It validates that the term is stable: one oQe build, measured twice, predicts itself across sessions. It is **not** an independent test of the oQe family: both sessions contain the same
+single oQe build (oQ4e), taken hours apart under the same conditions, and the term's value was learned from that one build. A second oQe build (for example oQ3.5e, whose hyper-connection floor was handled differently) would be the
+independent check. The oQe term therefore moves from "unvalidated" to "reproduced for one build"; the front keeps oQ4e out until a second oQe build tells whether the term is a property of the family or of oQ4e.
+The 7% tolerance and 5% session-to-session spread noted earlier still apply: the largest error here (5.1%) is an oQ3.5h-hc8 prediction in the ple-pair session.
+
+## Gate A for C1, 2026-12-07: killed on the tools task
+
+`data/raw/allocator-v2/c1-gate-a/` (one job, one research-server session, thinking off, MTP off; Observed).
+
+| | oQ4h-hc8 | C1 (PLE3 + GDN 4-bit) |
+|---|---:|---:|
+| mean KL | 0.0282 (recorded) | 0.0473 |
+| additive prediction (Inferred) | | 0.0489 |
+| tools, n = 200, score (95% Wilson) | 0.950 (0.910 to 0.973) | 0.890 (0.839 to 0.926) |
+
+The KL line passes with room (measured 0.0473 against a kill line of 0.0589; the additive prediction was 0.0016 high). The tools line **fails**: C1's upper bound, 0.926, is below the base's score, 0.950, so by the rule written before the build
+the candidate is dead and the speed session is not run. The tools loss of six points is resolved by the interval, not noise, in the sense the predeclared rule defines. It matches the risk recorded up front (the earlier ple2-u5 arm lost tools score, 0.86 against 0.92, and
+the GDN 4-bit arm failed its own KL line). The two runs are minutes apart with a model reload between them, not interleaved; a sequential order effect is not excluded but is not a plausible size for six points on n = 200 (not tested).
+
+Not established: whether the tools loss comes from GDN 4-bit, from PLE3 or from their combination (PLE3 alone has no tools score here; the single-option arms were not run on this task); whether MTP-on or long-context quality differs.
+The KL additivity prediction held for this pair, which is some support for the front's KL axis (one more built pair, within 0.002) and none for its quality axis: **mean KL did not predict the tools-task loss.**

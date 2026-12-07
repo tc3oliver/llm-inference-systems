@@ -1,0 +1,22 @@
+{
+ "allocator-session2": {
+  "ref": {
+   "file": "raw/allocator-v2/session2/speed-Qwen4-35B-A3B-oQ4h-hc8-mtp.jsonl",
+   "name": "oQ4h-hc8"
+  },
+  "arms": [
+   {
+    "file": "raw/allocator-v2/session2/speed-Qwen4-35B-A3B-oQ4e-mtp.jsonl",
+    "name": "oQ4e"
+   },
+   {
+    "file": "raw/allocator-v2/session2/speed-Qwen4-35B-A3B-oQ3.5h-hc8-mtp.jsonl",
+    "name": "oQ3.5h-hc8"
+   }
+  ],
+  "cells": {
+   "1k": "off/code/1k",
+   "8k": "off/code/8k"
+  }
+ }
+}
