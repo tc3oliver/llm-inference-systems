@@ -62,3 +62,36 @@ saved step-100 state). Medians over the 114 modules, after 100 steps at lr 1e-5:
   fixed size, and the master follows the gradient on average, but no control here separated rounding from the learning
   rate or from the forward mismatch (a2).
 
+## Result of a2 (2026-12-07)
+
+Rows: [`data/raw/dwq/parity-oq4e.jsonl`](data/raw/dwq/parity-oq4e.jsonl) (4 held-out sequences, one per category, the
+unmodified control, one GPU job, Measured). Means over the 4 sequences:
+
+| quantity | mean |
+|---|---:|
+| top-64 KL to BF16, fused path (served) | 0.0319 |
+| top-64 KL to BF16, plain path (trained through) | 0.0320 |
+| KL(fused \|\| plain), full vocabulary | 0.0190 |
+| top-1 agreement, fused vs plain | 0.9173 (prose sequence 0.789) |
+
+Per sequence KL(fused \|\| plain): code 0.0093, tool_json 0.0063, prose 0.0213, wikitext 0.0391.
+
+- **Measured.** The two forward paths of the same weights differ by a KL of 0.019, about 60% of the control's own KL
+  to BF16 on these sequences (0.0319). By the predeclared reading (at least half the control's KL, about 0.015), **the
+  mismatch is a prime cause, and training through the plain path cannot be trusted as a stand-in for the served
+  forward.** Stage (b) is not built, per the stop rule written before the run.
+- **Measured, and it limits the reading.** Each path is about equally far from BF16 (0.0319 against 0.0320). The plain
+  path is not the worse approximation; it is a different one. A student tuned to match BF16 through the plain path is
+  tuned against noise that is not the served noise, so a gain on the plain path need not transfer to the fused path.
+- **Not established.** That the mismatch explains why the held-out KL doubled. A path difference of this size can make
+  a gain not transfer; it does not by itself say why the fused KL rose by 2.1 times. The KL columns are top-64 plus tail
+  (a lower bound on full KL) while the fused-to-plain KL is full vocabulary, so the 60% is a rough ratio, not an exact one.
+  Four sequences, one session, no interval.
+- **Where the difference comes from is not isolated.** The switch turned off the fused HC and fused attention
+  projection and prep kernels together. Which one carries the difference, and whether other kernels the switch does not
+  touch also differ, was not measured.
+
+Consequence for DWQ and for any recovery trained through this path: the training forward has to be the served forward
+(for example by giving the fused kernels a vjp, or by finding which fused path differs and matching it), before a
+learning-rate sweep means anything. This is a build task for the runtime fork, not for this repository.
+
