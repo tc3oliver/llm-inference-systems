@@ -3,7 +3,7 @@
 #
 #   gpu-lease run -n 1 -- e2e_run.sh <out-dir> <model-dir> <ext-mounts-file> <patched-overlay.py> [plan]
 #
-# plan is a list of label:overlay:what[:NAME=VALUE] items run in order, e.g. the default
+# plan is a list of label:overlay:what[:NAME=VALUE[:host.py=module/path,...]] items run in order, e.g. the default
 #   base:none:gsm+decode patched:OVL:gsm+decode patched:OVL:decode base:none:decode
 # (OVL is replaced by <patched-overlay.py>). One server start per item; GSM8K-50 and the
 # 32K decode client run against it, then it is stopped.
@@ -21,11 +21,12 @@ printf '{"kind": "meta", "image": "%s", "image_id": "%s", "ext_mounts": %s, "ove
   "$(sha1sum "$ovl" | cut -c1-12)" "$ctx_words" "$plan" >> "$out/meta.jsonl"
 round=0
 for item in $plan; do
-  IFS=: read -r label overlay what flag <<<"$item"
+  IFS=: read -r label overlay what flag extras <<<"$item"
   [[ "$overlay" == OVL ]] && overlay=$ovl
   log="$out/server-$round-$label.log"
-  SERVE_ENV="${flag:+$flag}" "$here/serve_arm.sh" "$label" "$port" "$model" "$ext" "$overlay" \
-     --max-model-len 40960 > "$log" 2>&1 &
+  ovls=${EXTRA_OVERLAYS:-}; [[ -n "$extras" ]] && ovls=${extras//,/ }
+  EXTRA_OVERLAYS="$ovls" SERVE_ENV="${flag:+$flag}" "$here/serve_arm.sh" "$label" "$port" "$model" "$ext" "$overlay" \
+     --max-model-len ${MAX_MODEL_LEN:-40960} > "$log" 2>&1 &
   spid=$!
   for _ in $(seq 1 180); do
     curl -sf "http://127.0.0.1:$port/v1/models" >/dev/null 2>&1 && break
@@ -41,6 +42,10 @@ for item in $plan; do
   if [[ "$what" == *decode* ]]; then
     python3 "$here/decode_client.py" --url "http://127.0.0.1:$port" --arm "$label" --round "$round" \
        --ctx-words "$ctx_words" --conc 1 8 --reps 3 --out "$out/decode.jsonl" >> "$out/client.log" 2>&1
+  fi
+  if [[ "$what" == *scen* ]]; then
+    python3 "$here/scenarios_client.py" --url "http://127.0.0.1:$port" --arm "$label" --round "$round" \
+       ${SCEN_ARGS:-} --out "$out/scenarios.jsonl" >> "$out/client.log" 2>&1
   fi
   if [[ "$what" == *ttft* ]]; then
     for w in ${TTFT_WORDS:-8192 32000}; do

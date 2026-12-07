@@ -21,7 +21,9 @@ Setup: 8x MI300X (gfx942), `Qwen/Qwen4-35B-A3B-FP8` revision `4d35041f`, image
 | `baseline.md` | smoke, correctness, perf matrix, fallback inventory | running |
 | [`quality-instrument.md`](quality-instrument.md) | KL instrument on AMD, noise floor, component bytes | done |
 | [`fp8-trunk.md`](fp8-trunk.md) | all-FP8-trunk checkpoint arm | dropped ([`DECISION-fp8-trunk.md`](DECISION-fp8-trunk.md)) |
-| `fmoe-tune.md` | AITER and Triton MoE tuning A/B on gfx942 | running |
+| [`fmoe-tune.md`](fmoe-tune.md) | AITER and Triton MoE tuning A/B on gfx942; emsort bug | measured (AITER rows negative); Triton running |
+| [`gemm-skinny.md`](gemm-skinny.md) | trunk skinny GEMM paths, BF16 vs FP8 with quant counted | measured |
+| [`hc-elementwise-fusion.md`](hc-elementwise-fusion.md) | HC and elementwise chain at c=1 decode | measured (HC already fused) |
 | [`qsa-gfx942.md`](qsa-gfx942.md) | FP8 indexer fnuz path (negative) and FlyDSL sparse prefill (prototype) | measured |
 
 Data provenance and row counts: [`data/README.md`](data/README.md).

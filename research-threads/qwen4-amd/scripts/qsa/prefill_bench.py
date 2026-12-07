@@ -124,7 +124,7 @@ def main():
         assert torch.cuda.device_count() == 1
         for ctx in a.ctx:
             for mode in a.modes:
-                rows = 2048 if mode == "chunk2048" else ctx
+                rows = min(ctx, int(mode.removeprefix("chunk"))) if mode.startswith("chunk") else ctx
                 c = make_case(ctx, rows, device, seed=ctx + rows)
                 kp, vp = gather_kv(c)
                 ql, pl = (rows,), (c["prefix"],)

@@ -92,8 +92,10 @@ checkpoint's tokenizer). The numpy KL math in `kl.py` is unchanged.
 - **Inferred, not isolated:** the numerics change once the tokens scheduled in one step pass a threshold somewhere
   between about 1,500 and 3,500 (the scheduler's step composition was not logged), as a token-count-dependent
   kernel choice would do (fused-MoE tile config, GDN or sparse-attention prefill kernel). No run separated the
-  MoE path from GDN/QSA. `VLLM_ROCM_USE_AITER=1` does not start on this image (engine initialization fails), so
-  that comparison could not be made.
+  MoE path from GDN/QSA. The first `VLLM_ROCM_USE_AITER=1` attempt failed
+  at engine start for a reason of my own: the diagnostic script had no `if __name__ == "__main__"` guard, and importing
+  AITER makes vLLM start its engine with `spawn` ("An attempt has been made to start a new process before the current
+  process has finished its bootstrapping phase"). With the guard it starts (see below).
 - **trunkA against the official FP8** (`max_num_seqs` 1, graphs on, the settings of the zero-floor repeats; Measured):
   mean KL 0.0242, p99 0.312, top-1 0.896 (code 0.0074, tool JSON 0.0112, prose 0.0190, wikitext 0.0595). The official
   checkpoint scored again in the same session gives exactly 0. The excess is therefore not run noise, but it is the
@@ -120,8 +122,7 @@ session):
   `block_n` are fixed for M > 64. A change of M tile does not alter the K-reduction order, so this config does not
   explain a difference between 512 and 4,096 tokens (**Derived from reading the code, not tested**).
 - `VLLM_BATCH_INVARIANT=1` is the upstream switch for this. On this image it aborts at engine start with
-  "batch_invariant mode is not supported for GDN_ATTN" (**Observed**), and `VLLM_ROCM_USE_AITER=1` also fails to start,
-  so neither comparison could be made.
+  "batch_invariant mode is not supported for GDN_ATTN" (**Observed**), so that comparison could not be made.
 - Not done: graph mode cannot be hooked this way, and the eager run does not reproduce the graph-mode threshold
   (in eager the 2-sequence call already differs at 1e-7, while in graph mode its KL against alone was exactly 0).
   Eager and graph numerics differ, so the eager hook trace explains where bits can change, not the measured
@@ -169,6 +170,31 @@ numerics noise. Data: [`data/raw/sensitivity/`](data/raw/sensitivity/).
   the three arms' KL), the effect on task scores or on long context (512-token sequences only), and anything about a
   built checkpoint: these are weight-space fake quantization with torch RTN, not what a vendor kernel computes. Experts
   and PLE start from FP8-rounded values, so INT4 and MXFP4 are requantizations of FP8, not of BF16 master weights.
+
+## Mechanism: hipBLASLt picks a different kernel per M (F15)
+
+- **Observed ([`gemm-m-dependence.txt`](data/raw/kl/gemm-m-dependence.txt)):** `torch.nn.functional.linear` in BF16 on
+  Qwen4's layer shapes, random data, one MI300X. The first 512 rows of an M-row product are compared with the M=512
+  product. They are bitwise equal at some M and not at others: for the 2048x4096 `out_proj` shape M=1024 and
+  4096 differ in 252 and 269 of 512 rows (max abs difference 0.0156), M=2048 equals M=512; for the 256x8192
+  `hc_down` shape M=512 and 1024 are equal and M=2048 and 4096 differ in 34 rows; for the 8192x256 `hc_up` shape M up
+  to 4096 is equal and M=8192 differs. Small M (1 to 256) differs for most shapes. The 4x8192 `block_inject` shape
+  is equal up to M=4096.
+- `torch.profiler` shows the library kernel changing with M, e.g. `out_proj` M=512 `Cijk_..._MT64x64x128_...`, M=1024
+  `..._MT128x64x128_...`, M=2048 `..._MT128x112x128_...`, M=4096 `..._MT192x160x64_...`; `hc_down` M=512
+  `MT32x48x256`, M=2048 `MT64x64x128`. Equal results occur between some kernels (same reduction depth), not between
+  others, which fits a different order of accumulation along K (**Inferred**; the kernels' internals were not read).
+- Differing rows are scattered, not a block, and row 0 is among them for `out_proj` M=1024. This does not by itself
+  explain "sequence 0 is identical in an 8-call"; in the vLLM graph-mode runs sequence 0 is the one sequence that
+  equals its alone result, which the GEMM test does not reproduce (**Not established**; one possibility is that the
+  first request is scheduled alone, not checked).
+- This is a property of the BF16 GEMM library, not of the MoE tile config read above. The 1e-8 differences in layer 0
+  are what the hook trace saw; FP8 rounding downstream turns them into KL 0.015 (**Inferred**).
+- **AITER MoE backend (`VLLM_ROCM_USE_AITER=1`, `AiterFp8BlockExperts` in the backend table), 8 sequences as one call
+  against alone ([`aiter1-batch-diag.txt`](data/raw/kl/aiter1-batch-diag.txt), Observed, one session):** every
+  sequence including sequence 0 differs from its alone result in all rows, per-sequence KL 0.0035 to 0.0106, and
+  repeating the same 8-sequence call does **not** reproduce itself (the Triton MoE backend does). That is a
+  second, separate non-determinism on gfx942 that the default backend does not show.
 
 ## GPU handling note
 

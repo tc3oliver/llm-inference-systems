@@ -13,6 +13,112 @@ pair), **Derived** (arithmetic), **Inferred** (consistent mechanism, not isolate
 
 ## 2026-12-07
 
+### F25. At decode sizes no FP8 trunk GEMM path beats BF16 on gfx942 once its quant kernel is counted (explains F14)
+- Trunk GEMM time per decode step, summed over the 7 fused trunk shapes (170 GEMMs per token), weights
+  cold in cache, each FP8 row including its activation-quant kernel: M=1 BF16 (vLLM `wvSplitK`) 1,055
+  µs; block-FP8 Triton 3,043; block AITER CK 2,341; PTPC hipBLASLt 1,692; PTPC AITER CK 1,721;
+  per-tensor `wvSplitKQ` 1,061. M=8: BF16 1,665; block AITER 2,394; PTPC hipBLASLt 1,736. The quant
+  kernel alone is 2.7-3.1 µs, the per-kernel floor, as long as a whole BF16 GEMM on 4 of the 7 shapes.
+  **Measured** (`gemm-skinny.md`, `data/raw/gemm-bench/`).
+- Without the quant kernel, FP8 would win: `wvSplitKQ` 711 vs 1,080 µs at M=1 (−34%; exists only for
+  M ≤ 4), PTPC `_scaled_mm` 1,174 vs 1,665 at M=8 (−29%). **Measured**. Roofline: BF16 reaches 2.69
+  TB/s overall; an ideal FP8 trunk saves at most 474 µs per step (≤10.3% of TPOT), of which 325 µs is
+  the floor of 130 small calls that only fewer kernels can remove. **Derived**. After the bench-to-serving
+  discount, fused-quant `wvSplitKQ` is about 3-5% at c=1 (**Inferred**).
+- BF16 time jumps at M=6, where `wvSplitK` stops (n ≤ 5) and hipBLASLt takes over; MTP verify and c=8
+  decode sit there. **Measured**; a `wvSplitK` for M 6-16 as an upstream opportunity is **Inferred**
+  (task #20).
+- Loading (source read): `Fp8Config` has one global `weight_block_size`, so it cannot mix block experts
+  with a per-channel trunk; compressed-tensors has no FP8 path for the Qwen4 PLE. Any FP8-trunk arm
+  needs a runtime change.
+- Feeds: article ("the quant kernel is the floor"); upstream (BF16 `wvSplitK` for M 6-16; weight-only
+  FP8 skinny GEMM for gfx942; norm + quant fusion); OSS model: no FP8-trunk release.
+
+### F24. On gfx942 AITER already fuses hyper-connections for decode; the remaining glue is in the MoE block (follows F19)
+- An HC site at c=1 decode is 3 launches / 11.2 µs with AITER on (two FlyDSL skinny GEMMs, 5.67 + 4.14
+  µs, plus a 1.84 µs pointwise combine) and 5 launches / 23.9 µs with it off; the HC chain falls from
+  about 1,865 µs (22.7% of kernel time) to about 877 µs (13.7%) per step. **Observed** rows,
+  **Derived** totals (two profiled runs of 8 steps, not matched in time;
+  `data/raw/hc-fusion/chain-decode1.csv`). Part of F18's AITER gain is this.
+- A whole-site fused HC kernel is not worth starting: the two kernels read 8.65 MB per site at
+  0.8-1.0 TB/s (latency-bound), the byte floor is 1.6 µs per site, and the K=8192 reduction followed
+  by the up projection needs a grid sync. **Inferred**.
+- Larger remaining target: MoE glue per layer, a `fillBuffer` memset (215 µs/step), the shared-expert
+  gate sigmoid (206) + multiply (163) and the shared-expert activation (200); fusing the gate pair
+  alone is an estimated 2.5-5% of kernel time (**Derived**, upper range). The step's wall span exceeds
+  kernel time by 17.7%, so launch gaps add to it. The memset's owner: **Not established**.
+- Feeds: kernel line (task #22); article.
+
+### F23. AITER's emsort fused-MoE kernel gives wrong output on gfx942 for Qwen4's shape
+- Forced through `aiter.fused_moe` (one-row `AITER_CONFIG_FMOE`) on E256/k8/H2048/I512, FP8 fnuz
+  block, BF16 activations, M = 1-64: `fmoe_bf16_a16_blockscaleFp8_g1u1_vs_silu_1tg_emsort_16x128_pf3`
+  has relative L2 error 7.7-22.4 against an fp32 reference, with no NaN and no fault; the control
+  `..._1tg_32x128` and the sibling `..._16x128_flat_pf3` are at 0.043-0.045 (the FP8 floor). Each
+  case's log confirms the forced kernel ran. **Observed** (synthetic inputs, AITER 0.1.29.post1;
+  `data/raw/fmoe-tune/emsort-repro.jsonl`).
+- Consistent with aiter#8779 (wrong emsort output on gfx942, open). The tuner faults (F6) did not
+  reproduce with real inputs, consistent with aiter#8408's harness bug.
+- Feeds: upstream (supporting data for aiter#8779; posting is the owner's decision); article (a tuned
+  table must exclude this kernel on gfx942).
+
+### F22. Mechanism for F15: hipBLASLt picks a different BF16 kernel per M; AITER's MoE is not repeatable
+- `F.linear` on Qwen4 shapes, first 512 rows of an M-row product against the M=512 product, bitwise:
+  `out_proj` (2048×4096) differs in 252 / 269 of 512 rows at M=1024 / 4096 (max abs 0.0156) and
+  matches at M=2048; HC `input_mix_weight_down` (256×8192) matches at 512/1024 and differs in 34 rows
+  at 2048/4096; HC up matches to 4096 and differs at 8192. The profiler shows the hipBLASLt kernel
+  changing with M (`out_proj`: MT64x64x128 at 512, MT128x64x128 at 1024, MT128x112x128 at 2048,
+  MT192x160x64 at 4096). **Measured** (`data/raw/kl/gemm-m-dependence.txt`); that a different
+  K-accumulation order is the cause is **Inferred** (kernel internals not read). Why sequence 0 of an
+  8-sequence call still matches its alone result is not explained.
+- With `VLLM_ROCM_USE_AITER=1`, the same 8-sequence call repeated in one engine gives different values,
+  and every sequence including 0 differs from alone (per-sequence KL 0.0035-0.0106); the default
+  Triton MoE path repeats exactly. **Observed**, one session (`data/raw/kl/aiter1-batch-diag.txt`).
+- Consequence: KL or accuracy claims with AITER on need repeats; batch invariance on ROCm needs a
+  fixed-algorithm GEMM path or hipBLASLt solution pinning.
+- Feeds: upstream (a batch-invariance note or issue for ROCm; AITER MoE determinism); article.
+
+### F21. Triton's ROCm backend aborts compiling one fused-MoE config, and that kills vLLM's MoE tuner
+- Tuning `fused_moe_kernel` for E=256,N=512 FP8 block on gfx942, every job from batch 16 up aborted
+  (rc 134) with `Bad machine code: Virtual register defs don't dominate all uses` / `LLVM ERROR`
+  (Triton 3.8.0 in the image). The crash is attributed to config `BLOCK_M128 BLOCK_N256 BLOCK_K32
+  GROUP_M1 num_warps=1` by reconstructing the search order (**Derived**); the abort itself is
+  **Observed**. `benchmark_moe.py` catches only `OutOfResources` and `RuntimeError`, so one compiler
+  abort ends the whole job; small batches never reach that config because their pruned space excludes
+  it. Workaround here: a per-config journal with restart-and-skip; crashed configs are listed.
+- Feeds: upstream (Triton/LLVM issue with a single-config repro; tuner robustness); article.
+
+### F20. Tuned AITER decode rows for Qwen4 on gfx942 are slower than the default (follows F6)
+- AITER on, default vs tuned rows (tokens 1-512, all 1-stage ASM), one GPU, ABAB × 3, all rounds
+  clean: output tok/s c=1 −3.3% (TPOT 4.64 → 4.81 ms), c=8 +1.2%, c=32 −3.3%, c=128 −0.2%; repeats
+  within about 1%. GSM8K 1,319 strict 0.8757 vs 0.8795. The server log confirms each arm's table.
+  **Measured** (`data/raw/fmoe-tune/serve-aiter-e256k8.jsonl`).
+- Why: at every token tier the tuner logged `stage1 and stage2 should be valid together` and rejected
+  every 2-stage CK candidate on its own accuracy check, so it never compared against the 2-stage path
+  the runtime default uses for decode, which serves GSM8K normally. **Observed** (tuner log); that the
+  rejection is a harness problem rather than real inaccuracy is **Inferred**.
+- No AITER PR from these rows. Feeds: article (a tuner that cannot see the default path); possibly an
+  AITER issue on the 2-stage accuracy check for gfx942.
+
+### F19. A c=1 decode step is 1,394 kernel launches, and dense BF16 GEMMs are the largest share
+- First-pass kernel trace (rocprofv3, official FP8, AITER off, c=1 decode): 1,394 launches per step,
+  8.2 ms summed kernel time over a 7.6 ms step. By op: dense GEMM (wvSplitK and others, 485 launches)
+  34%, MoE GEMM 15%, elementwise 15%, hyper-connection 14%, MoE router/quant/sum 12%, GDN 4%, QSA 3%.
+  **Observed** (one trace; AITER-on and MTP traces pending; `kernel-profile.md` to follow).
+- GDN and QSA, where most upstream gfx942 work is aimed, are 7% of this step together; the BF16 trunk
+  GEMMs (F3) and the HC/elementwise chain are 63%. That this ranking holds at higher concurrency and
+  with AITER on: **Not established**.
+- Feeds: kernel line (BF16 trunk GEMM tuning, task #20; HC/elementwise fusion); article.
+
+### F18. Turning AITER on makes MI300X decode about 23% faster at c=1, and it is off by default
+- Official FP8, one GPU per cell, bus id checked in-container, median of 3: ISL 1024 c=1 decode 165
+  → 203 tok/s (TPOT 5.8 → 4.6 ms), c=32 1,902 → 2,159 tok/s; ISL 8192 c=32 946 → 1,036 tok/s.
+  **Measured** (`baseline.md` to follow). The two arms ran on different GPUs in parallel cells, so the
+  ratio is not a matched-in-time pair; hf-scout's same-GPU pairs (F14) show the same direction
+  (official 5.72 → 4.58-4.61 ms at c=1).
+- `VLLM_ROCM_USE_AITER` is off by default and the image does not set it (F6).
+- Feeds: article (one environment variable, about a fifth of decode time); upstream only as a docs or
+  recipe note, since the default is a maintainer decision.
+
 ### F17. Component sensitivity on a BF16 reference: the noise floor is the model's, and experts are the costly component
 - A transformers 5.26 BF16-dequantized reference (exact full-vocab KL, 22 arms, one corpus, one seed)
   against vLLM's FP8 serving gives KL 0.0159 / top-1 0.912, the same size as vLLM's own

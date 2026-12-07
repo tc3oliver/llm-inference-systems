@@ -1,0 +1,225 @@
+# MoE tuning on gfx942: Triton config and AITER fMoE rows
+
+Status: running (2026-12-07). Results sections are filled in as runs finish; nothing below is a
+result until its row exists in [`data/raw/fmoe-tune/`](data/raw/fmoe-tune/).
+
+Qwen4-35B-A3B-FP8 runs its routed experts through one of two backends on MI300X, depending on
+`VLLM_ROCM_USE_AITER` (F6, F7 in [`FINDINGS.md`](FINDINGS.md)):
+
+- unset (the default): `TritonExperts`, which looks up
+  `E=256,N=512,device_name=AMD_Instinct_MI300X,dtype=fp8_w8a8,block_shape=[128,128].json`. vLLM
+  has no such file and falls back to its default tile config. **Observed** (startup log).
+- `=1`: `AiterFp8BlockExperts`, which looks up AITER's tuned fMoE table. That table has no `gfx942`
+  row for E256/top-8/I512. **Observed** ([`gap-feasibility.md`](gap-feasibility.md)).
+
+This file has two arms, one per backend: tune the missing config, then A/B against the untuned
+default on the same image.
+
+## Setup
+
+- Image `vllm/vllm-openai-rocm:qwen4-gfx942` (id `ef02453dcb40`). It is the `qwen4` image with
+  vLLM's native extensions rebuilt for gfx942 from upstream `5aea30579` csrc
+  ([`runtime/Dockerfile.gfx942`](runtime/Dockerfile.gfx942), F1). vLLM reports
+  `0.35.0.dev0+g683f0b06219e`; torch `2.13.0+rocm10.0.0`, Triton `3.8.0`, AITER `0.1.29.post1`.
+- One MI300X (gfx942, 304 CUs) per job. Each container gets only `/dev/kfd` plus that GPU's render
+  and card nodes, so it cannot see any other GPU.
+- Triton tuning uses `benchmarks/kernels/benchmark_moe.py` from the image, with two local patches:
+  - `quant_dtype` uses the script's own `FP8_DTYPE` in place of the hardcoded
+    `torch.float8_e4m3fn` (F8; the same change is open upstream as vllm#72285).
+  - `Qwen4MoeForConditionalGeneration` is added to `get_model_params`, as on vLLM main since
+    vllm#72143.
+
+  The image has no `ray`, so a single-process stand-in replaces it. Settings: `--dtype fp8_w8a8`,
+  block `[128,128]`, `--seed 0`, random weights, batch sizes 1 to 4096. Each batch size is a
+  separate job, and the per-job JSONs are merged afterwards.
+
+## Isolation incident (2026-12-07, 01:48 to about 02:12 UTC)
+
+Three tuning jobs shared a GPU with another agent's vLLM serving benchmark.
+
+- That agent's container mounted all of `/dev/dri` and selected its GPU with `HIP_VISIBLE_DEVICES`.
+  Inside a container that sees every GPU, that index does not pick out the host GPU named on the
+  lease, so its servers ran on host GPU 1 (from 01:51) and host GPU 5. **Observed** (the lead's
+  reconstruction of the other agent's runs).
+- This thread's jobs on those GPUs:
+  - the AITER E257/top-9 tuner, on GPU 1 from 01:48 (already stopped for priority, no output kept);
+  - Triton TP1 batch 3072, on GPU 1 from 02:07;
+  - Triton TP1 batch 2048, on GPU 5 from 02:09.
+
+  All three were killed, their logs were renamed `*.CONTAMINATED-gpu-shared.log`, and the two Triton
+  jobs were re-queued. None of their timings is used anywhere.
+- Triton TP1 batch 4096 (GPU 6, from 02:06) and the AITER E256/top-8 tuner (GPU 2, from 01:38) had
+  no foreign process on their GPU in the first snapshot (about 02:12). They are sampled every
+  15 s from then on (below).
+  - Batch 4096 on GPU 6 is clean for 02:06 to 02:12 as well, though no sample covers that window.
+    **Derived** from the container-to-GPU mapping. In that window only three containers mounted all
+    of `/dev/dri`. Their `HIP_VISIBLE_DEVICES` 3, 7 and 0 resolved to host GPUs 1, 5 and 3. None
+    resolved to host GPU 6.
+  - The AITER tuner on GPU 2 is clean for 01:38 to 02:12, though no sample covers that window.
+    **Derived** from the lease records and the HIP-to-host mapping.
+    - The mapping sends HIP index 2 to host GPU 2.
+    - Every HIP-selected container in this period came from a lease, and lease 2 belonged to this
+      tuner for the whole window.
+    - So no container could reach host GPU 2 through a lease. The remaining risk is a container
+      started without a lease; none is known.
+- From 02:12, every Triton job has an isolation guard:
+  - Before the job starts, it waits until its GPU has under 1 GB of VRAM in use and no process
+    from another container.
+  - During the job, it samples `amd-smi process` every 15 s.
+  - Any foreign process holding more than 256 MB marks the job `CONTAMINATED` in the job log.
+
+  Only `CLEAN` jobs enter the merged config.
+
+## Triton arm (AITER off)
+
+Scope: TP1 only, which is `N=512`. The `N=256` MI300X file on vLLM main was tuned for DeepSeek-V3,
+and Qwen4 at TP2 would also pick it. Replacing that file affects DeepSeek-V3 users, so it is left for
+separate work.
+
+Tuned batch sizes are 1, 2, 4, 8, 16, 24, 32, 48, 64, 96, 128, 256, 512, 1024, 2048 and 4096; 1536
+and 3072 are dropped.
+- Cost is the reason. At these sizes the ROCm search space reaches about 7,280 configs, at roughly
+  1.1 to 1.6 s each on one GPU, so each large size takes about 1.5 to 2.5 h. **Observed** (tuner
+  progress).
+- vLLM picks the nearest tuned key, so batches near 1536 or 3072 use a neighbouring entry. Whether
+  that costs anything against a dedicated entry is **Not established**.
+
+Logs and job order are in `queue/done.log` of the experiment directory. Bookkeeping events:
+- 02:34:45: the queue watcher was stopped, and the bs2048 worker's lease ended with it.
+- The bs2048 container kept running. It was re-leased on the same GPU about 20 s later, and its
+  isolation sampling continues in a separate log. Those 20 s are an unleased, unsampled gap.
+
+### The tuner aborts on one config from batch 16 up
+
+Every TP1 job from batch 16 up was killed with exit code 134, as was batch 4096: batches 16, 24, 32,
+48, 64 and 4096. **Observed** (job logs). The error was the same in all six jobs:
+- `LLVM ERROR: Found 1 machine code errors`
+- `*** Bad machine code: Virtual register defs don't dominate all uses. ***`
+- function `fused_moe_kernel`, Triton `3.8.0`
+
+The tuner walks its pruned search space in a fixed order. Replaying that order puts every crash on the
+same config: `BLOCK_SIZE_M 128, BLOCK_SIZE_N 256, BLOCK_SIZE_K 32, GROUP_SIZE_M 1, num_warps 1`.
+**Derived**. Smaller batches never reach this config, because their pruned space does not contain
+it.
+
+The tuner catches only `OutOfResources` and `RuntimeError`, so an LLVM abort ends the whole job and
+loses every config it had already timed.
+
+Batch 2048's log stops at config 1,534 of 7,280 with no error, at 02:34:42.
+- That is the moment its worker was stopped along with the queue watcher. That killed the
+  `docker run` client that captured the log. The container itself kept running until 03:44 and
+  wrote no result.
+- Whether it then hit the same abort is **Not established**, because its output after 02:34 was
+  never captured.
+
+The fix is a third local patch to the tuner (`BM_JOURNAL`):
+- It journals each config's outcome as it finishes.
+- After an abort, it restarts, replays the configs already timed, and skips the one that was being
+  compiled when the process died. That config is recorded as `crashed`.
+- The search space and the ranking are otherwise unchanged.
+
+All jobs from batch 16 up were rerun from scratch with this patch, from 04:55 UTC.
+
+Pending: merged TP1 config, kernel microbenchmark (default vs tuned, M = 1 to 4096), serving A/B.
+
+## AITER arm (AITER on)
+
+The E256/top-8 decode tuner (tokens 1 to 512) finished with isolation CLEAN (65 samples).
+**Observed** (tuner output; `configs/tuned_qwen4_fp8blk_e256k8_decode_gfx942.csv`):
+- Every one of the 10 tiers chose a 1-stage ASM kernel:
+
+  | tokens | kernel |
+  |---|---|
+  | 1 to 4 | `fmoe_bf16_blockscaleFp8_g1u1_vs_silu_1tg_32x128` |
+  | 8 to 32 | `..._32x256` |
+  | 64 to 512 | `..._ps_32x256` |
+
+- Batch-1 time is 27.7 us.
+- The tuner selected no emsort kernel, so nothing had to be excluded from the tuned table.
+- The faulting candidates left no row in the tuner's profile output.
+
+The tuned rows are appended to the image's default merged table to form the "tuned" arm (3,608 base
+rows + 10, no key overlap). AITER falls back to a smaller tier only above 32,768 tokens. So tiers
+above 512 still take AITER's default heuristic in both arms; they do not reuse the decode rows.
+**Observed** (source read, `aiter/fused_moe.py` `_PADDED_M_TIERS`).
+
+Lead, not a finding: the image ships two gfx942 manifests that list
+`fmoe_bf16_a16_blockscaleFp8_g1u1_vs_silu_1tg_emsort_16x128_pf3`:
+- `aiter_meta/hsa/gfx942/fmoe/silu/fmoe_bf16_blockscaleBf16_g1u1_silu.csv` gives `tg_num_perCU` 1;
+- `fmoe_bf16_blockscaleFp8_g1u1_silu.csv` gives 2.
+
+Whether this mismatch has anything to do with the GPU fault is **Not established**. The standalone
+repro is meant to test it.
+
+### Serving A/B: the tuned rows are slower
+
+**The tuned table loses to AITER's default heuristic at concurrency 1 and 32, gains about 1% at 8,
+and ties at 128.** **Measured**.
+- Both arms ran with `VLLM_ROCM_USE_AITER=1`. They differ only in `AITER_CONFIG_FMOE`: the image's
+  merged default table, or the same table plus the 10 tuned rows.
+- One GPU, arms interleaved A B A B A B (3 rounds) between 02:35 and 03:17 UTC.
+- Every round was isolation CLEAN, and no request failed.
+- Workload: `vllm bench serve`, random dataset, 1,024 input and 256 output tokens, `--ignore-eos`,
+  seed 0. `--num-prompts` is 16 at concurrency 1 and 8 x concurrency otherwise.
+- Data: [`data/raw/fmoe-tune/serve-aiter-e256k8.jsonl`](data/raw/fmoe-tune/serve-aiter-e256k8.jsonl).
+
+| concurrency | output tok/s, default (3 rounds) | output tok/s, tuned (3 rounds) | tuned / default |
+|---:|---|---|---:|
+| 1 | 201.66, 200.92, 201.41 | 195.05, 194.73, 194.34 | 0.967 |
+| 8 | 861.52, 856.43, 858.26 | 868.16, 872.57, 866.10 | 1.012 |
+| 32 | 2097.65, 2094.39, 2087.37 | 2024.33, 2025.62, 2023.62 | 0.967 |
+| 128 | 3609.05, 3646.98, 3611.80 | 3625.72, 3572.40, 3645.39 | 0.998 |
+
+The ratio is of the three-round means (**Derived**). Median TPOT at concurrency 1 is 4.62 to 4.65 ms
+for default and 4.81 to 4.82 ms for tuned.
+
+Quality is unchanged within what these samples can show. **Measured**, round 1 of each arm:
+- the repository's 50-question GSM8K (`evals.run`, thinking off, max 4,096 tokens): 0.98 and 0.98;
+- `lm_eval` 0.4.13 `gsm8k`, 5-shot, all 1,319 questions (`local-completions`, no chat template):
+  - strict match: 0.8757 (default) and 0.8795 (tuned);
+  - flexible extract: 0.8567 and 0.8582.
+
+Which kernels ran. **Observed** (server logs):
+- Tuned arm: the tuned 1-stage ASM rows at tiers 1 to 512.
+- Default arm: AITER's 2-stage default at tiers 1 to 32, and its 1-stage default from 64 up.
+
+Why the tuner never offered the 2-stage path:
+- For every one of the 10 tiers, the tuner logged
+  `please check errRatio, stage1 and stage2 should be valid together!`. Its profile output holds only
+  1-stage rows. So every 2-stage candidate failed the tuner's own accuracy check, and the tuner could
+  only choose among 1-stage kernels. **Observed** (tuner log and profile).
+- That this is why the tuned rows lose is **Inferred**. It is consistent with two facts: the default
+  arm runs a 2-stage path at decode, and it scores normally on GSM8K. No control here times the
+  2-stage candidates in isolation.
+- Whether the 2-stage check fails because of the tuner's harness or because of the kernels is
+  **Not established**.
+
+Consequence: these rows do not go upstream. With AITER on, the default heuristic is the better decode
+configuration on gfx942 for this shape, of the two measured here.
+
+### Emsort kernel: wrong output, no fault, when called through `fused_moe`
+
+Three kernels were called directly through `aiter.fused_moe` on Qwen4's MoE shape, outside the tuner
+([`data/raw/fmoe-tune/emsort-repro.jsonl`](data/raw/fmoe-tune/emsort-repro.jsonl), M = 1 to 64, one
+process per case). The emsort kernel does not fault, but its output is wrong at every M.
+**Observed**, synthetic inputs, AITER `0.1.29.post1`.
+
+| kernel | relative L2 error vs fp32 reference, M = 1 to 64 |
+|---|---|
+| `fmoe_bf16_blockscaleFp8_g1u1_vs_silu_1tg_32x128` (control, the tuned decode kernel) | 0.043 to 0.045 |
+| `fmoe_bf16_a16_blockscaleFp8_g1u1_vs_silu_1tg_16x128_flat_pf3` | 0.043 to 0.045 |
+| `fmoe_bf16_a16_blockscaleFp8_g1u1_vs_silu_1tg_emsort_16x128_pf3` | 7.7 to 22.4 |
+
+- The control's error is the FP8 quantization floor of this reference.
+- No output contained a NaN.
+- The log of each emsort case names the emsort kernel as the one launched, so the wrong output comes
+  from that kernel, not from a fallback.
+
+Relation to upstream issues:
+- This matches aiter#8779, which reports wrong emsort output on gfx942.
+- The tuner faults (`HSA_STATUS_ERROR_MEMORY_FAULT`) did not reproduce on these inputs. That fits
+  aiter#8408: the tuner gives FLAT and emsort candidates inputs they do not expect.
+- Which of the two kernels the tuner loaded just before each fault actually faulted is **Not
+  established**. The repro shows only that neither faults on `fused_moe`'s own inputs.
+- The manifest `tg_num_perCU` mismatch (1 vs 2, above) is still only a lead. Nothing here connects
+  it to the wrong output.
