@@ -282,4 +282,27 @@ void hc_fused(torch::Tensor residual, c10::optional<torch::Tensor> y, c10::optio
 #undef HC_CASE
 }
 
-PYBIND11_MODULE(TORCH_EXTENSION_NAME, mod) { mod.def("hc_fused", &hc_fused); }
+// Blocks of the M-row kernel that the device can hold at once (occupancy x CUs). The epoch wait needs the whole
+// grid (lowrank + n_inj blocks) resident; callers fall back when this is smaller.
+int64_t hc_fused_max_resident(int64_t m) {
+  int per_cu = 0, dev = 0;
+  hipGetDevice(&dev);
+  hipDeviceProp_t prop;
+  hipGetDeviceProperties(&prop, dev);
+  const void* fn = nullptr;
+  switch (m) {
+    case 1: fn = (const void*)hc_fused_kernel<1, true, false>; break;
+    case 2: fn = (const void*)hc_fused_kernel<2, true, false>; break;
+    case 3: fn = (const void*)hc_fused_kernel<3, true, false>; break;
+    case 4: fn = (const void*)hc_fused_kernel<4, true, false>; break;
+    case 8: fn = (const void*)hc_fused_kernel<8, true, false>; break;
+    default: return 0;
+  }
+  hipOccupancyMaxActiveBlocksPerMultiprocessor(&per_cu, fn, HC * WAVE, 0);
+  return int64_t(per_cu) * prop.multiProcessorCount;
+}
+
+PYBIND11_MODULE(TORCH_EXTENSION_NAME, mod) {
+  mod.def("hc_fused", &hc_fused);
+  mod.def("hc_fused_max_resident", &hc_fused_max_resident);
+}

@@ -1,0 +1,62 @@
+# The per-layer memset in decode MoE (fillBufferUnAligned)
+
+Question: what launches the 40 `fillBufferUnAligned` kernels per decode step inside `mlp.experts` (~2 us each in a
+c=1 eager trace), can it be folded away, and what would that buy?
+
+## Owner (Observed, then controlled)
+
+- Observed: with per-module `record_function` ranges, every launch lands inside `mlp.experts`. Wrapping the AITER
+  sort and stage functions shows it is outside `moe_sorting_opus_fwd` and sits between the input-quant kernel and the CK
+  stage-1 GEMM in the kernel stream ([`kernel-seq.csv`](data/raw/moe-memset/kernel-seq.csv),
+  [`owner-by-module.txt`](data/raw/moe-memset/owner-by-module.txt)).
+- A Python-level `Tensor.zero_` trace over a decode step shows no MoE call, so it is not `moe_buf.zero_()` (my earlier
+  guess in `shared-expert-fp8.md`, now corrected there).
+- Cause (source): at M=1, top-k 8, 256 experts, inter 512, model 2048 on 304 CUs, `get_ksplit` in
+  `aiter/fused_moe.py` returns 8, so stage 1 runs split-K. `ck_moe_stage1` allocates an fp32 `[rows, 1024]` workspace; the
+  CK block-scale device op zeroes it with a hipMemsetAsync (its comment: "CK kernel zeros this buffer via
+  hipMemsetAsync when KBatch > 1"), the split GEMM accumulates atomically, and `silu_and_mul` then reads the fp32
+  workspace.
+- **Control (Measured):** `AITER_KSPLIT=1` disables the split. Fill kernels in the trace: 200 -> 0, and the separate
+  `act_and_mul` kernel also disappears (the GEMM applies the activation).
+
+## What it is worth
+
+Per layer at c=1, from the same two traces (eager, so durations are a guide, not graph numbers):
+
+| path | kernels between the input quant and the second quant | us |
+|---|---|---|
+| default (split-K 8) | GEMM 8.1 + memset 2.0 + act_and_mul 2.5 | 12.6 |
+| `AITER_KSPLIT=1` | GEMM 13.1 | 13.1 |
+
+The non-split GEMM costs what the split GEMM, memset and activation cost together. Removing the memset and the
+activation kernel by dropping split-K therefore gains nothing at c=1 on this shape.
+
+End to end, one server per GPU, official checkpoint, AITER on, ABAB x3, median TPOT of three rounds
+([`speed.csv`](data/raw/moe-memset/speed.csv)):
+
+| concurrency | default | `AITER_KSPLIT=1` | change |
+|---|---|---|---|
+| 1 | 4.588 | 4.596 | +0.2% (within noise) |
+| 8 | 8.193 | 8.011 | -2.2% |
+| 32 | 12.757 | 12.654 | -0.8% (ranges overlap) |
+
+So the 215 us/step figure is not a recoverable 4% of TPOT: it is the launch cost of a memset that the alternative path
+replaces with a slower GEMM. The ceiling for a fold that keeps split-K and removes only the memset launch is about
+2 us x 40 = 80 us/step (about 1.7% of 4.6 ms), **Derived** from the eager trace, and it would be smaller if graph replay
+hides part of it. Not established: the graph-mode memset duration.
+
+## Fold options and what was done
+
+- Upstream state: ROCm/aiter PR 3457 ("Fused SplitK zero-init for FP8 a8w8 blockscale GEMMs") did the same fold for
+  the dense GEMM (the preceding quant kernel zeroes Y) and is closed; PR 3615 skipped a dead zero-fill in the FlyDSL
+  split-K MoE stage 1. No open PR found for the CK MoE stage-1 workspace. (Search by title only, 2026-12-07.)
+- A real fold means changing the CK block-scale device op or the input-quant kernel in AITER C++ and rebuilding the
+  kernel instance. **Not prototyped:** the control bounds the gain at about 1.7% at c=1 and nothing was measured above
+  that, so a C++ rebuild was not started. The Python layer cannot skip the memset (it is inside the CK op).
+- Not a PR candidate on this evidence.
+
+## Side finding
+
+`AITER_KSPLIT=1` gave -2.2% at c=8 (rounds 8.007-8.017 vs 8.125-8.241, no overlap). The default heuristic's split-K
+choice may be wrong for M around 8 on this shape; this is a config-level lead, not a measured fix, and c=1 and c=32
+do not show it. A tuned-row or heuristic check at M=4..32 would settle it.

@@ -1,0 +1,10 @@
+variant,kernel_us_median,kernel_us_min,what_it_runs
+aiter_down,5.89,5.37,gr_skinny_down_hc4 (first of the two AITER kernels)
+aiter_up,4.13,3.56,gr_skinny_up_hc4 (second)
+proto_first_version,19.83,16.06,single launch with one atomic counter and shuffle reduce
+proto_loads_only_with_up,4.53,3.65,all weight and input loads, trivial use
+proto_loads_only_no_up,4.01,3.37,down-phase loads only
+proto_to_compute,5.85,4.49,loads plus combine and per-thread dots
+proto_to_reduce,6.33,4.97,plus block reduction
+proto_to_publish,6.89,5.53,plus RMS scale and low-rank publish
+proto_full,9.94,6.69,plus wait for all blocks and the up phase

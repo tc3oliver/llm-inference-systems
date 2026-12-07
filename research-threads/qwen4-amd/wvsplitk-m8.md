@@ -8,7 +8,8 @@
 
 That is matched in time: one GPU, one server at a time, arms alternated, 3 reps each (**Measured**). GSM8K did not
 move (0.8506 → 0.8522, McNemar p = 0.94). The change is a candidate vLLM kernel PR. Its draft is on
-branch `rocm/gfx942-wvsplitk-6to16` of the vLLM fork, uncommitted and not submitted. Data is in
+branch `rocm/gfx942-wvsplitk-6to16` of the vLLM fork, commit `b679d14d`, not yet submitted at the time of writing
+(see "Full build" below). Data is in
 [`data/raw/skinny-gemm/`](data/raw/skinny-gemm/), described in [`data/README.md`](data/README.md#rawskinny-gemm).
 Labels follow [`EVIDENCE.md`](../../EVIDENCE.md).
 
@@ -86,15 +87,39 @@ the same with AITER on or off), input 1024, output 256, `--ignore-eos`, 32 promp
   absolute levels are not comparable; only the paired difference within one harness is. Greedy-token agreement on random prompts could not
   separate the arms: off against off agreed on only 2/16, diverging at token 0.
 
+## Full build (Measured)
+
+The PR form of the change, commit `b679d14d` on the vLLM fork branch, differs from the overlay above:
+- the bounds were tightened after a dispatch-level comparison of full builds: 6-8 rows only below 8M weight elements,
+  and the YTILE 1 row at 1-5 rows only up to 10240 rows;
+- cases 6-8 are generic, which lines up with vllm#71934;
+- the copied gfx1100 lines are dropped, so it does not duplicate vllm#69879.
+Both are full builds (`setup.py build_ext --inplace`, gfx942) mounted as the served tree over the image, against upstream
+main `6e6d799e0a93`. Data: [`e2e-fullbuild.csv`](data/raw/skinny-gemm/e2e-fullbuild.csv) and
+[`dispatch-fullbuild-*.jsonl`](data/raw/skinny-gemm/).
+
+| cell | main (3 reps) | branch (3 reps) | branch / main |
+|---|---|---|---|
+| AITER on, c=1 | 4.580 / 4.598 / 4.582 | 4.514 / 4.544 / 4.520 | **0.987** (3/3 pairs) |
+| AITER on, c=8 | 8.269 / 8.164 / 8.248 | 8.180 / 8.224 / 8.169 | 0.996 (2/3; inside the rep spread) |
+| AITER off, c=1 | 5.723 / 5.776 / 5.756 | 5.670 / 5.708 / 5.678 | **0.988** (3/3) |
+| AITER off, c=8 | 8.704 / 8.684 / 8.604 | 8.521 / 8.592 / 8.513 | **0.986** (3/3) |
+
+- The e2e ran one revision earlier (`93fedfee`), before the tightened bounds. The dispatch data puts the difference at
+  one call site at 1 row (12288x2048, about 8 us per step) and none at 8 rows (**Derived**).
+- **Dispatch level (Measured, final commit):** dense GEMM time per step, branch against main, is -4.7% at 1 row,
+  -2.2% to -4.5% at 2-5 rows and -7.7% to -11.5% at 6-8 rows. No (shape, rows) pair is more than 3% slower. Max abs
+  error against `F.linear` is 3.1e-5.
+- **The full-build gain is smaller than the overlay's** (-1.3% against -2.0% at c=1, AITER on). The base also differs:
+  upstream main Python against the image's. Which of the two accounts for the gap is **not established**.
+- Tests on MI300X at `b679d14d`: `test_rocm_skinny_gemms.py` + `test_rocm_unquantized_gemm.py` 520 passed, 2534 skipped;
+  the new gfx942 tests 90 passed.
+
 ## Limits
 
-- The e2e arm ran the standalone build, not the compiled draft. The draft was checked only at kernel level, where it
-  reproduces the prototype's tile choices and timings.
-- "Current" in the kernel comparisons is the image's own build of `wvSplitK` (upstream `5aea30579`), not current
-  main.
-- The draft gates on gfx942 and bf16 only. fp16, gfx90a and the K > LDS at ≤ 5 rows case (where hipBLASLt beats
+- The overlay e2e above ran the standalone build; the full build is measured separately (previous section).
+- "Current" in the kernel comparisons of the sweep sections is the image's own build of `wvSplitK` (upstream
+  `5aea30579`). The full-build comparison is against current main.
+- The change gates on gfx942 and bf16 only. fp16, gfx90a and the K > LDS at ≤ 5 rows case (where hipBLASLt beats
   `wvSplitK` on the K=8192 shapes) are untouched.
-- Before it could go upstream, the PR still needs:
-  - tests in `tests/kernels/quantization/test_rocm_skinny_gemms.py` for 6–8 rows;
-  - a full-build e2e;
-  - coordination with vllm#69879, which edits the same switch.
+- GSM8K was measured on the overlay, not on the full build.

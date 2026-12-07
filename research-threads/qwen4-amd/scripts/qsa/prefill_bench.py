@@ -160,16 +160,25 @@ def main():
                         "aiter_gather": aiter_gather, "gather_only": gather_only}
                 if a.pool:
                     from aiter.ops.qsa import qsa_paged_kv_pool, qsa_paged_kv_slots
-                    pool = qsa_paged_kv_pool(c["k_cache"], c["v_cache"])
-                    assert pool is not None
+                    # vLLM's cache keeps K|V per head, so with 2 KV heads the head vectors
+                    # of a token are not dense and AITER's pool view refuses the cache; each
+                    # KV head alone is a valid pool, so the op runs once per KV head.
+                    G = HQ // HK
+                    pools = [qsa_paged_kv_pool(c["k_cache"][:, :, h:h + 1], c["v_cache"][:, :, h:h + 1])
+                             for h in range(HK)]
+                    assert all(p_ is not None for p_ in pools)
+                    pool = pools[0]
                     kv_slots = qsa_paged_kv_slots(ql, pl, c["block_table"], pool.page_size,
                                                   pool.rows_per_page)
                     out_p = torch.empty_like(c["q"])
+                    out_h = torch.empty(rows, G, D, dtype=c["q"].dtype, device=device)
 
                     def aiter_pool():
-                        qsa_sparse_prefill(c["q"], pool.k, pool.v, c["idx"], query_lens=ql,
-                                           prefix_lens=pl, softmax_scale=SCALE, out=out_p,
-                                           kv_slots=kv_slots)
+                        for h, p_ in enumerate(pools):
+                            qsa_sparse_prefill(c["q"][:, h * G:(h + 1) * G].contiguous(), p_.k,
+                                               p_.v, c["idx"], query_lens=ql, prefix_lens=pl,
+                                               softmax_scale=SCALE, out=out_h, kv_slots=kv_slots)
+                            out_p[:, h * G:(h + 1) * G].copy_(out_h)
 
                     def slots_only():
                         qsa_paged_kv_slots(ql, pl, c["block_table"], pool.page_size,

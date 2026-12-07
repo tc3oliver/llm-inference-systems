@@ -1,0 +1,7 @@
+tokens,impl,graph_us_per_site_median,graph_us_per_site_min,graph_us_per_site_max
+1,aiter_two_kernel,10.188,10.163,10.634
+1,single_launch_prototype,10.981,10.908,11.191
+2,aiter_two_kernel,12.310,12.267,12.636
+2,single_launch_prototype,15.714,15.675,15.949
+4,aiter_two_kernel,14.487,14.353,14.880
+4,single_launch_prototype,25.060,25.004,25.329

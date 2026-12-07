@@ -27,6 +27,8 @@ Setup: 8x MI300X (gfx942), `Qwen/Qwen4-35B-A3B-FP8` revision `4d35041f`, image
 | [`wvsplitk-m8.md`](wvsplitk-m8.md) | gfx942 `wvSplitK` retune: YTILE 1, 6-8 rows; vLLM PR draft | measured, PR in prep |
 | [`moe-glue.md`](moe-glue.md) | MoE glue and AITER shared-expert fusion | measured |
 | [`hc-elementwise-fusion.md`](hc-elementwise-fusion.md) | HC and elementwise chain at c=1 decode | measured (HC already fused) |
+| [`hc-gemm-fusion.md`](hc-gemm-fusion.md) | one-launch HC site kernel vs the AITER pair | measured (correct, not faster) |
+| [`moe-memset.md`](moe-memset.md) | owner and cost of the per-layer decode memset; split-K control | measured (no c=1 gain from removing it) |
 | [`shared-expert-fp8.md`](shared-expert-fp8.md) | shared-expert-only block FP8 + AITER fusion, c=1/8/32, quality, memset owner | measured (c=1 -2.8%, below 3% gate) |
 | [`qsa-gfx942.md`](qsa-gfx942.md) | FP8 indexer fnuz path (negative) and FlyDSL sparse prefill (prototype) | measured |
 

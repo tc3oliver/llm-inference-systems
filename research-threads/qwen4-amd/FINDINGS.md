@@ -13,6 +13,64 @@ pair), **Derived** (arithmetic), **Inferred** (consistent mechanism, not isolate
 
 ## 2026-12-07
 
+### F34. The upstream nightly serves Qwen4-35B-A3B-FP8 on one MI300X once the recipe drops `--monokernel` (follows F32)
+- The recipe's AMD command (AITER on, `--monokernel`, MTP k=3 AMD override) on the nightly image stops at
+  engine start with a validation error: `--monokernel` supports gfx950 only. A clean refusal, not a
+  kernel fault. The recipe's MXFP4 `--quantization-config` is gfx950-only by the recipe's own text and
+  was left out. **Observed**.
+- Same command without `--monokernel`, AITER on: `max_model_len` auto = 1,048,576 with 5.97M KV tokens;
+  thinking, tool call and image input work; pass-key 9/9 at 2K/8K/35K and 5/50/95% depth; GSM8K 5-shot
+  1,319, thinking off = 0.9575 (the B200 verify PR #72007 reported 0.955). **Measured** (task #30).
+  Throughput and MTP acceptance runs (AITER on and off) are in progress.
+- Feeds: upstream (recipe "verify MI300X" PR: nightly image override, no `--monokernel`, no MXFP4);
+  article.
+
+### F33. A single-launch hyper-connection kernel on gfx942 is correct but not faster than AITER's two kernels
+- A HIP kernel doing a whole HC site in one launch (combine, RMS, down + inject GEMMs, SiLU, up GEMM,
+  gated mean; 130 blocks; design after aiter#9307 for RDNA4) matches the AITER `gr_skinny_*_hc4` pair
+  bitwise at M=1-3 (4.8e-7 at M=4). **Measured** (random inputs, not run in the model).
+- 78 chained sites, cold weights, graph replay, median per site: M=1 10.98 vs 10.19 µs (AITER), M=2
+  15.71 vs 12.31, M=4 25.06 vs 14.49. Kernel time alone at M=1 9.94 vs 10.02 µs. **Measured**
+  (`hc-gemm-fusion.md`, `data/raw/hc-gemm-fusion/`).
+- The in-kernel block handoff costs about 3 µs, about what the kernel boundary costs. **Derived** from
+  cut-down builds. That the cause is the cross-XCD memory path (separate L2 per XCD) is **Inferred**.
+  A single shared atomic counter cost about 7 µs (128 serialized atomics).
+- Ceiling: at most ~1 µs per site, ~80 µs per step (< 2% of TPOT). Not integrated.
+- Second design (260 blocks, one shared atomic arrive counter): bitwise equal at 1/2/4/8 tokens, 0
+  mismatches over 2,000 launches with a side-stream matmul, but per site in an 80-site chain AITER vs
+  this design is M=1 8.8 vs 28.1 µs, M=2 10.8 vs 28.5, M=4 13.8 vs 34.9, M=8 19.6 vs 48.0. **Measured**
+  (`data/raw/hc-gemm-fusion/single-launch-260block.jsonl`). The AITER arm reads 8.8 here and 10.19 in the
+  first harness at M=1: compare within a harness only. Serialized atomics across the 8 XCDs as the cause
+  is **Inferred**; whether more CUs shorten the load phase is **Not established**. Stopped by its
+  pre-set rule.
+- Feeds: article (on MI300X a grid-wide handoff costs about a kernel launch); upstream (negative, a
+  data point for aiter#9307's CDNA question).
+
+### F32. The upstream ROCm nightly image carries gfx942 code for every vLLM native extension; the in-tree Qwen4 recipe omits MI300X
+- `vllm/vllm-openai-rocm:nightly-899943466f2d` (upstream main, 2026-12-07): `_C`, `_C_stable_libtorch`,
+  `_moe_C_stable_libtorch` and `_rocm_C` list gfx942 code objects (`clang-offload-bundler --list`; the
+  bundles are compressed, so `strings` finds nothing). **Observed**.
+- vLLM main carries `recipes/models/Qwen/Qwen4-35B-A3B.yaml` (Qwen4 support merged in #71659): AMD
+  entries are MI350X/MI355X only and point to `vllm/vllm-openai-rocm:qwen4`, which is gfx950-only (F1),
+  so the recipe as written fails on MI300X. **Observed** (source read).
+- Whether the nightly serves Qwen4 correctly on MI300X is **Not established** until task #30's serve run.
+- Feeds: upstream (recipe "verify MI300X" PR with an image override); article (the dedicated image vs
+  the nightly on gfx942).
+
+### F31. Correction to F28: the decode MoE memset is the CK stage-1 split-K workspace zero, and removing it gains nothing at c=1
+- The fill is not `moe_buf.zero_()` (F28's inference was wrong): a `Tensor.zero_` trace shows no MoE call,
+  and the fill sits between the input quant and the stage-1 GEMM. At M=1 `get_ksplit` returns 8 for this
+  shape, so CK stage 1 runs split-K over a zeroed fp32 workspace that `silu_and_mul` then reads. With
+  `AITER_KSPLIT=1` the 200 fills and the separate `act_and_mul` disappear. **Observed** (control).
+- Per layer at c=1 (eager): split-K 12.6 µs (GEMM 8.1 + memset 2.0 + act 2.5) vs non-split 13.1 µs.
+  e2e, official, AITER on, one server per GPU, ABAB × 3, `AITER_KSPLIT=1` vs default: TPOT c=1 +0.2%
+  (noise), c=8 −2.2% (rounds do not overlap), c=32 −0.8% (overlap). **Measured**
+  (`moe-memset.md`, `data/raw/moe-memset/`). A fold keeping split-K has a ceiling of ~80 µs/step
+  (~1.7%). **Derived**.
+- Decision: no memset PR. Lead: the default split-K choice may be wrong near M=8 on this shape; a scan
+  over M 4-32 is needed before any change. Graph-mode memset duration was not measured.
+- Feeds: upstream (negative; split-K heuristic lead); article (a 4% kernel that is not 4% of time).
+
 ### F30. QSA sparse prefill via AITER on gfx942 (F12): 1.07-1.16x TTFT up to 128K, but a prefix-cache hit is 4% slower, and an open gfx950 PR claims the same call site
 - One GPU, rounds off/on/on/off, every prefill routed to AITER: TTFT 8K 0.255 → 0.221 s, 32K 1.010 →
   0.913, 64K 2.063 → 1.899, 128K 4.247 → 3.968 (1.07x); ordering holds in every round. Mixed batch (8
@@ -46,11 +104,16 @@ pair), **Derived** (arithmetic), **Inferred** (consistent mechanism, not isolate
 - e2e, official FP8, AITER on, one server at a time, arms alternated × 3: TPOT c=1 4.592 → 4.502 ms
   (−2.0%), c=8 8.206 → 8.114 (−1.1%); GSM8K 0.8506 → 0.8522 (McNemar p = 0.94). **Measured**. The e2e arm
   ran the same kernels from a standalone build through a `utils.py` overlay, not the full-build draft.
+- Full builds, upstream main `6e6d799` vs the PR branch, one GPU, ABAB × 3: TPOT ratio AITER on c=1
+  0.987 (3/3 pairs), c=8 0.996 (within spread); AITER off c=1 0.988, c=8 0.986. **Measured**
+  (`data/raw/skinny-gemm/e2e-fullbuild.csv`). Smaller than the overlay's −2.0%: different base and
+  tighter bounds. The e2e ran one revision before the final bounds (one call site at 1 row differs).
 - Not established: MTP k=3 cells (acceptance length moved up to 5% between arms).
 - Overlap: nothing upstream covers gfx942; vllm#69879 (gfx1100, 6-8 rows) touches the same switch.
 - Feeds: upstream (gfx942 `wvSplitK` PR, task #25); article (where the dense-GEMM third of decode goes).
 
 ### F28. The 215 µs/step memset at c=1 decode is launched inside each layer's routed experts
+- **Superseded by F31**: the owner inferred below is wrong; see F31 for the controlled attribution.
 - `fillBufferUnAligned`: all 200 launches in a 5-step eager trace fall inside `mlp.experts` ranges
   (40 layers × 5 steps), none elsewhere. **Observed** (`record_function` ranges, `shared-expert-fp8.md`).
 - Candidate owner from source: `moe_buf.zero_()` in AITER `fused_moe` on the atomic GEMM2 path taken when

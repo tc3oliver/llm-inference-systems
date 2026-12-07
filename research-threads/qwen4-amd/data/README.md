@@ -80,6 +80,8 @@ run passed as its own device nodes, 2026-12-07. Scripts in `../scripts/skinny-ge
 | `e2e.csv` | 24 | `e2e_ab.sh`: one `vllm bench serve` run per (config `mtp0`/`mtp3`, arm, concurrency, rep). Arm A = overlay mounted, `VLLM_Q4_SKINNY=0`; B = 1. One server at a time, arm order A B / B A / A B, AITER on, input 1024, output 256, `--ignore-eos`, bench seed = rep. Evidence: Measured (matched in time, one GPU). |
 | `e2e-mtp-acceptance.csv` | 6 | Accepted and drafted token totals summed from each `mtp3` server's SpecDecoding log lines (warmup and both concurrencies included). Evidence: Observed. |
 | `gsm8k.csv` | 2,638 | lm_eval 0.4.13 gsm8k 5-shot, greedy, `local-completions`, `num_concurrent` 16, overlay mounted, A then B: per question flexible/strict `exact_match`, `doc_hash`, `prompt_hash`. Evidence: Measured. |
+| `e2e-fullbuild.csv` | 24 | `../scripts/skinny-gemm/e2e_fullbuild.sh`, aggregated by `agg_fullbuild.py`: one `vllm bench serve` run per (AITER on/off, arm, concurrency 1/8, rep). Arm A = upstream vLLM main `6e6d799e0a93` and B = the vLLM fork branch `rocm/gfx942-wvsplitk-6to16` at `93fedfee4503`, each a full build (`setup.py build_ext --inplace`, gfx942) mounted as the served Python and native code over the `qwen4-gfx942` image. One server at a time on one GPU, order A B / B A / A B per AITER setting, input 1024, output 256, `--ignore-eos`, `--max-num-seqs 32`, bench seed = rep, MTP off. B differs from the final commit `b679d14d` only in two dispatch bounds that change 12288x2048 at 1 row (about 8 us per step from `dispatch-fullbuild-*.jsonl`) and nothing at 8 rows. Evidence: Measured (matched in time). |
+| `dispatch-fullbuild-93fedfee.jsonl`, `dispatch-fullbuild-b679d14d.jsonl` | 448 each (224 per tree) | `../scripts/skinny-gemm/dispatch_bench.py`: each tree's `rocm_unquantized_gemm_impl` (upstream main `6e6d799e0a93` vs the branch at the named commit, full builds, AITER on) on the 14 decode GEMM shapes at 1-8 rows, bf16: median us per call of a CUDA graph of 20 calls (50 replays, 5 rounds), the kernel path taken, max abs error vs `F.linear`, and calls per decode step. Two rounds per tree, alternated main, branch, main, branch in one lease. The `93fedfee` run showed 6-row losses on weights of 8M elements or more and 4-5-row losses at 12288x2048, which `b679d14d` removes. Evidence: Measured. |
 
 ## raw/kl/ and raw/components/
 
@@ -194,3 +196,20 @@ Written up in [`../kernel-profile.md`](../kernel-profile.md). `rocprofv3 --kerne
 The tracer adds time to short kernels (the traced c=1 step spans 7.6 ms against 5.8 ms served), so durations are upper bounds. Op buckets are
 name rules, first match wins, and are Inferred from names. No hardware counters were collected: MFMA utilization and bandwidth are not
 in these files. Evidence: Measured (kernel durations, one profiled run per config; configs are on different GPUs, not matched in time).
+
+## raw/moe-memset/
+
+Owner and cost of the per-layer memset in decode MoE ([`moe-memset.md`](../moe-memset.md)).
+- `speed.csv` (18 rows): official checkpoint, AITER on; arm A default, arm B `AITER_KSPLIT=1`; one server per GPU, ABAB x3.
+  Measured. `speed-meta.jsonl`: run settings.
+- `kernel-seq.csv` (14 rows): the kernels after the MoE sort for one layer at c=1, default vs `AITER_KSPLIT=1`
+  (eager trace, durations in us). Observed.
+- `owner-by-module.txt` (8 rows): kernel -> enclosing module range counts. Observed.
+
+## raw/hc-gemm-fusion/
+
+Single-launch HC site prototype vs the AITER two-kernel op ([`hc-gemm-fusion.md`](../hc-gemm-fusion.md)); microbenchmark, no model run.
+- `microbench.csv` (6 rows): graph-replayed chain of 78 sites, cold weights, median/min/max us per site by token count. Measured.
+- `kernel-duration-m1.csv` (9 rows): rocprofv3 kernel durations at M=1 for the AITER pair and for cumulative cut-down builds of the prototype. Measured.
+- `correctness.txt` (5 lines): max abs differences vs the AITER op and an fp32 reference. Measured.
+- `single-launch-260block.jsonl` (21 rows: 1 meta, 4 check, 16 time): the second design point, `../scripts/hc-gemm-fusion/hc_fused.cu` (260 blocks, one down row each, one agent-scope atomic arrive per block on a shared epoch counter), run by `../scripts/hc-gemm-fusion/bench_hc.py` on one MI300X (bus id in `meta`). `check` rows per token count (1, 2, 4, 8): max abs and relative error of r2, block input and injection against AITER's fp32 oracle (`gr_combine_and_mix`) for both arms, the fused-vs-AITER comparison, the resident-block capacity, and a 2000-launch publication stress under a side-stream matmul (mismatches against each input's first result). `time` rows: a CUDA graph of 80 sites with distinct weights (692 MB, above the 256 MB memory-side cache; no explicit flush), 20 replays per round, 7 rounds, median us per site, arms in order AITER, fused, AITER, fused. Evidence: Measured (microbenchmark, matched in time within one process).

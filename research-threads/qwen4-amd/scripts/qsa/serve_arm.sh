@@ -9,7 +9,8 @@
 # image's file plus the one-line `_use_aiter_mqa` change); `none` serves the image's file (the
 # base arm). Nothing else differs between arms.
 # Optional: SERVE_ENV (space-separated NAME=VALUE pairs) and EXTRA_OVERLAYS (space-separated
-# host.py=module/path/under/vllm pairs) for the prefill prototype arms.
+# host.py=module/path/under/vllm pairs) for the prefill prototype arms, and SERVE_DOCKER_ARGS
+# (extra docker run arguments, e.g. AITER file mounts and PYTHONPATH, applied to every arm).
 # The container gets /dev/kfd and only the leased GPU's render node.
 set -euo pipefail
 arm=${1:?arm}; port=${2:?port}; model=${3:?model}; ext=${4:?ext mounts}; overlay=${5:?overlay}
@@ -33,6 +34,8 @@ for kv in ${SERVE_ENV:-}; do mounts+=(-e "$kv"); done
 for pair in ${EXTRA_OVERLAYS:-}; do
   mounts+=(-v "$(readlink -f "${pair%%=*}")":"$pkg/${pair#*=}":ro)
 done
+read -r -a extra <<< "${SERVE_DOCKER_ARGS:-}" || true
+mounts+=("${extra[@]}")
 
 exec docker run --rm --name "qsa-e2e-$arm-$port" --ipc host --shm-size 16g --memory 160g \
   --device /dev/kfd --device "$render" --group-add video -p 127.0.0.1:"$port":8000 \

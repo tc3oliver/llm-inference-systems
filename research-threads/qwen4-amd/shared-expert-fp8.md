@@ -64,10 +64,8 @@ The 215 us/step memset-like kernel from the decode profile is launched from insi
 module: torch profiler with forward-hook `record_function` ranges around every submodule (eager, c=1, AITER on),
 GPU kernel -> launching runtime call (correlation id) -> innermost enclosing range
 ([`fillbuffer-owner.txt`](data/raw/shared-fp8/fillbuffer-owner.txt)). 200 launches in the trace = 40 layers x 5 decode
-steps, none elsewhere. By source, the candidate is `moe_buf.zero_()` in AITER `fused_moe` for the atomic GEMM2 path when
-the sort block size is not 16 (`aiter/fused_moe.py`, two sites). **Inferred:** the trace attributes the kernel to the
-module, not to that line; no control here disabled the zeroing. Removing it needs the sort to take the BM16 path
-(which fuses zeroing) or a pre-zeroed output; that is a runtime change for the AITER/vLLM fork, not this repository.
+steps, none elsewhere. **Correction after the control in [`moe-memset.md`](moe-memset.md):** the memset is not AITER's `moe_buf.zero_()`; it is the split-K workspace zero that CK stage 1 issues (`AITER_KSPLIT` heuristic picks split 8 at decode). An earlier version of this paragraph named `moe_buf.zero_()` from source reading alone; no control had backed it and the control did not.
+
 The same trace shows the shared expert's non-GEMM work (act_and_mul plus two elementwise kernels per layer) inside
 `mlp.shared_expert`, which fusion removes.
 

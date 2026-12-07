@@ -120,7 +120,74 @@ The fix is a third local patch to the tuner (`BM_JOURNAL`):
 
 All jobs from batch 16 up were rerun from scratch with this patch, from 04:55 UTC.
 
-Pending: merged TP1 config, kernel microbenchmark (default vs tuned, M = 1 to 4096), serving A/B.
+### Compile-ahead (from 07:29 UTC, batches 512, 1024, 2048 and 4096)
+
+The tuner was bound by Triton compiles, which run one after another. Sampled every 2 s, the tuning
+GPUs sat idle most of the time.
+
+A CPU-only pool now compiles upcoming configs into a Triton cache shared with the GPU worker:
+- The pool runs in a container with no GPU device and `--network none`, as 10 processes of 6
+  configs each. It stays up to 240 configs ahead of the worker's journal.
+- It calls `triton.compile` on the exact inputs the worker recorded on its first compile
+  (`BM_CAPTURE`). Only the tile constants and `num_warps` / `num_stages` / `waves_per_eu` change, and
+  `BLOCK_SIZE_K` is clamped to the 128 quantization block as vLLM does.
+- If a pool process aborts, the config it was compiling is recorded (`BM_PRECRASH`). The worker skips
+  that config and journals it as `crashed`, without a restart.
+
+The GPU worker times only the binaries it loads from that cache. They are the same compiled kernels
+that the v2 path compiled in-process, so timings from the two paths are comparable. Only compile
+placement changed.
+
+Throughput on batch 4096 went from about 0.7 to 2.26 configs/s, measured over 280 s (3,434 to 4,066).
+**Measured**. After the change the worker is GPU-bound: the pool stayed a full window ahead, and the
+GPU showed 100% activity when sampled.
+
+Moving each job onto this path restarted it on the same GPU, with the journal resuming. Each move
+left the lease released for a few seconds.
+
+### Abort census and the pruning rule (vLLM PR in prep, task #28)
+
+All 16 batch sizes finished at 08:45 UTC, each with exit 0 and CLEAN isolation. They merge into one
+TP1 file with 16 keys (sha256 prefix `9d1b0024`).
+
+**Aborting configs.**
+- Across the 16 journals, 10 distinct configs aborted, every one with `BLOCK_SIZE_M 128,
+  BLOCK_SIZE_N 256, num_warps 1`. They are `BLOCK_SIZE_K 32` with `waves_per_eu 1`, and
+  `BLOCK_SIZE_K 64` with `waves_per_eu 0`, each at `GROUP_SIZE_M` 1, 4, 8, 16 and 32.
+  **Observed** (journal `crashed` rows; the pool's `BM_PRECRASH` rows show `rc -6` on the same
+  configs).
+- The journals hold 6 further `crashed` rows outside that family. Each sits at the index where its job
+  was relaunched or requeued: bs512 6503, bs1024 6196, bs2048 5299, and three in bs4096 during the
+  compile-ahead restarts. A `crashed` row only means a config started and never finished. These 6 are
+  interrupted configs, not compiler aborts. **Observed** (index against `queue/done.log`).
+
+**The pruning rule.** The proposed rule drops `num_warps == 1` with `BLOCK_SIZE_M * BLOCK_SIZE_N >=
+128 * 256` (`scripts/fmoe-tune/verify_prune.py`, which reads the rule from the PR's file).
+- It removes all 10 aborting configs and the 3 from the standalone repro matrix, at every batch size.
+- It keeps all 16 tuned bests.
+- It shrinks the space from 7,280 to 7,100 configs (-2.5%) at batch 1024 and up.
+- **Derived**.
+
+**The pruned family is slow.** Where the family compiled, its fastest member ranks:
+- at the 96.7th percentile of the timed configs at batch 16, 96.6th at 128, 94.3rd at 1024 and 93.5th
+  at 4096;
+- 32.6×, 29.7×, 21.2× and 14.8× slower than that batch's best config, with its slowest member up to
+  201× slower.
+
+**Measured** (tuner timings; `scripts/fmoe-tune/family_rank.py`).
+
+**Verification run.** Batch 16 with only the pruning lines added to the image's tuner (plus the FP8
+and model-list patches, without the journal) ran all 2,332 configs in one process. It finished in
+1,778 s with exit 0, using a fresh Triton cache and CLEAN isolation. The same tuner without the
+pruning lines aborted at batch 16 (exit 134). **Observed**.
+
+That run's best batch-16 config is `GROUP_SIZE_M 4, num_warps 2, waves_per_eu 0`. The journal run's
+best is `GROUP_SIZE_M 8, num_warps 1, waves_per_eu 2`. Both share the tile 16×64×128. The two runs
+were not matched in time, and the difference between them is **Not established** as more than tuning
+noise.
+
+Pending: kernel microbenchmark (default vs tuned, M = 1 to 4096) and the serving A/B, both running from
+08:45 UTC.
 
 ## AITER arm (AITER on)
 

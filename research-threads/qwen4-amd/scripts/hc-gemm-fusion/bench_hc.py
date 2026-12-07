@@ -18,7 +18,9 @@ from aiter.ops.flydsl.kernels.hyper_connection_gated_residual import (
     flydsl_gr_two_stage_combine_and_mix,
     fold_norm_weight,
 )
-from aiter.ops.flydsl.kernels.hyper_connection_gated_residual.reference import gr_combine_and_mix
+from aiter.ops.flydsl.kernels.hyper_connection_gated_residual.reference import (
+    gr_combine_and_mix,
+)
 from torch.utils.cpp_extension import load
 
 HC, HS, R, NINJ = 4, 2048, 256, 4
@@ -43,7 +45,7 @@ def make_site(g):
     merged = torch.zeros(NPAD, HID, dtype=torch.bfloat16, device=dev)
     merged[:R], merged[R:R + NINJ] = w_dn, w_inj
     folded = fold_norm_weight(w_down_merged=merged, norm_weight=norm_w, hc_count=HC)
-    return dict(w_dn=w_dn, w_inj=w_inj, w_up=w_up, norm_w=norm_w, folded=folded.contiguous())
+    return {"w_dn": w_dn, "w_inj": w_inj, "w_up": w_up, "norm_w": norm_w, "folded": folded.contiguous()}
 
 
 def make_inputs(g, m):
@@ -127,6 +129,31 @@ for m in ROWS:
     for name, (r2, x, ij) in {"aiter": (a_r2, a_x, a_inj), "fused": (f_r2, f_x, f_inj)}.items():
         rec[name] = {"r2": err(r2, ref_r2), "x": err(x, ref_x), "inj": err(ij, ref_inj)}
     rec["fused_vs_aiter"] = {"r2_equal": bool(torch.equal(f_r2, a_r2)), "x": err(f_x, a_x), "inj": err(f_inj, a_inj)}
+    rec["max_resident_blocks"] = ext.hc_fused_max_resident(m)
+    # Publication stress: STRESS launches alternating two inputs while a side stream runs large matmuls that occupy
+    # CUs and delay blocks; every launch must equal its input's first result (a missed wait would read stale lora).
+    res_b, y_b, inj_b = make_inputs(g, m)
+    want = [run_fused(site, res, y, inj, bufs)[1].clone(), run_fused(site, res_b, y_b, inj_b, bufs)[1].clone()]
+    side = torch.cuda.Stream()
+    big = torch.randn(4096, 4096, device=dev, dtype=torch.bfloat16)
+    bad = 0
+    n_stress = int(os.environ.get("STRESS", "2000"))
+    outs = []
+    for i in range(n_stress):
+        if i % 50 == 0:
+            with torch.cuda.stream(side):
+                for _ in range(4):
+                    big = (big @ big) * 1e-3
+        args = (res, y, inj) if i % 2 == 0 else (res_b, y_b, inj_b)
+        x_i = run_fused(site, *args, fused_bufs(m))[1]
+        outs.append((i % 2, x_i))
+        if len(outs) >= 100:
+            torch.cuda.synchronize()
+            bad += sum(not torch.equal(o, want[k]) for k, o in outs)
+            outs = []
+    torch.cuda.synchronize()
+    bad += sum(not torch.equal(o, want[k]) for k, o in outs)
+    rec["stress"] = {"launches": n_stress, "mismatched": int(bad)}
     rows_out.append(rec)
     print(json.dumps(rec))
 
@@ -134,11 +161,11 @@ for m in ROWS:
     ins = [make_inputs(g, m) for _ in range(NSITE)]
     fb = [fused_bufs(m) for _ in range(NSITE)]
 
-    def chain_aiter():
+    def chain_aiter(ins=ins):
         for i in range(NSITE):
             run_aiter(sites[i], *ins[i])
 
-    def chain_fused():
+    def chain_fused(ins=ins, fb=fb):
         for i in range(NSITE):
             run_fused(sites[i], *ins[i], fb[i])
 
