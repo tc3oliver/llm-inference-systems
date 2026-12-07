@@ -154,13 +154,14 @@ LOADERS = {"qwen4_moe": _load_qwen4, "qwen3_5": _load_plain, "qwen3_5_moe": _loa
 
 
 def _load(a):
-    import mlx.core as mx
-
     from tools.optkit.adapter import require_arch
-    from tools.quant_kl import kl
 
     model_dir = Path(a.model)
     require_arch(model_dir, set(LOADERS), "layer_sensitivity")
+    import mlx.core as mx
+
+    from tools.quant_kl import kl
+
     config = json.load(open(model_dir / "config.json"))
     lm = LOADERS[config["model_type"]](model_dir, config)
     ref = np.load(Path(a.cache) / "reference.npz") if getattr(a, "cache", None) else None
