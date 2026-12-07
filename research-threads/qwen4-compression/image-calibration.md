@@ -47,9 +47,10 @@ loaded once and scored against every arm's state, so the arms share the machine 
   (M0, M1, M2). Image embeddings are the BF16 vision tower and merger output, merged into the token embeddings by the model's own
   input-embedding path. Position ids are sequential, as in `_streamed_qwen4_exp_state`, not the 3-axis grid a served image uses
   (a stated approximation).
-- **Images.** From a public dataset whose card gives a permissive licence (CC0, public domain or CC BY), checked on the card at
-  fetch time; only dataset id, licence and sample ids are recorded, no image enters the repository. If no such set can be
-  verified, the fallback is the vision eval's own synthetic renders, and the result says so and is weaker.
+- **Images.** The vision eval's own synthetic renders (`evals/tasks.py`, `vision_case`: shapes to count, digits to read, a colour),
+  resized to 448 x 448, so no third-party image or licence question arises and nothing is fetched. **Limitation (decided
+  2026-12-07):** these images are simple, high-contrast and low in texture. A result here says nothing about the activations
+  that photographs or documents produce; a kill on synthetic renders does not kill image calibration on real images.
 - **Statistic.** The relative MSE per layer exactly as `_streamed_sensitivity_layer` computes it, oQ level 4. Secondary, in arm M
   only: the same MSE restricted to image-token positions and to text-token positions.
 - **Plan diff.** `_build_quant_plan` run on the BF16 tensor shapes with each arm's map (CPU, no weights), compared tensor by tensor.
@@ -78,6 +79,20 @@ difference be the number of tensors whose assigned bits differ.
 - **Prediction (so it can be wrong):** rho_TM about 0.9 to 0.95 (the sensitive layers are driven by weight outliers that do not depend on
   modality), and some tier flips near the 0.2 line in both comparisons. I expect the kill to hold or the result to be "no answer"
   because of the noise floor. A clear change would be layers where the image-only MSE is much larger than the text-only MSE.
+
+## Built before any GPU run (2026-12-07)
+
+- [`scripts/image_calib_sens.py`](scripts/image_calib_sens.py): the streamed driver. Boundary: `<vision_start>`, 196 image tokens
+  (vision tower and merger output of the BF16 source), `<vision_end>`, then corpus text, untemplated like the quantizer's own text
+  boundary. Per block it scores all arms from one weight load: float forwards for every arm, one temporary quantize-dequantize,
+  quantized forwards, restore. Boundary construction was run on CPU (196 image positions per M sequence); the block forward needs the GPU
+  (the CPU `gather_mm` supports float32 only), so it is untested until the first GPU step, which is a 2-layer, 2-sequence smoke.
+- [`scripts/image_calib_grade.py`](scripts/image_calib_grade.py): the validity checks, Spearman, plan diff and the verdict rule, CPU only.
+- **Plan stage validity, Observed (CPU, no weights):** `_build_quant_plan` at level 4 on the shapes recovered from the shipped oQ4e
+  headers, fed the recorded production sensitivity map, reproduces the shipped bit width of all 748 quantized tensors (0 differences).
+  The grader was also exercised on synthetic score vectors (a mechanical test, no result).
+- Not matched to the production corpus: production scored 128 samples of 256 tokens; this POC uses 32 of 512 so that one
+  image is 38% of a sequence rather than 77%. The text-arm check against the production map is what says whether that matters.
 
 ## Not established by this design
 
