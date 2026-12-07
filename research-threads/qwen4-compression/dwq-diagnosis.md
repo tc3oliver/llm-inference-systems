@@ -340,3 +340,46 @@ Not established in advance: that blocks trained one after another compose (a blo
 the earlier blocks already changed, which is the intent, but nothing here shows the errors do not accumulate); that 100
 sequences per block suffice; that 36 GiB and 8 s are achievable at the block 2-11.
 
+## Result of stage e (2026-12-07): the full-set KL falls 9.3%, in the synthetic categories only
+
+Rows: [`data/raw/dwq/blocks-poc-2-11.jsonl`](data/raw/dwq/blocks-poc-2-11.jsonl),
+[`data/raw/dwq/blocks-full.jsonl`](data/raw/dwq/blocks-full.jsonl). Measured, one run, one session for the scores.
+
+**e1, the POC.** Block 2-11 alone, 5 steps: peak 28.63 GiB (limit 36), 5.23 s per sequence over steps 1 to 4 (limit 8; 4.86 over
+steps 0 to 4), wrapper parity KL 0.0. Passed.
+
+**e2, all four blocks (400 sequences, 50 optimizer steps each).** Every block passed its step-5 check:
+
+| block | s per sequence, steps 1-4 | peak GiB | block time |
+|---|---:|---:|---:|
+| 32-39 | 1.94 | 27.50 | 218 s |
+| 22-31 | 4.05 | 29.00 | 313 s |
+| 12-21 | 3.72 | 29.38 | 355 s |
+| 2-11 | 3.19 | 29.94 | 362 s |
+
+The four blocks took about 21 minutes of training; the whole job, with the two full scores, about 23 minutes. Memory stayed under 30
+GiB, against 43 GiB for the 114-module run, and no block paged. **Observed.** The 2.5-hour budget was not close.
+
+**Full 64-sequence held-out KL, served path, control scored first in the same session:**
+
+| | mean | code | prose | tool_json | wikitext |
+|---|---:|---:|---:|---:|---:|
+| oQ4e control | 0.030405 | 0.007304 | 0.023482 | 0.014609 | 0.076227 |
+| oQ4e + block-wise DWQ | 0.027584 | 0.006868 | 0.017207 | 0.009270 | 0.076993 |
+| change | -9.28% | -6.0% | -26.7% | -36.5% | **+1.0%** |
+
+- **Kill rule: passed.** The mean is 9.28% below the control, over the 3% line.
+- **Candidate gate, condition 1: met.** 0.02758 is at or below oQ4h-hc8's 0.0282.
+- **Candidate gate, condition 2: not met.** Wikitext, the one category that does not share generators with the training cache,
+  is 1.0% *worse* than the control (0.07699 against 0.07623), not 3% better. **By the predeclared reading this is "lowers
+  in-distribution KL only", not a production candidate.**
+- **Observed.** The mean falls because the synthetic categories fall (prose and tool_json by a quarter to a third), and
+  wikitext, which has the largest KL, does not move. At 16 sequences per category, a 1% wikitext change is inside what this
+  score can resolve; the statement is that there is no wikitext gain, not that wikitext got worse.
+- **Not established:** whether training on real text would carry the gain to wikitext (the training cache's real part is the
+  wikitext-2 train split, 225 sequences, a quarter of it); whether more sequences per block would; whether the 0.0282 comparison
+  is fair across the two corpora, since oQ4h-hc8's figure and this one are the same held-out cache but from different sessions.
+  The oQ4h-hc8 KL gain is on all four categories, this one on three.
+- A passing candidate would still need the task evals, a served speed pair and a size check of `dwq.md`; none was run, and the
+  checkpoint was not exported (the rounded blocks are saved as masters in a run directory outside the repository).
+
