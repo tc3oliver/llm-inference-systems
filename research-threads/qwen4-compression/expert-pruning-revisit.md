@@ -229,8 +229,15 @@ at this n; a null difference here is not evidence of equal quality given the KL 
 4-gram share 0.160 for P19m and 0.147 for the base, identical across the three requests of each arm (greedy). That is far
 from the predeclared degenerate reading (P19m above 0.5 with the base below 0.2), so **repetition is not the explanation**.
 Decode speed was 227 to 231 tok/s with MTP accept rate 1.000 for P19m, against 141 to 142 tok/s and 0.905 for the base. The cause
-of the accept rate of 1.000 remains **Not established**; one possibility not tested is that the pruned model's draft head
+of the accept rate of 1.000 remains **Not established**; a follow-up below checked that the accepted drafts are real; one possibility not tested is that the pruned model's draft head
 agrees with its backbone more often because the output is more predictable, which would need a controlled comparison.
 
 **Not established:** that pruning cannot help at other counts or with recovery training; one build per count, one session.
 reap12m+PLE2 was not built, per the rule.
+
+**Follow-up, MTP on against MTP off (2026-12-07, Measured, same session, 3 greedy 1K requests per setting, text outside the
+repository):** for P19m the output hash is identical with MTP off and with MTP depth 1 in all three requests (256 output
+tokens each, no differing position), and the same holds for the unpruned base. So the accept rate of 1.000 is not skipped
+verification: MTP-on reproduced the MTP-off output exactly. P19m decoded at 96 to 97 tok/s with MTP off and 226 to 231 with MTP
+on (2.4 times); the base 100 to 101 and 140 to 142 (1.4 times). Why P19m's drafts are accepted every time on this prompt
+stays **Not established**; one prompt, one seed, so no runtime issue is drafted. The P19m build was removed.
