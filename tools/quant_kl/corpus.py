@@ -6,6 +6,7 @@ fetched at run time and is never written to disk; only token ids are cached.
 
 import json
 import random
+import time
 
 CATEGORIES = ("code", "tool_json", "prose", "wikitext")
 
@@ -57,7 +58,12 @@ def _wikitext(n_seq: int, seed: int, split: str = "test", pages: int = 3) -> lis
 
     rows = []
     for off in range(0, 100 * pages, 100):
-        rows += httpx.get(_WIKI_URL.format(split=split) + str(off), timeout=30).raise_for_status().json()["rows"]
+        for wait in (0, 2, 5, 15, 30):  # the rows service answers 429 to a long burst of pages
+            time.sleep(wait)
+            r = httpx.get(_WIKI_URL.format(split=split) + str(off), timeout=30)
+            if r.status_code != 429:
+                break
+        rows += r.raise_for_status().json()["rows"]
     lines = [x["row"]["text"].strip() for x in rows]
     lines = [t for t in lines if len(t) > 200 and not t.startswith("=")]
     random.Random(seed).shuffle(lines)
