@@ -275,6 +275,33 @@ Approved by the lead on 2026-12-07 for one GPU job of 25 minutes or less, queued
 
 **What this cannot show.** Five arms, one seed, one task. n = 200 resolves differences of about 5 points unpaired; the pairing helps by an amount not known in advance. The arms have one build each and RTN here means this script's group-64 RTN, not RTN in general. A positive reading is **Measured** for these builds and **Inferred** as a mechanism. No Stage 1 outcome establishes why a calibrated quantizer would or would not recover the loss. Stage 2 is not run until the outcome is graded and the lead decides.
 
+## Stage 1 result, 2026-12-07
+
+One job, one session, `tools` n = 200 seed 0, MTP off, settings read back (`data/raw/allocator-v2/stage1/`; each eval file is 200 sample rows plus one summary row). Base first. Graded under the rules above, none changed. Pairing is on the same 200 cases: b = base passes and arm fails, c = the reverse; exact two-sided sign test on b against c.
+
+| arm | KL | score | Wilson 95% | loss (points) | b / c | sign p | line prediction | score minus line | upper bound under line |
+|---|---:|---:|---|---:|---:|---:|---:|---:|---|
+| oQ4h-hc8 (base) | 0.02820 | 0.950 | 0.910 to 0.973 | | | | 0.954 | | |
+| `gdn8rtn` | 0.02929 | 0.940 | 0.898 to 0.965 | 1.0 | 9 / 7 | 0.80 | 0.953 | -1.3 | no |
+| `gdn5` | 0.03446 | 0.955 | 0.917 to 0.976 | -0.5 | 8 / 9 | 1.00 | 0.950 | +0.5 | no |
+| `gdn4` | 0.04459 | 0.900 | 0.851 to 0.934 | 5.0 | 20 / 10 | 0.099 | 0.942 | -4.2 | **yes** |
+| `head4` | 0.04343 | 0.915 | 0.868 to 0.946 | 3.5 | 8 / 1 | 0.039 | 0.943 | -2.8 | no |
+
+**Graded (Measured, one run per arm).**
+- Rule 2: `gdn8rtn` loses 1.0 point (under the 1.5 line, p = 0.80). **Round-to-nearest requantization at 8 bits is not implicated**, and this says nothing about lower widths.
+- Rule 3: `gdn5` has no loss (0.955, within noise of the base). `gdn4` meets the structure signature as predeclared (4.2 points under its line, upper bound 0.934 below 0.942). By the rule, **width matters at 4 bits under RTN**. The paired test against the base is not resolved (20 against 10, p = 0.099), so this is a signature by the predeclared criterion and not a resolved loss. It does not separate RTN at low width from low width; a calibrated 4-bit arm would.
+- Rule 4: `head4` does not meet the signature (2.8 points under line). **No evidence of a `lm_head` penalty at n = 200.** Its paired test against the base is nominally p = 0.039 (8 against 1), one of four comparisons with no correction (0.0125 at Bonferroni), so it is not used. It is a reason to replicate, not a finding.
+- Observed: the cases that flip are mostly the same few. Ids 94 and 155 fail in two arms each, 77 in three (`gdn5`, `gdn4`, `head4`), 41 and 75 in two. A small set of borderline cases moves with any perturbation, which is part of why n = 200 cannot resolve 3 to 5 points.
+
+**Does u5 fit? (Derived from the stored files, Inferred as a reading.)** u5 (oQ3.5h-hc8-ple2 base, GDN input projections of 22 layers raised from 3 to 5 bits by RTN) scored 172 of 200 against its control's 184: b = 24, c = 12, p = 0.065. Its own pairing is also unresolved, in the same range as `gdn4`'s. It does not fit the Stage 1 picture as a width effect: `gdn5` on oQ4h-hc8 is clean, so RTN at 5 bits is not harmful there, and u5 moved width up, not down. What differs is the base (3.5-bit, PLE2), the layers and tensors touched (in_proj only, 22 layers, mixed formats made uniform) and chance. Stage 1 does not separate those. **Not established:** that u5's loss is real, and that it comes from the build method.
+
+**Consequence for the allocator.**
+- The 5 to 7 point `structure` penalty in the task-quality section holds for REAP, u5 and C1 as measured, but Stage 1 shows GDN requantization is not itself the cause on oQ4h-hc8: 8 bits and 5 bits cost nothing, 4 bits costs about 5 points, borderline. C1's loss (0.890) is consistent with `gdn4`'s (0.900) and so with a 4-bit GDN width term, with PLE3 adding little.
+- Proposed relabel (not applied; it is the lead's call): `gdn5` and `gdn8rtn` options on the oQh base have a measured tools score at the line and no longer need `structure`; `gdn4` stays `structure`; u5 stays `structure` on its own evidence; `head4` stays `untested`.
+- **Held GDN uniform PR.** Stage 1 does not support "the loss is the build method": RTN at 8 and 5 bits is clean on oQ4h-hc8. It also does not explain u5's loss, which stays a 6-point drop with p = 0.065 on one run. So the hold reason is neither confirmed nor refuted; the PR record should say the loss is not resolved, not that RTN caused it.
+
+**Stage 2, proposed, not run.** The in_proj versus out_proj split is no longer the informative test: `gdn5` is clean and the `gdn4` signature is not resolved. The informative one is replication on new cases: `tools` n = 200 with seed 1, base, `gdn4` and `head4` in one session, about 15 minutes. If `gdn4` loses 3 or more points again with a pooled (n = 400) sign test under 0.05, the 4-bit width term is real, and the next arm would be a calibrated 4-bit GDN build. If not, the 4-bit signature was noise and GDN at 4 bits stays open. Predeclare before queueing.
+
 ## Closing notes, 2026-12-07
 
 - **Second oQe build: not run, untested.** The lead decided against measuring oQ3.5e: production and every candidate are oQh, so the oQe term cannot change what is built. The oQe term stays "reproduced for one build" (oQ4e twice), and oQe builds stay out of the front.
