@@ -54,3 +54,44 @@ the layer-skip result). A candidate is a prediction, not a result.
 MTP-on speed (accept rate is not in the model; no result here transfers to MTP depth 1); prefill and TTFT; peak memory (the memory term is only the stored size);
 quality of any proposed recipe; whether the fit transfers to another machine, runtime revision or model. Seven sessions, one machine, one build of the server per
 session group.
+
+## Outcome of the backtest, 2026-12-07: the kill criterion fires, on one term
+
+Data: `data/raw/allocator-v2/` (`features.json` from checkpoint headers and configs, `ratios.jsonl` with 33 in-session ratios from seven sessions, `backtest.json`
+with every held-out prediction). Tool: `tools/optkit/cost_model.py`, tests in `tests/test_optkit_cost_model.py`.
+
+**Correction made before anything was graded.** The first run of the code had the ratio equation the wrong way round (`r*T(ref) = T(arm)`, which is the
+ratio of times; the text above wrote it that way too, but r is a ratio of tok/s, so it is `r*T(arm) = T(ref)`). It predicted every faster build as slower, which
+is obvious from the output; I fixed the equation and added a test that fails on the old direction. The model itself, its features, its parameters and the kill
+criterion are unchanged. The wrong-direction predictions are not used anywhere.
+
+**Result against the predeclared criterion (Derived from the backtest, leave-one-session-out).**
+
+| | full model | bytes only (p = q = 0) |
+|---|---:|---:|
+| held-out ratio predictions | 33 | 33 |
+| within 7% of the measured ratio | 31 (94%) | 28 (85%) |
+| largest error | +42.6% | -12.9% |
+| rank inversions among pairs >3% apart (30 pairs) | 0 | 2 |
+
+Criterion 1 (order) holds for the full model. The first half of criterion 2 holds (94% is at least 90%). The second half, "any off by more than 12%", **fails: two predictions, both
+the same build, are off by +39% and +43%**: oQ4e in the top-k session, at 1K and 8K. By the rule written before the run, the cost model is dead as predeclared, and I
+stop here and make no Pareto front and no new recipe.
+
+**Why, and what that does and does not mean (Derived; the cause is Inferred from how the fit is posed).** oQ4e is the only build in the data whose routed experts are not Hadamard-rotated
+(oQe, which decodes through the fused routed kernel; oQh does not), and the top-k session is the only one that contains it. Holding that session out leaves every training build
+oQh, so the oQh term `q` has no data to identify it: the fit returns 2.33 in that fold against 0.74 to 0.78 in every fold that contains oQ4e. The model with `q` fitted
+on the session that has oQ4e explains oQ4e's speed by construction, so that is not a test. What the backtest shows is that the kernel-family term cannot be validated
+out of sample with the data we have, not that the byte, fused-plan and context terms are wrong.
+
+For the 31 predictions that do not involve oQ4e (Observed measurements, Derived predictions) the full model has median error 1.0%, a maximum of 5.1%, and no rank inversion; the bytes-only
+model has median 3.1% and a maximum of 11.4% (it misses the oQ3.5h-hc8 speed-up over oQ4h-hc8 in the ple-pair session by 6% to 11%, and under-credits the fused-plan gain of u5 and u3 by
+3% to 4%). So the fused-plan term `U` earns its place (it is identified by several sessions), and the six named builds other than oQ4e are predicted: oQ4h-hc8 (the reference), oQ3.5h-hc8 within 0.2% to 5.1%,
+ple2 within 0.9%, ple2-u5 within 1.2%, P19 within 4.5%. This reading is descriptive and is **not** the verdict; the verdict is the criterion as predeclared.
+
+**Noise floor.** The same oQ3.5h-hc8 over oQ4h-hc8 ratio was 1.123, 1.071 and 1.113 at 1K in three sessions (Observed). A 7% tolerance leaves little above that spread, and the
+ple-pair session's +2% to +5% residuals sit inside it.
+
+**What would change the verdict (a new measurement, not a rewording).** A second non-oQh build measured in a matched session with an oQh build (for example the oQe and oQh pair at one bit level),
+which makes `q` testable out of sample. That is a GPU job, outside this CPU-only task, and needs the lead's decision. Not established: MTP-on speed, prefill, peak memory, and the hyper-connection kernel rule (no build here
+carries unfused hyper-connections, so `U` for them is not modelled).
