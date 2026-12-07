@@ -157,7 +157,7 @@ explained here) and its 91/29 split exactly.
 pairs (the 4/5 split stays 91/29, so the size is unchanged). So the proceed stage is not vacuous for production: image calibration moves the
 sensitivity ranking (rho 0.86), and through `reinvest` it moves 6 expert tensors by one bit each. Whether 6 one-bit swaps change vision
 quality is not established, and a 60-case vision eval cannot see an effect that small (interval about +-11 points); an image-prompt KL
-against BF16 would be the instrument. I have not run either; the lead deferred the level-3.5 follow-up.
+against BF16 would be the instrument. I have not run either; the level-3.5 follow-up was deferred.
 
 **Known defect in this study's seed handling.** The corpus draw reads the module constant `_CALIB_SAMPLE_SEED` (`omlx/oq.py:8605`, used at
 `:8793`), not `mx.random.seed`, so the three "seeds" of the text arm drew the same text and the text-arm noise floor in the data above is

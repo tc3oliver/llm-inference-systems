@@ -24,7 +24,7 @@ through) and once on (the path `quant_kl score` uses), and the KL between the tw
 reading: if the mean KL between the two paths is at least half the control's own mean KL on those sequences
 (about 0.015), the mismatch is a prime cause and training through the plain path cannot be trusted; stop and report. If
 it is under a tenth (about 0.003), the mismatch is excluded as a cause. In between, it is a contributor, not established
-as the cause. a2 needs the GPU and waits for the lead's go-ahead.
+as the cause. a2 needs the GPU and waits for a go-ahead.
 
 ## Stage (b): mini-sweep (GPU, at most 60 minutes in all, only after a2 does not stop it)
 
