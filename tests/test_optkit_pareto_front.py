@@ -20,7 +20,15 @@ def test_additive_candidates_and_built_override():
                        "components": [{"options": [{"name": "ple", "feature": "ple"}]}, {"options": [{"name": "gdn", "feature": "gdn"}]}]}]}
     par = {"c": {"1k": 1.0, "8k": 1.0}, "p": 0.0, "q": 0.0}
     got = {tuple(c["options"]): c for c in candidates(spec, feats, kl, par, "base")}
-    assert len(got) == 4
+    assert len(got) == 4 and got[()]["built"]  # the base itself is a built, measured candidate
     assert abs(got[("gdn",)]["total_gb"] - 34.5) < 1e-9 and got[("gdn",)]["decode_1k"] > 1.0
     assert abs(got[("gdn", "ple")]["total_gb"] - 29.4) < 1e-9 and got[("gdn", "ple")]["built"]  # measured, not 29.5 additive
     assert got[("gdn", "ple")]["kl"] == 0.05 and got[("ple",)]["basis"]["kl"].startswith("additive")
+
+
+def test_tools_risk_takes_the_worst_option():
+    from tools.optkit.pareto_front import tools_risk
+
+    assert tools_risk([]) == "width-only"
+    assert tools_risk([{"tools_risk": "untested"}, {}]) == "untested"
+    assert tools_risk([{"tools_risk": "untested"}, {"tools_risk": "structure"}]) == "structure"

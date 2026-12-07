@@ -254,3 +254,14 @@ Vision (n = 60, interval about +-11 points): 50 of 60 for oQ3.5h-hc8 + PLE2, 44 
   with oQ4h-hc8 as the in-session base (0.950). If `gdn8rtn` loses points, round-to-nearest requantization itself is the cause and bit width is not; if it does not but `gdn4` does, width matters; `head4` tests the `lm_head`.
 - Stage 2, only if Stage 1 implicates the GDN projections: two arms built from oQ4h-hc8, one with only the four `in_proj` tensors at 4 bits and one with only `out_proj` at 4 bits, `tools` at n = 400 each (seeds 0 and 1) because the expected effect per tensor group is smaller than the 5-point effect of the full set.
   About 10 minutes of GPU per arm. This is the measurement that separates in_proj from out_proj.
+
+## Closing notes, 2026-12-07
+
+- **Second oQe build: not run, untested.** The lead decided against measuring oQ3.5e: production and every candidate are oQh, so the oQe term cannot change what is built. The oQe term stays "reproduced for one build" (oQ4e twice), and oQe builds stay out of the front.
+- **C1 checkpoint removed.** The C1 build directory in the data volume's staging area was deleted after gate A killed it. Six of its eight shards were hard links to the PLE3 base, so removing them only unlinked; the base's shards were checked afterwards (all eight present, link count back to 1). The CPU build is reproducible from the recorded command in a few seconds.
+- **The front now carries the task-quality finding.** `front-oqh.json` has a `tools_risk` field per candidate: `structure` if it uses any GDN-projection requantization or expert pruning (a measured 5 to 7 point tools loss beyond what KL implies), `untested` if it uses PLE3 or the 4-bit `lm_head` (no tools score), else `width-only`.
+  Of the 26 front points, 21 are `structure`, 1 is `untested` and 4 are `width-only`. The four are the base oQ4h-hc8 (35.18 GB, KL 0.0282), oQ4h-hc8 + PLE2 (30.06 GB, 0.0422), the base oQ3.5h-hc8 (31.82 GB, 0.0630) and oQ3.5h-hc8 + PLE2 (26.70 GB, 0.0712), all built and all with a measured tools score
+  (0.950, 0.950, 0.920, 0.920). The apparent decode advantage of every other front point comes from a structure change.
+  Correction to the count in the earlier section: it said 16 front points were unbuilt; two of those were the two bases themselves, which are built. The correct figure is 14.
+- **What the front says now (Derived, Inferred).** Among candidates whose tools score is not known to drop, nothing beats the built oQ4h-hc8 + PLE2 and the built oQ3.5h-hc8 + PLE2 on size, KL and predicted decode together. The decode gains available inside the oQh family come from GDN
+  requantization, which the tools data penalises. Whether that penalty is a property of round-to-nearest requantization or of lower GDN width is what the proposed Stage 1 measurement would tell.

@@ -14,15 +14,16 @@
   {
    "base": "oQ4h-hc8",
    "options": [],
-   "built": false,
+   "built": true,
    "total_gb": 35.181834874,
    "kl": 0.028200596043236,
    "decode_1k": 1.0,
    "decode_8k": 1.0,
    "basis": {
-    "size": "additive bytes",
-    "kl": "additive (Inferred)"
+    "size": "measured",
+    "kl": "measured"
    },
+   "tools_risk": "width-only",
    "on_front": true
   },
   {
@@ -39,6 +40,7 @@
     "size": "measured",
     "kl": "measured"
    },
+   "tools_risk": "structure",
    "on_front": false
   },
   {
@@ -55,6 +57,7 @@
     "size": "measured",
     "kl": "measured"
    },
+   "tools_risk": "untested",
    "on_front": false
   },
   {
@@ -72,6 +75,7 @@
     "size": "additive bytes",
     "kl": "additive (Inferred)"
    },
+   "tools_risk": "structure",
    "on_front": false
   },
   {
@@ -88,6 +92,7 @@
     "size": "measured",
     "kl": "measured"
    },
+   "tools_risk": "structure",
    "on_front": true
   },
   {
@@ -105,6 +110,7 @@
     "size": "additive bytes",
     "kl": "additive (Inferred)"
    },
+   "tools_risk": "structure",
    "on_front": false
   },
   {
@@ -122,6 +128,7 @@
     "size": "additive bytes",
     "kl": "additive (Inferred)"
    },
+   "tools_risk": "structure",
    "on_front": false
   },
   {
@@ -140,6 +147,7 @@
     "size": "additive bytes",
     "kl": "additive (Inferred)"
    },
+   "tools_risk": "structure",
    "on_front": false
   },
   {
@@ -156,6 +164,7 @@
     "size": "measured",
     "kl": "measured"
    },
+   "tools_risk": "structure",
    "on_front": true
   },
   {
@@ -173,6 +182,7 @@
     "size": "additive bytes",
     "kl": "additive (Inferred)"
    },
+   "tools_risk": "structure",
    "on_front": true
   },
   {
@@ -190,6 +200,7 @@
     "size": "additive bytes",
     "kl": "additive (Inferred)"
    },
+   "tools_risk": "structure",
    "on_front": true
   },
   {
@@ -208,6 +219,7 @@
     "size": "additive bytes",
     "kl": "additive (Inferred)"
    },
+   "tools_risk": "structure",
    "on_front": false
   },
   {
@@ -224,6 +236,7 @@
     "size": "measured",
     "kl": "measured"
    },
+   "tools_risk": "width-only",
    "on_front": true
   },
   {
@@ -241,6 +254,7 @@
     "size": "measured",
     "kl": "measured"
    },
+   "tools_risk": "structure",
    "on_front": true
   },
   {
@@ -258,6 +272,7 @@
     "size": "additive bytes",
     "kl": "additive (Inferred)"
    },
+   "tools_risk": "untested",
    "on_front": false
   },
   {
@@ -276,6 +291,7 @@
     "size": "additive bytes",
     "kl": "additive (Inferred)"
    },
+   "tools_risk": "structure",
    "on_front": false
   },
   {
@@ -293,6 +309,7 @@
     "size": "additive bytes",
     "kl": "additive (Inferred)"
    },
+   "tools_risk": "structure",
    "on_front": true
   },
   {
@@ -311,6 +328,7 @@
     "size": "additive bytes",
     "kl": "additive (Inferred)"
    },
+   "tools_risk": "structure",
    "on_front": true
   },
   {
@@ -329,6 +347,7 @@
     "size": "additive bytes",
     "kl": "additive (Inferred)"
    },
+   "tools_risk": "structure",
    "on_front": false
   },
   {
@@ -348,6 +367,7 @@
     "size": "additive bytes",
     "kl": "additive (Inferred)"
    },
+   "tools_risk": "structure",
    "on_front": true
   },
   {
@@ -365,6 +385,7 @@
     "size": "additive bytes",
     "kl": "additive (Inferred)"
    },
+   "tools_risk": "structure",
    "on_front": true
   },
   {
@@ -383,6 +404,7 @@
     "size": "additive bytes",
     "kl": "additive (Inferred)"
    },
+   "tools_risk": "structure",
    "on_front": true
   },
   {
@@ -401,6 +423,7 @@
     "size": "additive bytes",
     "kl": "additive (Inferred)"
    },
+   "tools_risk": "structure",
    "on_front": true
   },
   {
@@ -420,6 +443,7 @@
     "size": "additive bytes",
     "kl": "additive (Inferred)"
    },
+   "tools_risk": "structure",
    "on_front": true
   },
   {
@@ -436,6 +460,7 @@
     "size": "measured",
     "kl": "measured"
    },
+   "tools_risk": "untested",
    "on_front": true
   },
   {
@@ -453,6 +478,7 @@
     "size": "additive bytes",
     "kl": "additive (Inferred)"
    },
+   "tools_risk": "structure",
    "on_front": true
   },
   {
@@ -470,6 +496,7 @@
     "size": "additive bytes",
     "kl": "additive (Inferred)"
    },
+   "tools_risk": "untested",
    "on_front": false
   },
   {
@@ -488,6 +515,7 @@
     "size": "additive bytes",
     "kl": "additive (Inferred)"
    },
+   "tools_risk": "structure",
    "on_front": false
   },
   {
@@ -505,6 +533,7 @@
     "size": "additive bytes",
     "kl": "additive (Inferred)"
    },
+   "tools_risk": "structure",
    "on_front": true
   },
   {
@@ -523,6 +552,7 @@
     "size": "additive bytes",
     "kl": "additive (Inferred)"
    },
+   "tools_risk": "structure",
    "on_front": false
   },
   {
@@ -541,6 +571,7 @@
     "size": "additive bytes",
     "kl": "additive (Inferred)"
    },
+   "tools_risk": "structure",
    "on_front": false
   },
   {
@@ -560,6 +591,7 @@
     "size": "additive bytes",
     "kl": "additive (Inferred)"
    },
+   "tools_risk": "structure",
    "on_front": false
   },
   {
@@ -577,6 +609,7 @@
     "size": "additive bytes",
     "kl": "additive (Inferred)"
    },
+   "tools_risk": "structure",
    "on_front": true
   },
   {
@@ -595,6 +628,7 @@
     "size": "additive bytes",
     "kl": "additive (Inferred)"
    },
+   "tools_risk": "structure",
    "on_front": true
   },
   {
@@ -613,6 +647,7 @@
     "size": "additive bytes",
     "kl": "additive (Inferred)"
    },
+   "tools_risk": "structure",
    "on_front": true
   },
   {
@@ -632,20 +667,22 @@
     "size": "additive bytes",
     "kl": "additive (Inferred)"
    },
+   "tools_risk": "structure",
    "on_front": false
   },
   {
    "base": "oQ3.5h-hc8",
    "options": [],
-   "built": false,
+   "built": true,
    "total_gb": 31.819471482,
    "kl": 0.0630329151904181,
    "decode_1k": 1.1097629378083365,
    "decode_8k": 1.1142590541340998,
    "basis": {
-    "size": "additive bytes",
-    "kl": "additive (Inferred)"
+    "size": "measured",
+    "kl": "measured"
    },
+   "tools_risk": "width-only",
    "on_front": true
   },
   {
@@ -662,6 +699,7 @@
     "size": "measured",
     "kl": "measured"
    },
+   "tools_risk": "structure",
    "on_front": true
   },
   {
@@ -678,6 +716,7 @@
     "size": "measured",
     "kl": "measured"
    },
+   "tools_risk": "structure",
    "on_front": true
   },
   {
@@ -694,6 +733,7 @@
     "size": "measured",
     "kl": "measured"
    },
+   "tools_risk": "width-only",
    "on_front": true
   },
   {
@@ -711,6 +751,7 @@
     "size": "measured",
     "kl": "measured"
    },
+   "tools_risk": "structure",
    "on_front": true
   },
   {
@@ -728,6 +769,7 @@
     "size": "measured",
     "kl": "measured"
    },
+   "tools_risk": "structure",
    "on_front": true
   }
  ]

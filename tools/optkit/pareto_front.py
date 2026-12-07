@@ -37,6 +37,14 @@ def _t(par, ctx, f):
     return par["c"][ctx] + f["read_gb"] + par["p"] * f["unfused_gdn_layers"] + par["q"] * f["oqh_experts"]
 
 
+RISK_ORDER = {"width-only": 0, "untested": 1, "structure": 2}
+
+
+def tools_risk(chosen: list[dict]) -> str:
+    """Worst of the options' `tools_risk` ("structure": a measured tools loss beyond what KL implies; "untested": no tools score yet)."""
+    return max((o.get("tools_risk", "width-only") for o in chosen), key=RISK_ORDER.__getitem__, default="width-only")
+
+
 def candidates(spec: dict, feats: dict, kl: dict, par: dict, ref: str) -> list[dict]:
     out = []
     for base in spec["bases"]:
@@ -45,7 +53,7 @@ def candidates(spec: dict, feats: dict, kl: dict, par: dict, ref: str) -> list[d
         for pick in itertools.product(*[[None] + list(c["options"]) for c in comps]):
             chosen = [o for o in pick if o is not None]
             key = tuple(sorted(o["name"] for o in chosen))
-            built = next((x for x in base.get("built", []) if tuple(sorted(x["options"])) == key), None)
+            built = next((x for x in base.get("built", []) + [{"options": [], "feature": base["feature"]}] if tuple(sorted(x["options"])) == key), None)
             if built:
                 f, k = feats[built["feature"]], kl[built["feature"]]
                 total, read, unf = f["total_gb"], f["read_gb"], f["unfused_gdn_layers"]
@@ -63,7 +71,8 @@ def candidates(spec: dict, feats: dict, kl: dict, par: dict, ref: str) -> list[d
             rf = feats[ref]
             dec = {c: _t(par, c, rf) / _t(par, c, f) for c in ("1k", "8k")}
             out.append({"base": base["name"], "options": list(key), "built": bool(built), "total_gb": total, "kl": k,
-                        "decode_1k": dec["1k"], "decode_8k": dec["8k"], "basis": basis})
+                        "decode_1k": dec["1k"], "decode_8k": dec["8k"], "basis": basis,
+                        "tools_risk": tools_risk(chosen)})
     return out
 
 

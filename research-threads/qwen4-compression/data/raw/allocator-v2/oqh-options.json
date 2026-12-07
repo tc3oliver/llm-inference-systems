@@ -79,7 +79,8 @@
       },
       {
        "name": "ple3",
-       "feature": "oQ4h-hc8-ple3"
+       "feature": "oQ4h-hc8-ple3",
+       "tools_risk": "untested"
       }
      ]
     },
@@ -87,11 +88,13 @@
      "options": [
       {
        "name": "gdn4",
-       "feature": "oQ4h-hc8-gdn4"
+       "feature": "oQ4h-hc8-gdn4",
+       "tools_risk": "structure"
       },
       {
        "name": "gdn5",
-       "feature": "oQ4h-hc8-gdn5"
+       "feature": "oQ4h-hc8-gdn5",
+       "tools_risk": "structure"
       }
      ]
     },
@@ -99,7 +102,8 @@
      "options": [
       {
        "name": "head4",
-       "feature": "oQ4h-hc8-head4"
+       "feature": "oQ4h-hc8-head4",
+       "tools_risk": "untested"
       }
      ]
     },
@@ -107,7 +111,8 @@
      "options": [
       {
        "name": "reap19",
-       "feature": "P19"
+       "feature": "P19",
+       "tools_risk": "structure"
       }
      ]
     }
@@ -164,12 +169,14 @@
       {
        "name": "u5",
        "feature": "oQ3.5h-hc8-u5",
-       "sets_unfused": 0
+       "sets_unfused": 0,
+       "tools_risk": "structure"
       },
       {
        "name": "u3",
        "feature": "oQ3.5h-hc8-u3",
-       "sets_unfused": 0
+       "sets_unfused": 0,
+       "tools_risk": "structure"
       }
      ]
     }
