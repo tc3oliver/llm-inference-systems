@@ -95,3 +95,40 @@ Consequence for DWQ and for any recovery trained through this path: the training
 (for example by giving the fused kernels a vjp, or by finding which fused path differs and matching it), before a
 learning-rate sweep means anything. This is a build task for the runtime fork, not for this repository.
 
+## Stage (c), predeclared 2026-12-07 before any of it was run
+
+Stage (a2) found that the plain forward training goes through differs from the served forward by KL 0.019. Stage (c)
+isolates the kernel and tests an in-repo fix, instead of waiting for a vjp in the runtime fork.
+
+**c1. Isolate the kernel (GPU, forward only).** The same 4 held-out sequences and the unmodified control, through the
+lock, four configurations in one session: all fused (served), fused hyper-connection (HC) off only, fused attention off
+only, both off (the plain path). Reported per configuration: top-64 KL to BF16 and the full-vocabulary KL(fused || that
+configuration). The kernel that carries the difference is the one whose switch alone gives at least two thirds of the
+0.019 (0.0127). If neither alone does, the difference is spread over both and that is the reading. A configuration with
+KL(fused || it) of 0.005 or more against the served path is flagged as a possible numerical finding (for example
+reduced-precision accumulation in the fused kernel), to be written up separately and not graded here.
+
+**c2. Straight-through wrapper (GPU).** At the module level of the kernel(s) c1 names, the forward is
+`plain(x) + stop_gradient(fused(x) - plain(x))`: the value is the served value, and the gradient flows through the plain
+path, so the fused kernel needs no vjp. Checks, on the same 4 sequences: the wrapped forward's logits against the fused
+path, KL below 1e-4 (mean over the 4 sequences; the sum and difference are computed in the activation dtype, so a small
+rounding difference is expected and 1e-4 is the allowance); and the extra step time and peak memory on the layers 30 to 39
+setup of c3, against the plain path on the same setup. **Kill c3 if the KL is 1e-4 or more**: the wrapper does not give the
+served forward. Gradient correctness is not checked beyond a finite, non-zero gradient: the plain path's gradient is used
+as the gradient of the fused path, which is an approximation.
+
+**c3. Mini-sweep through the wrapper (GPU, at most 60 minutes in all, one job at a time).** Layers 30 to 39 only (30
+modules), 40 optimizer steps of 4 accumulated sequences of 512 tokens (160 training sequences, the first 160 of the shuffled
+seed-1 pruned training cache), Adam from zero state, linear warmup over 4 steps then constant. Settings: lr 1e-7, 1e-6,
+3e-6, and one bf16-aware variant: lr 1e-6 with stochastic rounding (an unbiased random rounding of the float32 master to
+bfloat16 in the forward, instead of round-to-nearest), chosen because a1 showed a step below an ulp is invisible to
+round-to-nearest. Scoring: a 16-sequence subset of the held-out cache (4 per category, indices 0 to 3, 16 to 19, 32 to 35,
+48 to 51), top-64 plus tail KL on the served (fused) path, the control and every setting in one session, in process.
+**Kill:** no setting lowers the subset's mean KL by at least 3% against the control: stop and record. If the projected
+time exceeds the 60-minute budget after the first setting, the later settings keep the same step count and are dropped
+from the end, and the dropped ones are named. A setting that passes is a candidate for a full run, which is proposed and
+not run. Sixteen sequences from one cache is a small subset; a pass is not a result.
+
+Not established in advance: that the straight-through gradient points the right way when the plain and fused forwards
+differ by 0.019; that layers 30 to 39 behave like 2 to 39; that 40 steps move anything.
+
