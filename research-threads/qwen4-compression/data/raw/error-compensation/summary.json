@@ -1,0 +1,49 @@
+{
+ "layers": [
+  3,
+  20,
+  38
+ ],
+ "budget_fraction": 0.01,
+ "experts_skipped_zero_count": 0,
+ "all_weighted": {
+  "tensors": 2349,
+  "err_energy": 3251.845938751587,
+  "budget_bytes": 14975819.52,
+  "lowrank_captured": 0.03029060813056654,
+  "lowrank_ranks": 2906,
+  "bits_captured": 0.12303815766576456,
+  "bits_spent_bytes": 14942208.0,
+  "refit_captured": 0.007630548545711114
+ },
+ "experts": {
+  "tensors": 2304,
+  "err_energy": 3236.817669611649,
+  "budget_bytes": 13589544.96,
+  "lowrank_captured": 0.02797916251560848,
+  "lowrank_ranks": 2654,
+  "bits_captured": 0.11313784430012763,
+  "bits_spent_bytes": 13500416.0,
+  "refit_captured": 0.007825375752784166
+ },
+ "trunk": {
+  "tensors": 45,
+  "err_energy": 15.028269139937793,
+  "budget_bytes": 1386274.56,
+  "lowrank_captured": 0.32099984389925107,
+  "lowrank_ranks": 84,
+  "bits_captured": 0.0,
+  "bits_spent_bytes": 0.0,
+  "refit_captured": -0.03433171207811919
+ },
+ "lm_head": {
+  "tensors": 1,
+  "err_energy": 87.59134288418201,
+  "budget_bytes": 4132044.8000000003,
+  "lowrank_captured": 0.012514710199459,
+  "lowrank_ranks": 8,
+  "bits_captured": 0.0,
+  "bits_spent_bytes": 0.0,
+  "refit_captured": 0.03337743958085712
+ }
+}

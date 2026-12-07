@@ -48,3 +48,40 @@ plus every quantized trunk linear in the layer. `lm_head` is added.
 
 Full-covariance weighting (EoRA proper, with activation correlations) needs a calibration forward pass to collect
 X^T X per layer. This stage uses the diagonal only. Output KL and speed are measured only if an arm survives.
+
+## Result, 2026-12-07 (`data/raw/error-compensation/`, 2,350 tensor rows and `summary.json`)
+
+**Killed on both predeclared conditions.** Across the weighted sample (2,304 expert matrices and 45 trunk tensors
+from layers 3, 20 and 38), the low-rank correction at 1% of bytes (14.98 MB, 2,906 ranks) captures **3.0%** of the
+weighted error energy. The same bytes spent on +1 bit capture **12.3%**. That is under the 20% bar and under the
+allocator (Derived from the per-tensor rows). The zero-byte refit removes **0.76%**, under its 5% bar, so it is
+closed as well.
+
+| subset | weighted error energy | low-rank at 1% of bytes | +bits at the same bytes | zero-byte refit |
+|---|---:|---:|---:|---:|
+| experts and trunk (graded) | 3,251.8 | 3.0% | 12.3% | 0.76% |
+| experts only | 3,236.8 | 2.8% | 11.3% | 0.78% |
+| trunk only (all 8-bit) | 15.0 | 32.1% | no option (8-bit is the top width) | −3.4% |
+| `lm_head` (6-bit, unweighted, reported apart) | 87.6 | 1.3% | 0 (6→8 costs 25% of its bytes, over the budget) | 3.3% |
+
+Why it fails (Observed, per-tensor medians):
+- The expert error spectrum is flat even after activation weighting. Rank 1 captures 0.73% of an expert matrix's
+  weighted error, rank 8 captures 4.5%, and rank 64 captures 27.4%, but one rank of a 512 × 2048 expert costs about
+  0.9% of its stored bytes.
+- +1 bit removes a median 70.5% of an expert matrix's error for 22% of its bytes.
+- The 4-bit experts hold 99.5% of the sample's weighted error energy (3,236.8 of 3,251.8, Derived). This matches
+  [`low-rank.md`](low-rank.md), which found flat weight spectra; the quantization error is flatter still.
+
+The trunk is the one place where low rank works on its own terms: 32.1% at 1% of the trunk's bytes, with no +bits
+option. But the trunk carries 0.46% of the sample's weighted error energy (15.0 of 3,251.8, Derived), because it is
+already 8-bit. A 32% cut there is a 0.15% cut overall. The refit is negative on the trunk, because rounding the
+refitted 8-bit scales to bf16 costs more than the refit gains.
+
+**Not established:**
+- Whether full-covariance weighting (EoRA proper) captures much more. Activation correlations can steepen the weighted
+  spectrum, and this stage used the imatrix diagonal. Closing that gap needs a calibration forward pass collecting
+  per-layer X^T X, and it would have to raise the expert capture at rank about 1 from 0.7% to over 20%.
+- The weighted energy is a proxy for output error, summed across layers with no cross-layer scaling. KL was not
+  measured because no arm survived.
+- The +bits arm uses round-to-nearest at 5 bits against oQ4e's optimised 4 bits, which understates +bits. Correcting
+  that would only widen the gap.
