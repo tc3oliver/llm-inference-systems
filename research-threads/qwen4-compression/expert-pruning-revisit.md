@@ -81,7 +81,7 @@ mattered exists:
 - So "the negative was uniform pruning" is a **live, untested** explanation for part of P19's KL cost over oQ4h-hc8 (0.0502
   vs 0.0282), not an established one.
 
-## Predeclared POC (not run; needs the lead's go for a GPU slot)
+## Predeclared POC (not run; needed the owner's go for a GPU slot)
 
 Question: is the 208-expert fallback a real part of the decode gap, and does the MTP key restore the head?
 
@@ -171,7 +171,7 @@ untouched). The 224-expert build is kept, because its arm met rule 3.
 
 Arm: `oQ4h-hc8-reap12m`, 32 of 256 routed experts pruned per layer from the existing saliency plan (224 kept, Super Experts
 protected), MTP head at 256 experts. **Stored size 32.916 GB (30.7 GiB, adapter, Measured)**: about 2.9 GB larger than
-oQ4h-hc8-ple2 (30.06 GB, 28.0 GiB), the arm the lead named as the bar, so the size-nearest published comparator is oQ4h-hc8-ple3
+oQ4h-hc8-ple2 (30.06 GB, 28.0 GiB), the arm named as the bar, so the size-nearest published comparator is oQ4h-hc8-ple3
 (32.62 GB, mean KL 0.0325, top-1 0.8683). Both are read.
 
 One GPU job, one session. Order: KL first, then tools. Measurements:
