@@ -302,6 +302,25 @@ One job, one session, `tools` n = 200 seed 0, MTP off, settings read back (`data
 
 **Stage 2, proposed, not run.** The in_proj versus out_proj split is no longer the informative test: `gdn5` is clean and the `gdn4` signature is not resolved. The informative one is replication on new cases: `tools` n = 200 with seed 1, base, `gdn4` and `head4` in one session, about 15 minutes. If `gdn4` loses 3 or more points again with a pooled (n = 400) sign test under 0.05, the 4-bit width term is real, and the next arm would be a calibrated 4-bit GDN build. If not, the 4-bit signature was noise and GDN at 4 bits stays open. Predeclare before queueing.
 
+## Relabel after Stage 1, 2026-12-07
+
+Stage 1 was graded first; this relabel follows from its result and was not predeclared. On the oQh base `gdn5` is relabelled `width-only` in `oqh-options.json` (a `tools_note` records why): its tools score is 0.955 at n = 200 on oQ4h-hc8, at its KL line (**Measured**, one run, n = 200, so a loss under about 5 points is not excluded). `gdn8rtn` (0.940) is the same kind of arm but is a scoring control, not an allocator option, so it has no entry. `gdn4`, `reap19` and `u5` stay `structure`; `ple3` and `head4` stay `untested`. The front was regenerated; see the closing notes for the changed counts.
+
+## Stage 2 predeclaration, 2026-12-07 (written before any run)
+
+Approved by the lead for one GPU job of about 15 minutes. Question: is the `gdn4` signature and the nominal `head4` result of Stage 1 reproduced on cases not used before?
+
+**Setup.** `scripts/allocator-stage1.sh` with `SEED=1`, so `tools` n = 200 on 200 cases that do not overlap seed 0's (checked: 0 of 200 identical case specifications). One session, order base, `gdn4`, `head4`, same settings recipe as Stage 1. Output `data/raw/allocator-v2/stage2/`. Pooled analysis: seed 0 and seed 1 cases together (n = 400 per arm), b and c summed, exact two-sided sign test per arm against the base. Two arms are tested, so each pooled test must reach p < 0.025.
+
+**Reading rules** (none changed after the numbers are read):
+
+1. `gdn4` **reproduced**: seed 1 loss of 3 points or more and pooled p < 0.025. The 4-bit GDN width term is then a measured loss under round-to-nearest. Next arm: a calibrated 4-bit GDN build, to separate RTN from width.
+2. `gdn4` **not reproduced**: seed 1 loss of 1.5 points or less. The Stage 1 signature is read as noise; GDN at 4 bits stays open and `gdn4` returns to `untested`.
+3. Anything else for `gdn4` is **unresolved**, and the label stays `structure`.
+4. `head4`: same thresholds. Reproduced means a measured `lm_head` 4-bit penalty; not reproduced means no penalty seen at n = 400; the middle is unresolved. `head4` stays `untested` until reproduced or not.
+
+**What this cannot show.** One more seed of one task. Pooled n = 400 resolves about 3 points under a paired design only if the discordant pairs behave like Stage 1's. It says nothing about the mechanism, and nothing about a calibrated quantizer.
+
 ## Closing notes, 2026-12-07
 
 - **Second oQe build: not run, untested.** The lead decided against measuring oQ3.5e: production and every candidate are oQh, so the oQe term cannot change what is built. The oQe term stays "reproduced for one build" (oQ4e twice), and oQe builds stay out of the front.
@@ -312,3 +331,5 @@ One job, one session, `tools` n = 200 seed 0, MTP off, settings read back (`data
   Correction to the count in the earlier section: it said 16 front points were unbuilt; two of those were the two bases themselves, which are built. The correct figure is 14.
 - **What the front says now (Derived, Inferred).** The only width-only points on the full front are the four built ones above; every other front point carries a structure change or an untested option. This is a statement about membership of the front computed over all 42 candidates,
   not a front recomputed inside the width-only set. The decode gains available inside the oQh family come from GDN requantization, which the tools data penalises. Whether that penalty is a property of round-to-nearest requantization or of lower GDN width is what the proposed Stage 1 measurement would tell.
+- **Front after the relabel (2026-12-07).** Of the 26 front points, 6 are `width-only`, 5 `untested`, 15 `structure`. The two new `width-only` points are oQ4h-hc8 + `gdn5` (34.80 GB, KL 0.0345, modelled MTP-off decode 1.066 of the base; built and tools-scored, 0.955) and oQ4h-hc8 + `gdn5` + PLE2 (29.68 GB, additive KL 0.0485, decode 1.066; **unbuilt**, and its tools score is a composition of two width-only components, not a measurement). The decode figures are the cost model's (Derived), not a speed run of the arm; `gdn-bits.md` holds the measured speed of `gdn5`. The two bases are also marked built.
+

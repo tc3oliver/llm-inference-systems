@@ -164,7 +164,7 @@
     "size": "measured",
     "kl": "measured"
    },
-   "tools_risk": "structure",
+   "tools_risk": "width-only",
    "on_front": true
   },
   {
@@ -200,7 +200,7 @@
     "size": "additive bytes",
     "kl": "additive (Inferred)"
    },
-   "tools_risk": "structure",
+   "tools_risk": "untested",
    "on_front": true
   },
   {
@@ -385,7 +385,7 @@
     "size": "additive bytes",
     "kl": "additive (Inferred)"
    },
-   "tools_risk": "structure",
+   "tools_risk": "width-only",
    "on_front": true
   },
   {
@@ -423,7 +423,7 @@
     "size": "additive bytes",
     "kl": "additive (Inferred)"
    },
-   "tools_risk": "structure",
+   "tools_risk": "untested",
    "on_front": true
   },
   {
@@ -609,7 +609,7 @@
     "size": "additive bytes",
     "kl": "additive (Inferred)"
    },
-   "tools_risk": "structure",
+   "tools_risk": "untested",
    "on_front": true
   },
   {
@@ -647,7 +647,7 @@
     "size": "additive bytes",
     "kl": "additive (Inferred)"
    },
-   "tools_risk": "structure",
+   "tools_risk": "untested",
    "on_front": true
   },
   {

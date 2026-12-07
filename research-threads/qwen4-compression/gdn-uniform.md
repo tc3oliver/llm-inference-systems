@@ -354,3 +354,8 @@ Quality of the `qkv` rule's plan was not measured; only `u5` and `u3` were built
 **Limits (Not established).** The plan, not a checkpoint: the layers' actual KL and speed under the widest or `qkv` plans are not measured here
 (the earlier sections measured the two bounding arms, `u5` and `u3`). The sensitivity map is the logged values, rounded to 4 decimals; the
 exact reproduction above is evidence the rounding did not change this plan, not proof it cannot at another level. One model, two levels.
+
+## Note, 2026-12-07: how far the tools loss can be attributed
+
+The Gate D tools loss of `ple2-u5` (0.86 against 0.92, 24 against 12 paired, sign p about 0.065) is **unresolved on one run**, not shown to be caused by the round-to-nearest build. A later control, [`allocator-v2.md`](allocator-v2.md) Stage 1, re-quantized all GDN projections of oQ4h-hc8 by round-to-nearest at 8 bits and at 5 bits and scored `tools` n = 200: 0.940 and 0.955 against the base's 0.950, with no resolved loss (Measured). That does not clear `ple2-u5`, which differs in base, formats touched and layers; it removes "round-to-nearest requantization of the GDN projections" as an explanation that the data support. **Not established:** why `ple2-u5` scored lower, or whether it did.
+

@@ -94,7 +94,8 @@
       {
        "name": "gdn5",
        "feature": "oQ4h-hc8-gdn5",
-       "tools_risk": "structure"
+       "tools_risk": "width-only",
+       "tools_note": "relabelled after Stage 1 (2026-12-07): tools 0.955 at n=200 on oQ4h-hc8, at its KL line (Measured)"
       }
      ]
     },

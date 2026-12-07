@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # allocator-v2.md, "Stage 1 predeclaration". One GPU job (run it through the GPU wrapper): one research-server
 # session, `tools` n=200 seed 0 on the base first, then on each arm (settings applied before the first request).
-# Env: OMLX_SRC, the harness OMLX_* variables (port 8011), BASE_DIR, ARM_DIRS (space-separated checkpoint directories), OUT.
+# Env: SEED (default 0), OMLX_SRC, the harness OMLX_* variables (port 8011), BASE_DIR, ARM_DIRS (space-separated checkpoint directories), OUT.
 set -euo pipefail
 PY="$OMLX_SRC/.venv/bin/python"; here="$(cd "$(dirname "$0")" && pwd)"; export PYTHONPATH="$(cd "$here/../../.." && pwd)"
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"; "$PY" -m harness.server stop >/dev/null 2>&1 || true' EXIT
@@ -18,5 +18,5 @@ for d in "$BASE_DIR" $ARM_DIRS; do
   MODEL="$m" "$PY" -m harness.server start
   MODEL="$m" "$PY" -m harness.server settings --json "$tmp/settings.json" > "$OUT/settings-readback-$m.json"
   "$PY" -m evals.run --base-url "http://${OMLX_HOST:-127.0.0.1}:${OMLX_PORT:-8011}/v1" --model "$m" --revision "$m" \
-    --tasks tools --n 200 --seed 0 --no-thinking --out "$OUT/evals-tools-$m.jsonl"
+    --tasks tools --n 200 --seed "${SEED:-0}" --no-thinking --out "$OUT/evals-tools-$m.jsonl"
 done
