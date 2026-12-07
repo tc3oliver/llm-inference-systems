@@ -46,12 +46,13 @@ AGREE_TOKENS = 32768
 INSTRUCTION = "Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only."
 
 
-def build_config(model: str, rounds: int, max_tokens: int = 128, arms: dict | None = None) -> dict:
+def build_config(model: str, rounds: int, max_tokens: int = 128, arms: dict | None = None,
+                 lengths: tuple[int, ...] = LENGTHS) -> dict:
     arms = arms or ARMS
     cells = []
     for r in range(rounds):
         for arm in rotation(list(arms), r):
-            for n in LENGTHS:
+            for n in lengths:
                 cells.append({
                     "name": f"{arm}/{n // 1024}k", "settings": arms[arm], "cache_clear": True,
                     "repeats": 1, "repeat_offset": r, "record_output": n == AGREE_TOKENS,
@@ -69,7 +70,11 @@ def main(argv: list[str] | None = None, run=subprocess.run) -> int:
     p.add_argument("--out-dir", required=True)
     p.add_argument("--rounds", type=int, default=3)
     p.add_argument("--max-tokens", type=int, default=128)
-    p.add_argument("--needle-n", type=int, default=20, help="0 skips the needle task")
+    p.add_argument("--arms", nargs="+", default=list(ARMS), choices=list(ARMS))
+    p.add_argument("--lengths", type=int, nargs="+", default=list(LENGTHS))
+    p.add_argument("--eval-tasks", default="needle", help="evals.run tasks per arm, after timing")
+    p.add_argument("--needle-n", type=int, default=20, help="samples per eval task; 0 skips the evals")
+    p.add_argument("--server-env", nargs="*", default=[], metavar="KEY=VALUE", help="passed to harness.server start --env")
     a = p.parse_args(argv)
     model_dir, out = pathlib.Path(a.model_dir), pathlib.Path(a.out_dir)
     cfg = settings_mod.load(model=model_dir.name)
@@ -79,18 +84,19 @@ def main(argv: list[str] | None = None, run=subprocess.run) -> int:
         raise SystemExit(f"{out} is not empty; use a fresh --out-dir")
     out.mkdir(parents=True, exist_ok=True)
     conf = out / "config.yaml"
-    conf.write_text(yaml.safe_dump(build_config(model_dir.name, a.rounds, a.max_tokens), sort_keys=False))
+    conf.write_text(yaml.safe_dump(build_config(model_dir.name, a.rounds, a.max_tokens, {k: ARMS[k] for k in a.arms}, tuple(a.lengths)), sort_keys=False))
     py = [sys.executable, "-m"]
     run([*py, "harness.server", "stop"], check=False)
-    run([*py, "harness.server", "start"], check=True)
+    env_args = [x for kv in a.server_env for x in ("--env", kv)]
+    run([*py, "harness.server", "start", *env_args], check=True)
     try:
         run([*py, "harness.run", "--config", str(conf), "--out", str(out / "raw.jsonl")], check=True)
-        for arm, values in (ARMS.items() if a.needle_n else ()):
+        for arm, values in ({k: ARMS[k] for k in a.arms}.items() if a.needle_n else ()):
             server_mod.apply_settings(cfg, values, model=model_dir.name)
             server_mod.reload_model(cfg, model=model_dir.name)
-            run([*py, "evals.run", "--base-url", cfg.url + "/v1", "--model", model_dir.name, "--tasks", "needle",
-                 "--needle-n", str(a.needle_n), "--needle-lengths", ",".join(map(str, LENGTHS)),
-                 "--no-thinking", "--out", str(out / f"needle-{arm}.jsonl")], check=False)
+            run([*py, "evals.run", "--base-url", cfg.url + "/v1", "--model", model_dir.name, "--tasks", a.eval_tasks,
+                 "--n", str(a.needle_n), "--needle-n", str(a.needle_n), "--needle-lengths", ",".join(map(str, a.lengths)),
+                 "--no-thinking", "--out", str(out / f"evals-{arm}.jsonl")], check=False)
     finally:
         run([*py, "harness.server", "stop"], check=False)
     return 0

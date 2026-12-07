@@ -1,0 +1,89 @@
+# Can KV quantization be made to engage on Qwen4's QSA layers, and does it hold at long context?
+
+Written 2026-12-07, before any run of this experiment. Follows `kv-state-quant.md`, whose five arms were all inert.
+
+## Why the earlier arms did nothing (source read, oMLX at upstream `546aa681`, read-only)
+
+`Scheduler._turboquant_eligible` returns true only if every layer's cache passes an inner `_ok(c)`. `_ok` starts with
+`if getattr(c, "preserve_auxiliary_kv_state", False): return False`, and `QSAKVCache` (the Qwen4 full-attention cache)
+sets that attribute to true so that a packed cache cannot drop the indexer's raw keys. One refused layer refuses the
+whole model, for every scheme, so `_apply_turboquant_kv_convert` is never reached: that is the "enabled" log line with
+no "converted N cache layers" line and `turboquant_kv_bits=None` in the cache signature seen in the earlier run. The
+check does not look at the scheme. Source reading plus the earlier log; Inferred, not isolated by a control. The model
+already has the right class for the uniform schemes: `QSAKVCache.to_quantized` returns `QSAQuantizedKVCache`, which packs
+K/V and keeps the indexer state in float. Nothing in the scheduler called it. TurboQuant (non-uniform) has no such class
+and cannot carry the indexer keys, so it stays out of scope here.
+
+## Patch under test
+
+The smallest change is three parts: exempt the QSA classes from `_ok` when the scheme is affine4 or affine8, convert a
+`QSAKVCache` through its own `to_quantized` in the two convert routines (skip-last honoured), and teach the byte
+estimator and the SSD layer-type table about `QSAQuantizedKVCache`. Upstream PR jundot/omlx #6015 is exactly that
+(one commit, base `546aa681`); I did not write a second version. The research worktree is that commit with the
+production routed-decode patch (#5998) cherry-picked on top, i.e. production hpcp16 plus #6015, on branch
+`research/qsa-kv-affine`. It is unmodified by me, stays in the research worktree, and is not offered upstream by this
+thread. The PR's own `test_affine4_integration.py` and `test_qwen4_qsa_decode_gather.py` pass there (161 passed, 8
+skipped); a unit test is not a measurement and does not enter the ladder.
+
+## Stored bytes per layer, from the runtime's own classes (Measured, class level)
+
+`tools/optkit/kv_bytes_probe.py` builds one `QSAKVCache` of the real shape (2 KV heads, head dim 256, bf16; indexer
+keys dim 128) with random values, calls `to_quantized(group_size=64, bits)`, and sums `nbytes` as the runtime counts
+it (K/V plus indexer). CPU only. It measures what the classes store, not a served request, and says nothing about whether
+the scheduler converts the layers (the POC checks that).
+
+| Tokens | float, one layer | affine4, one layer | affine8, one layer | 10 layers float | 10 layers affine4 | 10 layers affine8 |
+|---|---|---|---|---|---|---|
+| 32,768 | 75.6 MB | 27.4 MB (36.2%) | 44.2 MB (58.4%) | 756 MB | 274 MB | 442 MB |
+
+Skip-last (default) leaves one of the ten layers in float. From the same numbers (Derived): float 756 MB; affine4 with
+skip-last 9 x 27.4 + 75.6 = 322 MB (saves 434 MB, 57%); affine4 all ten 274 MB (saves 482 MB, 64%); affine8 with
+skip-last 9 x 44.2 + 75.6 = 473 MB (saves 283 MB, 37%). The indexer keys (8.5 MB per layer at 32K) are not quantized
+and are 31% of what remains at affine4. Scaling is linear in tokens: 64K doubles, 128K quadruples (about 1.7 GB saved).
+
+## What this changes for production
+
+Weights are 33 GB. The KV saving at 32K is about 0.43 GB (1.3% of weights), at 64K about 0.87 GB, at 128K about 1.7 GB.
+A single-request production at 32K gains little memory. The gains that could matter are at 128K contexts, with several
+resident conversations, and in the SSD prefix cache, which stores the same blocks: if the quantized blocks are stored
+quantized, the cache holds about 1.8 times more tokens per byte. That last point is Inferred from the PR's type
+registry change, not measured here. Against that stands a cost to measure: dequantizing ten layers of K/V every decode
+step.
+
+## POC (one GPU job, research port, kill early)
+
+Arms off and affine4 (skip-last default), same checkpoint (oQ4h-hc8, MTP off, SpecPrefill off, thinking off) and the
+research build above. Order off, affine4, affine4, off (two rounds of `tools/optkit/kv_arms.py` with the arm order
+rotated), so the pair is matched in time. One cold 32K prompt per cell, 128 output tokens, greedy; then the
+`tools_long` task at 32K, 25 items per arm, after timing.
+
+Engagement is checked first and decides everything else:
+1. the server log shows a "converted N/40 cache layers" line for the affine4 arm (expected 9 of the 10 QSA layers with
+   skip-last), and the cache signature reads `turboquant_kv_bits=4.0`;
+2. the off arm shows neither.
+If affine4 shows no conversion, the POC stops there: the patch did not engage and nothing else is read.
+
+Measured per arm: output SHA-256 and first divergence index at 32K (outputs themselves are not kept), TTFT, decode
+tok/s, ps RSS (a lower bound that cannot resolve a 0.4 GB cache, not used as the memory result), and the
+`tools_long` score. The KV-bytes result is the probe table above plus the engagement check; a served-request memory
+reading is reported only if the server exposes one.
+
+**Kill criteria, declared now:** engagement absent; or `tools_long` 32K score of affine4 more than 5 points below off
+(25 items per arm, point estimate); or KV bytes saved under 30% (the probe says 57% to 64%, so this fires only if the
+scheduler converts fewer layers than expected). Any of them ends the thread and is reported at once. 25 items cannot
+resolve 5 points (a Wilson interval at 25 items is roughly 20 points wide), so passing means "not clearly worse", not
+"lossless"; a greedy output that diverges within 128 tokens is reported as such, not read as a quality loss by itself.
+
+## If the POC passes
+
+Needle and `tools_long` at 32K, 64K and 128K for off and affine4 (affine8 too if affine4 is rejected on quality),
+TTFT, decode and peak memory per length, three rounds with the arm order rotated, cold cache before every timed
+request. Reading rule as `kv-state-quant.md`: under 3% speed difference is no effect; memory is read against the
+Derived saving. 128K needs a context window of at least 131,072 tokens on the server; if the build caps lower, 128K is
+reported "not run".
+
+## Not established
+
+That the scheduler converts the layers (the POC's first check); that affine4 K/V is harmless for retrieval or tool use
+at any length; anything about decode speed; that the SSD cache stores the quantized blocks; that any of this matters at
+production's single-request 32K, where the Derived saving is 1.3% of weights.

@@ -46,3 +46,9 @@ def test_refuses_production_port_and_nonempty_out(tmp_path, monkeypatch):
     (tmp_path / "o").mkdir(); (tmp_path / "o" / "x").write_text("1")
     with pytest.raises(SystemExit):
         K.main(["--model-dir", str(tmp_path / "m"), "--out-dir", str(tmp_path / "o")], run=lambda *a, **k: None)
+
+
+def test_arm_and_length_subsets_for_the_poc():
+    cfg = K.build_config("m", 2, arms={k: K.ARMS[k] for k in ("off", "affine4")}, lengths=(32768,))
+    order = [c["name"] for c in cfg["cells"]]
+    assert order == ["off/32k", "affine4/32k", "affine4/32k", "off/32k"]  # ABBA: matched in time
