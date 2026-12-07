@@ -188,3 +188,36 @@ stochastic rounding or round-to-nearest, held-out KL on the full 64-sequence cac
 wrapper added no measurable memory here. Before it, a re-run of the sweep's best setting on a second 16-sequence subset,
 and a per-category read, would say whether the 9% is real.
 
+## Stage (d), predeclared 2026-12-07 before anything in it ran: replicate, then a budgeted full run
+
+Why: the stage (c) sweep lowered a 16-sequence subset's KL by 7 to 9%, which is a first sign and not a result. oQ4e decodes
+about 14.7% faster than oQ4h-hc8 (allocator v2, 1.147 and 1.139 in two sessions) at a held-out KL of 0.0308 against
+0.0282, so a full-set KL gain of about 9% would bring oQ4e level with oQ4h-hc8's KL at the faster decode. Nothing here is
+a release claim; a release follows the separate release-gate process.
+
+**d(a). Replicate (about 15 minutes of GPU).** Layers 30 to 39, the same recipe as stage c3 (40 Adam steps of 4 accumulated
+512-token sequences from the first 160 of the shuffled seed-1 pruned cache, 4 warm-up steps, through the straight-through
+HC wrapper). Two settings: lr 3e-6 with round-to-nearest, and lr 1e-6 with stochastic rounding (a new random draw, so the
+stochastic arm is a replicate and not a re-score). Each is scored on subset A (stage c3's: indices 0-3, 16-19, 32-35,
+48-51) **and** on a second, disjoint subset B (indices 4-7, 20-23, 36-39, 52-55), the control scored on both first, one
+session, with the per-category mean KL for each. In the same GPU job, the parity script runs a third arm: the plain HC path
+computed in float32 (inputs and floating HC parameters cast to float32, output cast back, so the residual write before it
+stays in the activation dtype), reported as top-64 KL to BF16 for fused, plain-bf16 and plain-fp32 and as KL(fp32 || fused)
+and KL(fp32 || plain-bf16) on the same 4 sequences as before. Reading of the fp32 arm: it is a possible serving gain only
+if it lowers the KL to BF16 by at least 10% against fused; four sequences cannot confirm it, and that is said with the result.
+**Kill:** neither setting is at least 3% below the control's mean KL on subset B. Then (b) is not run.
+
+**d(b). Budgeted full run, only if d(a) holds.** Layers 2 to 39 (114 modules) through the wrapper, lr and rounding of the
+setting with the lower subset-B KL in d(a) (ties go to lr 3e-6), 2 accumulated 512-token sequences per optimizer step,
+the shuffled seed-1 pruned cache in order, warm-up 4 steps then constant. Every "step" below is an optimizer step (2
+sequences). **Step-time check first:** the mean time per 512-token sequence over the first 5 optimizer steps; above 20 s,
+stop and report (r1 reached 60 s per sequence under heavy swap, and swap is about 29 GB now). The float32 master weights are saved at steps 100 and
+200. At steps 100 and 200 the model is scored in process on the full 64-sequence held-out cache on the served path
+(top-64 plus tail KL, per category), after a control score in the same session. **Kill:** step 100 is not at least 3% below
+the control's full-set mean KL; or step 200 is worse than step 100. GPU budget 2.5 hours in all; the run stops at step 200
+whatever happens, so this is a 400-sequence run, not the 861-sequence plan of `dwq.md`. If it survives, what it shows is a
+KL at 400 sequences; the Gates 2 to 4 of `dwq.md` (task evals, a served speed pair, size) apply before any release talk.
+
+Not established in advance: that a 16-sequence subset predicts the 64-sequence set; that layers 30 to 39 predict 2 to 39;
+that the plain-path gradient stays useful at 114 modules; that the second subset is not easier or harder than the first.
+
