@@ -65,11 +65,22 @@ def _modules():
             dt = hidden_states.dtype
             return hidden_states, mx.zeros((*lead, width), dt), mx.zeros((*lead, self.hc_count), dt)
 
+    class SkipPlain(nn.Module):
+        """Pass the residual stream through a decoder layer that has no hyper-connection write protocol."""
+
+        def __init__(self, inner):
+            super().__init__()
+            self.inner = inner
+            self.is_linear = inner.is_linear
+
+        def __call__(self, x, *args, **kwargs):
+            return x
+
     class ZeroMoE(nn.Module):
         def __call__(self, x):
             return mx.zeros_like(x)
 
-    return SkipLayer, ZeroMoE
+    return SkipLayer, ZeroMoE, SkipPlain
 
 
 class ablated:
@@ -79,11 +90,12 @@ class ablated:
         self.lm, self.li, self.variant = lm, li, variant
 
     def __enter__(self):
-        Skip, Zero = _modules()
+        Skip, Zero, Plain = _modules()
         layers = self.lm.model.layers
         self.orig = layers[self.li]
         if self.variant == "layer":
-            layers[self.li] = Skip(self.orig, self.lm.model.args.hc_count)
+            hc = getattr(self.lm.model.args, "hc_count", None)
+            layers[self.li] = Skip(self.orig, hc) if hc else Plain(self.orig)
         else:
             self.moe = self.orig.mlp
             self.orig.mlp = Zero()
@@ -114,19 +126,10 @@ def _score(lm, ref, idx, mx, kl):
                                for c in sorted(set(cats[list(idx)]))}}
 
 
-def _load(a):
-    from tools.optkit.adapter import require_arch
-
-    require_arch(a.model, {"qwen4_moe"}, "layer_sensitivity")
-    import mlx.core as mx
-
-    from tools.quant_kl import kl
+def _load_qwen4(model_dir, config):
     from tools.quant_kl.cli import _oq
 
     oq = _oq()
-    ref = np.load(Path(a.cache) / "reference.npz")
-    model_dir = Path(a.model)
-    config = json.load(open(model_dir / "config.json"))
     from omlx.utils.model_loading import maybe_apply_pre_load_patches
     maybe_apply_pre_load_patches(str(model_dir), for_vlm=True)
     from mlx_vlm.utils import load_model
@@ -136,9 +139,58 @@ def _load(a):
     oqh_loading.install_load_hook()
     _, layer_cls = oq._streamed_text_args(model_dir, config)
     sys.modules[layer_cls.__module__].configure_ple_runtime(model_dir, mode="mmap")
-    lm = load_model(model_dir, lazy=True, strict=False).language_model
-    idx = list(range(0, len(ref["tokens"]), getattr(a, "seq_stride", 1)))
+    return load_model(model_dir, lazy=True, strict=False).language_model
+
+
+def _load_plain(model_dir, config):
+    """Qwen3.5 family: stock mlx-vlm loader, no oQh tensors and no PLE."""
+    from mlx_vlm.utils import load_model
+
+    return load_model(model_dir, lazy=True, strict=False).language_model
+
+
+# One entry per architecture: a loader returning the language model with `.model.layers` and `lm(ids).logits`.
+LOADERS = {"qwen4_moe": _load_qwen4, "qwen3_5": _load_plain, "qwen3_5_moe": _load_plain}
+
+
+def _load(a):
+    import mlx.core as mx
+
+    from tools.optkit.adapter import require_arch
+    from tools.quant_kl import kl
+
+    model_dir = Path(a.model)
+    require_arch(model_dir, set(LOADERS), "layer_sensitivity")
+    config = json.load(open(model_dir / "config.json"))
+    lm = LOADERS[config["model_type"]](model_dir, config)
+    ref = np.load(Path(a.cache) / "reference.npz") if getattr(a, "cache", None) else None
+    idx = list(range(0, len(ref["tokens"]), getattr(a, "seq_stride", 1))) if ref is not None else None
     return mx, kl, lm, ref, idx, model_dir.name
+
+
+def selfref(a):
+    """Build a reference cache from the model itself (top-k log-probs of its own unablated forward).
+
+    The KL of an ablation against it is the KL from this model's own distribution, not from a BF16 reference:
+    it ranks layers but is not comparable with scores against a BF16 cache."""
+    mx, _, lm, _, _, name = _load(a)
+    from tools.quant_kl.cli import _logit_stats, _tokenize
+
+    tokens, cats = _tokenize(Path(a.model), a.n_seq, a.seq_len, a.seed)
+    res = {k: [] for k in ("ids", "logp", "lse", "tgt")}
+    for i in range(len(tokens)):
+        ids = mx.array(tokens[i : i + 1])
+        st = _logit_stats(mx, lm(ids).logits[:, :-1], ids[:, 1:], k=a.k)
+        mx.eval(st)
+        for key in res:
+            res[key].append(np.array(st[key][0]))
+        mx.clear_cache()
+    dest = Path(a.out)
+    dest.mkdir(parents=True, exist_ok=True)
+    np.savez(dest / "reference.npz", tokens=tokens, cats=cats, ref_ids=np.stack(res["ids"]).astype(np.int32),
+             ref_logp=np.stack(res["logp"]), ref_lse=np.stack(res["lse"]), ref_tgt=np.stack(res["tgt"]))
+    json.dump({"self_reference": True, "model": name, "seed": a.seed, "n_seq": a.n_seq, "seq_len": a.seq_len,
+               "k": a.k}, open(dest / "meta.json", "w"))
 
 
 def score(a):
@@ -199,6 +251,14 @@ def main():
         if name == "arm":
             s.add_argument("--skip", required=True)
         s.set_defaults(fn=fn)
+    s = sub.add_parser("selfref")
+    s.add_argument("--model", required=True)
+    s.add_argument("--out", required=True)
+    s.add_argument("--n-seq", type=int, default=8)
+    s.add_argument("--seq-len", type=int, default=512)
+    s.add_argument("--seed", type=int, default=0)
+    s.add_argument("-k", type=int, default=64)
+    s.set_defaults(fn=selfref)
     s = sub.add_parser("plan")
     s.add_argument("--table", required=True)
     s.add_argument("--n", type=int, required=True)

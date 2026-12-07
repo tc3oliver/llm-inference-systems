@@ -36,7 +36,7 @@ Checkpoints used (all quantized; no BF16 copy of the non-Qwen4 models is local, 
 | `topk_arm` | config | run | works by construction (`num_experts_per_tok` present); not run | fails with a bare KeyError (`num_experts_per_tok` absent) |
 | `svd_spectrum` | BF16 safetensors | run | needs a BF16 checkpoint; not run | same; its PLE rows are Qwen4-only |
 | `expert_stats`, `expert_saliency`, `expert_function` | forward on GPU | run | refuses (`require_arch`); loader is Qwen4-specific | n/a, no experts |
-| `layer_sensitivity` | forward on GPU | run | refuses; its skip module has the Qwen4 layer signature and `hc_count` | refuses |
+| `layer_sensitivity` | forward on GPU | run | loader and skip module written, not yet run (null) | same (null) |
 | `expert_similarity` | BF16 safetensors | run | Qwen4 key names only; not run | n/a |
 | `compare`, `kv_arms`, `vision_budget` | a running server | run | model-agnostic in code; not run | not run |
 | `gdn_planner` | oMLX oQ planner | run | Qwen4 tensor names; not run | not run |
@@ -52,6 +52,12 @@ Per-component bytes (Observed, header data offsets) and params (Derived from con
 
 The `ple` mismatch in the Qwen4 cross-check is one parameter: the quantized checkpoint stores a scalar
 `ngram_embedding.weight_scale` that the BF16 one does not. It is a real tensor, not a decoding error.
+
+## Self-reference caches
+
+`layer_sensitivity selfref` builds the reference cache from the model's own unablated forward, because no BF16 copy of the
+non-Qwen4 models is local. KL against it is a layer ranking only: it measures how far an ablation moves this quantized
+model's distribution, not its distance from BF16, and it is not comparable with BF16-referenced KL (Qwen4 rows).
 
 ## Not established
 

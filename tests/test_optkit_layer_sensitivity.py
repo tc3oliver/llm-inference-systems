@@ -96,3 +96,21 @@ def sys_modules_hc_fused():
     import importlib
 
     return importlib.import_module("mlx_vlm.models.qwen4_exp.hc_fused")
+
+
+def test_loader_dispatch_covers_qwen35_and_refuses_others(tmp_path):
+    import json
+
+    import pytest
+
+    from tools.optkit.layer_sensitivity import LOADERS, _load
+
+    assert {"qwen4_moe", "qwen3_5", "qwen3_5_moe"} <= set(LOADERS)
+    (tmp_path / "config.json").write_text(json.dumps({"model_type": "llama"}))
+
+    class A:
+        model = str(tmp_path)
+        cache = None
+
+    with pytest.raises(SystemExit, match="layer_sensitivity supports"):
+        _load(A)
