@@ -89,7 +89,8 @@
       {
        "name": "gdn4",
        "feature": "oQ4h-hc8-gdn4",
-       "tools_risk": "structure"
+       "tools_risk": "structure",
+       "tools_note": "Stage 2 (2026-12-07): reproduced, pooled n=400 0.895 against the base 0.945, p 0.0135"
       },
       {
        "name": "gdn5",
@@ -104,7 +105,8 @@
       {
        "name": "head4",
        "feature": "oQ4h-hc8-head4",
-       "tools_risk": "untested"
+       "tools_risk": "width-only",
+       "tools_note": "relabelled after Stage 2 (2026-12-07): not reproduced on seed 1, pooled n=400 0.920 against the base 0.945, p 0.031 (above the 0.025 line)"
       }
      ]
     },

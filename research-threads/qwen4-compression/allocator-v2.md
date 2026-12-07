@@ -321,6 +321,24 @@ Approved on 2026-12-07 for one GPU job of about 15 minutes. Question: is the `gd
 
 **What this cannot show.** One more seed of one task. Pooled n = 400 resolves about 3 points under a paired design only if the discordant pairs behave like Stage 1's. It says nothing about the mechanism, and nothing about a calibrated quantizer.
 
+## Stage 2 result, 2026-12-07
+
+One session, `tools` n = 200 on seed 1 (200 cases not used in Stage 1), base first then `gdn4` and `head4`, same recipe (`data/raw/allocator-v2/stage2/`, each eval file 200 sample rows plus one summary). Graded under the rules above, none changed. Pooled = seed 0 and seed 1 cases (n = 400 per arm), b and c summed, exact two-sided sign test, line p < 0.025.
+
+| arm | seed 1 score | seed 1 loss | seed 1 b / c | pooled score | pooled loss | pooled b / c | pooled sign p |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| oQ4h-hc8 (base) | 0.940 | | | 0.945 | | | |
+| `gdn4` | 0.890 | 5.0 | 20 / 10 | 0.895 | 5.0 | 40 / 20 | **0.0135** |
+| `head4` | 0.925 | 1.5 | 6 / 3 | 0.920 | 2.5 | 14 / 4 | 0.031 |
+
+**Graded (Measured).**
+- Rule 1: **`gdn4` reproduced.** Seed 1 loss is 5.0 points (over the 3-point line) and the pooled test is p = 0.0135 (under 0.025). The seed-1 b / c (20 / 10) is identical to seed 0's, which is a coincidence of counts on different cases, not a repeated run. The 4-bit GDN width term under round-to-nearest is a measured loss of about 5 points. It still does not separate RTN at low width from low width; only a calibrated 4-bit GDN build can, and none is built.
+- Rule 4: **`head4` not reproduced.** Seed 1 loss is 1.5 points (at the 1.5 line) and the pooled test is p = 0.031, above 0.025. The pooled loss is 2.5 points, which is the size the KL line already predicts for it (about 1 point) plus noise, and not a resolved extra penalty. Read as "no penalty seen at n = 400", not "no penalty"; a loss near 2 to 3 points is not excluded.
+
+**Labels (relabelled after Stage 2, not predeclared as a label rule).** `gdn4` stays `structure` and now carries a Measured, reproduced reading. `head4` moves from `untested` to `width-only` with a note carrying the pooled numbers.
+
+**What this ends.** The allocator work item stands as: a KL and size objective is adequate within the width-only family; a tools-score term is needed outside it; the one structure component this study isolated is GDN at 4 bits (about 5 points under RTN). Open and not run: a calibrated 4-bit GDN build, which is the only test that can say whether the loss is the width or the rounding; the PLE3 arm alone; and the REAP and u5 mechanisms.
+
 ## Closing notes, 2026-12-07
 
 - **Second oQe build: not run, untested.** It was decided on 2026-12-07 not to measure oQ3.5e: production and every candidate are oQh, so the oQe term cannot change what is built. The oQe term stays "reproduced for one build" (oQ4e twice), and oQe builds stay out of the front.

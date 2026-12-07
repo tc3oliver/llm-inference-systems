@@ -57,7 +57,7 @@
     "size": "measured",
     "kl": "measured"
    },
-   "tools_risk": "untested",
+   "tools_risk": "width-only",
    "on_front": false
   },
   {
@@ -200,7 +200,7 @@
     "size": "additive bytes",
     "kl": "additive (Inferred)"
    },
-   "tools_risk": "untested",
+   "tools_risk": "width-only",
    "on_front": true
   },
   {
@@ -272,7 +272,7 @@
     "size": "additive bytes",
     "kl": "additive (Inferred)"
    },
-   "tools_risk": "untested",
+   "tools_risk": "width-only",
    "on_front": false
   },
   {
@@ -423,7 +423,7 @@
     "size": "additive bytes",
     "kl": "additive (Inferred)"
    },
-   "tools_risk": "untested",
+   "tools_risk": "width-only",
    "on_front": true
   },
   {
