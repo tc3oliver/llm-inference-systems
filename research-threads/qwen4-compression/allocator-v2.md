@@ -93,12 +93,12 @@ ple2 within 0.9%, ple2-u5 within 1.2%, P19 within 4.5%. This reading is descript
 ple-pair session's +2% to +5% residuals sit inside it.
 
 **What would change the verdict (a new measurement, not a rewording).** A second non-oQh build measured in a matched session with an oQh build (for example the oQe and oQh pair at one bit level),
-which makes `q` testable out of sample. That is a GPU job, outside this CPU-only task, and needs the lead's decision. Not established: MTP-on speed, prefill, peak memory, and the hyper-connection kernel rule (no build here
+which makes `q` testable out of sample. That is a GPU job, outside this CPU-only task, and needs the owner's decision. Not established: MTP-on speed, prefill, peak memory, and the hyper-connection kernel rule (no build here
 carries unfused hyper-connections, so `U` for them is not modelled).
 
 ## Deviation after the kill, 2026-12-07: scope restricted to the oQh family (not a pass)
 
-The backtest above **failed** the predeclared criterion. This section is a change of scope the lead decided after seeing that result, recorded so it cannot be read as
+The backtest above **failed** the predeclared criterion. This section is a change of scope decided after seeing that result, recorded so it cannot be read as
 a pass. The kill criterion and its verdict stand and are not reworded. A new matched oQ4e / oQ4h-hc8 / oQ3.5h-hc8 decode session is queued
 (`scripts/allocator-session.sh`), to make the oQe term testable leave-one-session-out; it will be graded under the same rule. Until it is in, the oQe term is
 **unvalidated** and no oQe build appears below.
@@ -150,7 +150,7 @@ anything about oQe builds.
 
 ## Candidate C1: build and gate A, predeclared 2026-12-07 before the build
 
-The lead approved C1 only (oQ4h-hc8 + PLE3 + GDN 4-bit) as a production candidate and skipped C2. Known risks stated up front: `gdn-bits.md` graded the GDN 4-bit arm
+C1 only was approved (oQ4h-hc8 + PLE3 + GDN 4-bit) as a production candidate and skipped C2. Known risks stated up front: `gdn-bits.md` graded the GDN 4-bit arm
 negative on its own KL line (0.0446 against the base's 0.0282, 1.58x, against a limit of 1.10x), and the earlier ple2-u5 arm lost tools-task score (0.86 against 0.92).
 C1's predicted KL (0.0489) is a prediction (additive, Inferred), not a result.
 
@@ -173,7 +173,7 @@ have to clear the release gates the PLE2 candidate was held to. The result of ga
 
 ## Outcome of the second oQ4e session, 2026-12-07: the same kill rule, re-graded
 
-The matched session the lead approved ran (`data/raw/allocator-v2/session2/`, three builds, three rounds, arm order rotated, MTP off, 1K and 8K, one server start per arm per round). Ratios over oQ4h-hc8
+The approved matched session ran (`data/raw/allocator-v2/session2/`, three builds, three rounds, arm order rotated, MTP off, 1K and 8K, one server start per arm per round). Ratios over oQ4h-hc8
 (Observed): oQ4e 1.147 at 1K and 1.139 at 8K, oQ3.5h-hc8 1.126 and 1.138. The first oQ4e session gave 1.148 and 1.143, so the oQe over oQh gap reproduced to within 0.5%.
 
 Backtest with the 33 earlier ratios plus these 4 (`backtest-with-session2.json`, leave-one-session-out, the kill rule unchanged, Derived):
@@ -257,7 +257,7 @@ Vision (n = 60, interval about +-11 points): 50 of 60 for oQ3.5h-hc8 + PLE2, 44 
 
 ## Stage 1 predeclaration, 2026-12-07 (written before any run)
 
-Approved by the lead on 2026-12-07 for one GPU job of 25 minutes or less, queued only after the lead says resume (the GPU is lent elsewhere until then). Question: is the tools loss of the structure builds a property of round-to-nearest (RTN) requantization, of the lower GDN width, or neither?
+Approved on 2026-12-07 for one GPU job of 25 minutes or less, queued only after the GPU was released (the GPU is lent elsewhere until then). Question: is the tools loss of the structure builds a property of round-to-nearest (RTN) requantization, of the lower GDN width, or neither?
 
 **Arms and setup.** One research-server session, `evals.run --tasks tools --n 200 --seed 0`, thinking off, MTP off, settings applied and read back before the first request, the same recipe as gate A (`scripts/allocator-stage1.sh`). Order: oQ4h-hc8 (base) first, then `gdn8rtn`, `gdn5`, `gdn4`, `head4`, all already built from the base by `scripts/requant_tensors.py`. No build, no KL (their KL is in `gdn-bits.md`: 0.02929, 0.03446, 0.04459, 0.04343; base 0.02820). Greedy decoding on the same 200 cases, so the arms are paired per case. The base is run once, first; a repeat would be identical (greedy), so it would not be a drift check.
 
@@ -297,7 +297,7 @@ One job, one session, `tools` n = 200 seed 0, MTP off, settings read back (`data
 
 **Consequence for the allocator.**
 - The 5 to 7 point `structure` penalty in the task-quality section holds for REAP, u5 and C1 as measured, but Stage 1 shows GDN requantization is not itself the cause on oQ4h-hc8: 8 bits and 5 bits cost nothing, 4 bits costs about 5 points, borderline. C1's loss (0.890) is consistent with `gdn4`'s (0.900) and so with a 4-bit GDN width term, with PLE3 adding little.
-- Proposed relabel (not applied; it is the lead's call): `gdn5` and `gdn8rtn` options on the oQh base have a measured tools score at the line and no longer need `structure`; `gdn4` stays `structure`; u5 stays `structure` on its own evidence; `head4` stays `untested`.
+- Proposed relabel (not applied; it is the owner's call): `gdn5` and `gdn8rtn` options on the oQh base have a measured tools score at the line and no longer need `structure`; `gdn4` stays `structure`; u5 stays `structure` on its own evidence; `head4` stays `untested`.
 - **Held GDN uniform PR.** Stage 1 does not support "the loss is the build method": RTN at 8 and 5 bits is clean on oQ4h-hc8. It also does not explain u5's loss, which stays a 6-point drop with p = 0.065 on one run. So the hold reason is neither confirmed nor refuted; the PR record should say the loss is not resolved, not that RTN caused it.
 
 **Stage 2, proposed, not run.** The in_proj versus out_proj split is no longer the informative test: `gdn5` is clean and the `gdn4` signature is not resolved. The informative one is replication on new cases: `tools` n = 200 with seed 1, base, `gdn4` and `head4` in one session, about 15 minutes. If `gdn4` loses 3 or more points again with a pooled (n = 400) sign test under 0.05, the 4-bit width term is real, and the next arm would be a calibrated 4-bit GDN build. If not, the 4-bit signature was noise and GDN at 4 bits stays open. Predeclare before queueing.
@@ -308,7 +308,7 @@ Stage 1 was graded first; this relabel follows from its result and was not prede
 
 ## Stage 2 predeclaration, 2026-12-07 (written before any run)
 
-Approved by the lead for one GPU job of about 15 minutes. Question: is the `gdn4` signature and the nominal `head4` result of Stage 1 reproduced on cases not used before?
+Approved on 2026-12-07 for one GPU job of about 15 minutes. Question: is the `gdn4` signature and the nominal `head4` result of Stage 1 reproduced on cases not used before?
 
 **Setup.** `scripts/allocator-stage1.sh` with `SEED=1`, so `tools` n = 200 on 200 cases that do not overlap seed 0's (checked: 0 of 200 identical case specifications). One session, order base, `gdn4`, `head4`, same settings recipe as Stage 1. Output `data/raw/allocator-v2/stage2/`. Pooled analysis: seed 0 and seed 1 cases together (n = 400 per arm), b and c summed, exact two-sided sign test per arm against the base. Two arms are tested, so each pooled test must reach p < 0.025.
 
@@ -323,7 +323,7 @@ Approved by the lead for one GPU job of about 15 minutes. Question: is the `gdn4
 
 ## Closing notes, 2026-12-07
 
-- **Second oQe build: not run, untested.** The lead decided against measuring oQ3.5e: production and every candidate are oQh, so the oQe term cannot change what is built. The oQe term stays "reproduced for one build" (oQ4e twice), and oQe builds stay out of the front.
+- **Second oQe build: not run, untested.** It was decided on 2026-12-07 not to measure oQ3.5e: production and every candidate are oQh, so the oQe term cannot change what is built. The oQe term stays "reproduced for one build" (oQ4e twice), and oQe builds stay out of the front.
 - **C1 checkpoint removed.** The C1 build directory in the data volume's staging area was deleted after gate A killed it. Six of its eight shards were hard links to the PLE3 base, so removing them only unlinked; the base's shards were checked afterwards (all eight present, link count back to 1). The CPU build is reproducible from the recorded command in a few seconds.
 - **The front now carries the task-quality finding.** `front-oqh.json` has a `tools_risk` field per candidate: `structure` if it uses any GDN-projection requantization or expert pruning (a measured 5 to 7 point tools loss beyond what KL implies), `untested` if it uses PLE3 or the 4-bit `lm_head` (no tools score), else `width-only`.
   Of the 26 front points, 21 are `structure`, 1 is `untested` and 4 are `width-only`. The four are the base oQ4h-hc8 (35.18 GB, KL 0.0282), oQ4h-hc8 + PLE2 (30.06 GB, 0.0422), the base oQ3.5h-hc8 (31.82 GB, 0.0630) and oQ3.5h-hc8 + PLE2 (26.70 GB, 0.0712), all built and all with a measured tools score
