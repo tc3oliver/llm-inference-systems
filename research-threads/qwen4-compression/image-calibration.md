@@ -114,7 +114,7 @@ estimates, they are the same data three times. The M arms differ only in their i
 change 1.3%).
 
 **Ranking.** rho_TM = 0.857 to 0.868 over the nine cross pairs, below the 0.9 line. The most sensitive layer is 23 in both arms; layers
-22, 25 and 26 stay near the top; layer 39 rises from rank 7 to 2 and layers 3 and 4 move 15 to 17 ranks. Inside arm M, image positions
+22, 25 and 26 stay near the top; layer 39 rises 10 places to second, and layers 3 and 4 move 17 and 15 places (seed 0 text arm against seed 0 mixed arm). Inside arm M, image positions
 and text positions rank the layers differently (rho 0.77 to 0.78) and image positions have 1.11 times the text positions' relative
 error on average (Observed, one image kind). By the letter of the rule this is **proceed** (rho < 0.9).
 
