@@ -87,3 +87,47 @@ reported "not run".
 That the scheduler converts the layers (the POC's first check); that affine4 K/V is harmless for retrieval or tool use
 at any length; anything about decode speed; that the SSD cache stores the quantized blocks; that any of this matters at
 production's single-request 32K, where the Derived saving is 1.3% of weights.
+
+## POC outcome (2026-12-07)
+
+Build: production hpcp16 plus upstream PR #6015 (someone else's PR; this is data for it, and any comment on it waits
+for the owner). oQ4h-hc8, MTP and SpecPrefill off, thinking off, off and affine4 (skip-last), order off, affine4,
+affine4, off (`data/raw/kv-quant-engaged/raw.jsonl`, 4 rows, matched in time), one cold 33,460-token prompt per cell,
+128 output tokens, greedy; then `tools_long` per arm (`evals-off.jsonl`, `evals-affine4.jsonl`), run one arm after the
+other, so the quality pair is not matched in time.
+
+| | off | affine4 |
+|---|---|---|
+| TTFT, two cells | 20.11, 20.09 s | 20.10, 20.09 s |
+| decode tok/s, two cells | 98.0, 98.7 | 98.6, 98.5 |
+| ps RSS GB (not a memory result) | 32.4 (first cell 2.2, a mid-load sample) | 32.2, 32.2 |
+| output SHA-256 prefix | 7a1a40c8, 7a1a40c8 | c8a46e2c, c8a46e2c |
+| `tools_long` | 97 of 100 | 97 of 100 |
+
+**Engagement: yes (Observed).** The affine4 arm logged "affine4: converted 9/40 cache layers to 4.0-bit, skipped last
+KVCache layer" on every request, nine of the ten QSA layers as predicted; the off arm logged no conversion. The patch
+does what the source reading said, and it is the first run in this thread where a KV setting changed the served model.
+
+**Speed: no difference (Measured, matched in time).** TTFT is equal to 0.02 s and decode differs by 0.2%, under the 3%
+bar. Dequantizing nine layers each step costs nothing visible at 33K.
+
+**Output: different, deterministic (Observed).** The off arm reproduces the hash of the earlier 33K run (`7a1a40c8`);
+affine4 gives another hash, identical in both of its cells. The 128 greedy tokens diverge from off somewhere; the
+divergence index was not recorded (hashes only), and per the rule this alone is not read as a quality loss.
+
+**Quality: no drop on this slice (Measured, not matched in time).** `tools_long` is 25 cases of 4 turns, 100 scored
+turns per arm, prompts of 56,887 to 57,493 tokens by the server's count (the eval's size estimate undercounts, so
+this is about 57K, not 32K). Both arms score 0.97 (Wilson 0.915 to 0.990 over 100 turns, which treats turns of one case
+as independent; they are not, so the true interval is wider). Both miss cases 5 and 10 on turn 0; off also misses case
+17, affine4 case 23. Kill rule "more than 5 points below off": not met, drop 0.0 points. This cannot resolve a
+difference of a few points; it says "not clearly worse".
+
+**KV bytes saved: Derived 57%, not measured on a request.** With nine layers converted the probe table gives 434 MB
+saved at 32K (322 of 756 MB kept) and about 0.87 GB at 64K, matching the converted-layer count. ps RSS (32.2 against
+32.2 and 32.4 GB) cannot resolve 0.4 GB and is not used; no served-request memory reading was taken. Kill rule "under
+30% saved": not met on the Derived figure.
+
+**Verdict.** None of the three kill criteria fired, so the POC passes and the 32K, 64K, 128K stage is justified. What
+is established: the patch engages, costs no measurable speed at 33K, and does not lower a 100-turn tool-use score at
+57K. Not established: lossless output (the greedy text differs), retrieval at any length, memory measured on a served
+request, and anything at 64K or 128K. For production the Derived saving at 32K stays about 1.3% of weights (see above).
