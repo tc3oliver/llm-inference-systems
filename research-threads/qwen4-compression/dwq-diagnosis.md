@@ -41,3 +41,24 @@ for a full run, not a result. Only if a setting wins, a full run is proposed her
 
 Whether any setting works at all; whether the layers 30 to 39 subset predicts the 2 to 39 behaviour; whether 40 steps
 is enough to move anything.
+
+## Result of a1 (2026-12-07)
+
+Rows: [`data/raw/dwq/bf16-spacing-step100.jsonl`](data/raw/dwq/bf16-spacing-step100.jsonl) (228 rows, Observed from the
+saved step-100 state). Medians over the 114 modules, after 100 steps at lr 1e-5:
+
+| tensor | median abs value | median bf16 ulp | median abs move | median relative move | moved under half an ulp | bf16 value changed |
+|---|---:|---:|---:|---:|---:|---:|
+| scales | 0.00824 | 6.1e-5 | 5.7e-5 | 0.69% | 23% | 77% |
+| biases | 0.0608 | 2.4e-4 | 5.7e-5 | 0.09% | 92% | 8.6% |
+
+- **Observed.** The step size (1e-5 per Adam step) is below one bf16 ulp for both tensors (6.1e-5 for scales, 2.4e-4
+  for biases), so by the predeclared reading a bf16-aware variant belongs in stage (b). A scale moved by about one ulp in
+  100 steps, so the forward sees each scale change as a jump of one rounding unit once the master crosses a boundary.
+  Most bias moves (92%) are under half an ulp, so the forward barely saw the biases change.
+- **Observed.** The median scale moved 0.69% of its value after 100 steps. This is the size of the change the student
+  went through while its loss rose; it does not say the change was harmful in itself.
+- **Not established:** that bf16 spacing caused the loss to rise. A step of one ulp per update is rounding noise of a
+  fixed size, and the master follows the gradient on average, but no control here separated rounding from the learning
+  rate or from the forward mismatch (a2).
+
