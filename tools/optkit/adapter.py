@@ -1,13 +1,15 @@
 """Map a checkpoint to model components with params and stored bytes.
 
-Reads safetensors headers only (never weights). A new architecture is one
-entry in ARCHS: an ordered (regex, component) table, first match wins.
+Reads safetensors headers and config.json only (never weights). An architecture is one
+entry in ARCHS, an ordered (regex, component) table where the first match wins, keyed by
+config `model_type`; `register` adds one.
 
-Stored bytes are exact (header data_offsets). Params are exact only for
-unquantized tensors; a quantized tensor's logical size is not recoverable from
-its packed shape (bits and group size vary per tensor), so params for a
-quantized checkpoint come from a BF16 `reference` checkpoint of the same
-architecture and are null without one.
+Stored bytes are exact (header data_offsets). Params are exact for unquantized tensors and
+for quantized tensors whose bit width the config states (`quantization` per module or
+global, or `omlx_oqh`) and whose scales shape agrees with it; otherwise a quantized
+tensor's logical size is not recoverable from its packed shape and a `reference` BF16
+checkpoint of the same architecture supplies the component's params. A component with
+neither is null, never 0.
 """
 import argparse
 import glob
@@ -20,10 +22,13 @@ from collections import defaultdict
 
 _L = r"^(?:model\.language_model|language_model\.model)\.layers\.(\d+)\."
 _T = r"^(?:model\.language_model|language_model\.model)\."
+_MTP = r"^(?:language_model\.)?mtp\."
+_VIS = r"^(?:model\.visual|vision_tower)\."
+_HEAD = r"^(?:language_model\.)?lm_head\."
 QWEN4 = [
-    (r"^mtp\.", "mtp"),
-    (r"^(?:model\.visual|vision_tower)\.", "vision"),
-    (r"^(?:language_model\.)?lm_head\.", "lm_head"),
+    (_MTP, "mtp"),
+    (_VIS, "vision"),
+    (_HEAD, "lm_head"),
     (_T + r"embed_tokens\.", "embed"),
     (_T + r"hyper_connection_mixer\.", "hc"),
     (_L + r"(?:attn|mlp)_hyper_connection\.", "hc"),
@@ -34,8 +39,31 @@ QWEN4 = [
     (_L + r"mlp\.shared_expert", "shared_expert"),
     (_L + r"mlp\.(?:experts|switch_mlp)\.", "routed_experts"),
 ]
-ARCHS = {"qwen4_moe": QWEN4}
+# Qwen3.5 / 3.6 / 3.8 text decoders: GDN + full attention, dense or MoE MLP, norms listed apart.
+QWEN35 = [
+    (_MTP, "mtp"),
+    (_VIS, "vision"),
+    (_HEAD, "lm_head"),
+    (_T + r"embed_tokens\.", "embed"),
+    (_L + r"linear_attn\.", "gdn"),
+    (_L + r"self_attn\.", "attention"),
+    (_L + r"mlp\.gate\.", "router"),
+    (_L + r"mlp\.shared_expert", "shared_expert"),
+    (_L + r"mlp\.(?:experts|switch_mlp)\.", "routed_experts"),
+    (_L + r"mlp\.(?:gate|up|down)_proj\.", "mlp"),
+    (_L + r"(?:input|post_attention)_layernorm\.", "norm"),
+    (_T + r"norm\.", "norm"),
+]
+ARCHS = {"qwen4_moe": QWEN4, "qwen3_5": QWEN35, "qwen3_5_moe": QWEN35}
+
+
+def register(model_type, table):
+    """Add an architecture: an ordered (regex, component) list under its config model_type."""
+    ARCHS[model_type] = table
+
+
 _LAYER = re.compile(_L)
+_SIDE = (".scales", ".biases", ".oqh_scales", ".oqh_biases", ".oqh_signs")
 
 
 def read_headers(path):
@@ -61,10 +89,42 @@ def classify(name, table):
     return "other", None
 
 
+def _bits(mod, cfg):
+    """(bits, group_size) the config states for module `mod`, or None."""
+    oqh = (cfg.get("omlx_oqh") or {}).get("tensors") or {}
+    if mod in oqh:
+        return oqh[mod].get("bits"), oqh[mod].get("group_size")
+    q = cfg.get("quantization") or cfg.get("quantization_config") or {}
+    e = q.get(mod) if isinstance(q.get(mod), dict) else q
+    return (e.get("bits"), e.get("group_size")) if e.get("bits") else None
+
+
+def tensor_params(name, tensors, cfg):
+    """Logical parameter count of one tensor: 0 for quantization siblings, None if undeterminable."""
+    dt, shape, _ = tensors[name]
+    if name.endswith(_SIDE):
+        return 0
+    mod = name[: -len(".weight")] if name.endswith(".weight") else None
+    scales = tensors.get(f"{mod}.scales") or tensors.get(f"{mod}.oqh_scales") if mod else None
+    if scales is None:
+        return math.prod(shape)
+    bg = _bits(mod, cfg)
+    if not bg or not bg[0] or dt != "U32":
+        return None
+    bits, group = bg
+    logical_in = shape[-1] * 32 // bits
+    if group and scales[1][-1] * group != logical_in:
+        return None  # the config's bits disagree with the scales shape
+    return math.prod(shape[:-1]) * logical_in
+
+
 def breakdown(path, reference=None):
     """Per-component {bytes, params, tensors}, plus per-layer split."""
     cfg = json.load(open(os.path.join(path, "config.json")))
-    table = ARCHS[cfg["model_type"]]
+    mt = cfg["model_type"]
+    if mt not in ARCHS:
+        raise SystemExit(f"no adapter table for model_type {mt!r}; known: {sorted(ARCHS)} (register one)")
+    table = ARCHS[mt]
     tensors = read_headers(path)
     quantized = any(n.endswith(".scales") for n in tensors)
     comp = defaultdict(lambda: {"bytes": 0, "params": 0, "tensors": 0})
@@ -73,16 +133,19 @@ def breakdown(path, reference=None):
         c, li = classify(n, table)
         comp[c]["bytes"] += nb
         comp[c]["tensors"] += 1
-        if not quantized:
-            comp[c]["params"] += math.prod(shape)
+        p = tensor_params(n, tensors, cfg)
+        comp[c]["params"] = None if p is None or comp[c]["params"] is None else comp[c]["params"] + p
         if li is not None:
             layer[li][c] += nb
-    if quantized:
-        ref = breakdown(reference)["components"] if reference else {}
+    if quantized and reference:
+        ref = breakdown(reference)["components"]
         for c in comp:
-            comp[c]["params"] = ref.get(c, {}).get("params")
+            if comp[c]["params"] is None:
+                comp[c]["params"] = ref.get(c, {}).get("params")
     total = sum(v["bytes"] for v in comp.values())
-    return {"path": os.path.basename(os.path.normpath(path)), "quantized": quantized, "total_bytes": total,
+    tc = cfg.get("text_config", cfg)
+    return {"path": os.path.basename(os.path.normpath(path)), "model_type": mt, "quantized": quantized,
+            "tied_lm_head": tc.get("tie_word_embeddings"), "total_bytes": total,
             "components": dict(comp),
             "layers": {i: dict(v) for i, v in sorted(layer.items())}}
 
