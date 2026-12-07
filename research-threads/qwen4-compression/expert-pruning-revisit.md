@@ -122,3 +122,48 @@ the accept rate nor the speed says anything about MTP on a pruned trunk; rule 4'
 the matched rounds. The speed rounds did not run in that job: a script error (an unbound shell variable) ended it after the
 probe, and it is rerun after the fix.
 
+## POC result (2026-12-07)
+
+One server session, three rotated rounds, all 36 cells completed (`data/speed/pruning-poc-*.jsonl`). Medians of three, decode
+tok/s, ratio to the unpruned base in brackets. P19m is the 208-expert build, P12.5m the 224-expert one, both with
+`mtp_num_experts: 256`.
+
+| cell | base | P19m (208) | P12.5m (224) | 224 / 208 |
+|---|---|---|---|---|
+| 1K, MTP off | 100.5 | 97.4 (0.970) | 101.0 (1.006) | 1.037 |
+| 8K, MTP off | 94.6 | 91.4 (0.966) | 94.3 (0.997) | 1.032 |
+| 1K, MTP 1 | 141.8 | 229.3 (1.616) | 144.1 (1.016) | 0.628 |
+| 8K, MTP 1 | 125.7 | 122.6 (0.975) | 127.0 (1.010) | 1.036 |
+
+MTP accept rate (median of the three rounds), base / P19m / P12.5m: 1K 0.905 / 1.000 / 0.902; 8K 0.864 / 0.880 / 0.876.
+TTFT is at parity in every cell (within 1.5%).
+
+**Rules, as written.**
+1. **Passed** (the probe loaded and ran; the same 208-expert build failed to load without the key).
+2. **Not killed.** MTP off, P12.5m is 1.037x P19m at 1K and 1.032x at 8K, above 1.03 at both. The 8K margin is two thousandths
+   and the three rounds are tight (P19m 91.4, 91.3, 91.4 against P12.5m 94.7, 94.3, 94.1, which do not overlap), but it is
+   three rounds on one build.
+3. **Met.** P12.5m is 1.006x and 0.997x of the unpruned base at 1K and 8K, inside 0.97 to 1.03. P19m is 0.970 and 0.966, at
+   and just under the lower edge.
+4. **No negative.** Neither pruned arm's accept rate falls below the base's (it is higher or within 0.02 in every cell), so
+   the 0.10 drop that would count against pruning-with-MTP did not occur. This is a speed-run accept rate on code
+   prompts, not a quality measure.
+
+**What it supports (Measured, narrow).** On this build a 224-expert pruned oQ4h-hc8 decodes at the unpruned arm's speed, MTP
+off and on, and a 208-expert one decodes 3% to 3.7% slower MTP off. That fits the `% 32` router condition
+(`omlx/patches/qwen35_moe_router.py:696`), which 208 fails and 224 meets; it does not isolate it, because the two arms also differ in
+expert count and in which experts were removed (Inferred). Pruning 12.5% of experts did not slow decode and, as expected,
+did not speed it either: the pruned arm reads 8 experts per token like the base.
+
+**An anomaly, not a result.** P19m at 1K with MTP 1 decodes at 229 tok/s (1.62x the base) with an accept rate of exactly
+1.000 in all three rounds (229.6, 229.3, 228.4), and its draft counters stay at 24 drafted for 256 output tokens. It
+is not seen at 8K or on the 224-expert arm. A speed that high with perfect acceptance is what a degenerate, repeating
+continuation would give a drafter, but the outputs were not recorded, so that is a guess. It is **not** read as a speed
+gain, and the cause is not established.
+
+**Not established.** Quality of the 224-expert arm (no KL, task or vision score was taken), whether the 208-to-224 gap is
+the router condition, and the cause of the 1K MTP anomaly.
+
+**Cleanup.** The P19m directory was removed (only its hard links; the original 208-expert build and its PLE2 variant are
+untouched). The 224-expert build is kept, because its arm met rule 3.
+
