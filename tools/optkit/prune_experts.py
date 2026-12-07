@@ -31,7 +31,9 @@ def prune(src, dst, plan):
         raise SystemExit(f"{dst} exists and is not empty")
     dst.mkdir(parents=True, exist_ok=True)
     cfg = json.load(open(src / "config.json"))
-    e = cfg["text_config"]["num_experts"]
+    e = cfg["text_config"].get("num_experts")
+    if not e:
+        raise SystemExit(f"{src.name} has no routed experts (model_type {cfg['model_type']!r}): nothing to prune")
     prune_l = plan["prune"]
     kept_n = e - len(prune_l[0])
     if any(len(p) != len(prune_l[0]) or len(set(p)) != len(p) or max(p, default=0) >= e for p in prune_l):

@@ -35,6 +35,9 @@ def layer_row(layer, g, tokens):
 
 
 def run(a):
+    from tools.optkit.adapter import require_arch
+
+    require_arch(a.model, {"qwen4_moe"}, "expert_function")
     import mlx.core as mx
     import mlx.nn as nn
 

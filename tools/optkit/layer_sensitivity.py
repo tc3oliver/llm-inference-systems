@@ -115,6 +115,9 @@ def _score(lm, ref, idx, mx, kl):
 
 
 def _load(a):
+    from tools.optkit.adapter import require_arch
+
+    require_arch(a.model, {"qwen4_moe"}, "layer_sensitivity")
     import mlx.core as mx
 
     from tools.quant_kl import kl

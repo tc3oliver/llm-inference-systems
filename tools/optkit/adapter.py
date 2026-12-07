@@ -66,6 +66,13 @@ _LAYER = re.compile(_L)
 _SIDE = (".scales", ".biases", ".oqh_scales", ".oqh_biases", ".oqh_signs")
 
 
+def require_arch(path, allowed, tool):
+    """Exit early, naming the tool and the model_type, when a tool written for `allowed` architectures meets another."""
+    mt = json.load(open(os.path.join(path, "config.json")))["model_type"]
+    if mt not in allowed:
+        raise SystemExit(f"{tool} supports model_type {sorted(allowed)}; {os.path.basename(os.path.normpath(path))} is {mt!r}")
+
+
 def read_headers(path):
     """Return {tensor_name: (dtype, shape, nbytes)} across all shards."""
     out = {}

@@ -144,6 +144,9 @@ def hash_seed(s):
 
 
 def run(a):
+    from tools.optkit.adapter import require_arch
+
+    require_arch(a.model, {"qwen4_moe"}, "expert_stats")
     import mlx.core as mx
     import mlx.nn as nn
 

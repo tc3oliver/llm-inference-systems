@@ -103,6 +103,9 @@ def norm_topk(text_config):
 
 
 def run(a):
+    from tools.optkit.adapter import require_arch
+
+    require_arch(a.model, {"qwen4_moe"}, "expert_saliency")
     import mlx.core as mx
     import mlx.nn as nn
 

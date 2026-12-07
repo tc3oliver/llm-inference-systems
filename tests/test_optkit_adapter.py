@@ -109,3 +109,49 @@ def test_tied_head_is_reported_and_absent_component_is_not_zero(tmp_path):
               {"model_type": "qwen3_5", "tie_word_embeddings": True})
     b = breakdown(d)
     assert b["tied_lm_head"] is True and "lm_head" not in b["components"]
+
+
+def _write_st(d, tensors):
+    import struct
+    hdr, blob = {}, b""
+    for k, (dt, shape, raw) in tensors.items():
+        hdr[k] = {"dtype": dt, "shape": list(shape), "data_offsets": [len(blob), len(blob) + len(raw)]}
+        blob += raw
+    h = json.dumps(hdr).encode()
+    (d / "model.safetensors").write_bytes(struct.pack("<Q", len(h)) + h + blob)
+    (d / "model.safetensors.index.json").write_text(json.dumps({"weight_map": {k: "model.safetensors" for k in tensors}}))
+
+
+def test_prune_handles_qwen35_moe_names_and_rejects_dense(tmp_path):
+    from tools.optkit.prune_experts import prune
+
+    def mk(name, cfg):
+        d = tmp_path / name
+        d.mkdir()
+        (d / "config.json").write_text(json.dumps(cfg))
+        return d
+
+    moe = mk("moe", {"model_type": "qwen3_5_moe", "text_config": {"num_experts": 4}})
+    _write_st(moe, {
+        L + "mlp.switch_mlp.up_proj.weight": ("U8", (4, 2), bytes(range(8))),
+        L + "mlp.gate.weight": ("U8", (4, 2), bytes(range(10, 18))),
+        L + "mlp.shared_expert_gate.weight": ("U8", (1, 2), b"zz"),
+    })
+    prune(moe, tmp_path / "out", {"prune": [[1, 2]]})
+    out = json.loads((tmp_path / "out" / "config.json").read_text())
+    assert out["text_config"]["num_experts"] == 2
+    t = breakdown(tmp_path / "out")["components"]
+    assert t["routed_experts"]["bytes"] == 4 and t["router"]["bytes"] == 4 and t["shared_expert"]["bytes"] == 2
+    dense = mk("dense", {"model_type": "qwen3_5", "text_config": {}})
+    _write_st(dense, {L + "mlp.up_proj.weight": ("U8", (2, 2), b"abcd")})
+    with pytest.raises(SystemExit, match="no routed experts"):
+        prune(dense, tmp_path / "out2", {"prune": [[0]]})
+
+
+def test_forward_tools_refuse_other_architectures(tmp_path):
+    from tools.optkit.adapter import require_arch
+
+    d = _ckpt(tmp_path, "r", {"w.weight": ("BF16", (1,), 2)}, {"model_type": "qwen3_5"})
+    with pytest.raises(SystemExit, match="expert_stats supports"):
+        require_arch(d, {"qwen4_moe"}, "expert_stats")
+    require_arch(d, {"qwen3_5"}, "x")
