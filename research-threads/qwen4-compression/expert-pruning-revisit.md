@@ -167,3 +167,33 @@ the router condition, and the cause of the 1K MTP anomaly.
 **Cleanup.** The P19m directory was removed (only its hard links; the original 208-expert build and its PLE2 variant are
 untouched). The 224-expert build is kept, because its arm met rule 3.
 
+## Quality gate for the 224-expert arm (predeclared 2026-12-07, before any quality number of this arm exists)
+
+Arm: `oQ4h-hc8-reap12m`, 32 of 256 routed experts pruned per layer from the existing saliency plan (224 kept, Super Experts
+protected), MTP head at 256 experts. **Stored size 32.916 GB (30.7 GiB, adapter, Measured)**: about 2.9 GB larger than
+oQ4h-hc8-ple2 (30.06 GB, 28.0 GiB), the arm the lead named as the bar, so the size-nearest published comparator is oQ4h-hc8-ple3
+(32.62 GB, mean KL 0.0325, top-1 0.8683). Both are read.
+
+One GPU job, one session. Order: KL first, then tools. Measurements:
+- **KL**: `tools.quant_kl score` against the BF16 cache, same 32,704 positions; mean, p99, top-1, per category, and pooled
+  without wikitext (the calibration overlap caveat of `reap-pruning.md`).
+- **Tools**: `evals.run --tasks tools --n 200 --seed 0 --no-thinking`, MTP off, oQ4h-hc8 (base) and reap12m in the same
+  server session, so the pair is matched in time. Wilson 95% intervals; the malformed-tool-call count is reported.
+
+Rules, fixed now:
+1. **Kill**: if reap12m's tools Wilson upper bound is below the base's score in this session, stop and report.
+2. **Matters** (the arm is worth a follow-up): not killed, **and** mean KL below 0.0315 (more than 3% under ple3's 0.0325, the
+   size-nearest comparator), **and** the same holds without wikitext against ple3's without-wikitext KL (computed from the
+   recorded rows). Beating ple2 (0.0423) alone is not enough: ple2 is 2.9 GB smaller, so being better than it at a larger
+   size is not a point on the frontier.
+3. Tools is also reported against ple2's recorded 0.950 and ple3's recorded score, which were scored in earlier sessions and
+   are not matched in time; no rule rests on that comparison.
+
+If it passes rule 2, the follow-up would be reap12m with the 2-bit table. That arm is not built here.
+
+**Repetition check for the P19m anomaly** (same session, before the tools run): P19m and the unpruned base, 1K cold prompt,
+MTP depth 1, three requests each, outputs recorded to a sidecar file outside the repository and never committed. The
+check is a repeated-n-gram share per output (the fraction of 4-grams that occurred earlier in the same output) and whether
+two outputs are identical; only these two numbers are reported, no text. A P19m share above 0.5 with the base below 0.2 would
+read as degenerate repetition; anything else leaves the cause not established.
+
