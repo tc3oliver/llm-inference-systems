@@ -3,6 +3,8 @@
 A procedure for a new model, written from one worked case, Qwen4-35B-A3B on one 64 GB machine. It does not replace
 the [playbook](new-model-optimization-playbook.md) (what to ask and how to grade); it is the order of the tools, with
 each step's evidence. Numbers live in the linked data files, not here. Where a step has no Qwen4 evidence yet it says so.
+Which optkit tools have run on which architecture (Qwen4, Qwen3.5/3.6 MoE, dense Qwen3.5) is the
+[capability table](optkit-architectures.md#capability-table) in `optkit-architectures.md`.
 
 ## The procedure
 
@@ -43,6 +45,22 @@ projections of a layer together, or the fused GDN path is lost, so a component-l
 choice; it does not see per-layer choices. Rows that mix two effects (the GDN rows mix bits with rounding method) carry a
 control row, and the allocator does not subtract it.
 
+**Allocator v2: a decode cost model and a quality constraint** ([allocator-v2](../research-threads/qwen4-compression/allocator-v2.md), `tools/optkit/cost_model.py`,
+`tools/optkit/pareto_front.py`, `data/raw/allocator-v2/`).
+- *Speed.* The cost model predicts MTP-off decode ratios from bytes read, the fused-plan rule and a kernel-family term. It
+  failed its predeclared backtest on the first data (two oQ4e predictions off by +39% and +43%: the oQe term could not be
+  identified with its only session held out). After a second matched oQ4e session it passes the same rule: 37 of 37
+  held-out predictions within 7%, largest error 5.1%, no rank inversion (Derived, leave-one-session-out). The oQe term
+  is reproduced for one build measured twice, not validated for the family, so oQe builds stay off the front. MTP-on
+  speed is not modelled, and the MTP-off ranking does not carry over to it (Observed in the matched sessions).
+- *Quality.* Mean KL predicts the `tools` score (n = 200) for builds that change only bit widths or the PLE table: six
+  builds sit within 0.8 points of a line fitted to them. Four builds that changed structure (REAP 19, REAP 19 + PLE2,
+  oQ3.5h-hc8-ple2-u5 and C1, the last two with GDN projections requantized) score 5 to 7 points below what their KL
+  implies, each interval excluding the line (Inferred; the width/structure grouping was made after seeing the scores).
+  So the front treats GDN-projection requantization and expert pruning as carrying a tools risk and requires a measured
+  tools score before such a candidate counts. Which part of a GDN change carries the loss is the subject of the
+  Stage 1 measurement in the same file, still being graded.
+
 ## Tried, did not pay (Qwen4, one machine, research build)
 
 | Idea | Why it looked good | What the data says | Evidence | Class |
@@ -58,6 +76,8 @@ control row, and the allocator does not subtract it.
 | Skip the least sensitive decoder layers | A skipped layer reads no weights, so whole-layer removal should cut decode time directly | Even the least sensitive single layer costs about the whole base-to-control KL gap; skipping 6, 8 or 10 layers gave mean KL 0.246, 0.307, 0.414 against the control's 0.063, so the stop rule ended the test before any speed run. Single-layer deltas summed to within about 6% of the measured sets | [layer-skip](../research-threads/qwen4-compression/layer-skip.md) · Observed (KL), Derived (stop rule) | (a) all 40 layers scored plus three nested sets; stopped by the predeclared rule, so no speed run exists |
 | Distill the oQ4e expert scales and biases toward BF16 (DWQ, layers 2-39, 861-step plan) | Same size by construction, and the scales are what quantization error lives in | One run at lr 1e-5 was stopped after step 130 because training loss rose; the step-100 student's held-out KL was 0.0644 against the control's 0.0308, worse in every category. Not tested: other rates, a finished run | [dwq](../research-threads/qwen4-compression/dwq.md) · Measured (one run, held-out KL) | (b) one run, one learning rate, stopped at step 130 and scored at step 100 |
 | LoRA or QAT recovery on top of oQ3.5h or ple2 (paper check, 2026-12-06) | A small adapter could absorb quantization error at no byte cost | Closed on paper, nothing run. The oMLX adapter loader refuses MoE experts and cannot target the PLE table, `lm_head` or embeddings: experts and PLE are 87.8% of stored bytes (89.0% with `lm_head`), the reachable trunk 4.3%. A `LoRALinear` wrapper fails the `QuantizedLinear` check that gates the fused attention projections, so a speed loss is likely. Merging into 8-bit weights rounds the update away; merging the reachable trunk into BF16 adds up to about 1.3 GB. Training on an oQh base needs a differentiable Hadamard port. Open diagnostic, not run: forward-only KL with fused kernels off against on | [lora-recovery](../research-threads/qwen4-compression/lora-recovery.md) (oMLX file and line references there) · Derived (bytes), Inferred (code read) | (c) the adapter loader refuses MoE experts and cannot target the PLE table (`omlx/lora_adapters.py`, references in the linked file) and (d) byte shares; nothing was run |
+| Training-free low-rank error compensation (EoRA/QERA-style, closed form, 2026-12-07) | Fits the quantization error itself, no training, and the factors could run as one extra dense matmul per tensor or active expert | At 1% of the sampled bytes, rank allocated greedily, the correction captures 3.0% of the activation-weighted error of experts plus trunk; the same bytes spent on +1 bit capture 12.3%. Killed on both predeclared conditions (under 20%, and under +bits). The 4-bit experts hold 99.5% of the weighted error and their error spectrum is flat (rank 1 captures 0.73% of an expert matrix's error for about 0.9% of its bytes). On the 8-bit trunk low rank captures 32%, but the trunk is 0.46% of the error. A zero-byte per-group scale and bias refit removes 0.76% | [error-compensation](../research-threads/qwen4-compression/error-compensation.md), `data/raw/error-compensation/` · Observed (per-tensor error and spectra), Derived (allocations) | (a) 2,349 tensors of 3 layers plus `lm_head`, one checkpoint (oQ4e), CPU; diagonal activation weighting only, so (d) the comparison is arithmetic over those rows; no KL run |
+| Image-aware calibration of the oQ sensitivity map (parked, 2026-12-07) | Calibrating on image plus text should move bits toward what vision uses | The image-aware map ranks layers differently (Spearman 0.857 to 0.868 against the text map, under the 0.9 line), but the oQ4e level-4 plan is identical for the production, an inverted and a flat map: the always-on ladder saturates before the byte budget, so the map's order cannot change the result. On oQh, `reinvest` moves 6 of 120 routed-expert widths by one bit, at the same size (91/29 split kept). Whether that changes vision quality was not measured; the n = 60 vision eval cannot resolve it | [image-calibration](../research-threads/qwen4-compression/image-calibration.md), `data/raw/image-calibration/` · Observed (rankings, plan diffs), Inferred (why the plan saturates, from code) | (a) nine cross pairs and a map control on CPU; (b) the text arm's noise floor is void (its three seeds drew one corpus sample); no vision result exists |
 | Quantize the KV or QSA cache (affine 4/8, TurboQuant) | The cache is a memory and bandwidth cost at 32K to 64K | No arm differed from off: every speed within 1% and the 128-token output identical in all 15 runs, because no arm quantized anything on this build; nothing supports or refutes KV quantization for Qwen4 | [kv-state-quant](../research-threads/qwen4-compression/kv-state-quant.md), `data/raw/kv-state-quant/` · Measured (speed, output hash), Inferred (the cache was never converted) | (c) the scheduler's eligibility check is false for the QSA cache class (Inferred from source; lines in the linked file); the sidecar-dtype family was never run |
 
 ### Evidence class, and what would reopen each row
@@ -79,6 +99,8 @@ one. The class is a statement about the evidence, not about whether the idea is 
 | Layer skip | A cheaper per-layer lever (for example MoE-only skip, which the sensitivity table also scored) or a recovery step after skipping |
 | DWQ | A finished run or other learning rates, the two things the row lists as not tested |
 | LoRA / QAT | An adapter loader that reaches experts and PLE, or the forward-only fused-kernels-off diagnostic the file names |
+| Low-rank error compensation | Full-covariance weighting (EoRA proper, needs a calibration forward pass for per-layer X^T X) that lifts an expert matrix's capture at rank about 1 from 0.7% to over 20%; otherwise the flat expert error spectrum leaves +bits ahead |
+| Image-aware calibration | A vision eval with n large enough to resolve 2 to 3 points, or an image-prompt KL against BF16 on the 6 affected expert tensors; at levels 3 to 3.5 or 5 the oQ4e plan does depend on the map (an exploratory re-plan at 3.5 moved 15 tensors) |
 | KV / QSA cache quantization | A build whose scheduler converts the QSA cache; then the arms, the needle pass and the sidecar-dtype family can be run for the first time |
 
 Not rows: visual-token resizing is not a negative ([visual-tokens](../research-threads/qwen4-compression/visual-tokens.md): a
