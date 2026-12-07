@@ -109,3 +109,16 @@ A pass of rule 3 supports one narrow claim, about a runtime condition, on one bu
 
 Whether non-uniform counts lower the real KL, any pruned arm's MTP accept rate, whether image-aware calibration fixes the
 vision drop, and anything on an affine (oQ4e-type) pruned arm.
+
+## Rule 1, first probe (2026-12-07)
+
+Before the speed rounds, one cell of the POC ran: P19m (208 experts, `mtp_num_experts: 256` added to the config) with
+MTP fixed depth 1, 1K cold prompt, 256 output tokens (`data` row not yet copied into the repository). **It loaded and
+generated**, where the same build without the key failed to load in `combo-reap-ple.md`. That supports the missing-key
+reading of the MTP failure (Observed, one cell). The MTP counters in that row are odd and are not read as a result: 24
+tokens drafted and 24 accepted over 46 cycles for 256 output tokens, at 230 tok/s decode, which is well above the 147 tok/s
+the unpruned arm reached with MTP at 1K in an earlier session. One cell, no repeat, no unpruned arm beside it, so neither
+the accept rate nor the speed says anything about MTP on a pruned trunk; rule 4's accept-rate comparison still waits on
+the matched rounds. The speed rounds did not run in that job: a script error (an unbound shell variable) ended it after the
+probe, and it is rerun after the fix.
+
