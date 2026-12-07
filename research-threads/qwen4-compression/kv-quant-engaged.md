@@ -20,7 +20,7 @@ The smallest change is three parts: exempt the QSA classes from `_ok` when the s
 `QSAKVCache` through its own `to_quantized` in the two convert routines (skip-last honoured), and teach the byte
 estimator and the SSD layer-type table about `QSAQuantizedKVCache`. Upstream PR jundot/omlx #6015 is exactly that
 (one commit, base `546aa681`); I did not write a second version. The research worktree is that commit with the
-production routed-decode patch (#5998) cherry-picked on top, i.e. production hpcp16 plus #6015, on branch
+production routed-decode patch (#5998) cherry-picked on top, i.e. the production build plus #6015, on branch
 `research/qsa-kv-affine`. It is unmodified by me, stays in the research worktree, and is not offered upstream by this
 thread. The PR's own `test_affine4_integration.py` and `test_qwen4_qsa_decode_gather.py` pass there (161 passed, 8
 skipped); a unit test is not a measurement and does not enter the ladder.
@@ -90,7 +90,7 @@ production's single-request 32K, where the Derived saving is 1.3% of weights.
 
 ## POC outcome (2026-12-07)
 
-Build: production hpcp16 plus upstream PR #6015 (someone else's PR; this is data for it, and any comment on it waits
+Build: the production build plus upstream PR #6015 (someone else's PR; this is data for it, and any comment on it waits
 for the owner). oQ4h-hc8, MTP and SpecPrefill off, thinking off, off and affine4 (skip-last), order off, affine4,
 affine4, off (`data/raw/kv-quant-engaged/raw.jsonl`, 4 rows, matched in time), one cold 33,460-token prompt per cell,
 128 output tokens, greedy; then `tools_long` per arm (`evals-off.jsonl`, `evals-affine4.jsonl`), run one arm after the
@@ -135,7 +135,7 @@ request, and anything at 64K or 128K. For production the Derived saving at 32K s
 ## Stage 2, reduced (predeclared 2026-12-07, before any run of it)
 
 The POC passed. This stage was cut to at most 45 minutes of GPU because production memory is not binding: 64K and
-128K only, `tools_long` skipped, one build and checkpoint as the POC (hpcp16 plus #6015, oQ4h-hc8, MTP and SpecPrefill
+128K only, `tools_long` skipped, one build and checkpoint as the POC (the production build plus #6015, oQ4h-hc8, MTP and SpecPrefill
 off, thinking off), arms off and affine4 (skip-last).
 
 Prompt sizes: timing prompts use the code generator at targets 64,000 and 128,000 (about 65.4K and 130.7K tokens by the

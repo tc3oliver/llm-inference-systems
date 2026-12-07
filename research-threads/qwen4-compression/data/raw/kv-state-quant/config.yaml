@@ -25,7 +25,7 @@ cells:
   cache_clear: true
   repeats: 1
   repeat_offset: 0
-  record_output: true
+  record_output: false
   workload:
     prompt_tokens: 32768
     kind: code
@@ -58,7 +58,7 @@ cells:
   cache_clear: true
   repeats: 1
   repeat_offset: 0
-  record_output: true
+  record_output: false
   workload:
     prompt_tokens: 32768
     kind: code
@@ -91,7 +91,7 @@ cells:
   cache_clear: true
   repeats: 1
   repeat_offset: 0
-  record_output: true
+  record_output: false
   workload:
     prompt_tokens: 32768
     kind: code
@@ -124,7 +124,7 @@ cells:
   cache_clear: true
   repeats: 1
   repeat_offset: 0
-  record_output: true
+  record_output: false
   workload:
     prompt_tokens: 32768
     kind: code
@@ -157,7 +157,7 @@ cells:
   cache_clear: true
   repeats: 1
   repeat_offset: 0
-  record_output: true
+  record_output: false
   workload:
     prompt_tokens: 32768
     kind: code
@@ -181,7 +181,7 @@ cells:
   cache_clear: true
   repeats: 1
   repeat_offset: 1
-  record_output: true
+  record_output: false
   workload:
     prompt_tokens: 32768
     kind: code
@@ -205,7 +205,7 @@ cells:
   cache_clear: true
   repeats: 1
   repeat_offset: 1
-  record_output: true
+  record_output: false
   workload:
     prompt_tokens: 32768
     kind: code
@@ -229,7 +229,7 @@ cells:
   cache_clear: true
   repeats: 1
   repeat_offset: 1
-  record_output: true
+  record_output: false
   workload:
     prompt_tokens: 32768
     kind: code
@@ -253,7 +253,7 @@ cells:
   cache_clear: true
   repeats: 1
   repeat_offset: 1
-  record_output: true
+  record_output: false
   workload:
     prompt_tokens: 32768
     kind: code
@@ -277,7 +277,7 @@ cells:
   cache_clear: true
   repeats: 1
   repeat_offset: 1
-  record_output: true
+  record_output: false
   workload:
     prompt_tokens: 32768
     kind: code
@@ -301,7 +301,7 @@ cells:
   cache_clear: true
   repeats: 1
   repeat_offset: 2
-  record_output: true
+  record_output: false
   workload:
     prompt_tokens: 32768
     kind: code
@@ -325,7 +325,7 @@ cells:
   cache_clear: true
   repeats: 1
   repeat_offset: 2
-  record_output: true
+  record_output: false
   workload:
     prompt_tokens: 32768
     kind: code
@@ -349,7 +349,7 @@ cells:
   cache_clear: true
   repeats: 1
   repeat_offset: 2
-  record_output: true
+  record_output: false
   workload:
     prompt_tokens: 32768
     kind: code
@@ -373,7 +373,7 @@ cells:
   cache_clear: true
   repeats: 1
   repeat_offset: 2
-  record_output: true
+  record_output: false
   workload:
     prompt_tokens: 32768
     kind: code
@@ -397,7 +397,7 @@ cells:
   cache_clear: true
   repeats: 1
   repeat_offset: 2
-  record_output: true
+  record_output: false
   workload:
     prompt_tokens: 32768
     kind: code
