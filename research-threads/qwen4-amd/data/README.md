@@ -21,6 +21,9 @@ Every run used one leased MI300X and a container that saw only that GPU's render
 | `e2e-prefill-proto/ttft.jsonl` | 48 (40 request, 8 summary) | The gfx942 prefill prototype (`../qsa-gfx942.md`, Prototype), `../scripts/qsa/e2e_run.sh` on `vllm/vllm-openai-rocm:qwen4-gfx942` (`ef02453dcb40`) with the prototype overlaid (`meta.json`: image `amd/qsa.py` plus the call site, and `amd/ops/qsa_aiter_prefill.py`), one GPU, 2026-12-07. Arms differ only in `VLLM_ROCM_QSA_AITER_PREFILL` (`off` 0, `on` 1); rounds 0-3 = off, on, on, off, one server start each. Per round `decode_client.py --max-tokens 1 --conc 1 --reps 5` at 8,192 and 32,000 prompt words (8,192-8,193 and 32,000 tokens; seeded, never stored), max-num-batched-tokens 16,384 (the 32K prompt is two chunks). Row fields as `e2e-extoverlay/decode.jsonl`; `tpot_ms` is null (one output token). The first request of each round and length is a warm-up and is excluded from quoted medians. The server log of each `on` start has the one-time line that the AITER path ran; the `off` logs do not. Evidence: Measured (matched in time). |
 | `e2e-prefill-proto/gsm8k-off.jsonl`, `gsm8k-on.jsonl` | 51 each | `evals.run --tasks gsm8k --n 50 --seed 0 --no-thinking --max-tokens 1024` against rounds 0 (off) and 1 (on). Score and completion tokens only. Evidence: Observed (one seed). |
 | `e2e-prefill-proto/meta.json` | 1 | Image, overlay sha1s, flag and serve settings of that session. |
+| `e2e-prefill-threshold/scenarios.jsonl` | 256 | `../scripts/qsa/e2e_run.sh` + `../scripts/qsa/scenarios_client.py --reps 4` on `vllm/vllm-openai-rocm:qwen4-gfx942` (`ef02453dcb40`), one GPU, 2026-12-07, max-model-len 131,072, max-num-batched-tokens 16,384. Arm `off` serves the image's QSA files; `on` overlays the prototype with the context limit lifted (`meta.json`), so every prefill step takes AITER. Rounds 0-3 = off, on, on, off, one server start each. Modes: `ttft` (1 output token, 8,192/32,000/64,000/128,000-token prompts, rep 0 a warm-up); `mixed` (8 streams of 1,024-token prompts decoding 512 tokens, then one 16,000-token prompt; `long` row TTFT, `decoder` rows TPOT); `prefix` (an 18,000-token prompt sent twice with 64 greedy tokens; `hit` is the second, `same_text_as_cold` compares SHA-256 of the two completions, no text kept). `cached_tokens` is null (the server does not report it); the hit is visible as TTFT. In both `off` rounds the rep-0 `hit` request took cold-prefill time and is excluded from quoted medians. Prompts seeded, never stored. Evidence: Measured (matched in time). |
+| `e2e-prefill-threshold/gsm8k-off.jsonl`, `gsm8k-on.jsonl` | 51 each | `evals.run --tasks gsm8k --n 50 --seed 0 --no-thinking --max-tokens 1024` against rounds 0 and 1. Score and completion tokens only. Evidence: Observed (one seed). |
+| `e2e-prefill-threshold/meta.json` | 1 | Image, overlay sha1s, rounds and serve settings of that session. |
 
 ## raw/fp8-trunk/
 
@@ -62,6 +65,21 @@ nodes, 2026-12-07. Random weights; no model data.
 | `skinny-wvsplitkq.jsonl` | 85 (1 meta + 7 shapes x 3 M x 4 schemes) | Same method, M 1, 2, 4, on another GPU: `bf16_vllm`, `pt_wvsplitkq`, `pt_wvsplitkq_nq`, `quant_token`, all in one session so the BF16 row is the matched control for `pt_wvsplitkq_nq`. Evidence: Measured. |
 
 Trunk-per-step sums in `../gemm-skinny.md` are Derived: sum over shapes of `calls_per_token` x `us_per_call`.
+
+## raw/skinny-gemm/
+
+BF16 skinny-GEMM tuning on gfx942, written up in [`../wvsplitk-m8.md`](../wvsplitk-m8.md). Image
+`vllm/vllm-openai-rocm:qwen4-gfx942`, official `Qwen/Qwen4-35B-A3B-FP8` revision `4d35041f`, one leased MI300X per
+run passed as its own device nodes, 2026-12-07. Scripts in `../scripts/skinny-gemm/`.
+
+| file | rows | what |
+|---|---|---|
+| `gemm-shapes-mtp0.jsonl`, `gemm-shapes-mtp3.jsonl` | 134 / 361 | `shapes.py`: every dense GEMM call (op, input shapes, count) in one eager in-process generation of 16 tokens at batch 1 and 8, MTP off / k=3, from `torch.profiler` with `record_shapes`. Prompts are token-id sequences; no text. Evidence: Observed. |
+| `wvsplitk-sweep-trunk.jsonl`, `wvsplitk-sweep-other.jsonl` | 575 / 657 (incl. 1 meta each) | `sweep.py`: per (shape, tokens N in 1-8, 10, 12, 16, kernel) `us_per_call` and `rel_err` vs FP32: hipBLASLt (`F.linear`), the image's `ops.wvSplitK` (N <= 5), and `wvsk_sweep.cu` (vLLM's wvSplitK templates, YTILE x UNRL chosen at run time). Timing: HIP graph over >= 2 GiB of weight copies, 20 replays. `error` = `wrong result` when rel_err > 0.01 (not timed). Evidence: Measured. |
+| `wvsplitk-upstream-patched.jsonl` | 316 (incl. 1 meta) | `sweep_up.py`: the patched upstream launcher (draft on the vLLM fork branch `rocm/gfx942-wvsplitk-6to16`, compiled standalone by `build2.py`) vs the image's `ops.wvSplitK` and hipBLASLt, N 1-8, all 15 shapes. Evidence: Measured. |
+| `e2e.csv` | 24 | `e2e_ab.sh`: one `vllm bench serve` run per (config `mtp0`/`mtp3`, arm, concurrency, rep). Arm A = overlay mounted, `VLLM_Q4_SKINNY=0`; B = 1. One server at a time, arm order A B / B A / A B, AITER on, input 1024, output 256, `--ignore-eos`, bench seed = rep. Evidence: Measured (matched in time, one GPU). |
+| `e2e-mtp-acceptance.csv` | 6 | Accepted and drafted token totals summed from each `mtp3` server's SpecDecoding log lines (warmup and both concurrencies included). Evidence: Observed. |
+| `gsm8k.csv` | 2,638 | lm_eval 0.4.13 gsm8k 5-shot, greedy, `local-completions`, `num_concurrent` 16, overlay mounted, A then B: per question flexible/strict `exact_match`, `doc_hash`, `prompt_hash`. Evidence: Measured. |
 
 ## raw/kl/ and raw/components/
 
@@ -120,3 +138,59 @@ only, plus the SHA-256 of the raw file they came from.
 | file | rows | what |
 |---|---|---|
 | `chain-decode1.csv` | 35 | Rows of the rocprofv3 `decode:1` kernel aggregate (8 steps, MTP off, official FP8, one MI300X) for the HC and shared-expert glue kernels, AITER off (`aiter_off`) and on (`aiter_on`): launches per step, microseconds per step, average microseconds, grid, the profile script's op bucket, and the step's kernel time and wall span. Source: the baseline profile directories (`a0-mtp0`, `a1-mtp0`) aggregated by `analyze_profile.py`. Written up in [`../hc-elementwise-fusion.md`](../hc-elementwise-fusion.md). Evidence: Observed (one profiled run per arm, 8 steps; the two arms are not matched in time). |
+
+## raw/moe-glue/
+
+Written up in [`../moe-glue.md`](../moe-glue.md). Image `vllm/vllm-openai-rocm:qwen4-gfx942`, AITER on, one leased MI300X (bus id checked in-container), 2026-12-07.
+
+| file | rows | what |
+|---|---|---|
+| `speed.csv` | 12 | hf-scout's trunkA served twice on one GPU (`scripts/fusion/ab_block.sh`), arm A `VLLM_ROCM_USE_AITER_FUSION_SHARED_EXPERTS` unset, arm B =1, benches alternated A B B A A B at c=1 and c=8 (1,024-token prompts, 256 output tokens, seeds 0 to 2; 32 and 64 requests). One row per bench: median TPOT, median TTFT, output tok/s, mean and p99 TPOT. Evidence: Measured (matched in time). |
+| `ab-meta.jsonl` | 2 | Env of each arm, serve arguments, start and end time. |
+| `kl-aiter-fse.jsonl` | 15 (3 runs x 5 categories) | `vllm-score` at `max_num_seqs` 1 against the official FP8 reference with AITER on: official, official with the shared-expert fusion flag (refused, same path), trunkA with the flag (engaged). Evidence: Measured. |
+
+## raw/shared-fp8/
+
+Shared-expert-only block-FP8 variant of the official checkpoint ([`shared-expert-fp8.md`](../shared-expert-fp8.md)).
+- `speed.csv` (18 rows, one per round x concurrency): arm A = official, AITER on, fusion flag off; arm B = variant,
+  AITER on, fusion flag on. Median per round as reported by `vllm bench serve`; aggregation in the doc is the median of 3
+  rounds. Evidence: Measured (matched in time: alternating fresh servers on one leased GPU).
+- `speed-meta.jsonl`: run settings and bus check.
+- `kl.jsonl` (1 row, category all): KL_64 vs the official reference, Measured.
+- `eval.jsonl` (4 rows) and `eval-meta.jsonl`: GSM8K n=400 and tool-call n=200 per arm, Wilson CIs.
+- `manifest.json` (120 tensors): quantization error per tensor and bytes.
+- `fillbuffer-owner.txt` (8 rows): kernel -> enclosing module range counts from the traced run, Observed.
+
+## raw/baseline/
+
+Written up in [`../baseline.md`](../baseline.md). Image `vllm/vllm-openai-rocm:qwen4-gfx942` (`ef02453dcb40`), vLLM
+`0.35.0.dev0+g683f0b06219e`, model revision `4d35041f`, one MI300X per run whose container saw only its leased GPU (bus id checked
+in-container), 2026-12-07. Scripts: [`../scripts/baseline/`](../scripts/baseline/) (absolute paths replaced by `$WORK` and `$MODELS_DIR`).
+
+| file | rows | what |
+|---|---|---|
+| `perf-matrix.jsonl` | 90 | One row per `vllm bench serve` run: cell (ISL 1024/8192, OSL 256, concurrency 1/8/32, seed 0/1/2 as repeat, 16/48/128 prompts), config (`tp`, `mtp_k`, `aiter`), client metrics (duration, completed, failed, token totals, request/output/total throughput, mean/median/p90/p99 TTFT, TPOT, ITL, mean/median/p99 E2EL), and for MTP runs `spec` from the server's `/metrics` counter deltas (drafts, draft tokens, accepted tokens, acceptance rate, mean accepted length, accepted per position; `null` when MTP is off). Labels: `a0-mtp0`, `a1-mtp0`, `a0-mtp1`, `a0-mtp3` (18 each: 6 cells x 3 seeds), `a0-mtp0-ctl1` and `-ctl2` (9 each: 3 cells x 3 seeds, MTP-off controls on the GPU that ran the MTP arms, before and after them). All 90 status `ok`, 0 failed requests. |
+| `eval.jsonl` | 3 | `evals.run` summaries (MTP off, AITER off): GSM8K n=50 thinking off, GSM8K n=20 thinking on, tool-call n=50. Score, Wilson CI, wall time, completion-token counts only; no prompt or completion text. Run on a GPU shared with other jobs (see `baseline.md`, Failures), so wall times are not performance data. |
+| `opdiff.jsonl` | 2 | Native-op registry diff: 294 `torch.ops` names referenced by the image's Python, those absent from the stock extensions (179) and from the gfx942 rebuild (175). |
+
+Aggregation in `baseline.md`: the median over the three seeds of each run's median; the range column is min to max over seeds. The AITER
+off/on pair ran on one GPU back to back, not interleaved; the MTP arms and controls ran on another GPU. Not collected:
+AITER on with MTP, TP=2. Rows from runs whose container did not see exactly its leased GPU were discarded, not kept. Evidence: Measured (matched
+pairs as stated; one session, no cross-day repeat).
+
+## raw/profile/
+
+Written up in [`../kernel-profile.md`](../kernel-profile.md). `rocprofv3 --kernel-trace` with `--selected-regions` on an offline engine
+(cudagraphs on), 8 recorded steps per scenario, one MI300X per config (bus id checked), 2026-12-07. Four configs: `a0-mtp0`, `a1-mtp0`,
+`a0-mtp1`, `a1-mtp1` (`a` = AITER off/on, `mtp` = speculative tokens). Scenarios: `decode:1`, `decode:8`, `decode:32`, `prefill:8192`.
+
+| file | rows | what |
+|---|---|---|
+| `kernels-<config>.csv` | 293 / 371 / 300 / 372 (a0-mtp0, a0-mtp1, a1-mtp0, a1-mtp1) | One row per distinct kernel per scenario: launches per step, microseconds per step, average microseconds, share of kernel time, VGPR/AGPR/SGPR, LDS bytes, scratch, workgroup and grid size, op bucket. |
+| `ops-<config>.csv` | 48 each | One row per op bucket per scenario: launches and microseconds per step, share, the step's total kernel time, span and launch count. |
+| `chain-decode1-a0-mtp0.csv` | 1394 | The ordered kernels of one steady decode step at c=1 (the third recorded step), duration and op bucket. |
+| `gemm-shapes.csv` | 14 | The distinct dense BF16 GEMM shapes of one decode step (N, K) with calls per step, BF16 weight bytes, and where the microbench has the shape, its time per call at M=1 and M=8 and the implied bandwidth against 5.3 TB/s. Shapes and counts from `../skinny-gemm/gemm-shapes-mtp0.jsonl` (eager capture, batch 1; counts divided by the 15 decode steps, LM head by 16), times from `../gemm-bench/skinny-full.jsonl` (`bf16_vllm`). Joined by (N, K), not per kernel launch; shapes the microbench lacks are `null`. The profile's 485 launches per step exceed the 444 calls here because some GEMMs launch more than one kernel. Evidence: Observed (shapes), Measured (microbench times). |
+
+The tracer adds time to short kernels (the traced c=1 step spans 7.6 ms against 5.8 ms served), so durations are upper bounds. Op buckets are
+name rules, first match wins, and are Inferred from names. No hardware counters were collected: MFMA utilization and bandwidth are not
+in these files. Evidence: Measured (kernel durations, one profiled run per config; configs are on different GPUs, not matched in time).

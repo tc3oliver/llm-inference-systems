@@ -18,12 +18,16 @@ Setup: 8x MI300X (gfx942), `Qwen/Qwen4-35B-A3B-FP8` revision `4d35041f`, image
 | [`hf-model-survey.md`](hf-model-survey.md) | Hub checkpoints, gfx942 kernel coverage, release candidates | desk survey |
 | [`dispatch-map.md`](dispatch-map.md) | op-by-op kernel dispatch, gfx942 vs gfx950, from source | source read |
 | [`gap-feasibility.md`](gap-feasibility.md) | AITER GDN wiring and fMoE tuned rows: what each needs | source read |
-| `baseline.md` | smoke, correctness, perf matrix, fallback inventory | running |
+| [`baseline.md`](baseline.md) | smoke, correctness, perf matrix, fallback inventory | measured |
+| [`kernel-profile.md`](kernel-profile.md) | per-step kernel profile, decode and prefill, AITER off/on, MTP | measured |
 | [`quality-instrument.md`](quality-instrument.md) | KL instrument on AMD, noise floor, component bytes | done |
 | [`fp8-trunk.md`](fp8-trunk.md) | all-FP8-trunk checkpoint arm | dropped ([`DECISION-fp8-trunk.md`](DECISION-fp8-trunk.md)) |
 | [`fmoe-tune.md`](fmoe-tune.md) | AITER and Triton MoE tuning A/B on gfx942; emsort bug | measured (AITER rows negative); Triton running |
 | [`gemm-skinny.md`](gemm-skinny.md) | trunk skinny GEMM paths, BF16 vs FP8 with quant counted | measured |
+| [`wvsplitk-m8.md`](wvsplitk-m8.md) | gfx942 `wvSplitK` retune: YTILE 1, 6-8 rows; vLLM PR draft | measured, PR in prep |
+| [`moe-glue.md`](moe-glue.md) | MoE glue and AITER shared-expert fusion | measured |
 | [`hc-elementwise-fusion.md`](hc-elementwise-fusion.md) | HC and elementwise chain at c=1 decode | measured (HC already fused) |
+| [`shared-expert-fp8.md`](shared-expert-fp8.md) | shared-expert-only block FP8 + AITER fusion, c=1/8/32, quality, memset owner | measured (c=1 -2.8%, below 3% gate) |
 | [`qsa-gfx942.md`](qsa-gfx942.md) | FP8 indexer fnuz path (negative) and FlyDSL sparse prefill (prototype) | measured |
 
 Data provenance and row counts: [`data/README.md`](data/README.md).

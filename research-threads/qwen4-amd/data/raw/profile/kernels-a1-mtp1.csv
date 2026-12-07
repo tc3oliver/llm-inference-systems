@@ -1,0 +1,373 @@
+aiter,mtp_k,scenario,steps,kernel,op,launches_per_step,total_us_per_step,avg_us,pct_kernel_time,vgpr,agpr,sgpr,lds_bytes,scratch,workgroup,grid
+1,1,decode:1,8,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 2>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16 const*, __h",dense_gemm,169.0,692.786875,4.0993306213017755,9.143801944243002,68,36,112,65536,0,64x16x1,19456x16x1
+1,1,decode:1,8,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 2>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16 const*, __h",dense_gemm,99.0,673.537375,6.803407828282828,8.889735907663272,76,28,112,65536,0,64x16x1,19456x16x1
+1,1,decode:1,8,gr_skinny_down_hc4_h8192_np272_m2_g1_is272_w4_c2,hc,79.0,597.6,7.564556962025317,7.887470503651816,20,132,48,0,0,256x1x1,8704x1x4
+1,1,decode:1,8,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 3, 16, 8, 2, 2>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16 const*, __h",dense_gemm,30.0,460.0655,15.335516666666667,6.072210610772799,108,4,112,65536,0,64x16x1,19456x16x1
+1,1,decode:1,8,_ZN5aiter37dynamic_per_group_scaled_quant_kernelIDF16bDB8_Li32ELi128ELb0ELi64ELb0ELb0ELi0ELb0ELb0ELb0ELb0ELb0ELb0EEEvPT0_PfPKT_PKfliilPKiill,other,82.0,433.75225,5.289661585365853,5.724913115407644,56,0,48,0,0,64x1x1,128x1x1
+1,1,decode:1,8,"void ck::kernel_moe_gemm<ck::GridwiseMoeGemmBlockScale<ck::tensor_layout::gemm::RowMajor, ck::tensor_layout::gemm::ColumnMajor, ck::Tuple<ck::tensor_layout::gem",moe_gemm,41.0,416.184,10.150829268292684,5.49303718890868,84,4,64,8192,64,256x1x1,2048x16x4
+1,1,decode:1,8,Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT128x16x128_MI16x16x1_SN_LDSB1_AFC1_AG0_AGGSUA0_AGNTAB0_AFEM1_AFEM1_ASEM1_BL1_BS1_CD1_1_CLR1_CLS0_CADS0_DTLA0_DTLB,dense_gemm,1.0,350.485,350.485,4.625903780910988,16,144,96,38400,0,256x1x1,496640x1x1
+1,1,decode:1,8,gr_skinny_up_hc4_hs2048_r256_m2_g1_ls272_w4_wbf16,hc,79.0,327.018625,4.139476265822784,4.316180988675158,44,4,48,0,0,256x1x1,131072x1x1
+1,1,decode:1,8,"void aiter::opus_moe_sorting_entry<aiter::MoeSortingKernel<aiter::MoeSortingProblemEx<int, float, 1, true, false, false, true, 0> >, aiter::MoeSortingKernel<ait",moe_other,41.0,314.75125,7.676859756097562,4.154269076911879,32,0,64,0,0,256x1x1,155648x1x1
+1,1,decode:1,8,triton_poi_fused_mul_silu_slice_0,elementwise,41.0,268.55025,6.550006097560976,3.5444815522478597,120,0,48,0,0,256x1x1,256x1x1
+1,1,decode:1,8,_ZN2ck15kernel_moe_gemmINS_25GridwiseMoeGemmBlockScaleINS_13tensor_layout4gemm8RowMajorENS3_11ColumnMajorENS_5TupleIJS4_EEES4_NS_9f8_fnuz_tES8_ffNS6_IJfEEEDF16b,moe_gemm,41.0,265.658375,6.479472560975609,3.5063129130866346,96,0,64,8192,64,256x1x1,4096x16x1
+1,1,decode:1,8,_gdn_mtp_update_kernel,gdn,30.0,234.583875,7.8194625,3.096173685901681,64,0,80,0,0,256x1x1,1024x1x32
+1,1,decode:1,8,__amd_rocclr_fillBufferUnAligned,other,41.0,225.57225,5.501762195121951,2.9772330460464747,8,0,64,0,0,256x1x1,4096x1x1
+1,1,decode:1,8,"void aiter::topk_gating_kernel_prefill<hip_bfloat16, float, 256, true, 2, 1>(hip_bfloat16 const*, float const*, float*, int*, unsigned long, int, int, float, in",moe_other,41.0,219.63625,5.356981707317073,2.8988862841494245,24,0,48,0,0,64x1x1,128x1x1
+1,1,decode:1,8,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16 const*, __h",dense_gemm,1.0,208.02475,208.02475,2.7456309900511093,56,48,112,65536,0,64x16x1,19456x16x1
+1,1,decode:1,8,"void at::native::vectorized_elementwise_kernel<8, at::native::sigmoid_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#4}::oper",elementwise,41.0,203.481,4.962951219512195,2.6856599490521673,32,0,32,0,0,256x1x1,256x1x1
+1,1,decode:1,8,_ZN5aiter18act_and_mul_kernelIfDF16bTnPFfRKT_EXadL_ZNS_11silu_kernelIfEEfS3_EELi8ELb0ELi0EEEvPT0_PS2_if,moe_other,41.0,193.772625,4.726161585365854,2.5575231996363526,44,4,48,0,0,64x1x1,1024x1x1
+1,1,decode:1,8,"void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c10::BFloat16, c10::BFloat16, c10::BFloat",elementwise,41.0,169.046125,4.123076219512195,2.2311685486849697,52,4,80,0,0,128x1x1,512x1x1
+1,1,decode:1,8,_causal_conv1d_update_kernel,gdn,30.0,145.686375,4.8562125,1.9228530548802834,28,4,48,0,0,256x1x1,256x32x1
+1,1,decode:1,8,_gdn_mtp_gated_rmsnorm_kernel,gdn,30.0,134.789125,4.492970833333334,1.7790248454660935,12,4,48,0,0,128x1x1,128x32x2
+1,1,decode:1,8,__amd_rocclr_copyBuffer,elementwise,34.0,119.885375,3.5260404411764705,1.582316531344941,16,0,32,0,0,512x1x1,512x1x1
+1,1,decode:1,8,_qsa_sparse_paged_gqa_splitk_kernel,qsa,11.0,91.137625,8.285238636363637,1.2028870966539162,116,4,80,0,0,256x1x1,512x2x64
+1,1,decode:1,8,_qsa_prepare_kernel,qsa,11.0,64.587875,5.871625,0.8524681374766575,40,0,64,0,0,64x1x1,2496x1x1
+1,1,decode:1,8,_qsa_paged_mqa_logits_stacked_NUM_HEADS_4_HEAD_DIM_128_COMPRESS_RATIO_4_BMT_4_BN_32_KEY_FMT_0,qsa,11.0,56.995875,5.181443181818182,0.7522645296056324,112,0,64,0,0,128x1x1,128x128x1
+1,1,decode:1,8,triton_poi_fused_add_qwen4_exp_hc_two_stage_combine_and_mix_0,hc,29.0,53.746,1.8533103448275863,0.7093707993461689,8,0,32,0,0,256x1x1,2048x1x1
+1,1,decode:1,8,"void at::native::vectorized_elementwise_kernel<8, at::native::FillFunctor<c10::BFloat16>, std::array<char*, 1ul> >(int, at::native::FillFunctor<c10::BFloat16>, ",elementwise,11.0,53.1905,4.8355,0.7020389889968071,12,4,32,0,0,256x1x1,512x1x1
+1,1,decode:1,8,_qsa_merge_splitk_kernel,qsa,11.0,52.929875,4.811806818181818,0.698599109478711,128,0,48,0,0,128x1x1,256x16x1
+1,1,decode:1,8,"void vllm::topKPerRowDecode<512, false, false, false>(float const*, int const*, int*, int, int, int, int, int, float*, int, int const*)",other,11.0,52.659625,4.787238636363636,0.6950321936426803,40,40,112,16896,0,512x1x1,1024x1x1
+1,1,decode:1,8,triton_poi_fused_mul_rocm_unquantized_gemm_sigmoid_view_0,dense_gemm,11.0,50.331625,4.575602272727273,0.6643059029256431,32,0,32,0,0,256x1x1,2048x1x1
+1,1,decode:1,8,_expand_qsa_indices_kernel,qsa,11.0,49.61525,4.510477272727273,0.6548507712622336,12,4,48,0,0,256x1x1,512x9x1
+1,1,decode:1,8,_hc_gate_mix_kernel,hc,5.0,22.96975,4.59395,0.3031680481948733,28,4,32,0,0,256x1x1,512x4x1
+1,1,decode:1,8,_hc_silu_kernel,hc,5.0,20.39575,4.07915,0.26919490717010797,12,4,32,0,0,256x1x1,512x1x1
+1,1,decode:1,8,_resample_kernel,ple_embed,1.0,18.19725,18.19725,0.2401778323670984,24,0,48,0,0,256x1x1,256x243x1
+1,1,decode:1,8,triton_poi_fused_add_qwen4_exp_hc_two_stage_combine_and_mix_1,hc,9.0,16.71525,1.85725,0.22061753904980927,8,0,32,0,0,256x1x1,2048x1x1
+1,1,decode:1,8,"void wvSplitK_hf_<__hip_bfloat16, 64, 3, 16, 8, 2, 2>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_b",dense_gemm,1.0,14.437,14.437,0.19054787761248537,92,12,112,65536,0,64x16x1,19456x16x1
+1,1,decode:1,8,_grouped_gemma_rmsnorm_kernel,norm,3.0,12.83975,4.279916666666667,0.1694664481246041,24,0,32,0,0,256x1x1,2048x1x1
+1,1,decode:1,8,"void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native::OpaqueType<8> >(at::TensorIteratorBase&",elementwise,3.0,12.048125,4.016041666666667,0.15901812343007032,16,0,96,0,0,128x1x1,128x1x1
+1,1,decode:1,8,"void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native::OpaqueType<2> >(at::TensorIteratorBase&",elementwise,2.0,11.6525,5.82625,0.15379643581626973,16,0,96,0,0,128x1x1,512x1x1
+1,1,decode:1,8,_hc_combine_norm_kernel,hc,2.0,11.642375,5.8211875,0.15366280020909187,28,4,48,0,0,256x1x1,512x4x1
+1,1,decode:1,8,"void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native::OpaqueType<4> >(at::TensorIteratorBase&",elementwise,3.0,11.1075,3.7025,0.14660321054101833,16,0,96,0,0,128x1x1,128x1x1
+1,1,decode:1,8,"void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}",elementwise,3.0,11.0665,3.688833333333333,0.1460620688230636,16,0,64,0,0,128x1x1,128x1x1
+1,1,decode:1,8,"void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctorOnSelf_add<int>, std::array<char*, 2ul> >(int, at::native::CUDAFunctorOnSelf_add<int>, ",elementwise,2.0,9.03825,4.519125,0.1192920520074147,24,0,64,0,0,256x1x1,256x1x1
+1,1,decode:1,8,_build_qsa_metadata_kernel,qsa,2.0,7.696875,3.8484375,0.10158780878981771,12,4,48,0,0,256x1x1,256x1x1
+1,1,decode:1,8,"void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native::FillFunctor<int>, std::array<char*, 1u",elementwise,3.0,7.67125,2.5570833333333334,0.10124959521609604,12,4,32,0,0,256x1x1,256x1x1
+1,1,decode:1,8,Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT16x16x512_MI16x16x1_SN_LDSB1_AFC1_AG0_AGGSUA0_AGNTAB0_AFEM1_AFEM1_ASEM1_BL1_BS1_CD1_1_CLR1_CLS0_CADS0_DTLA0_DTLB0,dense_gemm,1.0,7.21075,7.21075,0.09517164982297077,72,8,96,33792,0,256x1x1,32768x1x1
+1,1,decode:1,8,_compute_local_logits_stats_kernel,other,1.0,6.374875,6.374875,0.08413928803040055,52,4,48,0,0,256x1x1,512x31x1
+1,1,decode:1,8,"void at::native::unrolled_elementwise_kernel<at::native::CUDAFunctor_add<int>, std::array<char*, 3ul>, 4, TrivialOffsetCalculator<2, unsigned int>, TrivialOffse",elementwise,2.0,6.32475,3.162375,0.08347770928375473,16,0,32,0,0,256x1x1,256x1x1
+1,1,decode:1,8,_ple_conv_writeback_kernel,ple_embed,1.0,6.269625,6.269625,0.0827501376446754,8,0,32,0,0,512x1x1,512x16x1
+1,1,decode:1,8,_rejection_kernel,other,1.0,5.288,5.288,0.06979408303766868,24,0,96,0,0,64x1x1,64x1x1
+1,1,decode:1,8,"void at::native::reduce_kernel<512, 1, at::native::ReduceOp<long, at::native::func_wrapper_t<long, at::native::sum_functor<long, long, long>::operator()(at::Ten",other,1.0,5.263,5.263,0.06946411857550118,48,0,80,512,0,1x1x1,1x1x1
+1,1,decode:1,8,triton_red_fused_1,elementwise,1.0,5.167875,5.167875,0.06820860379695386,28,4,48,0,0,512x1x1,1024x1x1
+1,1,decode:1,8,_prepare_rope_positions_kernel,rope_cache,1.0,4.90775,4.90775,0.06477532356810106,40,0,48,0,0,256x1x1,256x1x1
+1,1,decode:1,8,"void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctorOnSelf_add<long>, std::array<char*, 2ul> >(int, at::native::CUDAFunctorOnSelf_add<long>",elementwise,1.0,4.84225,4.84225,0.06391081667722223,44,4,32,0,0,256x1x1,256x1x1
+1,1,decode:1,8,_insert_resampled_kernel,ple_embed,1.0,4.8025,4.8025,0.06338617318237591,12,4,48,0,0,64x1x1,64x1x1
+1,1,decode:1,8,triton_poi_fused_add_unsqueeze_view_2,elementwise,1.0,4.78225,4.78225,0.06311890196802024,12,4,32,0,0,256x1x1,8192x1x1
+1,1,decode:1,8,_post_update_kernel,other,1.0,4.732125,4.732125,0.062457323221374414,4,4,48,0,0,64x1x1,64x1x1
+1,1,decode:1,8,triton_red_fused_0,elementwise,1.0,4.672125,4.672125,0.06166540851217242,24,0,32,0,0,512x1x1,512x1x1
+1,1,decode:1,8,triton_poi_fused_add_qwen4_exp_hc_combine_1,hc,1.0,4.652125,4.652125,0.06140143694243842,8,0,32,0,0,256x1x1,2048x1x1
+1,1,decode:1,8,triton_poi_fused_2,elementwise,1.0,4.637,4.637,0.06120180844282709,12,4,32,0,0,256x1x1,1024x1x1
+1,1,decode:1,8,"void at::native::vectorized_elementwise_kernel<4, at::native::(anonymous namespace)::launch_clamp_scalar(at::TensorIteratorBase&, c10::Scalar, c10::Scalar, at::",elementwise,1.0,4.63225,4.63225,0.06113911519501527,40,0,32,0,0,256x1x1,256x1x1
+1,1,decode:1,8,_lookup_ple_embedding_from_pinned_kernel,ple_embed,1.0,4.576875,4.576875,0.06040824391131426,4,4,32,0,0,256x1x1,8192x1x1
+1,1,decode:1,8,_ple_conv_kernel,ple_embed,1.0,4.571875,4.571875,0.060342251018880765,20,4,48,0,0,512x1x1,1024x16x1
+1,1,decode:1,8,"void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl<at::native::BinaryFunctor<long, long, long, at::native::minimum_kernel_cud",elementwise,1.0,4.557125,4.557125,0.06014757198620194,24,0,64,0,0,128x1x1,128x1x1
+1,1,decode:1,8,triton_poi_fused_add_qwen4_exp_hc_combine_norm_1,hc,2.0,4.552125,2.2760625,0.06008157909376844,8,0,32,0,0,256x1x1,2048x1x1
+1,1,decode:1,8,_ple_gate_kernel,ple_embed,1.0,4.546875,4.546875,0.06001228655671327,40,0,48,0,0,256x1x1,512x4x1
+1,1,decode:1,8,_get_num_sampled_and_rejected_kernel,ple_embed,1.0,4.54675,4.54675,0.060010636734402434,4,4,32,0,0,256x1x1,256x1x1
+1,1,decode:1,8,"void at::native::vectorized_gather_kernel<16, long>(char*, char*, long*, int, long, long, long, long, bool)",elementwise,1.0,4.531875,4.531875,0.05981430787941277,12,4,32,0,0,256x1x1,512x1x1
+1,1,decode:1,8,triton_poi_fused__to_copy_mul_rocm_unquantized_gemm_0,dense_gemm,1.0,4.526875,4.526875,0.05974831498697927,24,0,32,0,0,256x1x1,1024x1x1
+1,1,decode:1,8,_argmax_finish,sampler,1.0,4.461625,4.461625,0.05888710774072211,8,0,32,0,0,64x1x1,64x1x1
+1,1,decode:1,8,_hc_combine_kernel,hc,1.0,4.4015,4.4015,0.05809354320920928,24,0,32,0,0,256x1x1,512x4x1
+1,1,decode:1,8,"void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_put_kernel_impl<at::native::OpaqueType<8> >(at::TensorIterator&",elementwise,1.0,4.39175,4.39175,0.05796485706896396,16,0,96,0,0,128x1x1,128x1x1
+1,1,decode:1,8,"void at::native::vectorized_elementwise_kernel<4, at::native::AUnaryFunctor<long, long, bool, at::native::(anonymous namespace)::CompareEqFunctor<long> >, std::",elementwise,1.0,4.36175,4.36175,0.057568899714362964,36,4,48,0,0,256x1x1,256x1x1
+1,1,decode:1,8,_prepare_prefill_inputs_kernel,other,1.0,4.35175,4.35175,0.057436913929495965,20,4,64,0,0,256x1x1,256x1x1
+1,1,decode:1,8,_argmax_partial,sampler,1.0,4.3365,4.3365,0.05723563560757379,36,4,32,0,0,256x1x1,256x61x1
+1,1,decode:1,8,_gather_draft_sampled_kernel,ple_embed,1.0,4.28675,4.28675,0.056579006327860476,44,4,48,0,0,256x1x1,256x1x1
+1,1,decode:1,8,_scatter_num_accepted_kernel,other,1.0,4.2515,4.2515,0.05611375643620431,4,4,32,0,0,256x1x1,256x1x1
+1,1,decode:1,8,_gather_block_tables_kernel,other,1.0,4.231375,4.231375,0.055848135044159475,16,0,48,0,0,256x1x1,1536x1x1
+1,1,decode:1,8,_combine_sampled_and_draft_tokens_kernel,ple_embed,1.0,4.19125,4.19125,0.05531854208238064,8,0,48,0,0,256x1x1,256x1x1
+1,1,decode:1,8,"void at::native::vectorized_elementwise_kernel<4, at::native::compare_scalar_kernel<long>(at::TensorIteratorBase&, at::native::(anonymous namespace)::OpType, lo",elementwise,1.0,4.131375,4.131375,0.05452827719548949,40,0,64,0,0,256x1x1,256x1x1
+1,1,decode:1,8,_compute_slot_mappings_kernel,other,1.0,3.935875,3.935875,0.05194795510133968,40,0,64,0,0,256x1x1,1536x2x1
+1,1,decode:1,8,"void at::native::unrolled_elementwise_kernel<at::native::FillFunctor<long>, std::array<char*, 1ul>, 4, TrivialOffsetCalculator<0, unsigned int>, TrivialOffsetCa",elementwise,1.0,3.565375,3.565375,0.04705788177201739,12,4,16,0,0,256x1x1,256x1x1
+1,1,decode:1,8,_ple_ngram_ids_kernel,ple_embed,1.0,3.5455,3.5455,0.04679556002459423,28,4,64,0,0,256x1x1,256x1x1
+1,1,decode:1,8,"void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at::cuda::detail::TensorInfo<c10::BFloat16, unsigned ",other,1.0,3.475125,3.475125,0.04586671006359273,12,4,48,0,0,512x1x1,2048x1x1
+1,1,decode:1,8,"void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl_nocast<at::native::CUDAFunctor_add<long> >(at::TensorIteratorBase&, at::na",elementwise,1.0,3.465375,3.465375,0.04573802392334741,40,0,80,0,0,128x1x1,128x1x1
+1,1,decode:1,8,"void at::native::vectorized_elementwise_kernel<16, at::native::FillFunctor<bool>, std::array<char*, 1ul> >(int, at::native::FillFunctor<bool>, std::array<char*,",elementwise,1.0,3.254875,3.254875,0.0429597231518971,12,4,32,1024,0,256x1x1,256x1x1
+1,1,decode:1,8,_prepare_pos_seq_lens_kernel,other,1.0,3.14975,3.14975,0.041572222588482775,24,0,32,0,0,256x1x1,512x1x1
+1,1,decode:1,8,"void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl_nocast<at::native::(anonymous namespace)::where_kernel_impl(at::TensorIter",elementwise,1.0,2.989875,2.989875,0.039462099852921644,36,4,64,0,0,128x1x1,128x1x1
+1,1,decode:1,8,triton_poi_fused_repeat_0,elementwise,1.0,2.9345,2.9345,0.038731228569220635,24,152,112,0,0,256x1x1,512x1x1
+1,1,decode:1,8,"void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lamb",elementwise,1.0,2.9195,2.9195,0.03853324989192014,24,0,64,0,0,128x1x1,128x1x1
+1,1,decode:1,8,"void (anonymous namespace)::elementwise_kernel_with_index_grid_stride<int, at::native::arange_cuda_out(c10::Scalar const&, c10::Scalar const&, c10::Scalar const",elementwise,1.0,2.583875,2.583875,0.03410347698732151,12,4,32,0,0,128x1x1,128x1x1
+1,1,decode:1,8,"void at::native::vectorized_elementwise_kernel<2, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native::FillFunctor<int>, std::array<char*, 1u",elementwise,1.0,2.573875,2.573875,0.03397149120245451,8,0,16,0,0,256x1x1,256x1x1
+1,1,decode:1,8,_expand_idx_mapping_kernel,other,1.0,2.273625,2.273625,0.03000861801182289,8,0,32,0,0,256x1x1,256x1x1
+1,1,decode:8,8,Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT16x16x512_MI16x16x1_SN_LDSB1_AFC1_AG0_AGGSUA0_AGNTAB0_AFEM1_AFEM1_ASEM1_BL1_BS1_CD1_1_CLR1_CLS0_CADS0_DTLA0_DTLB0,dense_gemm,205.0,1394.45325,6.802210975609756,11.968232739249865,72,8,96,33792,0,256x1x1,21760x1x1
+1,1,decode:8,8,_ZN2ck15kernel_moe_gemmINS_25GridwiseMoeGemmBlockScaleINS_13tensor_layout4gemm8RowMajorENS3_11ColumnMajorENS_5TupleIJS4_EEES4_NS_9f8_fnuz_tES8_ffNS6_IJfEEEDF16b,moe_gemm,41.0,962.631125,23.47880792682927,8.26201476890382,60,132,64,8192,64,256x1x1,1024x128x1
+1,1,decode:8,8,_gdn_mtp_update_kernel,gdn,30.0,741.642375,24.7214125,6.365325301002401,64,0,80,0,0,256x1x1,1024x8x32
+1,1,decode:8,8,Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT128x16x128_MI16x16x1_SN_LDSB1_AFC1_AG0_AGGSUA0_AGNTAB0_AFEM1_AFEM1_ASEM1_BL1_BS1_CD1_1_CLR1_CLS0_CADS0_DTLA0_DTLB,dense_gemm,3.0,719.533375,239.84445833333334,6.175569453947596,16,144,96,38400,0,256x1x1,61440x1x1
+1,1,decode:8,8,Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT16x16x256_MI16x16x1_SN_LDSB1_AFC1_AG0_AGGSUA0_AGNTAB0_AFEM1_AFEM1_ASEM1_BL1_BS1_CD1_1_CLR1_CLS0_CADS0_DTLA0_DTLB0,dense_gemm,125.0,645.346375,5.162770999999999,5.538841559178281,40,8,96,17408,0,256x1x1,131072x1x1
+1,1,decode:8,8,Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT128x16x128_MI16x16x1_SN_LDSB1_AFC1_AG0_AGGSUA0_AGNTAB0_AFEM1_AFEM1_ASEM1_BL1_BS1_CD1_1_CLR1_CLS0_CADS0_DTLA0_DTLB,dense_gemm,30.0,629.121625,20.970720833333335,5.3995887128486215,16,144,96,38400,0,256x1x1,73728x1x1
+1,1,decode:8,8,_ZN2ck15kernel_moe_gemmINS_25GridwiseMoeGemmBlockScaleINS_13tensor_layout4gemm8RowMajorENS3_11ColumnMajorENS_5TupleIJS4_EEES4_NS_9f8_fnuz_tES8_ffNS6_IJfEEEDF16b,moe_gemm,41.0,536.0015,13.07320731707317,4.6003626873737336,96,0,64,8192,64,256x1x1,4096x128x1
+1,1,decode:8,8,"void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c10::BFloat16, c10::BFloat16, c10::BFloat",elementwise,41.0,478.7415,11.676621951219511,4.108914869636246,52,4,80,0,0,128x1x1,4096x1x1
+1,1,decode:8,8,_ZN5aiter37dynamic_per_group_scaled_quant_kernelIDF16bDB8_Li32ELi128ELb0ELi64ELb0ELb0ELi0ELb0ELb0ELb0ELb0ELb0ELb0EEEvPT0_PfPKT_PKfliilPKiill,other,82.0,474.57725,5.78752743902439,4.0731741854760415,56,0,48,0,0,64x1x1,1024x1x1
+1,1,decode:8,8,Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT32x16x256_MI16x16x1_SN_LDSB1_AFC1_AG0_AGGSUA0_AGNTAB0_AFEM1_AFEM1_ASEM1_BL1_BS1_CD1_1_CLR1_CLS0_CADS0_DTLA0_DTLB0,dense_gemm,41.0,432.345,10.545,3.710705671668077,56,8,96,25600,0,256x1x1,65536x1x1
+1,1,decode:8,8,"void aiter::opus_moe_sorting_entry<aiter::MoeSortingKernel<aiter::MoeSortingProblemEx<int, float, 2, true, false, false, true, 0> >, aiter::MoeSortingKernel<ait",moe_other,41.0,428.904,10.461073170731707,3.6811724557960077,32,0,64,0,0,256x1x1,155648x1x1
+1,1,decode:8,8,_hc_silu_kernel,hc,84.0,407.1955,4.847565476190476,3.494853996987865,12,4,32,0,0,256x1x1,4096x1x1
+1,1,decode:8,8,_hc_combine_norm_kernel,hc,81.0,404.2105,4.990253086419753,3.469234511553943,28,4,48,0,0,256x1x1,4096x4x1
+1,1,decode:8,8,_hc_gate_mix_kernel,hc,84.0,378.62775,4.507473214285715,3.2496643638203815,28,4,32,0,0,256x1x1,4096x4x1
+1,1,decode:8,8,triton_poi_fused_mul_silu_slice_0,elementwise,41.0,365.83375,8.922774390243903,3.139856760255355,120,0,48,0,0,256x1x1,512x1x1
+1,1,decode:8,8,Cijk_Ailk_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT16x16x512_MI16x16x1_SN_LDSB1_AFC1_AG0_AGGSUA0_AGNTAB0_AFEM1_AFEM1_ASEM1_BL1_BS1_CD1_1_CLR1_CLS0_CADS0_DTLA0_DTLB0,dense_gemm,41.0,360.50525,8.792810975609756,3.0941236185017016,16,136,96,35328,0,256x1x1,256x1x1
+1,1,decode:8,8,_qsa_sparse_paged_gqa_splitk_kernel,qsa,11.0,311.290875,28.299170454545457,2.671729325887933,24,128,96,0,0,128x1x1,2048x2x16
+1,1,decode:8,8,"void at::native::vectorized_elementwise_kernel<8, at::native::sigmoid_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#4}::oper",elementwise,41.0,223.772375,5.457862804878049,1.9205806036270476,32,0,32,0,0,256x1x1,256x1x1
+1,1,decode:8,8,"void aiter::topk_gating_kernel_prefill<hip_bfloat16, float, 256, true, 2, 1>(hip_bfloat16 const*, float const*, float*, int*, unsigned long, int, int, float, in",moe_other,41.0,208.565375,5.086960365853658,1.7900628431601602,24,0,48,0,0,64x1x1,1024x1x1
+1,1,decode:8,8,Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT64x16x256_MI16x16x1_SN_LDSB1_AFC1_AG0_AGGSUA0_AGNTAB0_AFEM1_AFEM1_ASEM1_BL1_BS1_CD1_1_CLR1_CLS0_CADS0_DTLA0_DTLB0,dense_gemm,11.0,190.05175,17.277431818181817,1.6311651728028391,104,16,96,41984,0,256x1x1,73728x1x1
+1,1,decode:8,8,_causal_conv1d_update_kernel,gdn,30.0,156.872,5.229066666666667,1.3463919326600622,28,4,48,0,0,256x1x1,2048x32x1
+1,1,decode:8,8,__amd_rocclr_copyBuffer,elementwise,33.0,149.9315,4.543378787878788,1.2868234104978717,16,0,32,0,0,512x1x1,512x1x1
+1,1,decode:8,8,_gdn_mtp_gated_rmsnorm_kernel,gdn,30.0,147.67225,4.922408333333333,1.267432850207557,12,4,48,0,0,128x1x1,1024x32x2
+1,1,decode:8,8,_qsa_prepare_kernel,qsa,11.0,85.459125,7.769011363636364,0.7334736375655811,40,0,64,0,0,64x1x1,20096x1x1
+1,1,decode:8,8,_qsa_paged_mqa_logits_stacked_NUM_HEADS_4_HEAD_DIM_128_COMPRESS_RATIO_4_BMT_4_BN_32_KEY_FMT_0,qsa,11.0,79.245125,7.2041022727272725,0.68014047760364,112,0,64,0,0,128x1x1,512x128x1
+1,1,decode:8,8,triton_poi_fused_add_qwen4_exp_hc_two_stage_combine_and_mix_0,hc,29.0,68.07875,2.3475431034482757,0.5843023597938524,8,0,32,0,0,256x1x1,16384x1x1
+1,1,decode:8,8,"void at::native::vectorized_elementwise_kernel<8, at::native::FillFunctor<c10::BFloat16>, std::array<char*, 1ul> >(int, at::native::FillFunctor<c10::BFloat16>, ",elementwise,11.0,55.559375,5.050852272727273,0.47685179180245774,12,4,32,0,0,256x1x1,4096x1x1
+1,1,decode:8,8,"void vllm::topKPerRowDecode<512, false, false, false>(float const*, int const*, int*, int, int, int, int, int, float*, int, int const*)",other,11.0,55.484,5.0440000000000005,0.47620486760996794,40,40,112,16896,0,512x1x1,8192x1x1
+1,1,decode:8,8,_qsa_merge_splitk_kernel,qsa,11.0,53.7165,4.883318181818182,0.4610348707910541,52,4,32,0,0,128x1x1,2048x16x1
+1,1,decode:8,8,triton_poi_fused_mul_rocm_unquantized_gemm_sigmoid_view_0,dense_gemm,11.0,52.6495,4.786318181818182,0.4518770848754778,32,0,32,0,0,256x1x1,16384x1x1
+1,1,decode:8,8,_expand_qsa_indices_kernel,qsa,11.0,51.8775,4.716136363636363,0.4452512079056325,12,4,48,0,0,256x1x1,4096x9x1
+1,1,decode:8,8,Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT16x16x512_MI16x16x1_SN_LDSB1_AFC1_AG0_AGGSUA0_AGNTAB0_AFEM1_AFEM1_ASEM1_BL1_BS1_CD1_1_CLR1_CLS0_CADS0_DTLA0_DTLB0,dense_gemm,3.0,24.151625,8.050541666666666,0.20728717081844483,72,8,96,33792,0,256x1x1,20480x1x1
+1,1,decode:8,8,triton_poi_fused_add_qwen4_exp_hc_two_stage_combine_and_mix_1,hc,9.0,21.01625,2.335138888888889,0.1803770555278637,8,0,32,0,0,256x1x1,16384x1x1
+1,1,decode:8,8,"void at::native::vectorized_gather_kernel<16, long>(char*, char*, long*, int, long, long, long, long, bool)",elementwise,3.0,14.70725,4.902416666666666,0.1262285350579753,12,4,32,0,0,256x1x1,4096x1x1
+1,1,decode:8,8,_grouped_gemma_rmsnorm_kernel,norm,3.0,14.402,4.800666666666666,0.12360865300480785,24,0,32,0,0,256x1x1,16384x1x1
+1,1,decode:8,8,"void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native::OpaqueType<4> >(at::TensorIteratorBase&",elementwise,3.0,13.039625,4.346541666666666,0.11191573961517967,16,0,96,0,0,128x1x1,128x1x1
+1,1,decode:8,8,"void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native::OpaqueType<8> >(at::TensorIteratorBase&",elementwise,3.0,12.889375,4.296458333333333,0.11062618260129463,16,0,96,0,0,128x1x1,128x1x1
+1,1,decode:8,8,"void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native::FillFunctor<int>, std::array<char*, 1u",elementwise,3.0,12.834625,4.278208333333334,0.11015627746645132,12,4,32,0,0,256x1x1,256x1x1
+1,1,decode:8,8,"void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}",elementwise,3.0,12.794125,4.264708333333333,0.10980867640780011,16,0,64,0,0,128x1x1,128x1x1
+1,1,decode:8,8,_resample_kernel,ple_embed,1.0,12.50375,12.50375,0.10731646264469283,24,0,48,0,0,256x1x1,2048x243x1
+1,1,decode:8,8,Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT16x32x512_MI16x16x1_SN_LDSB1_AFC1_AG0_AGGSUA0_AGNTAB0_AFEM1_AFEM1_ASEM1_BL1_BS1_CD1_1_CLR1_CLS0_CADS0_DTLA0_DTLB0,dense_gemm,1.0,9.6395,9.6395,0.0827333433300823,104,8,96,50176,0,256x1x1,65536x1x1
+1,1,decode:8,8,"void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctorOnSelf_add<int>, std::array<char*, 2ul> >(int, at::native::CUDAFunctorOnSelf_add<int>, ",elementwise,2.0,9.059,4.5295,0.07775106148941496,24,0,64,0,0,256x1x1,256x1x1
+1,1,decode:8,8,_build_qsa_metadata_kernel,qsa,2.0,8.938625,4.4693125,0.07671791389842386,12,4,48,0,0,256x1x1,256x1x1
+1,1,decode:8,8,_compute_local_logits_stats_kernel,other,1.0,8.618,8.618,0.0739660721841018,52,4,48,0,0,256x1x1,4096x31x1
+1,1,decode:8,8,"void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at::cuda::detail::TensorInfo<c10::BFloat16, unsigned ",other,1.0,8.012125,8.012125,0.06876600326039065,12,4,48,0,0,512x1x1,2048x1x1
+1,1,decode:8,8,"void at::native::reduce_kernel<128, 4, at::native::ReduceOp<long, at::native::func_wrapper_t<long, at::native::sum_functor<long, long, long>::operator()(at::Ten",other,1.0,7.0605,7.0605,0.06059845122486084,112,0,80,512,0,2x1x1,2x1x1
+1,1,decode:8,8,_ple_conv_writeback_kernel,ple_embed,1.0,7.020375,7.020375,0.060254068694530476,8,0,32,0,0,512x1x1,4096x16x1
+1,1,decode:8,8,"void at::native::unrolled_elementwise_kernel<at::native::CUDAFunctor_add<int>, std::array<char*, 3ul>, 4, TrivialOffsetCalculator<2, unsigned int>, TrivialOffse",elementwise,2.0,6.77025,3.385125,0.05810731030452717,16,0,32,0,0,256x1x1,256x1x1
+1,1,decode:8,8,_prepare_prefill_inputs_kernel,other,1.0,6.669875,6.669875,0.057245817557314456,20,4,64,0,0,256x1x1,2048x1x1
+1,1,decode:8,8,_scatter_num_accepted_kernel,other,1.0,6.64525,6.64525,0.057034467530912326,4,4,32,0,0,256x1x1,2048x1x1
+1,1,decode:8,8,triton_red_fused_0,elementwise,1.0,5.713625,5.713625,0.0490385703391609,24,0,32,0,0,512x1x1,4096x1x1
+1,1,decode:8,8,_rejection_kernel,other,1.0,5.42325,5.42325,0.04654635657605361,24,0,96,0,0,64x1x1,512x1x1
+1,1,decode:8,8,_post_update_kernel,other,1.0,5.1025,5.1025,0.04379344201895793,4,4,48,0,0,64x1x1,512x1x1
+1,1,decode:8,8,_insert_resampled_kernel,ple_embed,1.0,5.09775,5.09775,0.04375267399356056,12,4,48,0,0,64x1x1,512x1x1
+1,1,decode:8,8,_gather_block_tables_kernel,other,1.0,5.097625,5.097625,0.043751601150786947,16,0,48,0,0,256x1x1,1536x8x1
+1,1,decode:8,8,"void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctorOnSelf_add<long>, std::array<char*, 2ul> >(int, at::native::CUDAFunctorOnSelf_add<long>",elementwise,1.0,5.087625,5.087625,0.04366577372889776,44,4,32,0,0,256x1x1,256x1x1
+1,1,decode:8,8,"void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_put_kernel_impl<at::native::OpaqueType<8> >(at::TensorIterator&",elementwise,1.0,4.91225,4.91225,0.04216057531751613,16,0,96,0,0,128x1x1,128x1x1
+1,1,decode:8,8,"void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl_nocast<at::native::CUDAFunctor_add<long> >(at::TensorIteratorBase&, at::na",elementwise,1.0,4.8875,4.8875,0.041948152448340395,40,0,80,0,0,128x1x1,128x1x1
+1,1,decode:8,8,triton_poi_fused_repeat_0,elementwise,1.0,4.86725,4.86725,0.04177435191901479,24,152,112,0,0,256x1x1,4096x1x1
+1,1,decode:8,8,"void (anonymous namespace)::elementwise_kernel_with_index_grid_stride<int, at::native::arange_cuda_out(c10::Scalar const&, c10::Scalar const&, c10::Scalar const",elementwise,1.0,4.832375,4.832375,0.04147502878517625,12,4,32,0,0,128x1x1,128x1x1
+1,1,decode:8,8,_compute_slot_mappings_kernel,other,1.0,4.807625,4.807625,0.04126260591600051,40,0,64,0,0,256x1x1,1536x9x1
+1,1,decode:8,8,triton_red_fused_1,elementwise,1.0,4.777375,4.777375,0.04100297796478572,28,4,48,0,0,512x1x1,8192x1x1
+1,1,decode:8,8,triton_poi_fused_add_qwen4_exp_hc_combine_norm_1,hc,2.0,4.77725,2.388625,0.0410019051220121,8,0,32,0,0,256x1x1,16384x1x1
+1,1,decode:8,8,triton_poi_fused_2,elementwise,1.0,4.77225,4.77225,0.04095899141106751,12,4,32,0,0,256x1x1,8192x1x1
+1,1,decode:8,8,_hc_combine_kernel,hc,1.0,4.772,4.772,0.04095684572552028,24,0,32,0,0,256x1x1,4096x4x1
+1,1,decode:8,8,"void at::native::vectorized_elementwise_kernel<16, at::native::FillFunctor<bool>, std::array<char*, 1ul> >(int, at::native::FillFunctor<bool>, std::array<char*,",elementwise,1.0,4.76225,4.76225,0.04087316398917832,12,4,32,1024,0,256x1x1,256x1x1
+1,1,decode:8,8,triton_poi_fused__to_copy_mul_rocm_unquantized_gemm_0,dense_gemm,1.0,4.76225,4.76225,0.04087316398917832,24,0,32,0,0,256x1x1,8192x1x1
+1,1,decode:8,8,triton_poi_fused_add_unsqueeze_view_2,elementwise,1.0,4.75725,4.75725,0.040830250278233726,12,4,32,0,0,256x1x1,65536x1x1
+1,1,decode:8,8,_prepare_rope_positions_kernel,rope_cache,1.0,4.757125,4.757125,0.040829177435460114,40,0,48,0,0,256x1x1,2048x1x1
+1,1,decode:8,8,_ple_gate_kernel,ple_embed,1.0,4.75225,4.75225,0.04078733656728913,40,0,48,0,0,256x1x1,4096x4x1
+1,1,decode:8,8,_ple_conv_kernel,ple_embed,1.0,4.7475,4.7475,0.04074656854189177,20,4,48,0,0,512x1x1,8192x16x1
+1,1,decode:8,8,_lookup_ple_embedding_from_pinned_kernel,ple_embed,1.0,4.74725,4.74725,0.04074442285634454,4,4,32,0,0,256x1x1,65536x1x1
+1,1,decode:8,8,triton_poi_fused_add_qwen4_exp_hc_combine_1,hc,1.0,4.70225,4.70225,0.0403581994578432,8,0,32,0,0,256x1x1,16384x1x1
+1,1,decode:8,8,_combine_sampled_and_draft_tokens_kernel,ple_embed,1.0,4.667,4.667,0.04005565779568381,8,0,48,0,0,256x1x1,2048x1x1
+1,1,decode:8,8,"void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<long>, std::array<char*, 1ul> >(int, at::native::FillFunctor<long>, std::array<char*, ",elementwise,1.0,4.66225,4.66225,0.040014889770286444,12,4,32,0,0,256x1x1,256x1x1
+1,1,decode:8,8,_argmax_partial,sampler,1.0,4.642,4.642,0.03984108924096084,36,4,32,0,0,256x1x1,2048x61x1
+1,1,decode:8,8,"void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl<at::native::BinaryFunctor<long, long, long, at::native::minimum_kernel_cud",elementwise,1.0,4.641875,4.641875,0.039840016398187225,24,0,64,0,0,128x1x1,128x1x1
+1,1,decode:8,8,_prepare_pos_seq_lens_kernel,other,1.0,4.617,4.617,0.03962652068623787,24,0,32,0,0,256x1x1,2304x1x1
+1,1,decode:8,8,_argmax_finish,sampler,1.0,4.546875,4.546875,0.03902465589023994,8,0,32,0,0,64x1x1,512x1x1
+1,1,decode:8,8,"void at::native::vectorized_elementwise_kernel<4, at::native::AUnaryFunctor<long, long, bool, at::native::(anonymous namespace)::CompareEqFunctor<long> >, std::",elementwise,1.0,4.47675,4.47675,0.038422791094242015,36,4,48,0,0,256x1x1,256x1x1
+1,1,decode:8,8,_get_num_sampled_and_rejected_kernel,ple_embed,1.0,4.361625,4.361625,0.037434702899742746,4,4,32,0,0,256x1x1,2048x1x1
+1,1,decode:8,8,"void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl_nocast<at::native::(anonymous namespace)::where_kernel_impl(at::TensorIter",elementwise,1.0,4.3565,4.3565,0.03739071634602454,36,4,64,0,0,128x1x1,128x1x1
+1,1,decode:8,8,"void at::native::vectorized_elementwise_kernel<4, at::native::(anonymous namespace)::launch_clamp_scalar(at::TensorIteratorBase&, c10::Scalar, c10::Scalar, at::",elementwise,1.0,4.291625,4.291625,0.03683391094651843,40,0,32,0,0,256x1x1,256x1x1
+1,1,decode:8,8,_gather_draft_sampled_kernel,ple_embed,1.0,4.2665,4.2665,0.03661826954902185,44,4,48,0,0,256x1x1,256x1x1
+1,1,decode:8,8,"void at::native::vectorized_elementwise_kernel<4, at::native::compare_scalar_kernel<long>(at::TensorIteratorBase&, at::native::(anonymous namespace)::OpType, lo",elementwise,1.0,4.25125,4.25125,0.03648738273064084,40,0,64,0,0,256x1x1,256x1x1
+1,1,decode:8,8,"void at::native::unrolled_elementwise_kernel<at::native::FillFunctor<int>, std::array<char*, 1ul>, 4, TrivialOffsetCalculator<0, unsigned int>, TrivialOffsetCal",elementwise,1.0,4.20625,4.20625,0.0361011593321395,8,0,16,0,0,256x1x1,256x1x1
+1,1,decode:8,8,"void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lamb",elementwise,1.0,4.12625,4.12625,0.035414539957025995,24,0,64,0,0,128x1x1,128x1x1
+1,1,decode:8,8,_ple_ngram_ids_kernel,ple_embed,1.0,3.991125,3.991125,0.03425479691874835,28,4,64,0,0,256x1x1,512x1x1
+1,1,decode:8,8,_expand_idx_mapping_kernel,other,1.0,2.974375,2.974375,0.025528293798165208,8,0,32,0,0,256x1x1,2048x1x1
+1,1,decode:8,8,"void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lamb",elementwise,1.0,2.624,2.624,0.0225211155037228,20,4,64,0,0,128x1x1,128x1x1
+1,1,decode:32,8,aiter::fmoe_bf16_blockscaleFp8_g1u1_vs_silu_1tg_ps_32x256,moe_gemm,41.0,3963.38925,96.66803048780488,24.113346237036374,128,384,112,65536,0,256x1x1,77824x1x1
+1,1,decode:32,8,_gdn_mtp_update_kernel,gdn,30.0,1782.4515,59.415049999999994,10.84447362070855,92,4,80,0,0,256x1x1,512x32x32
+1,1,decode:32,8,Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT16x16x512_MI16x16x1_SN_LDSB1_AFC1_AG0_AGGSUA0_AGNTAB0_AFEM1_AFEM1_ASEM1_BL1_BS1_CD1_1_CLR1_CLS0_CADS0_DTLA0_DTLB0,dense_gemm,196.0,1434.178875,7.317239158163265,8.725575409661898,72,8,96,33792,0,256x1x1,69632x1x1
+1,1,decode:32,8,Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT64x64x128_MI16x16x1_SN_LDSB1_AFC1_AG0_AGGSUA0_AGNTAB0_AFEM1_AFEM1_ASEM1_BL1_BS1_CD1_1_CLR1_CLS0_CADS0_DTLA0_DTLB0,dense_gemm,30.0,764.05575,25.468525,4.648531769658634,104,16,96,34816,0,256x1x1,49152x1x1
+1,1,decode:32,8,_qsa_sparse_paged_gqa_splitk_kernel,qsa,11.0,762.954125,69.3594659090909,4.641829459243785,24,128,96,0,0,128x1x1,8192x2x16
+1,1,decode:32,8,"void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c10::BFloat16, c10::BFloat16, c10::BFloat",elementwise,41.0,563.29125,13.738810975609756,3.4270761933219194,52,4,80,0,0,128x1x1,16384x1x1
+1,1,decode:32,8,Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT16x32x512_MI16x16x1_SN_LDSB1_AFC1_AG0_AGGSUA0_AGNTAB0_AFEM1_AFEM1_ASEM1_BL1_BS1_CD1_1_CLR1_CLS0_CADS0_DTLA0_DTLB0,dense_gemm,42.0,563.1325,13.407916666666669,3.4261103548756626,104,8,96,50176,0,256x1x1,65536x1x1
+1,1,decode:32,8,Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT32x32x128_MI16x16x1_SN_LDSB1_AFC1_AG0_AGGSUA0_AGNTAB0_AFEM1_AFEM1_ASEM1_BL1_BS1_CD1_1_CLR1_CLS0_CADS0_DTLA0_DTLB0,dense_gemm,84.0,504.648625,6.007721726190476,3.070293189766645,56,8,96,18432,0,256x1x1,131072x1x1
+1,1,decode:32,8,_hc_silu_kernel,hc,84.0,412.805125,4.914346726190476,2.5115153419634675,12,4,32,0,0,256x1x1,16384x1x1
+1,1,decode:32,8,_hc_combine_norm_kernel,hc,81.0,411.83275,5.084354938271605,2.505599391354468,28,4,48,0,0,256x1x1,16384x4x1
+1,1,decode:32,8,"void at::native::vectorized_elementwise_kernel<8, at::native::sigmoid_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#4}::oper",elementwise,41.0,396.4865,9.67040243902439,2.412232473207299,32,0,32,0,0,256x1x1,256x1x1
+1,1,decode:32,8,triton_poi_fused_mul_silu_slice_0,elementwise,41.0,396.457875,9.669704268292683,2.412058318085888,120,0,48,0,0,256x1x1,2048x1x1
+1,1,decode:32,8,Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT128x64x128_MI16x16x1_SN_LDSB1_AFC1_AG0_AGGSUA0_AGNTAB0_AFEM1_AFEM1_ASEM1_BL1_BS1_CD1_1_CLR1_CLS0_CADS0_DTLA0_DTLB,dense_gemm,1.0,394.29625,394.29625,2.3989069446598146,24,160,96,51200,0,256x1x1,496640x1x1
+1,1,decode:32,8,_hc_gate_mix_kernel,hc,84.0,383.07925,4.560467261904762,2.3306624731533034,28,4,32,0,0,256x1x1,16384x4x1
+1,1,decode:32,8,Cijk_Ailk_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT16x16x512_MI16x16x1_SN_LDSB1_AFC1_AG0_AGGSUA0_AGNTAB0_AFEM1_AFEM1_ASEM1_BL1_BS1_CD1_1_CLR1_CLS0_CADS0_DTLA0_DTLB0,dense_gemm,41.0,370.33525,9.032567073170732,2.2531277004976045,16,136,96,35328,0,256x1x1,1024x1x1
+1,1,decode:32,8,Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT128x32x128_MI16x16x1_SN_LDSB1_AFC1_AG0_AGGSUA0_AGNTAB0_AFEM1_AFEM1_ASEM1_BL1_BS1_CD1_1_CLR1_CLS0_CADS0_DTLA0_DTLB,dense_gemm,1.0,358.58725,358.58725,2.181652613463773,128,16,96,43008,0,256x1x1,496640x1x1
+1,1,decode:32,8,Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT16x32x256_MI16x16x1_SN_LDSB1_AFC1_AG0_AGGSUA0_AGNTAB0_AFEM1_AFEM1_ASEM1_BL1_BS1_CD1_1_CLR1_CLS0_CADS0_DTLA0_DTLB0,dense_gemm,41.0,304.92125,7.437103658536585,1.855147504444568,56,8,96,25600,0,256x1x1,65536x1x1
+1,1,decode:32,8,"void aiter::opus_moe_sorting_entry<aiter::MoeSortingMultiPhaseKernel_P23<aiter::MoeSortingProblemMp<int, float, int, 1, false, false, true> >, aiter::MoeSorting",moe_other,41.0,247.07,6.02609756097561,1.5031792435690179,28,4,64,0,0,256x1x1,221184x1x1
+1,1,decode:32,8,Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT32x64x256_MI16x16x1_SN_LDSB1_AFC1_AG0_AGGSUA0_AGNTAB0_AFEM1_AFEM1_ASEM1_BL1_BS1_CD1_1_CLR1_CLS0_CADS0_DTLA0_DTLB0,dense_gemm,11.0,233.022,21.183818181818182,1.4177109066051714,104,32,96,50176,0,256x1x1,73728x1x1
+1,1,decode:32,8,"void aiter::topk_gating_kernel_prefill<hip_bfloat16, float, 256, true, 2, 1>(hip_bfloat16 const*, float const*, float*, int*, unsigned long, int, int, float, in",moe_other,41.0,220.754,5.3842439024390245,1.3430721282828146,24,0,48,0,0,64x1x1,4096x1x1
+1,1,decode:32,8,_causal_conv1d_update_kernel,gdn,30.0,209.516125,6.983870833333333,1.2747006528231344,28,4,48,0,0,256x1x1,8192x32x1
+1,1,decode:32,8,"void aiter::opus_moe_sorting_entry<aiter::MoeSortingMultiPhaseKernel_P0_v2<aiter::MoeSortingProblemMp<int, float, int, 1, false, false, true> >, aiter::MoeSorti",moe_other,41.0,200.533375,4.891057926829268,1.2200494068192909,16,0,32,512,0,512x1x1,131072x1x1
+1,1,decode:32,8,_ZN5aiter37dynamic_per_group_scaled_quant_kernelIDF16bDB8_Li32ELi128ELb1ELi64ELb0ELb0ELi0ELb0ELb0ELb0ELb0ELb0ELb0EEEvPT0_PfPKT_PKfliilPKiill,other,41.0,199.956625,4.876990853658537,1.216540447298797,56,0,48,0,0,64x1x1,4096x1x1
+1,1,decode:32,8,_gdn_mtp_gated_rmsnorm_kernel,gdn,30.0,154.99,5.166333333333333,0.9429625246317322,12,4,48,0,0,128x1x1,4096x32x2
+1,1,decode:32,8,__amd_rocclr_copyBuffer,elementwise,33.0,152.740625,4.628503787878787,0.9292772783007206,16,0,32,0,0,512x1x1,512x1x1
+1,1,decode:32,8,_qsa_prepare_kernel,qsa,11.0,87.352875,7.941170454545454,0.5314567878175375,40,0,64,0,0,64x1x1,80384x1x1
+1,1,decode:32,8,Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT16x16x512_MI16x16x1_SN_LDSB1_AFC1_AG0_AGGSUA0_AGNTAB0_AFEM1_AFEM1_ASEM1_BL1_BS1_CD1_1_CLR1_CLS0_CADS0_DTLA0_DTLB0,dense_gemm,11.0,85.313875,7.755806818181818,0.519051467553494,72,8,96,33792,0,256x1x1,40960x1x1
+1,1,decode:32,8,_qsa_paged_mqa_logits_stacked_NUM_HEADS_4_HEAD_DIM_128_COMPRESS_RATIO_4_BMT_4_BN_32_KEY_FMT_0,qsa,11.0,82.234125,7.475829545454546,0.5003142016961187,112,0,64,0,0,128x1x1,2048x128x1
+1,1,decode:32,8,triton_poi_fused_add_qwen4_exp_hc_two_stage_combine_and_mix_0,hc,29.0,71.041625,2.4497112068965516,0.43221878872147096,8,0,32,0,0,256x1x1,65536x1x1
+1,1,decode:32,8,_qsa_merge_splitk_kernel,qsa,11.0,65.464,5.951272727272727,0.39828439713847164,52,4,32,0,0,128x1x1,8192x16x1
+1,1,decode:32,8,"void at::native::vectorized_elementwise_kernel<8, at::native::FillFunctor<c10::BFloat16>, std::array<char*, 1ul> >(int, at::native::FillFunctor<c10::BFloat16>, ",elementwise,11.0,54.34125,4.940113636363637,0.3306133446780058,12,4,32,0,0,256x1x1,16384x1x1
+1,1,decode:32,8,triton_poi_fused_mul_rocm_unquantized_gemm_sigmoid_view_0,dense_gemm,11.0,54.301875,4.936534090909091,0.33037378632322567,32,0,32,0,0,256x1x1,65536x1x1
+1,1,decode:32,8,_expand_qsa_indices_kernel,qsa,11.0,53.75275,4.886613636363636,0.32703289790243467,12,4,48,0,0,256x1x1,16384x9x1
+1,1,decode:32,8,"void vllm::topKPerRowDecode<512, false, false, false>(float const*, int const*, int*, int, int, int, int, int, float*, int, int const*)",other,11.0,53.720125,4.883647727272727,0.32683440669418823,40,40,112,16896,0,512x1x1,32768x1x1
+1,1,decode:32,8,Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT48x64x128_MI16x16x1_SN_LDSB1_AFC1_AG0_AGGSUA0_AGNTAB0_AFEM1_AFEM1_ASEM1_BL1_BS1_CD1_1_CLR1_CLS0_CADS0_DTLA0_DTLB0,dense_gemm,1.0,24.707375,24.707375,0.15032020586504255,104,16,96,32256,0,256x1x1,54784x1x1
+1,1,decode:32,8,triton_poi_fused_add_qwen4_exp_hc_two_stage_combine_and_mix_1,hc,9.0,22.048875,2.449875,0.13414583415245812,8,0,32,0,0,256x1x1,65536x1x1
+1,1,decode:32,8,_resample_kernel,ple_embed,1.0,19.529625,19.529625,0.11881866246281046,24,0,48,0,0,256x1x1,8192x243x1
+1,1,decode:32,8,"void at::native::vectorized_gather_kernel<16, long>(char*, char*, long*, int, long, long, long, long, bool)",elementwise,4.0,19.12375,4.7809375,0.11634931015179102,12,4,32,0,0,256x1x1,16384x1x1
+1,1,decode:32,8,Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT64x32x256_MI16x16x1_SN_LDSB1_AFC1_AG0_AGGSUA0_AGNTAB0_AFEM1_AFEM1_ASEM1_BL1_BS1_CD1_1_CLR1_CLS0_CADS0_DTLA0_DTLB0,dense_gemm,1.0,15.128,15.128,0.09203908040924476,112,32,96,50176,0,256x1x1,65536x1x1
+1,1,decode:32,8,_grouped_gemma_rmsnorm_kernel,norm,3.0,14.331625,4.777208333333333,0.08719391762097715,24,0,32,0,0,256x1x1,65536x1x1
+1,1,decode:32,8,"void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native::OpaqueType<8> >(at::TensorIteratorBase&",elementwise,3.0,14.151375,4.717125,0.08609727270798362,16,0,96,0,0,128x1x1,128x1x1
+1,1,decode:32,8,"void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native::FillFunctor<int>, std::array<char*, 1u",elementwise,3.0,14.09125,4.6970833333333335,0.08573147090274791,12,4,32,0,0,256x1x1,256x1x1
+1,1,decode:32,8,"void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native::OpaqueType<4> >(at::TensorIteratorBase&",elementwise,3.0,13.430375,4.476791666666666,0.08171069305600943,16,0,96,0,0,128x1x1,128x1x1
+1,1,decode:32,8,_compute_local_logits_stats_kernel,other,1.0,13.365125,13.365125,0.08131371063951662,52,4,48,0,0,256x1x1,16384x31x1
+1,1,decode:32,8,"void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}",elementwise,3.0,13.084625,4.361541666666667,0.07960714255022569,16,0,64,0,0,128x1x1,128x1x1
+1,1,decode:32,8,_ple_conv_writeback_kernel,ple_embed,1.0,11.292,11.292,0.06870077313466366,8,0,32,0,0,512x1x1,16384x16x1
+1,1,decode:32,8,_build_qsa_metadata_kernel,qsa,2.0,9.6445,4.82225,0.05867734736957702,12,4,48,0,0,256x1x1,256x1x1
+1,1,decode:32,8,"void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctorOnSelf_add<int>, std::array<char*, 2ul> >(int, at::native::CUDAFunctorOnSelf_add<int>, ",elementwise,2.0,9.469125,4.7345625,0.05761036206241339,24,0,64,0,0,256x1x1,256x1x1
+1,1,decode:32,8,_argmax_partial,sampler,1.0,8.1125,8.1125,0.049356626111845464,36,4,32,0,0,256x1x1,8192x61x1
+1,1,decode:32,8,"void at::native::reduce_kernel<128, 4, at::native::ReduceOp<long, at::native::func_wrapper_t<long, at::native::sum_functor<long, long, long>::operator()(at::Ten",other,1.0,7.897125,7.897125,0.04804627993633376,112,0,80,512,0,8x1x1,8x1x1
+1,1,decode:32,8,_ple_conv_kernel,ple_embed,1.0,7.255875,7.255875,0.04414490101562856,20,4,48,0,0,512x1x1,32768x16x1
+1,1,decode:32,8,"void at::native::unrolled_elementwise_kernel<at::native::CUDAFunctor_add<int>, std::array<char*, 3ul>, 4, TrivialOffsetCalculator<2, unsigned int>, TrivialOffse",elementwise,2.0,6.980625,3.4903125,0.042470274040308315,16,0,32,0,0,256x1x1,256x1x1
+1,1,decode:32,8,triton_red_fused_0,elementwise,1.0,6.790125,6.790125,0.041311267904800573,24,0,32,0,0,512x1x1,16384x1x1
+1,1,decode:32,8,_post_update_kernel,other,1.0,6.40975,6.40975,0.03899705814735303,4,4,48,0,0,64x1x1,2048x1x1
+1,1,decode:32,8,_scatter_num_accepted_kernel,other,1.0,6.219375,6.219375,0.037838812514558874,4,4,32,0,0,256x1x1,8192x1x1
+1,1,decode:32,8,"void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<long>, std::array<char*, 1ul> >(int, at::native::FillFunctor<long>, std::array<char*, ",elementwise,1.0,6.16425,6.16425,0.037503430817866674,12,4,32,0,0,256x1x1,256x1x1
+1,1,decode:32,8,_rejection_kernel,other,1.0,6.13425,6.13425,0.03732091016660561,24,0,96,0,0,64x1x1,2048x1x1
+1,1,decode:32,8,"void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctorOnSelf_add<long>, std::array<char*, 2ul> >(int, at::native::CUDAFunctorOnSelf_add<long>",elementwise,1.0,5.939,5.939,0.036133004927981535,44,4,32,0,0,256x1x1,256x1x1
+1,1,decode:32,8,_lookup_ple_embedding_from_pinned_kernel,ple_embed,1.0,5.929125,5.929125,0.0360729252136081,4,4,32,0,0,256x1x1,262144x1x1
+1,1,decode:32,8,_insert_resampled_kernel,ple_embed,1.0,5.86875,5.86875,0.035705602402945215,12,4,48,0,0,64x1x1,2048x1x1
+1,1,decode:32,8,triton_red_fused_1,elementwise,1.0,5.829125,5.829125,0.035464523042737894,28,4,48,0,0,512x1x1,32768x1x1
+1,1,decode:32,8,_combine_sampled_and_draft_tokens_kernel,ple_embed,1.0,5.733625,5.733625,0.03488349896955685,8,0,48,0,0,256x1x1,8192x1x1
+1,1,decode:32,8,_prepare_rope_positions_kernel,rope_cache,1.0,5.71875,5.71875,0.03479299914663991,40,0,48,0,0,256x1x1,8192x1x1
+1,1,decode:32,8,_prepare_prefill_inputs_kernel,other,1.0,5.593625,5.593625,0.03403173593033856,20,4,64,0,0,256x1x1,8192x1x1
+1,1,decode:32,8,_gather_block_tables_kernel,other,1.0,5.383,5.383,0.03275028885794319,16,0,48,0,0,256x1x1,1536x32x1
+1,1,decode:32,8,_ple_gate_kernel,ple_embed,1.0,5.258125,5.258125,0.03199054664706902,40,0,48,0,0,256x1x1,16384x4x1
+1,1,decode:32,8,_gather_draft_sampled_kernel,ple_embed,1.0,5.20325,5.20325,0.031656685955803995,44,4,48,0,0,256x1x1,256x1x1
+1,1,decode:32,8,triton_poi_fused_add_unsqueeze_view_2,elementwise,1.0,5.182625,5.182625,0.03153120300806201,12,4,32,0,0,256x1x1,262144x1x1
+1,1,decode:32,8,_argmax_finish,sampler,1.0,5.07775,5.07775,0.030893141231361883,8,0,32,0,0,64x1x1,2048x1x1
+1,1,decode:32,8,triton_poi_fused_add_qwen4_exp_hc_combine_norm_1,hc,2.0,4.97775,2.488875,0.03028473906049168,8,0,32,0,0,256x1x1,65536x1x1
+1,1,decode:32,8,_hc_combine_kernel,hc,1.0,4.887375,4.887375,0.02973489559856773,24,0,32,0,0,256x1x1,16384x4x1
+1,1,decode:32,8,triton_poi_fused_add_qwen4_exp_hc_combine_1,hc,1.0,4.877375,4.877375,0.02967405538148071,8,0,32,0,0,256x1x1,65536x1x1
+1,1,decode:32,8,triton_poi_fused_2,elementwise,1.0,4.857375,4.857375,0.02955237494730667,12,4,32,0,0,256x1x1,32768x1x1
+1,1,decode:32,8,triton_poi_fused_repeat_0,elementwise,1.0,4.852375,4.852375,0.02952195483876316,24,152,112,0,0,256x1x1,16384x1x1
+1,1,decode:32,8,"void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl<at::native::BinaryFunctor<long, long, long, at::native::minimum_kernel_cud",elementwise,1.0,4.767375,4.767375,0.029004812993523484,24,0,64,0,0,128x1x1,128x1x1
+1,1,decode:32,8,_prepare_pos_seq_lens_kernel,other,1.0,4.697125,4.697125,0.028577410468487163,24,0,32,0,0,256x1x1,8448x1x1
+1,1,decode:32,8,"void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl_nocast<at::native::(anonymous namespace)::where_kernel_impl(at::TensorIter",elementwise,1.0,4.692125,4.692125,0.028546990359943653,36,4,64,0,0,128x1x1,128x1x1
+1,1,decode:32,8,triton_poi_fused__to_copy_mul_rocm_unquantized_gemm_0,dense_gemm,1.0,4.646875,4.646875,0.028271688377624886,24,0,32,0,0,256x1x1,32768x1x1
+1,1,decode:32,8,"void (anonymous namespace)::elementwise_kernel_with_index_grid_stride<int, at::native::arange_cuda_out(c10::Scalar const&, c10::Scalar const&, c10::Scalar const",elementwise,1.0,4.512,4.512,0.027451105949663695,12,4,32,0,0,128x1x1,128x1x1
+1,1,decode:32,8,_compute_slot_mappings_kernel,other,1.0,4.451875,4.451875,0.027085304144427984,40,0,64,0,0,256x1x1,1536x33x1
+1,1,decode:32,8,_get_num_sampled_and_rejected_kernel,ple_embed,1.0,4.41675,4.41675,0.026871602881909824,4,4,32,0,0,256x1x1,8192x1x1
+1,1,decode:32,8,"void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl_nocast<at::native::CUDAFunctor_add<long> >(at::TensorIteratorBase&, at::na",elementwise,1.0,4.4165,4.4165,0.026870081876482647,40,0,80,0,0,128x1x1,128x1x1
+1,1,decode:32,8,"void at::native::vectorized_elementwise_kernel<4, at::native::AUnaryFunctor<long, long, bool, at::native::(anonymous namespace)::CompareEqFunctor<long> >, std::",elementwise,1.0,4.41175,4.41175,0.026841182773366314,36,4,48,0,0,256x1x1,256x1x1
+1,1,decode:32,8,"void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_put_kernel_impl<at::native::OpaqueType<8> >(at::TensorIterator&",elementwise,1.0,4.40175,4.40175,0.026780342556279292,16,0,96,0,0,128x1x1,128x1x1
+1,1,decode:32,8,"void at::native::vectorized_elementwise_kernel<4, at::native::compare_scalar_kernel<long>(at::TensorIteratorBase&, at::native::(anonymous namespace)::OpType, lo",elementwise,1.0,4.371875,4.371875,0.02659858240773182,40,0,64,0,0,256x1x1,256x1x1
+1,1,decode:32,8,"void at::native::vectorized_elementwise_kernel<4, at::native::(anonymous namespace)::launch_clamp_scalar(at::TensorIteratorBase&, c10::Scalar, c10::Scalar, at::",elementwise,1.0,4.366375,4.366375,0.02656512028833396,40,0,32,0,0,256x1x1,256x1x1
+1,1,decode:32,8,"void at::native::vectorized_elementwise_kernel<16, at::native::FillFunctor<bool>, std::array<char*, 1ul> >(int, at::native::FillFunctor<bool>, std::array<char*,",elementwise,1.0,4.331375,4.331375,0.026352179528529383,12,4,32,1024,0,256x1x1,256x1x1
+1,1,decode:32,8,"void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lamb",elementwise,1.0,4.25175,4.25175,0.025867739299973984,24,0,64,0,0,128x1x1,128x1x1
+1,1,decode:32,8,"void at::native::unrolled_elementwise_kernel<at::native::FillFunctor<int>, std::array<char*, 1ul>, 4, TrivialOffsetCalculator<0, unsigned int>, TrivialOffsetCal",elementwise,1.0,4.24125,4.24125,0.025803857072032612,8,0,16,0,0,256x1x1,256x1x1
+1,1,decode:32,8,_ple_ngram_ids_kernel,ple_embed,1.0,4.151375,4.151375,0.025257055620963014,28,4,64,0,0,256x1x1,2048x1x1
+1,1,decode:32,8,_expand_idx_mapping_kernel,other,1.0,3.03975,3.03975,0.018493904989027088,8,0,32,0,0,256x1x1,8192x1x1
+1,1,decode:32,8,"void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lamb",elementwise,1.0,2.78925,2.78925,0.01696985755099722,20,4,64,0,0,128x1x1,128x1x1
+1,1,prefill:8192,1,_qsa_sparse_paged_gqa_splitk_kernel,qsa,11.0,51670.237,4697.294272727273,23.50287947161439,112,128,96,0,0,64x1x1,524288x2x1
+1,1,prefill:8192,1,aiter::fmoe_bf16_blockscaleFp8_g1u1_vs_silu_1tg_ps_32x256,moe_gemm,41.0,36070.559,879.7697317073171,16.407162998899263,128,384,112,65536,0,256x1x1,77824x1x1
+1,1,prefill:8192,1,Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT256x192x64_MI16x16x1_SN_LDSB1_AFC1_AG0_AGGSUA0_AGNTAB0_AFEM1_AFEM1_ASEM1_BL1_BS1_CD1_1_CLR1_CLS0_CADS0_DTLA0_DTLB,dense_gemm,31.0,22305.619,719.5360967741935,10.146000973379547,48,320,96,61440,0,256x1x1,528384x1x1
+1,1,prefill:8192,1,chunk_fwd_kernel_o_opt_vk,gdn,30.0,11120.377,370.67923333333334,5.058248142154115,112,0,80,0,0,128x1x1,512x128x32
+1,1,prefill:8192,1,chunk_gdn_fwd_h_flydsl_opt,gdn,30.0,10219.497,340.6499,4.648471154709912,116,148,112,40960,0,256x1x1,2048x32x1
+1,1,prefill:8192,1,Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT256x224x64_MI16x16x1_SN_LDSB0_AFC1_AG0_AGGSUA0_AGNTAB0_AFEM1_AFEM1_ASEM1_BL1_BS1_CD1_1_CLR1_CLS0_CADS0_DTLA0_DTLB,dense_gemm,42.0,9740.653,231.92030952380952,4.430662732083445,88,352,96,65024,0,256x1x1,75776x1x1
+1,1,prefill:8192,1,_hc_combine_norm_kernel,hc,81.0,9733.037,120.16095061728396,4.4271984954077785,28,4,48,0,0,256x1x1,2097152x4x1
+1,1,prefill:8192,1,Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT128x256x32_MI16x16x1_SN_LDSB1_AFC1_AG0_AGGSUA0_AGNTAB0_AFEM1_AFEM1_ASEM1_BL1_BS1_CD1_1_CLR1_CLS0_CADS0_DTLA0_DTLB,dense_gemm,84.0,8707.532,103.66109523809523,3.9607342054812986,112,128,96,25600,0,256x1x1,524288x1x1
+1,1,prefill:8192,1,Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT96x96x128_MI16x16x1_SN_LDSB1_AFC1_AG0_AGGSUA0_AGNTAB0_AFEM1_AFEM1_ASEM1_BL1_BS1_CD1_1_CLR1_CLS0_CADS0_DTLA0_DTLB0,dense_gemm,82.0,8450.663,103.05686585365854,3.8438939992520504,24,168,96,55296,0,256x1x1,66048x1x1
+1,1,prefill:8192,1,_hc_gate_mix_kernel,hc,84.0,7465.891,88.87965476190476,3.3959576442664785,28,4,32,0,0,256x1x1,2097152x4x1
+1,1,prefill:8192,1,Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT192x224x64_MI16x16x1_SN_LDSB1_AFC1_AG0_AGGSUA0_AGNTAB0_AFEM1_AFEM1_ASEM1_BL1_BS1_CD1_1_CLR1_CLS0_CADS0_DTLA0_DTLB,dense_gemm,11.0,6117.894,556.1721818181818,2.782803672878699,40,296,96,63488,0,256x1x1,454656x1x1
+1,1,prefill:8192,1,_causal_conv1d_fwd_kernel,gdn,30.0,5243.047,174.7682333333333,2.384868134144796,24,0,48,0,0,256x1x1,262144x32x1
+1,1,prefill:8192,1,gdn_prepare_kernel,gdn,30.0,3639.388,121.31293333333333,1.655422976179493,68,68,112,17408,0,256x1x1,33024x32x1
+1,1,prefill:8192,1,Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT256x128x64_MI16x16x1_SN_LDSB1_AFC1_AG0_AGGSUA0_AGNTAB0_AFEM1_AFEM1_ASEM1_BL1_BS1_CD1_1_CLR1_CLS0_CADS0_DTLA0_DTLB,dense_gemm,41.0,3221.113,78.56373170731707,1.4651651511381734,24,256,96,51200,0,256x1x1,65536x1x1
+1,1,prefill:8192,1,_fused_post_conv_kernel,other,30.0,2525.982,84.1994,1.1489757729090242,36,4,64,0,0,256x1x1,131072x48x1
+1,1,prefill:8192,1,layer_norm_fwd_kernel,norm,30.0,2159.507,71.98356666666668,0.9822798517279411,56,0,48,0,0,64x1x1,131072x32x1
+1,1,prefill:8192,1,Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT256x256x64_MI16x16x1_SN_LDSB1_AFC1_AG0_AGGSUA0_AGNTAB0_AFEM1_AFEM1_ASEM1_BL1_BS1_CD1_1_CLR1_CLS0_CADS0_DTLA0_DTLB,dense_gemm,41.0,2103.055,51.2940243902439,0.9566019251503723,104,384,96,33792,0,256x1x1,65536x1x1
+1,1,prefill:8192,1,"void aiter::opus_moe_sorting_entry<aiter::MoeSortingMultiPhaseKernel_P23<aiter::MoeSortingProblemMp<int, float, unsigned char, 16, false, false, true> >, aiter:",moe_other,41.0,1632.871,39.82612195121951,0.7427326161808482,76,4,80,0,0,256x1x1,221184x1x1
+1,1,prefill:8192,1,Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT128x64x128_MI16x16x1_SN_LDSB1_AFC1_AG0_AGGSUA0_AGNTAB0_AFEM1_AFEM1_ASEM1_BL1_BS1_CD1_1_CLR1_CLS0_CADS0_DTLA0_DTLB,dense_gemm,41.0,1360.657,33.18675609756097,0.618912537080262,24,160,96,51200,0,256x1x1,65536x1x1
+1,1,prefill:8192,1,_qsa_prepare_kernel,qsa,11.0,1359.094,123.554,0.6182015861973749,52,4,64,0,0,64x1x1,9830400x1x1
+1,1,prefill:8192,1,"void vllm::topKPerRowDecode<512, false, false, false>(float const*, int const*, int*, int, int, int, int, int, float*, int, int const*)",other,11.0,1354.409,123.12809090909091,0.6160705530007492,40,40,112,16896,0,512x1x1,4194304x1x1
+1,1,prefill:8192,1,"void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c10::BFloat16, c10::BFloat16, c10::BFloat",elementwise,41.0,1040.934,25.388634146341463,0.4734823712905643,52,4,80,0,0,128x1x1,2097152x1x1
+1,1,prefill:8192,1,triton_poi_fused_add_qwen4_exp_hc_two_stage_combine_and_mix_0,hc,29.0,882.376,30.426758620689654,0.4013602023277969,8,0,32,0,0,256x1x1,8388608x1x1
+1,1,prefill:8192,1,_qsa_paged_mqa_logits_mfma_NUM_HEADS_4_HEAD_DIM_128_COMPRESS_RATIO_4_BMT_16_BN_128_KEY_FMT_0,qsa,11.0,809.345,73.57681818181818,0.3681411019259259,76,132,64,0,0,256x1x1,131072x16x1
+1,1,prefill:8192,1,_ZN5aiter37dynamic_per_group_scaled_quant_kernelIDF16bDB8_Li32ELi128ELb1ELi64ELb0ELb0ELi0ELb0ELb0ELb0ELb0ELb0ELb0EEEvPT0_PfPKT_PKfliilPKiill,other,41.0,797.209,19.44412195121951,0.3626208844500991,56,0,48,0,0,64x1x1,524288x1x1
+1,1,prefill:8192,1,triton_poi_fused_mul_silu_slice_0,elementwise,41.0,790.521,19.281,0.3595787606466771,120,0,48,0,0,256x1x1,262144x1x1
+1,1,prefill:8192,1,Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT128x144x128_MI16x16x1_SN_LDSB1_AFC1_AG0_AGGSUA0_AGNTAB0_AFEM1_AFEM1_ASEM1_BL1_BS1_CD1_1_CLR1_CLS0_CADS0_DTLA0_DTL,dense_gemm,11.0,747.693,67.97209090909091,0.3400978877021558,128,200,112,41472,0,256x1x1,72960x1x1
+1,1,prefill:8192,1,_hc_silu_kernel,hc,84.0,737.355,8.778035714285714,0.33539551391630407,12,4,32,0,0,256x1x1,2097152x1x1
+1,1,prefill:8192,1,_expand_qsa_indices_kernel,qsa,11.0,663.604,60.327636363636366,0.30184891214803594,12,4,48,0,0,256x1x1,2097152x9x1
+1,1,prefill:8192,1,Cijk_Ailk_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT16x16x256_MI16x16x1_SN_LDSB1_AFC1_AG0_AGGSUA0_AGNTAB0_AFEM1_AFEM1_ASEM1_BL1_BS1_CD1_1_CLR1_CLS0_CADS0_DTLA0_DTLB0,dense_gemm,41.0,610.36,14.886829268292683,0.27763018610296986,56,8,112,17920,0,256x1x1,131072x1x1
+1,1,prefill:8192,1,triton_poi_fused_mul_rocm_unquantized_gemm_sigmoid_view_0,dense_gemm,11.0,562.451,51.13190909090909,0.2558381542103046,32,0,32,0,0,256x1x1,8388608x1x1
+1,1,prefill:8192,1,"void vllm::moe::topkGatingSoftmax<bool _Accum, int, ELi256ELi8ELi32E, true, 0, (vllm::moe::SharedExpertScoringFunc)0>(bool _Accum const*, bool const*, float*, i",moe_other,41.0,545.506,13.305024390243902,0.24813050052475044,52,4,64,0,0,64x8x1,16384x8x1
+1,1,prefill:8192,1,Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT32x64x256_MI16x16x1_SN_LDSB1_AFC1_AG0_AGGSUA0_AGNTAB0_AFEM1_AFEM1_ASEM1_BL1_BS1_CD1_1_CLR1_CLS0_CADS0_DTLA0_DTLB0,dense_gemm,30.0,505.809,16.860300000000002,0.2300738036610477,120,16,96,50688,0,256x1x1,65536x1x1
+1,1,prefill:8192,1,Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT256x192x64_MI16x16x1_SN_LDSB1_AFC1_AG0_AGGSUA0_AGNTAB0_AFEM1_AFEM1_ASEM1_BL1_BS1_CD1_1_CLR1_CLS0_CADS0_DTLA0_DTLB,dense_gemm,1.0,499.917,499.917,0.22739375081269805,64,320,96,60928,0,256x1x1,350208x1x1
+1,1,prefill:8192,1,_ple_conv_kernel,ple_embed,1.0,375.528,375.528,0.17081379600051783,28,4,48,0,0,256x1x1,2097152x16x1
+1,1,prefill:8192,1,_lookup_ple_embedding_from_pinned_kernel,ple_embed,1.0,372.083,372.083,0.16924679293490946,4,4,32,0,0,256x1x1,33554432x1x1
+1,1,prefill:8192,1,triton_poi_fused_add_qwen4_exp_hc_two_stage_combine_and_mix_1,hc,9.0,278.06,30.895555555555557,0.12647920825052722,8,0,32,0,0,256x1x1,8388608x1x1
+1,1,prefill:8192,1,"void aiter::opus_moe_sorting_entry<aiter::MoeSortingMultiPhaseKernel_P0_v1<aiter::MoeSortingProblemMp<int, float, unsigned char, 4, false, false, true> >, aiter",moe_other,41.0,220.374,5.374975609756097,0.10023998071999456,12,4,32,0,0,256x1x1,155648x1x1
+1,1,prefill:8192,1,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16 const*, __h",dense_gemm,1.0,218.13,218.13,0.09921926812805691,56,48,112,65536,0,64x16x1,19456x16x1
+1,1,prefill:8192,1,"void aiter::opus_moe_sorting_entry<aiter::MoeSortingClearWorkspaceKernel<aiter::MoeSortingClearWorkspaceProblem<false, 1024, 1> >, aiter::MoeSortingClearWorkspa",moe_other,41.0,217.407,5.302609756097561,0.09889040217263315,8,0,16,0,0,1024x1x1,311296x1x1
+1,1,prefill:8192,1,"void aiter::opus_moe_sorting_entry<aiter::MoeSortingMultiPhaseKernel_P1<aiter::MoeSortingProblemMp<int, float, unsigned char, 16, false, false, true> >, aiter::",moe_other,41.0,203.585,4.965487804878049,0.09260328566382646,16,0,16,512,0,256x1x1,65536x1x1
+1,1,prefill:8192,1,"void at::native::vectorized_elementwise_kernel<8, at::native::sigmoid_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#4}::oper",elementwise,41.0,203.152,4.954926829268293,0.09240632998097931,32,0,32,0,0,256x1x1,512x1x1
+1,1,prefill:8192,1,_grouped_gemma_rmsnorm_kernel,norm,3.0,202.144,67.38133333333333,0.09194782806802336,24,0,32,0,0,256x1x1,8388608x1x1
+1,1,prefill:8192,1,_post_conv_gating_kernel,other,30.0,187.164,6.2387999999999995,0.08513398019492799,48,0,48,0,0,256x1x1,32768x1x1
+1,1,prefill:8192,1,_ple_gate_kernel,ple_embed,1.0,180.513,180.513,0.08210868632283472,40,0,48,0,0,256x1x1,2097152x4x1
+1,1,prefill:8192,1,_scatter_states_kernel,other,30.0,178.953,5.9651000000000005,0.08139910002897432,8,0,32,0,0,512x1x1,262144x1x1
+1,1,prefill:8192,1,Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT64x128x128_MI16x16x1_SN_LDSB1_AFC1_AG0_AGGSUA0_AGNTAB0_AFEM1_AFEM1_ASEM1_BL1_BS1_CD1_1_CLR1_CLS0_CADS0_DTLA0_DTLB,dense_gemm,2.0,176.667,88.3335,0.0803592831906635,128,64,96,65536,0,256x1x1,65536x1x1
+1,1,prefill:8192,1,"void at::native::vectorized_elementwise_kernel<8, at::native::FillFunctor<c10::BFloat16>, std::array<char*, 1ul> >(int, at::native::FillFunctor<c10::BFloat16>, ",elementwise,11.0,169.294,15.390363636363638,0.07700557822615535,12,4,32,0,0,256x1x1,2097152x1x1
+1,1,prefill:8192,1,_gather_initial_states_kernel,other,30.0,165.288,5.509600000000001,0.07518339701256256,8,0,32,0,0,512x1x1,262144x1x1
+1,1,prefill:8192,1,__amd_rocclr_copyBuffer,elementwise,17.0,149.025,8.766176470588235,0.0677859598990679,16,0,32,0,0,512x1x1,512x1x1
+1,1,prefill:8192,1,triton_poi_fused_add_unsqueeze_view_2,elementwise,1.0,101.313,101.313,0.04608353601915294,12,4,32,0,0,256x1x1,33554432x1x1
+1,1,prefill:8192,1,_hc_combine_kernel,hc,1.0,100.191,100.191,0.04557317972318411,24,0,32,0,0,256x1x1,2097152x4x1
+1,1,prefill:8192,1,triton_red_fused_1,elementwise,1.0,85.489,85.489,0.03888578376655873,28,4,48,0,0,512x1x1,4194304x1x1
+1,1,prefill:8192,1,_zero_kv_blocks_kernel,other,1.0,72.429,72.429,0.03294527287052232,8,0,32,0,0,256x1x1,2048x32x544
+1,1,prefill:8192,1,triton_poi_fused_add_qwen4_exp_hc_combine_norm_1,hc,2.0,60.091,30.0455,0.027333173066900782,8,0,32,0,0,256x1x1,8388608x1x1
+1,1,prefill:8192,1,triton_poi_fused_2,elementwise,1.0,59.891,59.891,0.02724220046512381,12,4,32,0,0,256x1x1,4194304x1x1
+1,1,prefill:8192,1,_prepare_rope_positions_kernel,rope_cache,1.0,41.343,41.343,0.018805401376327222,40,0,48,0,0,256x1x1,256x1x1
+1,1,prefill:8192,1,triton_poi_fused_repeat_0,elementwise,1.0,36.415,36.415,0.016563836468542578,24,152,112,0,0,256x1x1,2097152x1x1
+1,1,prefill:8192,1,_apply_write_kernel,other,5.0,31.888,6.3776,0.014504671627320767,16,0,32,0,0,256x1x1,256x1x1
+1,1,prefill:8192,1,triton_poi_fused_add_qwen4_exp_hc_combine_1,hc,1.0,31.568,31.568,0.014359115464477608,8,0,32,0,0,256x1x1,8388608x1x1
+1,1,prefill:8192,1,"void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native::FillFunctor<int>, std::array<char*, 1u",elementwise,8.0,27.281,3.410125,0.012409117745388165,12,4,32,0,0,256x1x1,256x1x1
+1,1,prefill:8192,1,triton_poi_fused__to_copy_mul_rocm_unquantized_gemm_0,dense_gemm,1.0,27.001,27.001,0.012281756102900401,24,0,32,0,0,256x1x1,4194304x1x1
+1,1,prefill:8192,1,_prepare_prefill_inputs_kernel,other,2.0,25.238,12.619,0.011479832618236374,24,0,48,0,0,256x1x1,256x1x1
+1,1,prefill:8192,1,triton_red_fused_0,elementwise,1.0,22.635,22.635,0.010295824206109055,24,0,32,0,0,512x1x1,2097152x1x1
+1,1,prefill:8192,1,_gumbel_sample_kernel,ple_embed,1.0,18.347,18.347,0.008345371624010728,24,0,48,0,0,256x1x1,256x243x1
+1,1,prefill:8192,1,"void at::native::vectorized_gather_kernel<16, long>(char*, char*, long*, int, long, long, long, long, bool)",elementwise,1.0,18.267,18.267,0.008308982583299939,12,4,32,0,0,256x1x1,2097152x1x1
+1,1,prefill:8192,1,"void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native::OpaqueType<4> >(at::TensorIteratorBase&",elementwise,4.0,16.145,4.03625,0.007343763278446242,16,0,96,0,0,128x1x1,128x1x1
+1,1,prefill:8192,1,"void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native::OpaqueType<8> >(at::TensorIteratorBase&",elementwise,3.0,13.861,4.620333333333334,0.006304856166153196,16,0,96,0,0,128x1x1,128x1x1
+1,1,prefill:8192,1,"void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<long>, std::array<char*, 1ul> >(int, at::native::FillFunctor<long>, std::array<char*, ",elementwise,3.0,11.858,3.952666666666667,0.0053937655593568005,12,4,32,0,0,256x1x1,256x1x1
+1,1,prefill:8192,1,"void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}",elementwise,2.0,11.177,5.5885,0.005084003850306203,16,0,64,0,0,128x1x1,2048x1x1
+1,1,prefill:8192,1,_compute_slot_mappings_kernel,other,1.0,10.737,10.737,0.00488386412639686,40,0,64,0,0,256x1x1,1536x2x1
+1,1,prefill:8192,1,"void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native::OpaqueType<2> >(at::TensorIteratorBase&",elementwise,1.0,8.773,8.773,0.003990513176946973,16,0,96,0,0,128x1x1,512x1x1
+1,1,prefill:8192,1,_ple_conv_writeback_kernel,ple_embed,1.0,8.694,8.694,0.003954578999245068,8,0,32,0,0,256x1x1,256x16x1
+1,1,prefill:8192,1,"void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<int>, std::array<char*, 3ul> >(int, at::native::CUDAFunctor_add<int>, std::array<c",elementwise,2.0,8.052,4.026,0.0036625569475409814,48,0,64,0,0,256x1x1,256x1x1
+1,1,prefill:8192,1,_build_qsa_metadata_kernel,qsa,2.0,7.451,3.7255,0.003389184279201174,12,4,48,0,0,256x1x1,16384x1x1
+1,1,prefill:8192,1,"void at::native::vectorized_elementwise_kernel<4, at::native::compare_scalar_kernel<int>(at::TensorIteratorBase&, at::native::(anonymous namespace)::OpType, int",elementwise,2.0,7.171,3.5855,0.00326182263671341,28,4,64,0,0,256x1x1,256x1x1
+1,1,prefill:8192,1,"void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}",elementwise,1.0,6.65,6.65,0.003024839009084392,16,0,64,0,0,128x1x1,256x1x1
+1,1,prefill:8192,1,_ple_ngram_ids_kernel,ple_embed,1.0,5.889,5.889,0.002678688259323005,28,4,64,0,0,256x1x1,262144x1x1
+1,1,prefill:8192,1,"void at::native::unrolled_elementwise_kernel<at::native::FillFunctor<long>, std::array<char*, 1ul>, 4, TrivialOffsetCalculator<0, unsigned int>, TrivialOffsetCa",elementwise,1.0,5.648,5.648,0.0025690662741817516,12,4,16,0,0,256x1x1,256x1x1
+1,1,prefill:8192,1,"void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctorOnSelf_add<long>, std::array<char*, 2ul> >(int, at::native::CUDAFunctorOnSelf_add<long>",elementwise,1.0,5.648,5.648,0.0025690662741817516,44,4,32,0,0,256x1x1,256x1x1
+1,1,prefill:8192,1,_scatter_num_accepted_kernel,other,1.0,5.448,5.448,0.002478093672404777,4,4,32,0,0,256x1x1,256x1x1
+1,1,prefill:8192,1,_gumbel_combine_kernel,sampler,1.0,5.408,5.408,0.0024598991520493824,8,0,32,0,0,256x1x1,256x1x1
+1,1,prefill:8192,1,"void at::native::unrolled_elementwise_kernel<at::native::CUDAFunctor_add<int>, std::array<char*, 3ul>, 4, TrivialOffsetCalculator<2, unsigned int>, TrivialOffse",elementwise,2.0,5.047,2.5235,0.002295693605841944,16,0,32,0,0,256x1x1,256x1x1
+1,1,prefill:8192,1,"void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_put_kernel_impl<at::native::OpaqueType<8> >(at::TensorIterator&",elementwise,1.0,4.928,4.928,0.002241564907784644,16,0,96,0,0,128x1x1,128x1x1
+1,1,prefill:8192,1,_post_update_kernel,other,1.0,4.367,4.367,0.0019863867598002316,4,4,48,0,0,64x1x1,64x1x1
+1,1,prefill:8192,1,"void at::native::vectorized_elementwise_kernel<4, at::native::(anonymous namespace)::launch_clamp_scalar(at::TensorIteratorBase&, c10::Scalar, c10::Scalar, at::",elementwise,1.0,4.326,4.326,0.001967737376435952,40,0,32,0,0,256x1x1,256x1x1
+1,1,prefill:8192,1,_get_num_sampled_and_rejected_kernel,ple_embed,1.0,4.127,4.127,0.0018772196376678626,4,4,32,0,0,256x1x1,256x1x1
+1,1,prefill:8192,1,"void at::native::vectorized_elementwise_kernel<2, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native::FillFunctor<int>, std::array<char*, 1u",elementwise,1.0,4.086,4.086,0.001858570254303583,8,0,16,0,0,256x1x1,256x1x1
+1,1,prefill:8192,1,_gather_block_tables_kernel,other,1.0,3.886,3.886,0.0017675976525266086,16,0,48,0,0,256x1x1,1536x2x1
+1,1,prefill:8192,1,"void at::native::vectorized_elementwise_kernel<4, at::native::compare_scalar_kernel<long>(at::TensorIteratorBase&, at::native::(anonymous namespace)::OpType, lo",elementwise,1.0,3.846,3.846,0.001749403132171214,40,0,64,0,0,256x1x1,256x1x1
+1,1,prefill:8192,1,_combine_sampled_and_draft_tokens_kernel,ple_embed,1.0,3.686,3.686,0.0016766250507496345,8,0,48,0,0,256x1x1,256x1x1
+1,1,prefill:8192,1,"void at::native::vectorized_elementwise_kernel<16, at::native::FillFunctor<bool>, std::array<char*, 1ul> >(int, at::native::FillFunctor<bool>, std::array<char*,",elementwise,1.0,3.244,3.244,0.0014755756008225215,12,4,32,1024,0,256x1x1,512x1x1
+1,1,prefill:8192,1,"void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl_nocast<at::native::CUDAFunctor_add<long> >(at::TensorIteratorBase&, at::na",elementwise,1.0,3.084,3.084,0.001402797519400942,40,0,80,0,0,128x1x1,128x1x1
+1,1,prefill:8192,1,_prepare_pos_seq_lens_kernel,other,1.0,2.884,2.884,0.001311824917623968,24,0,32,0,0,256x1x1,512x1x1
+1,1,prefill:8192,1,"void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lamb",elementwise,1.0,2.524,2.524,0.0011480742344254144,24,0,64,0,0,128x1x1,128x1x1
+1,1,prefill:8192,1,"void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl_nocast<at::native::(anonymous namespace)::where_kernel_impl(at::TensorIter",elementwise,1.0,2.524,2.524,0.0011480742344254144,36,4,64,0,0,128x1x1,128x1x1
+1,1,prefill:8192,1,"void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctorOnSelf_add<int>, std::array<char*, 2ul> >(int, at::native::CUDAFunctorOnSelf_add<int>, ",elementwise,1.0,2.323,2.323,0.0010566467696395553,24,0,64,0,0,256x1x1,256x1x1
+1,1,prefill:8192,1,"void (anonymous namespace)::elementwise_kernel_with_index_grid_stride<int, at::native::arange_cuda_out(c10::Scalar const&, c10::Scalar const&, c10::Scalar const",elementwise,1.0,2.003,2.003,0.0009110906067963966,12,4,32,0,0,128x1x1,128x1x1

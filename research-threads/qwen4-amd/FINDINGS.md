@@ -13,6 +13,83 @@ pair), **Derived** (arithmetic), **Inferred** (consistent mechanism, not isolate
 
 ## 2026-12-07
 
+### F30. QSA sparse prefill via AITER on gfx942 (F12): 1.07-1.16x TTFT up to 128K, but a prefix-cache hit is 4% slower, and an open gfx950 PR claims the same call site
+- One GPU, rounds off/on/on/off, every prefill routed to AITER: TTFT 8K 0.255 → 0.221 s, 32K 1.010 →
+  0.913, 64K 2.063 → 1.899, 128K 4.247 → 3.968 (1.07x); ordering holds in every round. Mixed batch (8
+  decode streams + a 16K prompt): long-prompt TTFT 0.515 → 0.450 s, decode TPOT 9.11 → 9.01 ms.
+  **Measured** (`data/raw/qsa/e2e-prefill-threshold/`).
+- Prefix-cache hit (18K prompt resent, ~2K recomputed): 0.090 → 0.094 s, slower in every on round,
+  against a microbench where attention alone is 1.89x faster at that shape. **Measured**; the cause (host
+  plan overhead per call, the K/V gather) is **Not established**.
+- Microbench with the gather: 1.89x at 16K down to 1.03x at 128K (chunk 2048), max |diff| ≤ 7.8e-3, no
+  crossover below 128K. **Measured** (`data/raw/qsa/prefill-threshold-gfx942.jsonl`).
+- The gather exists because gfx942 `qsa_sparse_prefill` takes `kv_slots` only over a contiguous
+  [P, HK, 256] pool and vLLM's cache interleaves K and V (source read). AITER's gfx942 prefill is tuned
+  for an 80-CU part and logs a warning on 304 CUs; headroom there is **Inferred**.
+- Overlap: vllm#67036 (open, conflicting) wires the same call site for gfx950 only, with strided K/V
+  (aiter#7556, gfx950 only). An independent gfx942 PR would duplicate the call site.
+- Feeds: upstream (coordinate on #67036, or add strided K/V to AITER's gfx942 prefill, which removes the
+  gather); article.
+
+### F29. A gfx942 wvSplitK retune (YTILE 1 for bf16 K ≥ 2048, cases for 6-8 rows) cuts c=1 TPOT 2.0%
+- Decode issues 485 dense-GEMM launches per step over 15 shapes: the 7 trunk projections plus the HC GEMMs
+  8192×256 and 272×8192 (161 calls/step), router 256×2048, shared-expert gate 1×2048, GDN `in_proj_ba`
+  64×2048 and lm_head. **Observed** (eager profiler). Graph-captured calls never reach Python, which is
+  why a Python-side shape hook records nothing under CUDA graphs.
+- Kernel sweep, cold MALL: vLLM sends ≥ 6 rows to hipBLASLt at up to 2× the 5-row `wvSplitK` time; on
+  gfx942 bf16, YTILE 1 is 4-19% faster than the current tile on K ≥ 2048 (qkv_proj 9216×2048, 1 row:
+  13.5 → 10.9 µs); YTILE 1 with UNRL 4 spills at 6-8 rows (3-5× slower). A draft dispatch cuts dense-GEMM
+  time per step 3.6% / 2.1% / 9.3% at 1 / 4 / 8 rows; no shape worse by > 3% except o_proj at 8 rows
+  (+0.38 µs). **Measured** (`wvsplitk-m8.md`, `data/raw/skinny-gemm/`). Under CUDA graphs only 1/2/4/8
+  rows run. At 10-12 rows `wvSplitK` gains nothing and at 16 it loses on every shape, so the useful
+  range is 6-8 (activations stop fitting LDS when K×N > 32K). **Measured**.
+- e2e, official FP8, AITER on, one server at a time, arms alternated × 3: TPOT c=1 4.592 → 4.502 ms
+  (−2.0%), c=8 8.206 → 8.114 (−1.1%); GSM8K 0.8506 → 0.8522 (McNemar p = 0.94). **Measured**. The e2e arm
+  ran the same kernels from a standalone build through a `utils.py` overlay, not the full-build draft.
+- Not established: MTP k=3 cells (acceptance length moved up to 5% between arms).
+- Overlap: nothing upstream covers gfx942; vllm#69879 (gfx1100, 6-8 rows) touches the same switch.
+- Feeds: upstream (gfx942 `wvSplitK` PR, task #25); article (where the dense-GEMM third of decode goes).
+
+### F28. The 215 µs/step memset at c=1 decode is launched inside each layer's routed experts
+- `fillBufferUnAligned`: all 200 launches in a 5-step eager trace fall inside `mlp.experts` ranges
+  (40 layers × 5 steps), none elsewhere. **Observed** (`record_function` ranges, `shared-expert-fp8.md`).
+- Candidate owner from source: `moe_buf.zero_()` in AITER `fused_moe` on the atomic GEMM2 path taken when
+  the sort block size is not 16. **Inferred**: no control disabled the zeroing.
+- Feeds: upstream (fold the zeroing into the sort kernel or take the BM16 path; ~4% of c=1 TPOT is at stake,
+  Derived from 215 µs over 4.58 ms).
+
+### F27. Official FP8 + shared expert in block FP8 + AITER shared-expert fusion: −2.8% c=1 TPOT, under the 3% gate
+- Variant S: official checkpoint with the shared expert's 120 tensors (40 layers) in block FP8 [128,128],
+  all other shards byte-identical; the fusion engages on layers 0-39. **Observed** (server log).
+- One server per GPU, ABAB × 3, official (AITER on, flag off) vs S (AITER on, flag on): median TPOT c=1
+  4.578 → 4.449 ms (−2.8%), c=8 8.218 → 7.970 (−3.0%), c=32 12.693 → 12.459 (−1.8%; round ranges
+  overlap). **Measured** (`data/raw/shared-fp8/`).
+- Quality: KL vs official 0.0186 (official with AITER on 0.0172, floor arms 0.0148-0.0168); GSM8K n=400
+  0.975 vs 0.9725; tool-call n=200 0.865 vs 0.850, CIs overlap. **Measured**, no resolvable difference.
+  MTP, thinking mode and long context: **Not established**.
+- Decision: not a release candidate on its own (pre-declared gate 3% at c=1). It stacks with other gains;
+  revisit as a component of a combined release. F26's −3.7% (two servers sharing a GPU) is the less
+  reliable of the two numbers.
+- Feeds: OSS model (component, borderline); article.
+
+### F26. AITER's shared-expert fusion refuses the official checkpoint; with an FP8 shared expert it cuts c=1 TPOT 3.7%
+- `VLLM_ROCM_USE_AITER_FUSION_SHARED_EXPERTS=1` folds the shared expert into the routed AITER MoE as expert
+  257 and moves the gate sigmoid into the top-k kernel, removing the shared-expert gate/mul/act glue. On the
+  official FP8 checkpoint it is skipped on all 40 layers ("FP8 ignores routed and shared experts
+  inconsistently"), because the shared expert is BF16 and the routed experts FP8; it engages on all 40
+  layers of trunkA, where the shared expert is block FP8. **Observed** (server log; `moe-glue.md`).
+- trunkA, AITER on, flag off vs on, one GPU, two servers at 0.45 memory each, benches A B B A A B × 3,
+  bus id checked: median TPOT c=1 5.110 → 4.921 ms (−3.7%), c=8 8.285 → 8.010 ms (−3.3%), within-arm
+  spread < 0.4%. **Measured** as a ratio only; absolute TPOT is inflated by the shared GPU
+  (`data/raw/moe-glue/speed.csv`).
+- KL vs official FP8 (AITER on): official 0.0172, trunkA + flag 0.0230; trunkA without the flag was
+  0.0242 in the default stack (AITER off), so not a matched comparison. All near the floor (F17). No task score, MTP or long-context run with the flag: **Not established**.
+- Implication, **Inferred**: a checkpoint that quantizes only the shared expert to block FP8 (on top of
+  the official one) would get this fusion; F17 shows no resolvable KL cost for that component (0.0173
+  vs control 0.014-0.016). Not yet built or measured.
+- Feeds: OSS model (shared-expert-FP8 variant); upstream (the flag is silently inert on the official
+  checkpoint; worth a docs note or an issue); article.
+
 ### F25. At decode sizes no FP8 trunk GEMM path beats BF16 on gfx942 once its quant kernel is counted (explains F14)
 - Trunk GEMM time per decode step, summed over the 7 fused trunk shapes (170 GEMMs per token), weights
   cold in cache, each FP8 row including its activation-quant kernel: M=1 BF16 (vLLM `wvSplitK`) 1,055
@@ -85,6 +162,11 @@ pair), **Derived** (arithmetic), **Inferred** (consistent mechanism, not isolate
   **Observed**. `benchmark_moe.py` catches only `OutOfResources` and `RuntimeError`, so one compiler
   abort ends the whole job; small batches never reach that config because their pruned space excludes
   it. Workaround here: a per-config journal with restart-and-skip; crashed configs are listed.
+- Update: the abort reproduces standalone, one config compiled per process with a fresh Triton cache,
+  same LLVM error. BM128 BN256 G1 num_warps=1: crashes at BK32 waves_per_eu 0 (M 16 and 4096), BK32
+  wv1, BK64 wv0, and the abort can also exit as rc 139; passes at BK32 wv2/wv4, BK128 wv0, and with BK32
+  wv0 fixed at num_warps 2/4/8, BN128, BM64 or BM256. **Observed**. This narrows the attribution above to a
+  family (num_warps=1, large tile, low waves_per_eu) rather than one config.
 - Feeds: upstream (Triton/LLVM issue with a single-config repro; tuner robustness); article.
 
 ### F20. Tuned AITER decode rows for Qwen4 on gfx942 are slower than the default (follows F6)

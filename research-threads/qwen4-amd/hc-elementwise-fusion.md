@@ -44,7 +44,7 @@ model has 40 layers with two HC sites each, so 78 is probably 80 minus two sites
   (**Not established**), and the one safe piece, removing the 1.84 us pointwise combine at 38 sites, is about 70 us
   per step, about 1.1% (**Derived**).
 - Upstream is already there: the AITER two-stage kernels are the upstream answer, and ATOM#3994 reportedly showed no
-  gain on gfx942 (per the task brief; not re-read here).
+  gain on gfx942 (per the task brief; **not re-read**, so treat as unverified).
 - So the HC action items are the flag (F18) and, if anything, the two AITER kernels' own latency (an AITER issue,
   not a vLLM change).
 

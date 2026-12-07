@@ -1,0 +1,134 @@
+{"batch": 1, "mtp": 0, "op": "vllm::rocm_unquantized_gemm", "input_shapes": [[1, 256], [8192, 256], []], "count": 1215}
+{"batch": 1, "mtp": 0, "op": "vllm::rocm_unquantized_gemm", "input_shapes": [[1, 8192], [272, 8192], []], "count": 1200}
+{"batch": 1, "mtp": 0, "op": "vllm::rocm_unquantized_gemm", "input_shapes": [[1, 4096], [2048, 4096], []], "count": 600}
+{"batch": 1, "mtp": 0, "op": "vllm::rocm_unquantized_gemm", "input_shapes": [[1, 2048], [1024, 2048], []], "count": 600}
+{"batch": 1, "mtp": 0, "op": "vllm::rocm_unquantized_gemm", "input_shapes": [[1, 512], [2048, 512], []], "count": 600}
+{"batch": 1, "mtp": 0, "op": "vllm::rocm_unquantized_gemm", "input_shapes": [[1, 2048], [1, 2048], []], "count": 600}
+{"batch": 1, "mtp": 0, "op": "vllm::rocm_unquantized_gemm", "input_shapes": [[1, 2048], [256, 2048], []], "count": 600}
+{"batch": 1, "mtp": 0, "op": "vllm::rocm_unquantized_gemm", "input_shapes": [[1, 2048], [12288, 2048], []], "count": 450}
+{"batch": 1, "mtp": 0, "op": "vllm::rocm_unquantized_gemm", "input_shapes": [[1, 2048], [64, 2048], []], "count": 450}
+{"batch": 1, "mtp": 0, "op": "vllm::rocm_unquantized_gemm", "input_shapes": [[1, 2048], [9216, 2048], []], "count": 150}
+{"batch": 1, "mtp": 0, "op": "vllm::rocm_unquantized_gemm", "input_shapes": [[1, 2048], [640, 2048], []], "count": 150}
+{"batch": 1, "mtp": 0, "op": "vllm::rocm_unquantized_gemm", "input_shapes": [[64, 256], [8192, 256], []], "count": 81}
+{"batch": 1, "mtp": 0, "op": "aten::linear", "input_shapes": [[64, 256], [8192, 256], []], "count": 81}
+{"batch": 1, "mtp": 0, "op": "aten::mm", "input_shapes": [[64, 256], [256, 8192]], "count": 81}
+{"batch": 1, "mtp": 0, "op": "vllm::rocm_unquantized_gemm", "input_shapes": [[64, 8192], [272, 8192], []], "count": 80}
+{"batch": 1, "mtp": 0, "op": "aten::linear", "input_shapes": [[64, 8192], [272, 8192], []], "count": 80}
+{"batch": 1, "mtp": 0, "op": "aten::mm", "input_shapes": [[64, 8192], [8192, 272]], "count": 80}
+{"batch": 1, "mtp": 0, "op": "vllm::rocm_unquantized_gemm", "input_shapes": [[64, 4096], [2048, 4096], []], "count": 40}
+{"batch": 1, "mtp": 0, "op": "aten::linear", "input_shapes": [[64, 4096], [2048, 4096], []], "count": 40}
+{"batch": 1, "mtp": 0, "op": "aten::mm", "input_shapes": [[64, 4096], [4096, 2048]], "count": 40}
+{"batch": 1, "mtp": 0, "op": "vllm::rocm_unquantized_gemm", "input_shapes": [[64, 2048], [1024, 2048], []], "count": 40}
+{"batch": 1, "mtp": 0, "op": "aten::linear", "input_shapes": [[64, 2048], [1024, 2048], []], "count": 40}
+{"batch": 1, "mtp": 0, "op": "aten::mm", "input_shapes": [[64, 2048], [2048, 1024]], "count": 40}
+{"batch": 1, "mtp": 0, "op": "vllm::rocm_unquantized_gemm", "input_shapes": [[64, 512], [2048, 512], []], "count": 40}
+{"batch": 1, "mtp": 0, "op": "aten::linear", "input_shapes": [[64, 512], [2048, 512], []], "count": 40}
+{"batch": 1, "mtp": 0, "op": "aten::mm", "input_shapes": [[64, 512], [512, 2048]], "count": 40}
+{"batch": 1, "mtp": 0, "op": "vllm::rocm_unquantized_gemm", "input_shapes": [[64, 2048], [1, 2048], []], "count": 40}
+{"batch": 1, "mtp": 0, "op": "aten::linear", "input_shapes": [[64, 2048], [1, 2048], []], "count": 40}
+{"batch": 1, "mtp": 0, "op": "aten::mm", "input_shapes": [[64, 2048], [2048, 1]], "count": 40}
+{"batch": 1, "mtp": 0, "op": "vllm::rocm_unquantized_gemm", "input_shapes": [[64, 2048], [256, 2048], []], "count": 40}
+{"batch": 1, "mtp": 0, "op": "aten::linear", "input_shapes": [[64, 2048], [256, 2048], []], "count": 40}
+{"batch": 1, "mtp": 0, "op": "aten::mm", "input_shapes": [[64, 2048], [2048, 256]], "count": 40}
+{"batch": 1, "mtp": 0, "op": "vllm::rocm_unquantized_gemm", "input_shapes": [[64, 2048], [12288, 2048], []], "count": 30}
+{"batch": 1, "mtp": 0, "op": "aten::linear", "input_shapes": [[64, 2048], [12288, 2048], []], "count": 30}
+{"batch": 1, "mtp": 0, "op": "aten::mm", "input_shapes": [[64, 2048], [2048, 12288]], "count": 30}
+{"batch": 1, "mtp": 0, "op": "vllm::rocm_unquantized_gemm", "input_shapes": [[64, 2048], [64, 2048], []], "count": 30}
+{"batch": 1, "mtp": 0, "op": "aten::linear", "input_shapes": [[64, 2048], [64, 2048], []], "count": 30}
+{"batch": 1, "mtp": 0, "op": "aten::mm", "input_shapes": [[64, 2048], [2048, 64]], "count": 30}
+{"batch": 1, "mtp": 0, "op": "vllm::rocm_unquantized_gemm", "input_shapes": [[1, 2048], [248320, 2048], []], "count": 16}
+{"batch": 1, "mtp": 0, "op": "vllm::rocm_unquantized_gemm", "input_shapes": [[1, 2048], [10240, 2048], []], "count": 15}
+{"batch": 1, "mtp": 0, "op": "vllm::rocm_unquantized_gemm", "input_shapes": [[1, 8192], [256, 8192], []], "count": 15}
+{"batch": 1, "mtp": 0, "op": "vllm::rocm_unquantized_gemm", "input_shapes": [[64, 2048], [9216, 2048], []], "count": 10}
+{"batch": 1, "mtp": 0, "op": "aten::linear", "input_shapes": [[64, 2048], [9216, 2048], []], "count": 10}
+{"batch": 1, "mtp": 0, "op": "aten::mm", "input_shapes": [[64, 2048], [2048, 9216]], "count": 10}
+{"batch": 1, "mtp": 0, "op": "vllm::rocm_unquantized_gemm", "input_shapes": [[64, 2048], [640, 2048], []], "count": 10}
+{"batch": 1, "mtp": 0, "op": "aten::linear", "input_shapes": [[64, 2048], [640, 2048], []], "count": 10}
+{"batch": 1, "mtp": 0, "op": "aten::mm", "input_shapes": [[64, 2048], [2048, 640]], "count": 10}
+{"batch": 1, "mtp": 0, "op": "vllm::rocm_unquantized_gemm", "input_shapes": [[64, 2048], [10240, 2048], []], "count": 1}
+{"batch": 1, "mtp": 0, "op": "aten::linear", "input_shapes": [[64, 2048], [10240, 2048], []], "count": 1}
+{"batch": 1, "mtp": 0, "op": "aten::mm", "input_shapes": [[64, 2048], [2048, 10240]], "count": 1}
+{"batch": 1, "mtp": 0, "op": "vllm::rocm_unquantized_gemm", "input_shapes": [[64, 8192], [256, 8192], []], "count": 1}
+{"batch": 1, "mtp": 0, "op": "aten::linear", "input_shapes": [[64, 8192], [256, 8192], []], "count": 1}
+{"batch": 1, "mtp": 0, "op": "aten::mm", "input_shapes": [[64, 8192], [8192, 256]], "count": 1}
+{"batch": 8, "mtp": 0, "op": "vllm::rocm_unquantized_gemm", "input_shapes": [[8, 256], [8192, 256], []], "count": 1215}
+{"batch": 8, "mtp": 0, "op": "aten::linear", "input_shapes": [[8, 256], [8192, 256], []], "count": 1215}
+{"batch": 8, "mtp": 0, "op": "aten::mm", "input_shapes": [[8, 256], [256, 8192]], "count": 1215}
+{"batch": 8, "mtp": 0, "op": "vllm::rocm_unquantized_gemm", "input_shapes": [[8, 8192], [272, 8192], []], "count": 1200}
+{"batch": 8, "mtp": 0, "op": "aten::linear", "input_shapes": [[8, 8192], [272, 8192], []], "count": 1200}
+{"batch": 8, "mtp": 0, "op": "aten::mm", "input_shapes": [[8, 8192], [8192, 272]], "count": 1200}
+{"batch": 8, "mtp": 0, "op": "vllm::rocm_unquantized_gemm", "input_shapes": [[8, 4096], [2048, 4096], []], "count": 600}
+{"batch": 8, "mtp": 0, "op": "aten::linear", "input_shapes": [[8, 4096], [2048, 4096], []], "count": 600}
+{"batch": 8, "mtp": 0, "op": "aten::mm", "input_shapes": [[8, 4096], [4096, 2048]], "count": 600}
+{"batch": 8, "mtp": 0, "op": "vllm::rocm_unquantized_gemm", "input_shapes": [[8, 2048], [1024, 2048], []], "count": 600}
+{"batch": 8, "mtp": 0, "op": "aten::linear", "input_shapes": [[8, 2048], [1024, 2048], []], "count": 600}
+{"batch": 8, "mtp": 0, "op": "aten::mm", "input_shapes": [[8, 2048], [2048, 1024]], "count": 600}
+{"batch": 8, "mtp": 0, "op": "vllm::rocm_unquantized_gemm", "input_shapes": [[8, 512], [2048, 512], []], "count": 600}
+{"batch": 8, "mtp": 0, "op": "aten::linear", "input_shapes": [[8, 512], [2048, 512], []], "count": 600}
+{"batch": 8, "mtp": 0, "op": "aten::mm", "input_shapes": [[8, 512], [512, 2048]], "count": 600}
+{"batch": 8, "mtp": 0, "op": "vllm::rocm_unquantized_gemm", "input_shapes": [[8, 2048], [1, 2048], []], "count": 600}
+{"batch": 8, "mtp": 0, "op": "aten::linear", "input_shapes": [[8, 2048], [1, 2048], []], "count": 600}
+{"batch": 8, "mtp": 0, "op": "aten::mm", "input_shapes": [[8, 2048], [2048, 1]], "count": 600}
+{"batch": 8, "mtp": 0, "op": "vllm::rocm_unquantized_gemm", "input_shapes": [[8, 2048], [256, 2048], []], "count": 600}
+{"batch": 8, "mtp": 0, "op": "aten::linear", "input_shapes": [[8, 2048], [256, 2048], []], "count": 600}
+{"batch": 8, "mtp": 0, "op": "aten::mm", "input_shapes": [[8, 2048], [2048, 256]], "count": 600}
+{"batch": 8, "mtp": 0, "op": "vllm::rocm_unquantized_gemm", "input_shapes": [[8, 2048], [12288, 2048], []], "count": 450}
+{"batch": 8, "mtp": 0, "op": "aten::linear", "input_shapes": [[8, 2048], [12288, 2048], []], "count": 450}
+{"batch": 8, "mtp": 0, "op": "aten::mm", "input_shapes": [[8, 2048], [2048, 12288]], "count": 450}
+{"batch": 8, "mtp": 0, "op": "vllm::rocm_unquantized_gemm", "input_shapes": [[8, 2048], [64, 2048], []], "count": 450}
+{"batch": 8, "mtp": 0, "op": "aten::linear", "input_shapes": [[8, 2048], [64, 2048], []], "count": 450}
+{"batch": 8, "mtp": 0, "op": "aten::mm", "input_shapes": [[8, 2048], [2048, 64]], "count": 450}
+{"batch": 8, "mtp": 0, "op": "vllm::rocm_unquantized_gemm", "input_shapes": [[8, 2048], [9216, 2048], []], "count": 150}
+{"batch": 8, "mtp": 0, "op": "aten::linear", "input_shapes": [[8, 2048], [9216, 2048], []], "count": 150}
+{"batch": 8, "mtp": 0, "op": "aten::mm", "input_shapes": [[8, 2048], [2048, 9216]], "count": 150}
+{"batch": 8, "mtp": 0, "op": "vllm::rocm_unquantized_gemm", "input_shapes": [[8, 2048], [640, 2048], []], "count": 150}
+{"batch": 8, "mtp": 0, "op": "aten::linear", "input_shapes": [[8, 2048], [640, 2048], []], "count": 150}
+{"batch": 8, "mtp": 0, "op": "aten::mm", "input_shapes": [[8, 2048], [2048, 640]], "count": 150}
+{"batch": 8, "mtp": 0, "op": "vllm::rocm_unquantized_gemm", "input_shapes": [[512, 256], [8192, 256], []], "count": 81}
+{"batch": 8, "mtp": 0, "op": "aten::linear", "input_shapes": [[512, 256], [8192, 256], []], "count": 81}
+{"batch": 8, "mtp": 0, "op": "aten::mm", "input_shapes": [[512, 256], [256, 8192]], "count": 81}
+{"batch": 8, "mtp": 0, "op": "vllm::rocm_unquantized_gemm", "input_shapes": [[512, 8192], [272, 8192], []], "count": 80}
+{"batch": 8, "mtp": 0, "op": "aten::linear", "input_shapes": [[512, 8192], [272, 8192], []], "count": 80}
+{"batch": 8, "mtp": 0, "op": "aten::mm", "input_shapes": [[512, 8192], [8192, 272]], "count": 80}
+{"batch": 8, "mtp": 0, "op": "vllm::rocm_unquantized_gemm", "input_shapes": [[512, 4096], [2048, 4096], []], "count": 40}
+{"batch": 8, "mtp": 0, "op": "aten::linear", "input_shapes": [[512, 4096], [2048, 4096], []], "count": 40}
+{"batch": 8, "mtp": 0, "op": "aten::mm", "input_shapes": [[512, 4096], [4096, 2048]], "count": 40}
+{"batch": 8, "mtp": 0, "op": "vllm::rocm_unquantized_gemm", "input_shapes": [[512, 2048], [256, 2048], []], "count": 40}
+{"batch": 8, "mtp": 0, "op": "aten::linear", "input_shapes": [[512, 2048], [256, 2048], []], "count": 40}
+{"batch": 8, "mtp": 0, "op": "aten::mm", "input_shapes": [[512, 2048], [2048, 256]], "count": 40}
+{"batch": 8, "mtp": 0, "op": "vllm::rocm_unquantized_gemm", "input_shapes": [[512, 2048], [1024, 2048], []], "count": 40}
+{"batch": 8, "mtp": 0, "op": "aten::linear", "input_shapes": [[512, 2048], [1024, 2048], []], "count": 40}
+{"batch": 8, "mtp": 0, "op": "aten::mm", "input_shapes": [[512, 2048], [2048, 1024]], "count": 40}
+{"batch": 8, "mtp": 0, "op": "vllm::rocm_unquantized_gemm", "input_shapes": [[512, 512], [2048, 512], []], "count": 40}
+{"batch": 8, "mtp": 0, "op": "aten::linear", "input_shapes": [[512, 512], [2048, 512], []], "count": 40}
+{"batch": 8, "mtp": 0, "op": "aten::mm", "input_shapes": [[512, 512], [512, 2048]], "count": 40}
+{"batch": 8, "mtp": 0, "op": "vllm::rocm_unquantized_gemm", "input_shapes": [[512, 2048], [1, 2048], []], "count": 40}
+{"batch": 8, "mtp": 0, "op": "aten::linear", "input_shapes": [[512, 2048], [1, 2048], []], "count": 40}
+{"batch": 8, "mtp": 0, "op": "aten::mm", "input_shapes": [[512, 2048], [2048, 1]], "count": 40}
+{"batch": 8, "mtp": 0, "op": "vllm::rocm_unquantized_gemm", "input_shapes": [[512, 2048], [12288, 2048], []], "count": 30}
+{"batch": 8, "mtp": 0, "op": "aten::linear", "input_shapes": [[512, 2048], [12288, 2048], []], "count": 30}
+{"batch": 8, "mtp": 0, "op": "aten::mm", "input_shapes": [[512, 2048], [2048, 12288]], "count": 30}
+{"batch": 8, "mtp": 0, "op": "vllm::rocm_unquantized_gemm", "input_shapes": [[512, 2048], [64, 2048], []], "count": 30}
+{"batch": 8, "mtp": 0, "op": "aten::linear", "input_shapes": [[512, 2048], [64, 2048], []], "count": 30}
+{"batch": 8, "mtp": 0, "op": "aten::mm", "input_shapes": [[512, 2048], [2048, 64]], "count": 30}
+{"batch": 8, "mtp": 0, "op": "vllm::rocm_unquantized_gemm", "input_shapes": [[8, 2048], [248320, 2048], []], "count": 16}
+{"batch": 8, "mtp": 0, "op": "aten::linear", "input_shapes": [[8, 2048], [248320, 2048], []], "count": 16}
+{"batch": 8, "mtp": 0, "op": "aten::mm", "input_shapes": [[8, 2048], [2048, 248320]], "count": 16}
+{"batch": 8, "mtp": 0, "op": "vllm::rocm_unquantized_gemm", "input_shapes": [[8, 2048], [10240, 2048], []], "count": 15}
+{"batch": 8, "mtp": 0, "op": "aten::linear", "input_shapes": [[8, 2048], [10240, 2048], []], "count": 15}
+{"batch": 8, "mtp": 0, "op": "aten::mm", "input_shapes": [[8, 2048], [2048, 10240]], "count": 15}
+{"batch": 8, "mtp": 0, "op": "vllm::rocm_unquantized_gemm", "input_shapes": [[8, 8192], [256, 8192], []], "count": 15}
+{"batch": 8, "mtp": 0, "op": "aten::linear", "input_shapes": [[8, 8192], [256, 8192], []], "count": 15}
+{"batch": 8, "mtp": 0, "op": "aten::mm", "input_shapes": [[8, 8192], [8192, 256]], "count": 15}
+{"batch": 8, "mtp": 0, "op": "vllm::rocm_unquantized_gemm", "input_shapes": [[512, 2048], [9216, 2048], []], "count": 10}
+{"batch": 8, "mtp": 0, "op": "aten::linear", "input_shapes": [[512, 2048], [9216, 2048], []], "count": 10}
+{"batch": 8, "mtp": 0, "op": "aten::mm", "input_shapes": [[512, 2048], [2048, 9216]], "count": 10}
+{"batch": 8, "mtp": 0, "op": "vllm::rocm_unquantized_gemm", "input_shapes": [[512, 2048], [640, 2048], []], "count": 10}
+{"batch": 8, "mtp": 0, "op": "aten::linear", "input_shapes": [[512, 2048], [640, 2048], []], "count": 10}
+{"batch": 8, "mtp": 0, "op": "aten::mm", "input_shapes": [[512, 2048], [2048, 640]], "count": 10}
+{"batch": 8, "mtp": 0, "op": "vllm::rocm_unquantized_gemm", "input_shapes": [[512, 2048], [10240, 2048], []], "count": 1}
+{"batch": 8, "mtp": 0, "op": "aten::linear", "input_shapes": [[512, 2048], [10240, 2048], []], "count": 1}
+{"batch": 8, "mtp": 0, "op": "aten::mm", "input_shapes": [[512, 2048], [2048, 10240]], "count": 1}
+{"batch": 8, "mtp": 0, "op": "vllm::rocm_unquantized_gemm", "input_shapes": [[512, 8192], [256, 8192], []], "count": 1}
+{"batch": 8, "mtp": 0, "op": "aten::linear", "input_shapes": [[512, 8192], [256, 8192], []], "count": 1}
+{"batch": 8, "mtp": 0, "op": "aten::mm", "input_shapes": [[512, 8192], [8192, 256]], "count": 1}

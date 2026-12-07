@@ -1,0 +1,24 @@
+{
+ "kind": "meta",
+ "date": "2026-12-07",
+ "image": "vllm/vllm-openai-rocm:qwen4-gfx942",
+ "image_id": "ef02453dcb40",
+ "gpus": 1,
+ "model": "Qwen/Qwen4-35B-A3B-FP8",
+ "max_model_len": 131072,
+ "max_num_batched_tokens": 16384,
+ "rounds": [
+  "off",
+  "on",
+  "on",
+  "off"
+ ],
+ "off": "image amd/qsa.py unchanged",
+ "on": {
+  "amd/qsa.py": "ba3df888ec0c",
+  "amd/ops/qsa_aiter_prefill.py": "446916aa6174",
+  "note": "MAX_CONTEXT_TOKENS lifted to 2**30 so every prefill step takes AITER; otherwise the prototype module"
+ },
+ "client": "scripts/qsa/scenarios_client.py --reps 4 (defaults otherwise)",
+ "gsm8k": "rounds 0 (off) and 1 (on)"
+}

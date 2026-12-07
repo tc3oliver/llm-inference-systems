@@ -3,8 +3,8 @@
 **Run 2026-12-07 on one MI300X per run.** Every container saw only the leased GPU's render
 node. Data is in [`data/raw/qsa/`](data/raw/qsa/), with provenance in
 [`data/README.md`](data/README.md); scripts are in [`scripts/qsa/`](scripts/qsa/). Labels
-follow [`EVIDENCE.md`](../../EVIDENCE.md). These are findings F11 and F12 in
-[`FINDINGS.md`](FINDINGS.md). No pull request is open for either.
+follow [`EVIDENCE.md`](../../EVIDENCE.md). These are findings F11, F12 and F30 in
+[`FINDINGS.md`](FINDINGS.md). No pull request is open for any of them.
 
 Two questions, both raised by [`dispatch-map.md`](dispatch-map.md):
 
@@ -27,6 +27,11 @@ Two questions, both raised by [`dispatch-map.md`](dispatch-map.md):
   1.03x at 128K. A prototype in a local vLLM branch routes prefill rows to it for contexts up to
   32K. End to end it cuts TTFT from 0.252 to 0.220 s at 8K and from 0.993 to 0.904 s at 32K, with
   GSM8K-50 unchanged ([Prototype](#prototype-gfx942-prefill-through-aiter)).
+- **(F30) With every prefill sent to AITER, TTFT still falls at 128K (4.247 → 3.968 s, 1.07x), and
+  mixed batches gain without a decode cost. A prefix-cache hit is 4% slower.** The microbenchmark
+  shows no crossover up to 128K. The prefix-hit regression is unexplained, and an open gfx950
+  pull request claims the same vLLM call site
+  ([Threshold and serving scenarios](#threshold-and-serving-scenarios-f30)).
 
 ## Setup
 
@@ -175,12 +180,71 @@ GSM8K items in length, which is expected when attention numerics change by an ul
 unchanged, but one seed of 50 items cannot show that quality is equal. **Not established** beyond
 that.
 
-Not run yet: prefill under concurrent decode (mixed batches), contexts between 32K and 128K
-with a raised limit, and prefix-cache hits (where the gather copies the cached prefix too).
+### Threshold and serving scenarios (F30)
+
+The branch then changed in two ways. The flag is gone: the route is on by default on gfx942
+when AITER's kernel imports and `VLLM_BATCH_INVARIANT` is off. The limit became a constant,
+`MAX_CONTEXT_TOKENS`. `serves()` also refuses under stream capture. The QSA attention op is a
+registered splitting op (`vllm::qwen4_exp_qsa_with_output`), so prefill runs eagerly anyway
+(source read). **Observed**.
+
+**Microbenchmark, 16K-128K** (`prefill-threshold-gfx942.jsonl`; same protocol as above).
+
+| ctx | chunk 2,048: Triton / AITER+gather | chunk 16,384: Triton / AITER+gather |
+|---|---|---|
+| 16K | 1.89x | 1.68x |
+| 32K | 1.49x | 1.12x |
+| 48K | 1.36x | 1.10x |
+| 64K | 1.20x | 1.08x |
+| 96K | 1.13x | 1.06x |
+| 128K | 1.03x | 1.03x |
+
+The gather grows from 60 µs at 16K to 377 µs at 128K and is most of the shrinking margin at a
+2,048-row chunk. The AITER output differs from Triton's by at most 7.8e-3 (at 16K, chunk 16,384);
+elsewhere by at most 2.0e-3. **Measured** (matched in time); correctness is **Observed** on
+synthetic inputs. No crossover below 128K, so the constant was raised to 131,072, the measured
+range. It also bounds the gather's transient K/V copy (about 256 MiB per layer call at 128K),
+which vLLM's startup memory profile does not see. **Derived**.
+
+**End to end** (`e2e-prefill-threshold/`). The `qwen4-gfx942` image; `off` serves the image's QSA
+files, while `on` overlays the prototype with the limit lifted, so every prefill takes AITER.
+Max-model-len 131,072, max-num-batched-tokens 16,384, one GPU, rounds off, on, on, off.
+
+| | off (Triton) | on (AITER) | off/on |
+|---|---|---|---|
+| TTFT 8,192 tokens, s | 0.255 | 0.221 | 1.156 |
+| TTFT 32,000 tokens, s | 1.010 | 0.913 | 1.106 |
+| TTFT 64,000 tokens, s | 2.063 | 1.899 | 1.087 |
+| TTFT 128,000 tokens, s | 4.247 | 3.968 | 1.070 |
+| Mixed: 16K prompt's TTFT under 8 decoding streams, s | 0.515 | 0.450 | 1.144 |
+| Mixed: decode TPOT of the 8 streams, ms | 9.11 | 9.01 | 1.011 |
+| Prefix hit: 18K prompt resent (about 2K recomputed), TTFT, s (reps 1-3) | 0.0897 | 0.0932 | 0.962 |
+| GSM8K-50 | 49/50 | 49/50 | lengths differ on 34/50 |
+
+Medians over the two starts per arm (8 requests per cell, 6 for the prefix hit; 64 decode streams for TPOT). The
+ordering holds in every round for every row: the `on` rounds are faster on every TTFT row and
+slower on the prefix hit. **Measured** (matched in time). In both `off` rounds the first
+prefix-hit request ran at cold-prefill time, so rep 0 is excluded from that row. Each `on` start
+logged the AITER path; the `off` starts did not. **Observed**.
+
+The prefix-hit row contradicts the microbenchmark, where attention alone is 1.89x faster at a
+2,048-row chunk over a 16K context. Two candidates are AITER's host-side plan work per call and
+the gather of the whole cached prefix, about 18K tokens per layer. No control here separates
+them: **Not established**. The completions of the two prefix requests differ in the `off` arm
+too (6 of 8), so per-request bit-exactness does not hold even on the baseline. **Observed**.
+
+Not checked on hardware: gfx950 and CUDA. There the route is unreachable (`_kernel()` returns
+None unless ROCm and gfx942), and the forward keeps its single Triton call. That is a source
+read, not a run.
 
 ## Limitations
 
 - One GPU model (MI300X), one image build, one session per table.
+- **Upstream overlap.** vllm#67036 (open, conflicting) wires AITER's sparse prefill at the same
+  vLLM call site for gfx950 only, reading strided K/V through aiter#7556 (open, gfx950 only).
+  A separate gfx942 vLLM pull request would duplicate that call site. The route taken instead is
+  AITER-side: tune the gfx942 kernel for 304 CUs and make strided K/V legal on gfx942, which
+  removes the gather.
 - All microbenchmark inputs and selections are synthetic. The real-model checks are GSM8K-50
   (one seed, no thinking) and the probe logs.
 - The gate's end-to-end check covers decode at 32K only; prefill-heavy and long-decode mixes were

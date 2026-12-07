@@ -1,0 +1,5 @@
+BUSCHECK ok 1 06
+{"arm":"A","env":"-e VLLM_ROCM_USE_AITER=1","start":"2026-12-07T06:25:45+00:00"}
+{"arm":"A","end":"2026-12-07T06:33:27+00:00"}
+{"arm":"B","env":"-e VLLM_ROCM_USE_AITER=1 -e VLLM_ROCM_USE_AITER_FUSION_SHARED_EXPERTS=1","start":"2026-12-07T06:36:00+00:00"}
+{"arm":"B","end":"2026-12-07T06:43:23+00:00"}

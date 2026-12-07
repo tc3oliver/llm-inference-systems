@@ -110,6 +110,11 @@ def main():
     ap.add_argument("--iters", type=int, default=5)
     ap.add_argument("--ctx", type=int, nargs="+", default=[8192, 32768, 131072])
     ap.add_argument("--modes", nargs="+", default=["chunk2048", "full"])
+    ap.add_argument("--pool", action="store_true",
+                    help="add arm aiter_pool: K/V read in place from the paged cache through "
+                         "qsa_paged_kv_pool/kv_slots (needs an AITER with strided K/V rows)")
+    ap.add_argument("--no-triton", action="store_true", help="drop the triton arm")
+    ap.add_argument("--tag", default=None, help="free-form label copied into every record")
     a = ap.parse_args()
     import vllm
     import vllm.models.qwen4_exp.amd.ops.qsa as m
@@ -118,7 +123,11 @@ def main():
     device = torch.device("cuda", 0)
     props = torch.cuda.get_device_properties(0)
     with open(a.out, "a") as f:
-        emit(f, {"kind": "env", "time": time.strftime("%Y-%m-%dT%H:%M:%S"),
+        import importlib.metadata as md
+        import os
+        emit(f, {"kind": "env", "time": time.strftime("%Y-%m-%dT%H:%M:%S"), "tag": a.tag,
+                 "aiter_qsa_platform": os.environ.get("AITER_QSA_PLATFORM"),
+                 "flydsl": md.version("flydsl"), "aiter": md.version("amd-aiter"),
                  "device_count": torch.cuda.device_count(), "arch": props.gcnArchName,
                  "name": props.name, "vllm": vllm.__version__, "torch": torch.__version__})
         assert torch.cuda.device_count() == 1
@@ -149,14 +158,40 @@ def main():
 
                 arms = {"triton": triton, "aiter_kernel": aiter_kernel,
                         "aiter_gather": aiter_gather, "gather_only": gather_only}
+                if a.pool:
+                    from aiter.ops.qsa import qsa_paged_kv_pool, qsa_paged_kv_slots
+                    pool = qsa_paged_kv_pool(c["k_cache"], c["v_cache"])
+                    assert pool is not None
+                    kv_slots = qsa_paged_kv_slots(ql, pl, c["block_table"], pool.page_size,
+                                                  pool.rows_per_page)
+                    out_p = torch.empty_like(c["q"])
+
+                    def aiter_pool():
+                        qsa_sparse_prefill(c["q"], pool.k, pool.v, c["idx"], query_lens=ql,
+                                           prefix_lens=pl, softmax_scale=SCALE, out=out_p,
+                                           kv_slots=kv_slots)
+
+                    def slots_only():
+                        qsa_paged_kv_slots(ql, pl, c["block_table"], pool.page_size,
+                                           pool.rows_per_page)
+
+                    arms["aiter_pool"] = aiter_pool
+                    arms["slots_only"] = slots_only
+                if a.no_triton:
+                    arms.pop("triton")
                 for fn in arms.values():  # compile and warm every arm
                     fn()
                     fn()
                 torch.cuda.synchronize()
 
                 # Correctness on a sample of rows (first, last, spread), fp32 reference.
-                triton()
+                if not a.no_triton:
+                    triton()
+                else:
+                    out_t.zero_()
                 aiter_kernel()
+                if a.pool:
+                    aiter_pool()
                 torch.cuda.synchronize()
                 g = torch.Generator().manual_seed(7)
                 sample = sorted({0, rows - 1, *torch.randint(0, rows, (62,), generator=g).tolist()})
@@ -171,7 +206,12 @@ def main():
                          "aiter_vs_triton_full_max_abs": (out_a.float() - out_t.float()).abs().max().item(),
                          "ref_max_abs": ref.abs().max().item(),
                          "aiter_finite": bool(torch.isfinite(out_a).all().item()),
-                         "triton_finite": bool(torch.isfinite(out_t).all().item())})
+                         "triton_finite": bool(torch.isfinite(out_t).all().item()),
+                         "tag": a.tag, "triton_ran": not a.no_triton,
+                         **({"pool_vs_kernel_full_max_abs": (out_p.float() - out_a.float()).abs().max().item(),
+                             "pool_vs_ref_max_abs": (out_p[sample].float() - ref).abs().max().item(),
+                             "pool_bitwise_equal_kernel": bool(torch.equal(out_p, out_a))}
+                            if a.pool else {})})
 
                 samples = {k: [] for k in arms}
                 names = list(arms)
@@ -189,15 +229,16 @@ def main():
                             en.synchronize()
                             samples[arm].append(st.elapsed_time(en) * 1000)
                 rec = {"kind": "timing", "ctx": ctx, "mode": mode, "rows": rows,
-                       "prefix": c["prefix"], "graph": False,
-                       "samples_per_arm": len(samples["triton"])}
+                       "prefix": c["prefix"], "graph": False, "tag": a.tag,
+                       "samples_per_arm": len(samples["aiter_kernel"])}
                 for arm, v in samples.items():
                     v = sorted(v)
                     rec[f"{arm}_us_median"] = statistics.median(v)
                     rec[f"{arm}_us_p10"] = v[len(v) // 10]
                     rec[f"{arm}_us_p90"] = v[(9 * len(v)) // 10]
-                rec["speedup_kernel_median"] = rec["triton_us_median"] / rec["aiter_kernel_us_median"]
-                rec["speedup_with_gather_median"] = rec["triton_us_median"] / rec["aiter_gather_us_median"]
+                if not a.no_triton:
+                    rec["speedup_kernel_median"] = rec["triton_us_median"] / rec["aiter_kernel_us_median"]
+                    rec["speedup_with_gather_median"] = rec["triton_us_median"] / rec["aiter_gather_us_median"]
                 emit(f, rec)
                 del c, kp, vp, out_t, out_a
                 torch.cuda.empty_cache()
