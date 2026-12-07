@@ -141,7 +141,7 @@ at the same size.
 Why the oQ4e plan ignores the map (`omlx/oq.py`, Observed in code and in a CPU run): the plan is a fixed ladder, not a skipped branch. For an MoE
 the always-on tensors climb `_ALWAYS_ON_LADDER = (3, 4, 5, 6, 8)` one width per round, most sensitive first (`:1732-1768`, ladder `:1266`),
 then a sensitivity-capped greedy pass (`:1768-1830`). Routed experts hold almost every parameter and stay at 4 bits, so the 4.8 bpw cap
-(`_OQ_BPW_TARGETS[4]`, `:340`) leaves room for the whole trunk: in the level-4 plan 654 of the non-expert tensors reach 8 bits, with
+(`_OQ_BPW_TARGETS[4]`, `:329`) leaves room for the whole trunk: in the level-4 plan 654 of the non-expert tensors reach 8 bits, with
 `lm_head` at 6 and one at 4 (CPU count). When every candidate reaches the ladder's top, the order the map imposes cannot change the final
 set. It is a saturation, by design of the byte budget, not a defect. It does make the documented sentence "extra bits to the most sensitive
 tensors until the level's size budget is used" (`docs/oQ_Quantization.md:80`) misleading for MoE at level 4: the ladder ceiling, not the
