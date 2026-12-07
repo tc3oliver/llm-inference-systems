@@ -29,6 +29,7 @@ Setup: 8x MI300X (gfx942), `Qwen/Qwen4-35B-A3B-FP8` revision `4d35041f`, image
 | [`hc-elementwise-fusion.md`](hc-elementwise-fusion.md) | HC and elementwise chain at c=1 decode | measured (HC already fused) |
 | [`hc-gemm-fusion.md`](hc-gemm-fusion.md) | one-launch HC site kernel vs the AITER pair | measured (correct, not faster) |
 | [`moe-memset.md`](moe-memset.md) | owner and cost of the per-layer decode memset; split-K control | measured (no c=1 gain from removing it) |
+| [`moe-router.md`](moe-router.md) | decode MoE router/sort/quant glue: ceiling, existing AITER paths, FlyDSL one-shot sort on gfx942 | measured (c=1 -2.2%, AITER PR candidate) |
 | [`shared-expert-fp8.md`](shared-expert-fp8.md) | shared-expert-only block FP8 + AITER fusion, c=1/8/32, quality, memset owner | measured (c=1 -2.8%, below 3% gate) |
 | [`combined-stack.md`](combined-stack.md) | stock vs AITER vs +wvSplitK vs +shared-FP8 fusion, c=1/8/32, MTP k=3, quality; line-B gate | measured (c=1 -3.8%, gate 5% not met) |
 | [`mtp-variance.md`](mtp-variance.md) | MTP acceptance variance (AITER MoE nondeterminism) and the TTFT gap (lockstep artifact) | measured |

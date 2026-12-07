@@ -37,7 +37,7 @@ switching off only the AITER linear and Triton GEMM path, only the RMSNorm path,
 - **Not established.** The size of the effect at higher concurrency (this run is c=1 only); whether the quality (KL) instrument sees
   the AITER-on drift; whether the drift is a correctness problem or only an ordering problem. The AITER-off and MoE-off arms are
   deterministic, but a deterministic server is not the same as a batch-invariant one: we did not test the batch-invariant mode
-  (`VLLM_BATCH_INVARIANT`) and did not compare outputs across batch compositions.
+  (`VLLM_BATCH_INVARIANT`: see section 4, it does not start with this model) and did not compare outputs across batch compositions.
 - The AITER-MoE-off arm accepts slightly more (0.5237) than AITER off (0.5088) with both deterministic, so the AITER linear,
   RMSNorm and attention paths also shift the numerics. One prompt set, 3072 tokens per arm: treat the 0.015 gap as indicative.
 
@@ -91,6 +91,40 @@ a length range, or open-loop arrivals, for TTFT.
 - Error class for the upstream question: none observed (no OOM, hang or HIP fault). Not an upstream issue. Fix on our side: give each
   `ab_seq.sh` job its own port and container name (derive from `$NAME`), and assert after each cell that the intended server's log
   saw the requests.
+
+## 4. Where the AITER MoE nondeterminism sits, and what a deterministic option costs (F39 follow-up)
+
+- **Observed.** The profiled AITER MoE path is two CK `kernel_moe_gemm` block-scale launches (FP8 fnuz weights, BF16 output) plus a
+  buffer-zero fill. In the kernel template of the second launch (stage 2, down projection) the output data operation is `AtomicAdd`
+  (`InMemoryDataOperationEnum` 1); stage 1 writes with `Set` (0). Kernel names from the rocprofv3 trace of the AITER-on MTP-off run.
+- **Inferred.** Stage 2 accumulates the 8 routed experts' contributions into the zeroed BF16 output with atomics, so the add order, and with
+  it the BF16 rounding, can change between runs. That fits the isolation result of section 1 (only the AITER MoE path matters) and the
+  zeroing fill kernel; it is not isolated by a control here. `AITER_KSPLIT=1` removes the split-K path and the nondeterminism stays, so
+  the stage-1/stage-2 split heuristic is not the source.
+- **Measured.** Two switches that look like determinism options do not help: `AITER_FLYDSL_FORCE_REDUCE=1` (route-reduce mode of the
+  FlyDSL stage 2, not the CK kernel used here) still gives 0/12 identical outputs across passes; `VLLM_BATCH_INVARIANT=1` does not
+  start at all with this model: the engine stops during initialization with a `RuntimeError` "batch_invariant mode is not supported for
+  GDN_ATTN" (error class: unsupported-backend refusal; 30 of the 40 layers are GDN). So batch-invariant mode does not route around the
+  AITER MoE path on ROCm for this model; it is unavailable.
+- **Measured.** The one deterministic switch found is `VLLM_ROCM_USE_AITER_MOE=0`, which moves the routed experts to vLLM's own MoE
+  path and leaves the other AITER paths on (section 1: identical outputs and acceptance across passes and servers). No switch for a
+  non-atomic CK stage 2 was found in the AITER Python layer.
+- **Measured, cost at c=1.** Official FP8, AITER on, random 1,024 in / 256 out, 32 prompts, seeds 0 to 2, two fresh servers per arm on two GPUs run at the same time
+  with the order mirrored between GPUs (`data/raw/mtp/moe-off-tpot.jsonl`, 24 rows):
+
+| arm | median TPOT ms (6 runs) | median output tok/s | TPOT range |
+|---|---|---|---|
+| AITER on, MTP off | 4.62 | 201.8 | 4.62 to 4.63 |
+| AITER on, `AITER_MOE=0`, MTP off | 5.39 | 175.2 | 5.38 to 5.40 |
+| AITER on, MTP3 | 3.52 | 262.1 | 2.97 to 3.76 |
+| AITER on, `AITER_MOE=0`, MTP3 | 3.85 | 246.3 | 3.76 to 3.93 |
+
+  The deterministic option costs +16.7% TPOT with MTP off and +9.4% with MTP3 (median of 6 against median of 6). The MTP3 AITER-on arm
+  differs between the two servers for the same seed by 3 to 5% (for example 3.44 and 3.62 ms at seed 0) and the MoE-off arm does not
+  (3.84 and 3.86), which is the same nondeterminism seen through speed instead of through output.
+- **Not established.** Whether a CK stage 2 with a reduce epilogue would be deterministic and as fast (needs a kernel change, outside
+  this thread); the cost at c>1 (this is c=1 only); whether the MoE-off path would be competitive after tuning (F11 and
+  `fmoe-tune.md` cover the Triton MoE configs).
 
 ## What this changes in earlier records
 - `baseline.md`, "Observed, unexplained" on TTFT: explained here; the c=8/c=32 TTFT gap should be cited with the varied-length control.

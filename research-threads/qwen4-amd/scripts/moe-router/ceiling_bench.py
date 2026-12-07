@@ -11,6 +11,7 @@ The fusion ceiling for a subset S is sum(S) - max(S): a fused kernel is assumed 
 """
 
 import json
+import os
 import statistics
 import sys
 
@@ -32,14 +33,14 @@ def bufs(m):
     L = []
     for _ in range(NL):
         L.append(
-            dict(
-                logits=torch.randn(m, E, device=dev, dtype=torch.bfloat16),
-                w=torch.empty(m, TOPK, device=dev, dtype=torch.float32),
-                ids=torch.empty(m, TOPK, device=dev, dtype=torch.int32),
-                x=torch.randn(m, D, device=dev, dtype=torch.bfloat16),
-                a2=torch.randn(m * TOPK, INTER, device=dev, dtype=torch.bfloat16),
-                one=torch.zeros(1, device=dev),
-            )
+            {
+                "logits": torch.randn(m, E, device=dev, dtype=torch.bfloat16),
+                "w": torch.empty(m, TOPK, device=dev, dtype=torch.float32),
+                "ids": torch.empty(m, TOPK, device=dev, dtype=torch.int32),
+                "x": torch.randn(m, D, device=dev, dtype=torch.bfloat16),
+                "a2": torch.randn(m * TOPK, INTER, device=dev, dtype=torch.bfloat16),
+                "one": torch.zeros(1, device=dev),
+            }
         )
     return L
 
@@ -76,14 +77,14 @@ VARIANTS = {
 }
 
 with open(out_file, "a") as fh:
-    for m in (1, 8, 32):
+    for m in [int(v) for v in os.environ.get("MS", "1 8 32").split()]:
         L = bufs(m)
         for b in L:  # valid ids for sort-alone variants
             k_gate(b)
         torch.cuda.synchronize()
         for name, ks in VARIANTS.items():
 
-            def step(ks=ks):
+            def step(ks=ks, L=L):
                 for b in L:
                     for k in ks:
                         k(b)
@@ -97,15 +98,24 @@ with open(out_file, "a") as fh:
             torch.cuda.synchronize()
             t = []
             for _ in range(ROUNDS):
-                a, z = torch.cuda.Event(enable_timing=True), torch.cuda.Event(enable_timing=True)
+                a, z = (
+                    torch.cuda.Event(enable_timing=True),
+                    torch.cuda.Event(enable_timing=True),
+                )
                 a.record()
                 for _ in range(REPLAYS):
                     g.replay()
                 z.record()
                 torch.cuda.synchronize()
                 t.append(a.elapsed_time(z) * 1000 / (REPLAYS * NL))
-            row = dict(m=m, variant=name, kernels_per_layer=len(ks), us_per_layer=round(statistics.median(t), 3),
-                       us_min=round(min(t), 3), us_max=round(max(t), 3))
+            row = {
+                "m": m,
+                "variant": name,
+                "kernels_per_layer": len(ks),
+                "us_per_layer": round(statistics.median(t), 3),
+                "us_min": round(min(t), 3),
+                "us_max": round(max(t), 3),
+            }
             fh.write(json.dumps(row) + "\n")
             fh.flush()
             print(row, flush=True)

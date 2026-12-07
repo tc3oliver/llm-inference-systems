@@ -1,0 +1,12 @@
+{"m": 1, "variant": "floor", "us_per_call": 1.768, "ids_match_topk_gating": null}
+{"m": 1, "variant": "aiter_topk_gating", "us_per_call": 3.984, "ids_match_topk_gating": true}
+{"m": 1, "variant": "aiter_topk_softmax", "us_per_call": 6.253, "ids_match_topk_gating": true}
+{"m": 1, "variant": "vllm_topk_softmax", "us_per_call": 8.419, "ids_match_topk_gating": true}
+{"m": 8, "variant": "floor", "us_per_call": 1.77, "ids_match_topk_gating": null}
+{"m": 8, "variant": "aiter_topk_gating", "us_per_call": 3.971, "ids_match_topk_gating": true}
+{"m": 8, "variant": "aiter_topk_softmax", "us_per_call": 6.296, "ids_match_topk_gating": true}
+{"m": 8, "variant": "vllm_topk_softmax", "us_per_call": 8.523, "ids_match_topk_gating": true}
+{"m": 32, "variant": "floor", "us_per_call": 1.771, "ids_match_topk_gating": null}
+{"m": 32, "variant": "aiter_topk_gating", "us_per_call": 3.979, "ids_match_topk_gating": true}
+{"m": 32, "variant": "aiter_topk_softmax", "us_per_call": 7.568, "ids_match_topk_gating": true}
+{"m": 32, "variant": "vllm_topk_softmax", "us_per_call": 8.71, "ids_match_topk_gating": true}

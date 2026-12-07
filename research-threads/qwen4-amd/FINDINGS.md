@@ -13,6 +13,94 @@ pair), **Derived** (arithmetic), **Inferred** (consistent mechanism, not isolate
 
 ## 2026-12-07
 
+### F48. The QSA AITER prefix-hit regression (F30, F42) is host time: plan and gather launches, not GPU kernels
+- The 592-token hit prefill step is host-bound: the GPU finishes 0.2 ms after `execute_model` returns in every
+  arm, and the ten QSA layers' GPU time is about equal (off 4.10, gather 3.88, perhead 4.37 ms). AITER adds 16
+  launches per layer (perhead 32). **Observed** (profiler, `data/raw/qsa/prefix-hit-trace/trace-*.jsonl`).
+- Host split per hit step, gather / perhead (ms): plan 2.11 / 3.55, gather index build and launches 2.28 / 3.36,
+  other QSA host 0.64 / 0.60, minus off's Triton forward −1.52, residual outside the op +2.22 / +5.13; sum
+  5.74 / 11.12 against TTFT deltas 5.31 / 10.93 (off 90.85, gather 96.16, perhead 101.78 ms). **Measured**
+  (`probe.jsonl`; repeated in `probe-events.jsonl`). The QSA op alone is 55-74% of the delta.
+- The residual tracks the growth of the op's GPU span; a host wait on GPU work queued behind it is
+  **Inferred**, where the host waits is **Not established**. GC is ruled out.
+- Untested (**Not established**): a query-length threshold that keeps short prefills on Triton; building the
+  gather index once per step instead of per layer.
+- Feeds: call-site design note for any gfx942 QSA wiring (vllm#67036 territory); article.
+
+### F47. AITER's gfx942 packed QSA prefill loses at HK=2 because K/V of the two heads are interleaved; a head-major layout recovers most of it
+- The gap is all in `sparse_prefill_direct_packed_bf16_d256`: at 16K one HK=2 call takes 759 µs against 263 µs
+  per HK=1 call. Counters: L2 hit 60% vs 85%, DRAM read requests 26.4M vs 4.8M for one HK=1 call
+  (9.6M for the two). **Measured**
+  (`data/raw/qsa/hk2-profile/kernels.jsonl`, `counters.jsonl`). That the 512 B per-head interleave of packed
+  K/V breaks L2 locality is **Inferred**.
+- Packing K/V head-major (one contiguous region per head; one file,
+  `aiter/ops/flydsl/kernels/qsa/sparse_prefill_direct_packed.py`): HK=2 at 16K 847 → 567 µs, 32K 1121 → 873,
+  64K 1382 → 1076 (two HK=1 calls: 616 / 830 / 1061); 8K 555 → 543; output bitwise equal to main. L2 hit after
+  the change 81.4% (16K), 59.0% (32K). **Measured** (`timing.jsonl`, `counters.jsonl`), main and the change in
+  the same session on two GPUs, not on one.
+- Re-timed on one GPU, main (QSA files of `f3f7f029a`) and the change alternating, 3 rounds: HK=2 8K 570 → 549 µs
+  (1.04x), 16K 862 → 573 (1.50x), 32K 1192 → 868 (1.37x), 64K 1498 → 1123 (1.33x); output hashes equal for the
+  HK=2 call and both HK=1 calls. **Measured** (`data/raw/qsa/hk2-profile/interleaved-one-gpu.jsonl`).
+- Not covered: 128K (raw-K/V path, still 1.66x slower than two calls), 16,384-row chunks (still 9-11% slower),
+  serving e2e, an HK=1 bitwise test.
+- Feeds: upstream (draft [ROCm/aiter#9384](https://github.com/ROCm/aiter/pull/9384), open at the time of
+  writing; independent of aiter#7556, which edits the same file); article.
+
+### F46. On AITER main the F45 sort gain halves (~1% c=1 TPOT, Derived), because main's default sort is already faster
+- Main's opus sort runs 5.1-5.4 µs at M=1-8 (image 7.0-7.8). FlyDSL one-shot is faster only up to M=8 on main
+  (M=1 5.12 → 4.03, M=8 5.41 → 4.43 µs/call) and 0.4-0.65 µs slower at M=9-16 (it walks tokens in 8-row
+  chunks), so a main-based rule caps at M ≤ 8. **Measured** (`data/raw/moe-router/main-ceiling*.jsonl`).
+- ~45 µs per c=1 step, ~1% TPOT: **Derived**, not measured end to end on main. KL unchanged within noise
+  (`main-kl.jsonl`); per-expert sets identical (`main-sort-check.jsonl`).
+- F45's −2.2% therefore holds for the image's AITER only. Decision: the AITER branch is kept locally
+  and not opened as a PR for now; the gain is below what is worth a reviewer's time without an e2e on main.
+- Feeds: article (an image-measured gain that does not transfer to upstream main).
+
+### F45. Routing AITER's decode MoE sort to FlyDSL's one-shot kernel (M ≤ 16) cuts c=1 TPOT 2.2% on MI300X
+- A dispatch rule in `aiter/fused_moe.py`: on gfx942, with no EP mask, no device token count and no forced
+  backend, a sort goes to FlyDSL only when it runs one-shot (M ≤ 16 here), otherwise to opus. Sort time
+  7.04 → 4.03 µs/layer. Multiphase is avoided (it lacks aiter#7349 in this image; open aiter#7354).
+- e2e, official FP8, AITER on, ABABAB on one GPU, every server log with exactly its 284 requests: c=1 TPOT
+  4.574 / 4.578 / 4.600 → 4.460 / 4.495 / 4.479 ms (−2.2%, 3/3), c=8 −1.0% (ranges overlap), c=32 −0.1%
+  (stays on opus by design). **Measured** (`data/raw/moe-router/e2e.csv`). The ~100 µs/step fits 3.0 µs x 40
+  layers. **Derived**.
+- Per-expert token sets are identical at M=1-32; only order within an expert changes, and `fused_moe` output
+  differs at the atomic floor. **Observed**. e2e quality was not graded; staying within F39's existing
+  nondeterminism is **Inferred**.
+- A fused gate+sort+q1 kernel is bounded at ~3.7 µs/layer (~3% c=1, **Derived**); not prototyped.
+- Feeds: upstream (AITER dispatch PR candidate); article.
+
+### F44. Follow-up to F39: the only deterministic option found costs +16.7% c=1 TPOT; the CK stage-2 atomic add is the likely source
+- In the CK MoE path used here, stage 2 (down projection) writes its output with `AtomicAdd` and stage 1
+  with `Set`. **Observed** (kernel template). That the atomic accumulation order causes F39 is **Inferred**.
+- `AITER_FLYDSL_FORCE_REDUCE=1` does not restore repeats (0/12); `VLLM_BATCH_INVARIANT=1` does not start
+  with this model ("not supported for GDN_ATTN"). **Observed**. No non-atomic CK stage-2 switch was found.
+- `VLLM_ROCM_USE_AITER_MOE=0` is repeatable (two servers agree within ~0.4%) and costs c=1 TPOT 4.62 → 5.39
+  ms (+16.7%) with MTP off, 3.52 → 3.85 ms (+9.4%) with MTP k=3. **Measured**
+  (`data/raw/mtp/moe-off-tpot.jsonl`). c > 1 was not tested.
+- Recipe c=1 throughput under the rendered MI300X command, 3 reps: 296 / 319 / 322 tok/s (median 319); the
+  Python-frontend control 291 / 361 / 316. F34's 336 was a single run inside that spread. **Measured**
+  (`data/raw/recipe-mi300x/results-rendered.jsonl`). The MI300X recipe entry is draft
+  [vllm#72457](https://github.com/vllm-project/vllm/pull/72457), open at the time of writing.
+- Feeds: upstream (AITER MoE determinism issue, held with the other comments); article.
+
+### F43. Follow-up to F37: keeping AITER's split-K only in the M=1 bucket gets the full c=2-8 gain; on two more shapes splitting never wins
+- `fused_moe` passes the next power of two of M to `get_ksplit`, so M=9 (bucket 16) does not split; the
+  `heuristic_ksplit` column of `ksplit-microbench.csv` used unpadded M and is wrong for non-power-of-two M
+  (timings unaffected). **Observed** (source read and timing).
+- `get_ksplit` patched to split only in the M=1 bucket, ABAB x 3 on the fixed `ab_seq.sh`, MTP off, every
+  server log with exactly 240 requests, median TPOT: c=1 +0.3%, c=2 −1.8%, c=4 −2.1%, c=8 −3.7%, in line with
+  F37's global-flag bound. **Measured** (`data/raw/moe-memset/ksplit-patched-e2e.csv`). An earlier run of this
+  arm had two rounds shared with another job (330 and 348 requests against 240) and is discarded. F37's
+  MTP-off rows were rechecked: all 6 server logs show exactly 240 requests.
+- Synthetic weights, E128/top-8/I768 and E64/top-6/I1408: wherever the default splits (M=1-4) no split is
+  6-10% faster. Across 33 shape x M cells the split wins only at the model's M=1 (4%). **Measured**
+  (`ksplit-shapes.csv`). Counting 2 x inter tiles halves the losing cells (12 → 6 of 33); a "split only if
+  tiles ≤ 64" rule rests on one cell and is **Not established**. Other CU counts, real weights for the
+  extra shapes, and MTP were not tested.
+- Feeds: upstream (draft [ROCm/aiter#9383](https://github.com/ROCm/aiter/pull/9383), open at the time of
+  writing: no split at padded M ≥ 2 on gfx942 304-CU block-scale stage 1); article.
+
 ### F42. QSA on gfx942, AITER side: a 304-CU calibration row gains 1.06x geomean; the strided-K/V gain is the per-head split; the strided pool cannot read vLLM's served cache (corrects F30's prefix-hit numbers)
 - 304-CU calibration, sweep 4 (28 shapes, 8K-128K x chunks 2K-16K, 8 rounds), vs the shipped 80-CU row:
   `union_min_rows=4096, pack_tokens_per_row=0, union_ratio=5` gives geomean 1.061, max 1.48 (16K/16384),

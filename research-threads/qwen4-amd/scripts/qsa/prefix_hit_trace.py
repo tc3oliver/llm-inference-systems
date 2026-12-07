@@ -17,7 +17,7 @@ import sys
 import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from scenarios_client import prompt, request  # noqa: E402
+from scenarios_client import prompt, request
 
 
 def post(url):
@@ -31,7 +31,8 @@ def main():
     ap.add_argument("--round", type=int, required=True); ap.add_argument("--out", required=True)
     ap.add_argument("--reps", type=int, default=4); ap.add_argument("--prefix-words", type=int, default=16000)
     ap.add_argument("--suffix-words", type=int, default=2000); ap.add_argument("--seed-base", type=int, default=0)
-    ap.add_argument("--profile", action="store_true")
+    ap.add_argument("--profile", action="store_true", default=True)
+    ap.add_argument("--no-profile", dest="profile", action="store_false")
     a = ap.parse_args()
     base = a.seed_base + 1000 * a.round
 

@@ -86,7 +86,7 @@ settings by 1% to 2.5% of the max value, but the same setting run twice at M >= 
 accumulation, as in F-notes on AITER non-determinism), so these differences are not a quality signal; they were not graded
 for quality here.
 
-**End to end (Measured, official FP8, AITER on, one server per GPU, ABAB x3, median of 3 rounds,
+**End to end, global `AITER_KSPLIT=1` (a headroom bound, not the proposed heuristic: it also turns off the split at M = 1, where the microbench says it wins). Measured, official FP8, AITER on, one server per GPU, ABAB x3, median of 3 rounds,
 [`ksplit-e2e.csv`](data/raw/moe-memset/ksplit-e2e.csv)):**
 
 | concurrency (M, no MTP) | default TPOT ms | `AITER_KSPLIT=1` | change |
@@ -99,14 +99,60 @@ for quality here.
 The c=16 control shows no effect where the heuristic already picks no split, as it should. c=1 (M = 1) is flat (+0.2%, earlier run),
 where the microbench says split-K wins by 4%.
 
-**MTP k=1 (not established).** The MTP server was unstable in this run: of 18 planned benchmark runs 7 produced no results
-(the server was unreachable at c=4 in 5 of 6 attempts, in both arms, and in the first round of the second arm), so the flag is not the cause.
-At c=1 (M = 2 per step) the usable pairs give 4.20 ms (default, 2 rounds) vs 4.10 ms (`AITER_KSPLIT=1`, 2 rounds), -2.4%; at c=2 the default
-arm ranges from 5.18 to 6.03 ms, too noisy to compare. n = 2 per arm is not enough. Failed rows are in the CSV with empty TPOT.
-The MTP c=4 crash itself is not investigated.
+**MTP k=1 (invalid).** The MTP cells shared the fixed port 8311 and container name of the earlier `ab_seq.sh` with another job's run, so the
+"server unreachable" failures were that collision (the other job removed the container), not an MTP crash, and the rows that completed saw foreign requests.
+No MTP result from this section is usable. The MTP-off rows above are clean: every server log has exactly 240 completion requests, the count the cells send.
 
 **Candidate AITER change (not opened).** Restrict the split to the case where it wins: for this shape that is `token * topk <= 8`
 (M = 1 only). A general form is to require `tg_num * 8 <= cu_num` instead of `tg_num < cu_num`
 (M = 1: 32 <= 38 splits; M = 2: 64 > 38 does not). That constant is fitted to one shape on one GPU: **it is not established for
 other models or other CU counts**, and a PR would need the same scan on at least one other E/top-k/inter shape, or a tuned-CSV row with
 `ksplit` 0 for M = 2 to 8 instead. Gain on this model if applied: -1.3% to -2.6% TPOT at c = 2 to 8 without MTP.
+
+### Follow-up: bucketed M, patched heuristic, second and third shape, and the 2x-inter hypothesis
+
+**The M = 9 oddity is explained (Observed).** `fused_moe` calls `get_2stage_cfgs(get_padded_M(M), ...)`, so `get_ksplit` sees the
+next power of two of M, not M (the `AITER_LOG_LEVEL=INFO` lines print token 4, 8, 16 for M = 3, 5 to 8, 9 to 16). M = 9 is bucket 16, where the
+heuristic returns 0, so the default equals `AITER_KSPLIT=1` there (74.4 vs 73.8 us), and forced split 2 is slower (78.3 us). The
+`heuristic_ksplit` column in `ksplit-microbench.csv` was computed with the unpadded M and is therefore wrong for M that is not a power of two
+(M = 3, 6, 9, 12 and so on); the timings are unaffected. `ksplit-shapes.csv` has the padded value.
+
+**Patched-heuristic arm (Measured, same protocol, no MTP; `get_ksplit` returns 0 when `token * topk > 8`, i.e. split only in the M = 1
+bucket; [`ksplit-patched-e2e.csv`](data/raw/moe-memset/ksplit-patched-e2e.csv)):** median TPOT c=1 +0.3%, c=2 -1.8%, c=4 -2.1%, c=8 -3.7%.
+This is the clean rerun on the per-NAME-port `ab_seq.sh`: all 6 server logs show exactly 240 completion requests. An earlier run of the same arm
+had two rounds with foreign requests on the server (330 and 348 against 240) and was discarded. The result matches the global-flag bound
+(-1.3%, -1.9%, -2.6%), so the bound was not hiding a loss from turning off the M = 1 split. The patch was a bind-mounted
+copy of the image's `fused_moe.py` with two added lines; no repository file carries it.
+
+**Two more shapes (Measured, synthetic random FP8 weights, microbench as above, `ksplit-shapes.csv`, 132 rows).**
+Per-call us, default (heuristic) vs `AITER_KSPLIT=1`:
+
+| shape (E / top-k / inter) | M = 1 | M = 2 | M = 3-4 | M = 5-8 | M >= 9 |
+|---|---|---|---|---|---|
+| 256 / 8 / 512 (the model) | 31.6 vs 32.9 (split wins 4%) | 38.7 vs 36.6 | 49.4 vs 47.3 (M=4) | 74.3 vs 68.3 (M=8) | equal |
+| 128 / 8 / 768 | 34.7 vs 32.7 | 42.9 vs 38.7 | 51.1 vs 46.7 (M=3), 59.0 vs 54.4 (M=4) | equal (M = 5-8: 59.4 vs 59.7 to 79.1 vs 77.8) | equal |
+| 64 / 6 / 1408 | 39.8 vs 35.9 | 49.0 vs 44.2 | 58.3 vs 52.6 (M=3), 68.6 vs 61.5 (M=4) | equal | equal |
+
+In both new shapes the default is slower than no split wherever it splits (M = 1 to 4, 6% to 10% at M = 1, 6% to 10% at M = 4), and equal where
+the heuristic already returns 0. Forced split 2 and 4 are never better than no split on them. So the model's M = 1 win is the only cell in 33 where the
+split helped.
+
+**The 2x-inter hypothesis (hf-scout; checked by recomputing `get_ksplit` with `ceil(2 * inter / 128)` tiles, on the padded token count).**
+It predicts the threshold correctly for the larger buckets: it turns the split off at bucket 8 for the model shape (matches M = 6, 8), at bucket 4 and 8 for the
+other two shapes (matches M = 3, 4). It does **not** predict the smaller buckets: it still splits at bucket 1 and 2 on all three shapes and at bucket 4 on the model
+shape, where no split wins in 6 of those 7 shape-by-bucket cells (the M = 1 win on the model shape is the exception). Cells where the unmodified heuristic
+splits and no split wins by 2% or more: 12 of 33; with 2x inter: 6 of 33. So the undercount explains about half of the wrong cells and is a plausible cause
+(Inferred: the arithmetic fits, no control isolates it). A rule that also fits the small buckets needs `tg_num` (2x inter) at most about 64 to split: that
+rests on the single M = 1 cell of the model shape (tg 64 wins, 96 and 132 lose) and is **not established**.
+
+**What this supports for an AITER change.** The two-line version (never split on gfx942 CK block-scale stage 1, or split only when the padded
+`tg_num` with 2x inter is at most 64) is the one the data above cannot separate; "never split" is the simpler and is better or equal in 32 of 33 cells,
+costing 4% at M = 1 on the model shape. Not tested: other CU counts (MI325X, MI355X), real weights (routing here is uniform random, which
+maximizes distinct experts per token), MTP.
+
+**Branch build check (Measured, task #39; draft ROCm/aiter#9383, open at the time of writing).** On a JIT build of current AITER main (preshuffled FP8 block-scale weights, same random-weight microbench,
+two rounds, branch vs the same build with the two changed files reverted; [`ksplit-branch-ab.csv`](data/raw/moe-memset/ksplit-branch-ab.csv)) the rule
+"no split at padded M >= 2" gives -5% to -8% at M = 2 to 8 on the model shape and -6% to -10% at M = 2 to 4 on the other two shapes; M = 1 and the
+larger M are within about 2%. Relative L2 error against a float32 dequantized torch reference is 0.042 to 0.046 in both arms. The AITER branch gates the rule
+on 304 CUs, the only count timed. The upstream op test `test_moe_2stage.py` flags every token count as failed at its `atol=0.01` on main and on the branch alike, so
+it is not evidence. The unpushed commit and PR body live outside this repository.

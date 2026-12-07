@@ -238,7 +238,8 @@ logged the AITER path; the `off` starts did not. **Observed**.
 The prefix-hit row contradicts the microbenchmark, where attention alone is 1.89x faster at a
 2,048-row chunk over a 16K context. Two candidates are AITER's host-side plan work per call and
 the gather of the whole cached prefix, about 18K tokens per layer. No control here separates
-them: **Not established**. The completions of the two prefix requests differ in the `off` arm
+them: **Not established**. (The timed split below now attributes the loss to host time:
+see "Where the prefix-hit TTFT goes".) The completions of the two prefix requests differ in the `off` arm
 too (6 of 8), so per-request bit-exactness does not hold even on the baseline. **Observed**.
 
 Not checked on hardware: gfx950 and CUDA. There the route is unreachable (`_kernel()` returns
@@ -334,6 +335,179 @@ round: 0.094-0.100 s against 0.088 s off, about 9%, larger than F30's 4%. The sp
 unchanged. **Measured** (matched in time). Each start logged 18 requests, and every AITER start
 logged its path line. **Observed**. Whether removing the gather would close the prefix-hit gap
 stays untested on the served cache: **Not established**.
+
+### Why one HK=2 call loses to two HK=1 calls (F47; draft ROCm/aiter#9384, open at the time of writing)
+
+The strided microbenchmark above left this **Not established**. `data/raw/qsa/hk2-profile/` profiles it
+with rocprofv3 on `prefill_bench.py`-style shapes (packed contiguous K/V, 2,048-row chunk unless
+stated), stock AITER 0.1.29.post1 and AITER `main` at `f3f7f029a`, one GPU per arm.
+
+**Where the time goes.** Kernel trace, 16K context: one HK=2 call is 807 µs of kernel time, two
+HK=1 calls 616 µs. The whole difference is `sparse_prefill_direct_packed_bf16_d256`: 759 µs for the
+HK=2 launch (grid 2048 x 128) against 263 µs per HK=1 launch (grid 1024 x 128). The prepare, union
+and pack kernels are the same size in both arms. Both use 124 VGPR and 132 AGPR, one wave per
+workgroup, so neither register use nor the shape of the grid differs. **Observed.**
+
+**Counters** (`counters.jsonl`, same kernels, summed over one call; the `hk1x2` rows are ONE
+HK=1 call, so two calls move twice its request counts; HK=2 first):
+
+| ctx | L2 hit HK=2 | L2 hit one HK=1 call | DRAM read requests HK=2 | one HK=1 call |
+|---|---|---|---|---|
+| 8K | 85.9% | 97.8% | 9.1 M | 0.65 M |
+| 16K | 60.0% | 85.4% | 26.4 M | 4.8 M |
+| 32K | 42.5% | 63.8% | 38.5 M | 12.1 M |
+
+At 16K the HK=2 call reads 26.4 / (2 x 4.8) = 2.8x the DRAM requests of two HK=1 calls. Total L2
+requests of the HK=2 call are about equal to those of two HK=1 calls, so HK=2 does not ask for
+more data. It misses more of it in
+L2. VALU and MFMA utilisation fall with it (VALUBusy, a per-call ratio, at 16K: 23.8% for an HK=1 call, 13.6%
+for HK=2). At 8K the working set still fits and the HK=2 call wins. **Observed.**
+
+**Inferred cause, then a test.** PK/PV are written head-interleaved: a head's 512-byte chunk is
+followed by the other head's. That halves the density of one head's lines in the cache and strides
+each wave's reads at 1 KB. The cause is **Inferred**, because the counters do not name it. The
+test is to change only the layout. Each head now owns one contiguous plane, so the per-head loads
+have the HK=1 strides (pack targets and the key/value load offsets in
+`sparse_prefill_direct_packed.py`; one extra `PACKED` kernel argument; 31 insertions, 24
+deletions). With the layout changed, the L2 hit rate of the HK=2 call goes to 81.4% at 16K and
+59.0% at 32K, and its DRAM read requests to 12.2 M and 27.4 M. Two HK=1 calls make 9.6 M and 24.1 M
+(twice 4.8 M and 12.1 M), so the call is most of the way there, and this supports the cause. **Measured.** The counter run on the changed layout covers
+16K and 32K only.
+
+**Result** (`timing.jsonl`; main and the change in the same session on two GPUs; median µs of a
+whole `qsa_sparse_prefill` call; 2,048-row chunk unless stated):
+
+| shape | main HK=2 | main 2xHK=1 | changed HK=2 | changed 2xHK=1 | changed HK=2 / main HK=2 |
+|---|---|---|---|---|---|
+| 8K | 555 | 575 | 543 | 584 | 0.98 |
+| 16K | 847 | 627 | 567 | 616 | 0.67 |
+| 32K | 1121 | 840 | 873 | 830 | 0.78 |
+| 64K | 1382 | 1060 | 1076 | 1061 | 0.78 |
+| 128K | 1388 | 830 | 1383 | 834 | 1.00 |
+| 16K, 16,384 rows | 6151 | 4390 | 4861 | 4364 | 0.79 |
+| 32K, 16,384 rows | 11277 | 9097 | 10025 | 9162 | 0.89 |
+
+At 16K the HK=2 call is now 8% faster than two HK=1 calls (it was 35% slower). At 32K and 64K it
+is within 5% and 1%. 8K is not slower. The output is bitwise identical to unmodified main at every
+shape (equal hashes), and to the two-call output. The BF16 functional cases with HK above one
+(HK=2 ragged, HK=16 chunk, both kv_slots HK=2 cases) and the HK=1 cases run with the same errors
+as main, and batch invariance holds. The change is committed locally on a branch off `main`, not
+pushed. **Measured** (matched in time).
+
+**One-GPU interleaved repeat** (`interleaved-one-gpu.jsonl`; main and the change alternating on
+one GPU, three rounds each, 2,048-row chunk). Speedup of the HK=2 call, main over the change
+(median of three): 1.04x at 8K, 1.50x at 16K, 1.37x at 32K, 1.33x at 64K. Main's HK=2 call is 1.38x,
+1.41x and 1.34x slower than two HK=1 calls at 16K, 32K, 64K; the change's is 0.94x, 1.04x and 1.01x.
+The HK=2 and the two-call outputs have the same hashes in both builds at every shape, so HK=1 and
+HK=2 are bitwise equal to main. A new op_test, `test_qsa_head_split`, checks that one HK>1 call
+equals the HK=1 calls per KV head bit for bit; it passes on main as well, so it guards the head
+indexing and does not tell the two layouts apart. **Measured** (matched in time).
+
+**Not closed.**
+- At 128K the call takes the raw-K/V path (the pack budget is exceeded), which this change does not
+  touch, and HK=2 stays 1.66x slower than two calls. Raising `pack_tokens_per_row` to 64 puts it on
+  the packed path: main HK=2 1639 µs, changed 1368 µs, two calls 1442 µs. The packed read is then
+  the better path at HK=2 with the new layout. Whether that threshold should move is not tested
+  beyond these two shapes.
+- With 16,384-row chunks the HK=2 call is still 9-11% slower than two calls at 16K and 32K, and 5%
+  at 32K with 2,048 rows. The remaining gap is not attributed.
+- A tried alternative, remapping CTA ids so that each XCD sees both heads, did not help (16K
+  2,048 rows: 835 µs against 847 µs on main) and is not part of the change. **Measured.**
+- The model's real cache is per-head already after the gather, and the serving test above showed the
+  split gains 2.4% at 32K. This change makes the single call competitive with the split at
+  16K-64K, so the serving gain from it is expected to be a fraction of that, and was not measured
+  end to end.
+
+### Where the prefix-hit TTFT goes
+
+**Result.** On a prefix hit the AITER arms lose time on the host, not on the GPU. Per hit step, the
+GPU kernel time of the QSA layers is about equal in all three arms. The hit step is bound by
+host launch time. Within it, AITER's host work costs more than the Triton call it replaces:
+- the plan in AITER's FlyDSL wrapper;
+- the per-layer build of the gather index;
+- a further residual outside the QSA op.
+
+That host time adds up to the measured TTFT delta. **Measured**. The residual is not attributed.
+
+Setup: `data/raw/qsa/prefix-hit-trace/`, made by `scripts/qsa/prefix_hit_trace.sh` on the
+`qwen4-gfx942` image. It uses the overlays of `e2e-prefill-perhead/`, one GPU, rounds off,
+gather, perhead, perhead, gather, off, and one server start per round. Each rep is a cold
+16,000+2,000-word prompt (18,000 tokens) and then the same prompt again. The hit's prefill step
+recomputes 592 tokens. That step went through all ten QSA layers on the AITER route. Every
+server logged the expected number of requests (10, 16, 16 per start).
+
+Three passes were run:
+1. **torch profiler** with stack, for one hit per round (`trace-summary.jsonl`). It shows
+   structure: what each layer calls, the launch counts and the GPU kernel times. The profiler
+   inflates host time about 2.4x: the off step takes 185 ms profiled and 76 ms without the
+   profiler. Its host times are therefore not used for the split.
+2. **Host probe** (`probe.jsonl`), the numbers quoted below. A `sitecustomize` module
+   (`scripts/qsa/hostprobe_sitecustomize.py`) wraps the QSA functions with `perf_counter`. It
+   adds no syncs. For each hit step it logs the wall time of `execute_model` + `sample_tokens`,
+   and the moment the GPU finishes the step's work, read from an event polled on a thread.
+3. **Host probe with GPU events** (`probe-events.jsonl`). It also times `_run_qsa` and the
+   indexer, and records CUDA events around the QSA op. The event records add about 2 ms to
+   every arm.
+
+Each pass has 14 hit requests and 14 hit steps per arm (rep 0 excluded).
+
+**The hit step is host-bound.** The GPU finishes 0.2 ms after the host returns from
+`execute_model`, in every arm. The profiled step launches 30.5-31.1 ms of kernels inside a
+76-87 ms unprofiled step. TTFT minus step time is 14.6-15.3 ms in every round except one: in
+round 4 of the events pass, one hit request took 116 ms. So the TTFT difference sits in the hit
+prefill step. **Measured**.
+
+**GPU kernels of the ten QSA layers** (profiled hit step; the two rounds per arm):
+
+| arm | attention + gather kernels, ms | launches in step |
+|---|---|---|
+| off | 4.10 / 4.06 (Triton split-K 4.06 / 4.03) | 6,447 |
+| gather | 3.88 / 3.93 (gather 1.59 / 1.64, AITER 2.26 / 2.26) | 6,607 |
+| perhead | 4.37 / 4.48 | 6,767 |
+
+The AITER route adds 16 launches per layer (32 for perhead) and saves no GPU time at 592 query
+rows. **Observed**.
+
+**Host split** (`probe.jsonl`, ms per hit step over the ten layers; medians over 14 steps; each
+row's median is taken on its own):
+
+| component | gather | perhead |
+|---|---|---|
+| plan: `_aiter_prefill_layout` + `serves`, plus the AITER `qsa_sparse_prefill` wrapper (5 FlyDSL dispatches per call) | 0.47 + 1.64 = 2.11 | 0.47 + 3.08 = 3.55 (20 calls) |
+| K/V gather: index build (H2D lengths, `repeat_interleave`, `cumsum`, indexing) and gather launches | 2.28 | 3.36 (inside `run`, with the per-head Q slices and output copies) |
+| other host time in the QSA forward | 0.64 | 0.60 |
+| minus the `off` QSA forward (Triton call 0.88 of it) | -1.52 | -1.52 |
+| residual: step time outside the QSA forward, minus `off`'s | +2.22 | +5.13 |
+| **sum = step delta** | **5.74** | **11.12** |
+| hit TTFT delta (off 90.85 ms; gather 96.16; perhead 101.78) | 5.31 | 10.93 |
+| sum / TTFT delta | 1.08 | 1.02 |
+
+**Measured** (matched in time). The split sums to the TTFT delta within 10% in this pass.
+
+In the events pass the step deltas are 4.46 and 7.82 ms, against TTFT deltas of 5.09 and 7.39 ms
+(0.88 and 1.06). Gather misses 10% there, and the one 116 ms hit request in round 4 is the cause:
+the step medians of that round are not affected. **Measured**. The three QSA-op components
+repeat within 0.3 ms between the two passes. The QSA forward explains 55-74% of the TTFT delta,
+depending on arm and pass.
+
+**Residual.** Step time outside the QSA forward grows with the AITER route in both passes and
+in every round: by 1.0-2.2 ms for gather and 2.4-5.1 ms for perhead. In the events pass, the probe's GC
+callback recorded no collections in any hit step. In the events pass, the GPU span of the QSA op
+(indexer + attention, from its first queued work to its last) grows by 1.35 ms for gather and
+2.48 ms for perhead. That is close to the residual's growth in the same pass (1.17 and 2.36 ms).
+A host wait outside the op on GPU work queued behind it would produce this; launch-queue back-pressure is one candidate. That is **Inferred**. No sync inside the forward was found in the trace;
+the step's `item()` calls are all in metadata build, before the forward. **Not established**:
+where the host waits.
+
+**What this answers.** F30 left two candidates open: the AITER host plan and the gather of the
+cached prefix. Both cost host time: about 2 ms of plan and 2.3 ms of index build and gather
+launches per step for gather. The gather's GPU time (1.6 ms) is offset by the faster kernel.
+**Measured**. Two directions follow from the split, and neither has been tried:
+- keep short-query prefill rows on Triton with a query-token threshold;
+- build the gather index once per step instead of once per layer. The block table and lengths
+  are the same in all ten layers.
+
+**Not established**: whether either recovers the delta.
 
 ## Limitations
 
