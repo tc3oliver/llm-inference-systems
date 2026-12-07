@@ -1,0 +1,146 @@
+{
+ "fit": {
+  "intercept": 0.9750888416248386,
+  "slope": -0.7392562187382407,
+  "builds": [
+   "oQ4e",
+   "oQ4h-hc8",
+   "oQ4h-hc8-ple2",
+   "oQ3.5e",
+   "oQ3.5h-hc8",
+   "oQ3.5h-hc8-ple2"
+  ]
+ },
+ "rows": [
+  {
+   "build": "oQ4e",
+   "group": "quant",
+   "note": "",
+   "n": 200,
+   "tools": 0.955,
+   "ci_low": 0.9167024063390322,
+   "ci_high": 0.9761477282752958,
+   "kl": 0.030753634224180378,
+   "tools_from_kl_line": 0.952354026275812,
+   "residual": 0.0026459737241879555,
+   "ci_excludes_line": false
+  },
+  {
+   "build": "oQ4h-hc8",
+   "group": "quant",
+   "note": "matched base of C1",
+   "n": 200,
+   "tools": 0.95,
+   "ci_low": 0.9104209437021562,
+   "ci_high": 0.9726176509713551,
+   "kl": 0.028200596043236,
+   "tools_from_kl_line": 0.9542413756277514,
+   "residual": -0.004241375627751398,
+   "ci_excludes_line": false
+  },
+  {
+   "build": "oQ4h-hc8-ple2",
+   "group": "quant",
+   "note": "",
+   "n": 200,
+   "tools": 0.95,
+   "ci_low": 0.9104209437021562,
+   "ci_high": 0.9726176509713551,
+   "kl": 0.042248840429485165,
+   "tools_from_kl_line": 0.9438561236028621,
+   "residual": 0.006143876397137871,
+   "ci_excludes_line": false
+  },
+  {
+   "build": "oQ3.5e",
+   "group": "quant",
+   "note": "",
+   "n": 200,
+   "tools": 0.925,
+   "ci_low": 0.8799554020266798,
+   "ci_high": 0.9540254929427476,
+   "kl": 0.07639663337821441,
+   "tools_from_kl_line": 0.918612155309328,
+   "residual": 0.0063878446906719955,
+   "ci_excludes_line": false
+  },
+  {
+   "build": "oQ3.5h-hc8",
+   "group": "quant",
+   "note": "",
+   "n": 200,
+   "tools": 0.92,
+   "ci_low": 0.8740095102048769,
+   "ci_high": 0.9501598448237337,
+   "kl": 0.0630329151904181,
+   "tools_from_kl_line": 0.9284913670851218,
+   "residual": -0.00849136708512177,
+   "ci_excludes_line": false
+  },
+  {
+   "build": "oQ3.5h-hc8-ple2",
+   "group": "quant",
+   "note": "",
+   "n": 200,
+   "tools": 0.92,
+   "ci_low": 0.8740095102048769,
+   "ci_high": 0.9501598448237337,
+   "kl": 0.07121196709791122,
+   "tools_from_kl_line": 0.9224449520991247,
+   "residual": -0.002444952099124653,
+   "ci_excludes_line": false
+  },
+  {
+   "build": "reap19",
+   "group": "structure",
+   "note": "48 of 256 experts pruned per layer",
+   "n": 200,
+   "tools": 0.87,
+   "ci_low": 0.8163353692726989,
+   "ci_high": 0.9097185863477437,
+   "kl": 0.05023124491241413,
+   "tools_from_kl_line": 0.9379550814483728,
+   "residual": -0.06795508144837281,
+   "ci_excludes_line": true
+  },
+  {
+   "build": "reap19-ple2",
+   "group": "structure",
+   "note": "pruned plus PLE2",
+   "n": 200,
+   "tools": 0.88,
+   "ci_low": 0.8276563857409517,
+   "ci_high": 0.9180206497611246,
+   "kl": 0.058998604500655694,
+   "tools_from_kl_line": 0.9314737563508508,
+   "residual": -0.05147375635085083,
+   "ci_excludes_line": true
+  },
+  {
+   "build": "oQ3.5h-hc8-ple2-u5",
+   "group": "structure",
+   "note": "GDN input projections of 22 layers raised 3 to 5 bits, round-to-nearest",
+   "n": 200,
+   "tools": 0.86,
+   "ci_low": 0.8051000619915237,
+   "ci_high": 0.9013308137472852,
+   "kl": 0.06616809977932209,
+   "tools_from_kl_line": 0.9261736623808823,
+   "residual": -0.06617366238088229,
+   "ci_excludes_line": true
+  },
+  {
+   "build": "C1",
+   "group": "structure",
+   "note": "PLE3 plus all five GDN projections at 4 bits, round-to-nearest",
+   "n": 200,
+   "tools": 0.89,
+   "ci_low": 0.8390720169908702,
+   "ci_high": 0.9262280983928396,
+   "kl": 0.04731281066692555,
+   "tools_from_kl_line": 0.9401125521133289,
+   "residual": -0.05011255211332888,
+   "ci_excludes_line": true
+  }
+ ]
+}

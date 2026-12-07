@@ -1,0 +1,82 @@
+[
+ {
+  "build": "oQ4e",
+  "group": "quant",
+  "tools_file": "../../qwen4-mac/data/quality/oq4e-incumbent.jsonl",
+  "model": "Qwen4-35B-A3B-oQ4e-mtp",
+  "kl_file": "../../qwen4-mac/data/quality/kl-oq4e.jsonl",
+  "note": ""
+ },
+ {
+  "build": "oQ4h-hc8",
+  "group": "quant",
+  "tools_file": "raw/allocator-v2/c1-gate-a/evals-tools-Qwen4-35B-A3B-oQ4h-hc8-mtp.jsonl",
+  "model": "Qwen4-35B-A3B-oQ4h-hc8-mtp",
+  "kl_file": "quality/kl-gdnbits-oQ4h-hc8.jsonl",
+  "note": "matched base of C1"
+ },
+ {
+  "build": "oQ4h-hc8-ple2",
+  "group": "quant",
+  "tools_file": "evals/evals-oQ4h-hc8-ple2.jsonl",
+  "model": "Qwen4-35B-A3B-oQ4h-hc8-ple2-mtp",
+  "kl_file": "quality/kl-oq4h-hc8-ple2.jsonl",
+  "note": ""
+ },
+ {
+  "build": "oQ3.5e",
+  "group": "quant",
+  "tools_file": "../../qwen4-mac/data/quality/oq3.5e.jsonl",
+  "model": "Qwen4-35B-A3B-oQ3.5e-mtp",
+  "kl_file": "../../qwen4-mac/data/quality/kl-oq3.5e.jsonl",
+  "note": ""
+ },
+ {
+  "build": "oQ3.5h-hc8",
+  "group": "quant",
+  "tools_file": "evals/evals-Qwen4-35B-A3B-oQ3.5h-hc8-mtp-combo.jsonl",
+  "model": "Qwen4-35B-A3B-oQ3.5h-hc8-mtp",
+  "kl_file": "quality/kl-gdnbits-oQ3.5h-hc8.jsonl",
+  "note": ""
+ },
+ {
+  "build": "oQ3.5h-hc8-ple2",
+  "group": "quant",
+  "tools_file": "evals/evals-oQ3.5h-hc8-ple2.jsonl",
+  "model": "Qwen4-35B-A3B-oQ3.5h-hc8-ple2-mtp",
+  "kl_file": "quality/kl-oq3.5h-hc8-ple2.jsonl",
+  "note": ""
+ },
+ {
+  "build": "reap19",
+  "group": "structure",
+  "tools_file": "evals/evals-Qwen4-35B-A3B-oQ4h-hc8-reap19-combo.jsonl",
+  "model": "Qwen4-35B-A3B-oQ4h-hc8-reap19",
+  "kl_file": "quality/kl-oq4h-hc8-reap19.jsonl",
+  "note": "48 of 256 experts pruned per layer"
+ },
+ {
+  "build": "reap19-ple2",
+  "group": "structure",
+  "tools_file": "evals/evals-Qwen4-35B-A3B-oQ4h-hc8-reap19-ple2-combo.jsonl",
+  "model": "Qwen4-35B-A3B-oQ4h-hc8-reap19-ple2",
+  "kl_file": "quality/kl-oq4h-hc8-reap19-ple2.jsonl",
+  "note": "pruned plus PLE2"
+ },
+ {
+  "build": "oQ3.5h-hc8-ple2-u5",
+  "group": "structure",
+  "tools_file": "evals/u5gate-tools-gsm8k-oQ3.5h-hc8-ple2-u5.jsonl",
+  "model": "Qwen4-35B-A3B-oQ3.5h-hc8-ple2-u5-mtp",
+  "kl_file": "quality/kl-gdnuniform-oQ3.5h-hc8-ple2-u5.jsonl",
+  "note": "GDN input projections of 22 layers raised 3 to 5 bits, round-to-nearest"
+ },
+ {
+  "build": "C1",
+  "group": "structure",
+  "tools_file": "raw/allocator-v2/c1-gate-a/evals-tools-Qwen4-35B-A3B-oQ4h-hc8-ple3-gdn4-mtp.jsonl",
+  "model": "Qwen4-35B-A3B-oQ4h-hc8-ple3-gdn4-mtp",
+  "kl_file": "raw/allocator-v2/c1-gate-a/kl-Qwen4-35B-A3B-oQ4h-hc8-ple3-gdn4-mtp.jsonl",
+  "note": "PLE3 plus all five GDN projections at 4 bits, round-to-nearest"
+ }
+]

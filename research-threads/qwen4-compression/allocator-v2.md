@@ -209,3 +209,48 @@ the GDN 4-bit arm failed its own KL line). The two runs are minutes apart with a
 
 Not established: whether the tools loss comes from GDN 4-bit, from PLE3 or from their combination (PLE3 alone has no tools score here; the single-option arms were not run on this task); whether MTP-on or long-context quality differs.
 The KL additivity prediction held for this pair, which is some support for the front's KL axis (one more built pair, within 0.002) and none for its quality axis: **mean KL did not predict the tools-task loss.**
+
+## Task quality as a constraint: does mean KL predict the tools score? (2026-12-07, CPU, Inferred)
+
+Question from the C1 result: KL predicted C1 well (0.0473 against 0.0489) while its tools score fell six points. Data: every build with a `tools` score on the same task (`evals.run --tasks tools --n 200 --seed 0 --no-thinking`),
+10 distinct builds, each n = 200 (`data/raw/allocator-v2/task-quality.json`, spec beside it; `tools/optkit/task_quality.py`). Repeated runs of one build (oQ4h-hc8 three times, oQ3.5h-hc8 four) gave identical scores, so they are one point each, not independent samples (greedy, same seed).
+
+| build | change from its base | n | tools (95% Wilson) | mean KL | tools expected from the KL line | residual |
+|---|---|---:|---|---:|---:|---:|
+| oQ4e | none (affine experts) | 200 | 0.955 (0.917 to 0.976) | 0.0308 | 0.952 | +0.003 |
+| oQ4h-hc8 | none | 200 | 0.950 (0.910 to 0.973) | 0.0282 | 0.954 | -0.004 |
+| oQ4h-hc8 + PLE2 | PLE table 2-bit | 200 | 0.950 (0.910 to 0.973) | 0.0422 | 0.944 | +0.006 |
+| oQ3.5e | none | 200 | 0.925 (0.880 to 0.954) | 0.0764 | 0.919 | +0.006 |
+| oQ3.5h-hc8 | none | 200 | 0.920 (0.874 to 0.950) | 0.0630 | 0.928 | -0.008 |
+| oQ3.5h-hc8 + PLE2 | PLE table 2-bit | 200 | 0.920 (0.874 to 0.950) | 0.0712 | 0.922 | -0.002 |
+| REAP 19 | 48 of 256 experts pruned per layer | 200 | 0.870 (0.816 to 0.910) | 0.0502 | 0.938 | **-0.068** |
+| REAP 19 + PLE2 | pruned plus PLE2 | 200 | 0.880 (0.828 to 0.918) | 0.0590 | 0.931 | **-0.051** |
+| oQ3.5h-hc8 + PLE2 + u5 | GDN input projections of 22 layers 3 to 5 bits, round-to-nearest | 200 | 0.860 (0.805 to 0.901) | 0.0662 | 0.926 | **-0.066** |
+| C1: oQ4h-hc8 + PLE3 + GDN 4-bit | five GDN projections to 4-bit, round-to-nearest | 200 | 0.890 (0.839 to 0.926) | 0.0473 | 0.940 | **-0.050** |
+
+The "KL line" is an ordinary least squares fit of tools on mean KL over the six rows that changed only bit widths or the PLE table (the first six; slope -0.74 per unit KL, intercept 0.975). Those six sit within 0.8 points of it, well inside their
+intervals. The four rows that changed structure (pruned experts, GDN projections re-quantized) are each 5 to 7 points below the line, and each interval excludes the line's value.
+
+**What the data support (Inferred).** For width-only changes, mean KL predicts the tools score closely. It does not for the four structure changes, each of which loses 5 to 7 points beyond what its KL implies.
+The grouping into "width-only" and "structure" was made after seeing the scores, so the separation is a description of these ten builds, not a tested rule.
+
+**Does a per-component feature explain the drops better than KL?** Not with this data. Checked by reading the rows (Inferred):
+- GDN bits do not: u5 *raised* the GDN input bits (3 to 5) and lost 6.6 points; C1 *lowered* them (8 to 4) and lost 5 points. A monotone bit-width feature cannot give both.
+- PLE bits do not: PLE2 changed tools by 0.0 at both bases (0.95 to 0.95, 0.92 to 0.92). PLE3 alone has no tools score.
+- `lm_head` bits: no build isolates it (the 4-bit `lm_head` arm has no tools score).
+- Total KL does not (above).
+What u5 and C1 share is not a width: both re-quantized GDN input projections with round-to-nearest from the BF16 source, where the base used oQ's imatrix-refined rounding, and both left the layers with one new
+input format. REAP is a different change and loses a similar amount. So the data allow, and cannot separate, (a) round-to-nearest requantization of GDN projections, (b) the GDN input format change itself, and (c) in_proj versus out_proj (u5 touched only
+in_proj, C1 touched in_proj and out_proj). Three explanations for two points on one side and a different mechanism for the other two: **too thin to fit a model**, and I did not fit one.
+
+**Other tasks (Observed, why they do not help).** GSM8K (n = 200) is 0.965 to 0.985 for every build above that has it, including u5 (0.970) and REAP (0.965): no resolvable difference. `tools_long` (n = 100): 0.95 to 1.00 across builds, within about 5 points, unresolved.
+Vision (n = 60, interval about +-11 points): 50 of 60 for oQ3.5h-hc8 + PLE2, 44 of 60 for oQ4h-hc8 + PLE2, 42 for REAP 19 + PLE2, 48 for u5. That ordering does not follow KL either, but it is unresolved. Only `tools` separates the structure changes at n = 200.
+
+**Consequence for the allocator.** A mean-KL objective is adequate within the width-only family and misleading outside it. Until the mechanism is known the front should (1) treat any GDN-projection requantization or expert pruning as carrying a tools penalty of about 5 to 7 points
+(an observed range, not a model) and (2) refuse to call such a candidate production-ready without a measured tools score. The existing front-oqh candidates that touch GDN or pruning are marked by that rule, not re-scored.
+
+**Cheapest next measurement (proposed, not run).** All builds below exist or take seconds to build with `scripts/requant_tensors.py` (the C1 build took 18 s).
+- Stage 1, no builds, one job of about 20 to 25 minutes (the C1 gate A job, KL plus two tools evals with loads, took 9.4 minutes): `tools` n = 200 on the already-built oQ4h-hc8 arms `gdn8rtn` (all GDN projections re-quantized at 8 bits by round-to-nearest, KL 0.0293), `gdn5`, `gdn4` and `head4`,
+  with oQ4h-hc8 as the in-session base (0.950). If `gdn8rtn` loses points, round-to-nearest requantization itself is the cause and bit width is not; if it does not but `gdn4` does, width matters; `head4` tests the `lm_head`.
+- Stage 2, only if Stage 1 implicates the GDN projections: two arms built from oQ4h-hc8, one with only the four `in_proj` tensors at 4 bits and one with only `out_proj` at 4 bits, `tools` at n = 400 each (seeds 0 and 1) because the expected effect per tensor group is smaller than the 5-point effect of the full set.
+  About 10 minutes of GPU per arm. This is the measurement that separates in_proj from out_proj.
