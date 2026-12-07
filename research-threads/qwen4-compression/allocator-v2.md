@@ -147,3 +147,26 @@ candidates and the oQ4h-hc8 reference, 1K and 8K, three rounds, about 40 minutes
 
 **Not established.** Any speed of an unbuilt build; KL additivity beyond the three pairs above (and the third of them failed); MTP-on speed of any candidate; whether the cost model holds for a layer-uniform GDN plan on the oQ4h-hc8 base (no such arm exists);
 anything about oQe builds.
+
+## Candidate C1: build and gate A, predeclared 2026-12-07 before the build
+
+The lead approved C1 only (oQ4h-hc8 + PLE3 + GDN 4-bit) as a production candidate and skipped C2. Known risks stated up front: `gdn-bits.md` graded the GDN 4-bit arm
+negative on its own KL line (0.0446 against the base's 0.0282, 1.58x, against a limit of 1.10x), and the earlier ple2-u5 arm lost tools-task score (0.86 against 0.92).
+C1's predicted KL (0.0489) is a prediction (additive, Inferred), not a result.
+
+**Build (CPU).** Base: the existing oQ4h-hc8 + PLE3 checkpoint. `scripts/requant_tensors.py` re-quantizes the GDN projections (`in_proj_qkv`, `in_proj_z`, `in_proj_a`, `in_proj_b` and
+`out_proj` of the 30 GDN layers, the same set as the `gdn4` arm) from the BF16 source to 4-bit group 64, round-to-nearest, as the `gdn4` arm was built. The script asserts every target equals a fresh
+quantize and every other tensor equals the base. Expected stored size from the adapter: the base minus the `gdn4` byte delta (about 32.12 GB). Output goes on the data volume next to the base (so untouched
+shards hard-link); free space of at least 200 GB is checked before and after.
+
+**Gate A (one GPU job, one server session, cheap).**
+1. KL: `tools.quant_kl score` of C1 against the cached BF16 reference on the same 32,704 positions as every other row.
+2. Tools task: `evals.run --tasks tools --n 200 --seed 0 --no-thinking` on oQ4h-hc8 first and then on C1, in the same job, thinking off, MTP off, per-model settings applied before the first request (trust_remote_code on). The two
+   runs are minutes apart in one session, not interleaved (a limitation: a model reload sits between them).
+
+**Kill criterion (fixed before the build).** C1 is dead and no speed session is run if either holds:
+- C1's measured mean KL exceeds the additive prediction by more than 0.01, that is, is above 0.0589;
+- the upper bound of C1's 95% Wilson interval on the tools task is below oQ4h-hc8's score on the same task in the same session.
+
+If both pass, gate A is passed, which is **only** permission to run the matched MTP-off and MTP-on speed session (about 40 minutes). It says nothing about speed, vision or long-context quality, and C1 would still
+have to clear the release gates the PLE2 candidate was held to. The result of gate A is reported as soon as it is read.
