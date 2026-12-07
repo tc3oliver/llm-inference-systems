@@ -1,0 +1,27 @@
+# Qwen4-35B-A3B on AMD MI300X (gfx942): thread index
+
+The AMD track of [the Qwen4 intake](../qwen4-inference-optimization.md). Two lines run in
+parallel: upstream runtime contributions (vLLM, AITER) and an optimized model for MI300X
+deployment. The Mac track's results are in [`../qwen4-mac/`](../qwen4-mac/README.md) and
+[`../qwen4-compression/`](../qwen4-compression/survey.md); none of them is assumed to hold here.
+
+**[`FINDINGS.md`](FINDINGS.md) is the running log of results**, each with its evidence label and
+what it could feed (article, OSS model, upstream).
+
+Setup: 8x MI300X (gfx942), `Qwen/Qwen4-35B-A3B-FP8` revision `4d35041f`, image
+`vllm/vllm-openai-rocm:qwen4` with the gfx942 native-extension overlay in
+[`runtime/`](runtime/Dockerfile.gfx942) (see F1 in the findings).
+
+| file | what | status |
+|---|---|---|
+| [`upstream-survey.md`](upstream-survey.md) | upstream PRs/issues and open gfx942 gaps, checked 2026-12-07 | desk survey |
+| [`hf-model-survey.md`](hf-model-survey.md) | Hub checkpoints, gfx942 kernel coverage, release candidates | desk survey |
+| [`dispatch-map.md`](dispatch-map.md) | op-by-op kernel dispatch, gfx942 vs gfx950, from source | source read |
+| [`gap-feasibility.md`](gap-feasibility.md) | AITER GDN wiring and fMoE tuned rows: what each needs | source read |
+| `baseline.md` | smoke, correctness, perf matrix, fallback inventory | running |
+| `quality-instrument.md` | KL instrument on AMD, noise floor, component bytes | running |
+| `fp8-trunk.md` | all-FP8-trunk checkpoint arm | running |
+| `fmoe-tune.md` | AITER and Triton MoE tuning A/B on gfx942 | running |
+| `qsa-gfx942.md` | FP8 indexer fnuz path and FlyDSL sparse prefill | running |
+
+Data provenance and row counts: [`data/README.md`](data/README.md).

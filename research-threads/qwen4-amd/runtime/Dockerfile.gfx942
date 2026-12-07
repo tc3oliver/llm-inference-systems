@@ -1,0 +1,5 @@
+# Overlay: vLLM native extensions rebuilt for gfx942 (and gfx950) from upstream
+# vLLM 5aea30579ad672c3c35be43112b7a1f7b293a09e csrc, over the gfx950-only qwen4 image.
+FROM vllm/vllm-openai-rocm:qwen4
+COPY _C.abi3.so _C_stable_libtorch.abi3.so _moe_C_stable_libtorch.abi3.so _rocm_C.abi3.so /usr/local/lib/python3.14/dist-packages/vllm/
+COPY SHA256SUMS /opt/qwen4/provenance/gfx942_native.sha256
