@@ -256,7 +256,7 @@ much of the original gap each build has closed.
 - oQ4e moves by more than 3% between any two builds: the build switch disturbs a format it
   should not touch, and the run does not answer the question.
 - The oQ4h-hc8 output token counts match across the three builds in every pair. Text
-  identity on the real checkpoint is checked in process by the lead before the run, not
+  identity on the real checkpoint is checked in process before the run, not
   by this one.
 
 **Not claimed in advance.** That the fold closes the whole gap; the three launches it removes
