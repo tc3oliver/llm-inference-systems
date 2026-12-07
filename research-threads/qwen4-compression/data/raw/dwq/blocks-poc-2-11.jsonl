@@ -1,0 +1,8 @@
+{"kind": "ste_parity", "seqs": [0, 16, 32, 48], "kl_fused_to_ste": [0.0, 0.0, 0.0, 0.0], "mean": 0.0, "limit": 0.0001, "module_training_flag": false}
+{"kind": "step", "block": "2-11", "step": 0, "loss_mean": 0.0283561572432518, "seq_s_mean": 3.4, "peak_gib": 26.75}
+{"kind": "step", "block": "2-11", "step": 1, "loss_mean": 0.012382623739540577, "seq_s_mean": 8.23, "peak_gib": 28.63}
+{"kind": "step", "block": "2-11", "step": 2, "loss_mean": 0.0071815066039562225, "seq_s_mean": 3.08, "peak_gib": 28.63}
+{"kind": "step", "block": "2-11", "step": 3, "loss_mean": 0.021718292497098446, "seq_s_mean": 3.5, "peak_gib": 28.63}
+{"kind": "step", "block": "2-11", "step": 4, "loss_mean": 0.04925665631890297, "seq_s_mean": 6.09, "peak_gib": 28.63}
+{"kind": "check", "block": "2-11", "seq_s_steps1to4": 5.23, "seq_s_steps0to4": 4.86, "peak_gib": 28.63, "limit_seq_s": 8, "limit_peak_gib": 36, "pass": true}
+{"kind": "poc_done", "block": "2-11"}
