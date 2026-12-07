@@ -306,3 +306,37 @@ size) and the separate release-gate process still apply. For reference, the d(a)
 Note, not routed: the float32 HC arm (4 sequences) was 4.7% closer to BF16 than the fused path, under the 10% line set for
 routing it as a serving change.
 
+## Stage (e), predeclared 2026-12-07 before it ran: block-wise DWQ, because 114 modules at once do not fit
+
+Why: the machine has 64 GiB, and swap is about 29 of 30 GB used with nothing large of ours resident (the operating system,
+the container runtime and the file-event daemon hold about 9 GB). The 114-module run peaks at 43 GiB through the wrapper, so it
+pages (d(b), 33.6 s per sequence) and a quiet window would not fix that. The layers 30-39 runs peaked at 26 to 31 GiB and ran at
+about 1.5 s per sequence. Block-wise training keeps the trainable state small; it is also how DWQ is usually run.
+
+**Design.** Four blocks of the layers 2 to 39 expert scales and biases, trained one after another in the order 32-39, 22-31,
+12-21, 2-11. Each block uses the stage-c wrapper (the served HC forward, gradient through the plain path) and one setting:
+lr 1e-6, stochastic rounding, 2 accumulated 512-token sequences per optimizer step, 4 warm-up steps, Adam from zero state for
+each block. The values of earlier blocks are trained, rounded once (stochastic rounding, as an export would) and **frozen**
+while a later block trains, so the loss of a later block sees the earlier blocks as served. Each block takes its own
+consecutive 100 sequences from the shuffled seed-1 pruned cache (400 in all, disjoint across blocks). The gradient of a block
+still passes through every layer above it, so the block 2-11 has the deepest backward pass.
+
+**e1. POC, block 2-11 alone, 5 optimizer steps (10 sequences), about 5 minutes after loading.** Kill the whole stage if the
+peak MLX memory is over 36 GiB, or the mean time per sequence over optimizer steps 1 to 4 is over 8 s. Step 0 is excluded from
+the time because it carries the lazy weight loads (it was 11 s in d(b) against 34 to 43 s afterwards); the 5-step mean is
+reported too. Both numbers are Measured on a machine that may be swapping, and they are read as such.
+
+**e2. All four blocks, only if e1 passes.** About 100 sequences (50 optimizer steps) per block, each block with the same two
+checks at its step 5 (peak 36 GiB, 8 s per sequence). Then one full 64-sequence held-out score on the served path with
+per-category means, against the control scored first in the same session. GPU budget 2.5 hours in all.
+
+**Gates, unchanged from d(b) and the amendment.**
+- Kill: the full-set mean KL is not at least 3% below the control's.
+- Candidate (needs both): the full-set mean KL is at or below oQ4h-hc8's 0.0282, **and** the wikitext-category KL is at least
+  3% below the control's. A pass of the kill rule without the wikitext condition is recorded as "lowers in-distribution KL
+  only". Gates 2 to 4 of `dwq.md` and the release-gate process still apply to any candidate.
+
+Not established in advance: that blocks trained one after another compose (a block was tuned against the served forward with
+the earlier blocks already changed, which is the intent, but nothing here shows the errors do not accumulate); that 100
+sequences per block suffice; that 36 GiB and 8 s are achievable at the block 2-11.
+
