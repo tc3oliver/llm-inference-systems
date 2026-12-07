@@ -163,3 +163,12 @@ against BF16 would be the instrument. I have not run either; the lead deferred t
 `:8793`), not `mx.random.seed`, so the three "seeds" of the text arm drew the same text and the text-arm noise floor in the data above is
 void (rho_TT = 1.0, T-versus-T plan difference 0 are one draw counted three times). `scripts/image_calib_sens.py` now sets that constant
 per seed; the committed data predate the fix and were not rerun (GPU paused).
+
+## Parked, 2026-12-07
+
+The seed-fixed rerun of the text arm (about 40 minutes of GPU) is parked by decision. Reason: even if the 6-of-120 width change is above the
+text-arm noise, it is a one-bit swap on 6 routed-expert tensors at identical size, and the vision eval available here (n=60, about +-11 points)
+cannot resolve any effect that small, so the result could not change the production configuration. The text-arm noise floor in the committed
+data stays void (three seeds drew one text sample).
+
+Reopen when there is a vision eval with an n large enough to resolve 2 to 3 points, or an image-prompt KL against BF16 on the affected tensors.
