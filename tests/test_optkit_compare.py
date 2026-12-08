@@ -82,3 +82,12 @@ def test_compare_writes_one_record_per_arm_and_cell(tmp_path, monkeypatch):
                      run=fake_run, mtp_depths=[0, 1])
     assert [(r["cell"], r["decode_tps"]) for r in recs] == [
         (f"{d}/{c}", t) for d in "abc" for c, t in (("mtp0/1024", 10.0), ("mtp1/1024", 20.0))]
+
+
+def test_server_env_reaches_the_server_start_command(tmp_path):
+    for n in ("a", "b"): (tmp_path / n).mkdir()
+    calls = []
+    C.compare({"a": tmp_path / "a", "b": tmp_path / "b"}, tmp_path / "o", 1, 1024, 8, None, None, 1,
+              run=lambda cmd, env=None, check=True: calls.append(cmd), server_env=["PYTHONPATH=/x"])
+    starts = [c for c in calls if "start" in c]
+    assert starts and all(c[-2:] == ["--env", "PYTHONPATH=/x"] for c in starts)

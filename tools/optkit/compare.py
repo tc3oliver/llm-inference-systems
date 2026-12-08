@@ -134,7 +134,8 @@ def _py(*mod_args: str) -> list[str]:
 
 def compare(arms: dict[str, pathlib.Path], out_dir: pathlib.Path, rounds: int, prompt_tokens: int | list[int],
             max_tokens: int, kl_cache: str | None, eval_tasks: str | None, eval_n: int,
-            run=_run, mtp_depths: list[int] | None = None, settings: dict | None = None) -> list[dict]:
+            run=_run, mtp_depths: list[int] | None = None, settings: dict | None = None,
+            server_env: list[str] | None = None) -> list[dict]:
     names = list(arms)
     parents = {p.parent for p in arms.values()}  # not resolved: symlinked arms may live elsewhere
     if len(parents) != 1:
@@ -156,7 +157,7 @@ def compare(arms: dict[str, pathlib.Path], out_dir: pathlib.Path, rounds: int, p
             for name in order[-1]:
                 env = {**base_env, "MODEL": name}
                 run(_py("harness.server", "stop"), env, check=False)
-                run(_py("harness.server", "start"), env)
+                run(_py("harness.server", "start", *[x for kv in (server_env or []) for x in ("--env", kv)]), env)
                 try:
                     conf = pathlib.Path(tmp) / f"{name}-r{r}.yaml"
                     conf.write_text(yaml.safe_dump(round_config(name, r, prompt_tokens, max_tokens, mtp_depths, settings), sort_keys=False))
@@ -201,6 +202,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--mtp-depths", type=int, nargs="+", default=None, help="0 = MTP off; one cell set per depth")
     p.add_argument("--settings", type=json.loads, default=None, help="JSON server settings applied to every cell")
     p.add_argument("--max-tokens", type=int, default=128)
+    p.add_argument("--server-env", nargs="*", default=[], metavar="KEY=VALUE", help="passed to harness.server start --env")
     p.add_argument("--kl-cache", default=None, help="quant_kl reference cache; omit to leave KL null")
     p.add_argument("--eval-tasks", default=None, help="evals.run task list; omit to leave the score null")
     p.add_argument("--eval-n", type=int, default=20)
@@ -211,7 +213,7 @@ def main(argv: list[str] | None = None) -> int:
         p.error("baseline and candidate dirs must have different names")
     prompt = a.prompt_tokens[0] if len(a.prompt_tokens) == 1 else a.prompt_tokens
     recs = compare(arms, pathlib.Path(a.out_dir), a.rounds, prompt, a.max_tokens,
-                   a.kl_cache, a.eval_tasks, a.eval_n, mtp_depths=a.mtp_depths, settings=a.settings)
+                   a.kl_cache, a.eval_tasks, a.eval_n, mtp_depths=a.mtp_depths, settings=a.settings, server_env=a.server_env)
     for r in recs:
         print(r["cell"], r["notes"], "decode_tps", r["decode_tps"], "peak_rss_gb", r["peak_rss_gb"])
     return 0
