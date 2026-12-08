@@ -13,6 +13,16 @@ pair), **Derived** (arithmetic), **Inferred** (consistent mechanism, not isolate
 
 ## 2026-12-08
 
+### F59. Close-out of the AMD thread: no default-path direction cleared its gate; PR states updated
+- Phase 1 of the follow-up (tasks #51-#55) found no change on the recipe's default path (AITER on, MTP3) that clears
+  the 3% rule end to end: F55 (residual < 3%), F56 (QSA routing waits on AITER), F58 (shared-expert gate flat).
+  **Derived** from those entries.
+- vllm#72420 (F29) closed on 2026-12-08 without merge: −1.1% to −2.0% c=1 is below the size the program now
+  treats as worth a PR (F49's lesson). aiter#9384 and #9419 stay draft; their bodies now say vLLM does not reach these
+  paths on gfx942 (F56). aiter#9383 is being rebased after ROCm/aiter#9251 changed the gfx942 dispatch snapshot.
+  **Observed**.
+- Article material is collected in [`article-notes.md`](article-notes.md).
+
 ### F58. vllm#43190's fused shared-expert gate gives nothing on the default path: the shared expert already runs on an overlapped stream (follows F57)
 - Recipe command (nightly, AITER on, official FP8), one GPU, ABAB x3, median TPOT stock vs patched: MTP off c=1
   4.642 vs 4.663 ms (+0.5%), c=8 8.266 vs 8.312 (+0.6%). The 3% gate declared in task #55 is not met. **Measured**

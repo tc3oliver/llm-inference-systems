@@ -24,7 +24,7 @@ Setup: 8x MI300X (gfx942), `Qwen/Qwen4-35B-A3B-FP8` revision `4d35041f`, image
 | [`fp8-trunk.md`](fp8-trunk.md) | all-FP8-trunk checkpoint arm | dropped ([`DECISION-fp8-trunk.md`](DECISION-fp8-trunk.md)) |
 | [`fmoe-tune.md`](fmoe-tune.md) | AITER and Triton MoE tuning A/B on gfx942; emsort bug | measured (AITER rows negative; Triton TP1 config c=1 TPOT -9.7%, vllm#72433 closed, F49) |
 | [`gemm-skinny.md`](gemm-skinny.md) | trunk skinny GEMM paths, BF16 vs FP8 with quant counted | measured |
-| [`wvsplitk-m8.md`](wvsplitk-m8.md) | gfx942 `wvSplitK` retune: YTILE 1, 6-8 rows; draft vllm#72420 | measured, draft PR open |
+| [`wvsplitk-m8.md`](wvsplitk-m8.md) | gfx942 `wvSplitK` retune: YTILE 1, 6-8 rows; vllm#72420 (closed 2026-12-08, too small for a PR, F59) | measured, PR closed |
 | [`moe-glue.md`](moe-glue.md) | MoE glue and AITER shared-expert fusion | measured |
 | [`hc-elementwise-fusion.md`](hc-elementwise-fusion.md) | HC and elementwise chain at c=1 decode | measured (HC already fused) |
 | [`hc-gemm-fusion.md`](hc-gemm-fusion.md) | one-launch HC site kernel vs the AITER pair | measured (correct, not faster) |
@@ -36,6 +36,7 @@ Setup: 8x MI300X (gfx942), `Qwen/Qwen4-35B-A3B-FP8` revision `4d35041f`, image
 | [`recipe-profile.md`](recipe-profile.md) | recipe config (AITER on, MTP3) kernel profile and served TPOT, natural text vs random tokens | measured (F54) |
 | [`aiter-other.md`](aiter-other.md) | owners of the AITER-on `other`/`elementwise` decode kernels; unexplained residual | trace attribution (F55, residual < 3%) |
 | [`shared-expert-gate-e2e.md`](shared-expert-gate-e2e.md) | vllm#43190 fused shared-expert gate, e2e on the recipe config | measured (negative on the default path, F58) |
+| [`article-notes.md`](article-notes.md) | outline for the study article, pointing at the findings that carry each number | notes (thread closing, F59) |
 | [`qsa-gfx942.md`](qsa-gfx942.md) | FP8 indexer fnuz path (negative) and FlyDSL sparse prefill (prototype) | measured |
 
 Data provenance and row counts: [`data/README.md`](data/README.md).
