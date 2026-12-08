@@ -124,7 +124,7 @@ within 0.5% of the earlier `ef61171b` rows in all three cells (112.84, 101.26 an
 run is valid.
 
 **Verdict: negative for candidate 1.** The gain is 1.51% at 1K and 1.13% at 8K, under the 3% bar at both lengths, and the 1K gain is
-smaller than the base arm's own round-to-round spread (2.4% of the median). The fold1 build is faster than base in every
+smaller than the base arm's own round-to-round spread (2.1% of the median). The fold1 build is faster than base in every
 oQ4h-hc8 cell, by about 0.1 ms per step, which is the same size as the oQ4e control's noise, so the direction is not evidence of an
 effect. This says the dependency chain removed by the top-k fold is not the cost of the 0.4 ms gap to oQ4e; per the reading rule,
 the next candidate is a kernel-time term (5-bit down, `oqh-residual-gap.md` E2).
