@@ -30,9 +30,9 @@ question; the verdict below uses only the new run.
 |---|---|
 | Arms | `Qwen4-35B-A3B-oQ4h-hc8-mtp` (control, as served now) and `Qwen4-35B-A3B-oQ4e-mtp` |
 | Server | the staged production build's source, oMLX `9722db09`, from a read-only copy, on its own interpreter and compiled kernels; research port and state, never the production service |
-| Settings | the speed pair's: remote code trusted, MTP off, SpecPrefill off, PLE offload off, table resident. Both arms identical. MTP is off so that the arms are scored on the model rather than on drafts (greedy MTP output matches MTP-off) |
+| Settings | the speed pair's: remote code trusted, MTP off, SpecPrefill off, PLE offload off, table resident. Both arms identical. MTP is off so that the arms are scored on the model rather than on drafts (assumed that greedy MTP output matches MTP-off; not checked for these two checkpoints) |
 | Decoding | greedy, `--no-thinking`, `--seed 0`, 2,048 max tokens (the `evals` default) |
-| Tasks | `evals.run --tasks tools --n 200`; `--tasks gsm8k --n 200`; `--tasks vision --n 60`; `--tasks tools_long --n 25 --needle-lengths 32768` (100 scored turns per arm) |
+| Tasks | `evals.run --tasks tools --n 200`; `--tasks gsm8k --n 200`; `--tasks vision --n 60`; `--tasks tools_long --n 25 --needle-lengths 32768` (100 scored turns per arm; the flag says 32768 but the prompts reach about 57K tokens, 56,887 to 57,493 in this run) |
 | Session | one GPU job. Order within each task alternates: tools hc8 first, GSM8K oQ4e first, vision hc8 first, tools_long oQ4e first. Each arm is started fresh as many times as that order requires |
 | KL | `tools.quant_kl score` of both checkpoints against the cached BF16 reference (32,704 positions), the same cache as the existing rows; reported as measured, **no gate** |
 | Records | `record_output` is off; no completion text is kept; unmeasured values are null |
@@ -92,4 +92,4 @@ The two differences point in opposite directions and the tool has no interval, s
 measurably worse, not that it is equal. The scores and KL match the earlier sessions' rows for the same checkpoints to the printed digits
 (tools 0.955 and 0.950, GSM8K 0.970 both, vision 0.750 and 0.733, KL 0.03075 and 0.02820), as expected of greedy decoding on fixed
 tasks, so the matched session changed nothing the earlier rows showed. Not established: quality on other prompts, with thinking on, with MTP on,
-beyond 32K, or on other builds; and the production decision, which also rests on the release process.
+beyond about 57K (the length the tools_long prompts actually reach; the flag says 32768), or on other builds; and the production decision, which also rests on the release process.
