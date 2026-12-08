@@ -86,8 +86,48 @@ Not whether the folds help with MTP on (they apply at three rows or fewer, so
 records keep no completion text), and not which of the two candidates carries a gain in fold12:
 only the fold1 arm separates them.
 
-## Outcome, 2026-12-05
+## Outcome, 2026-12-05 and 2026-12-08
 
-Not run: the queue's test step failed on a missing test dependency (the fold worktree's environment had no
-pytest, so the bit-identity tests never executed), and the program stopped before a rerun. No verdict. Neither
-fold was measured, and the predeclared rules above were never applied. The fork branch stays unpushed.
+**2026-12-05: not run.** The queue's test step failed on a missing test dependency (the fold worktree's environment had no
+pytest, so the bit-identity tests never executed), and the program stopped before a rerun.
+
+**2026-12-08: rerun, candidate 1 only, with deviations from the predeclaration.**
+
+Deviations, in order:
+
+1. **Candidate 2 failed bit-identity and was dropped**, as the predeclaration says it is. With pytest installed, the fold
+   worktree's test file on `0ebc2d51` (both folds): 23 of 121 failed. By test: 4 `fused_oqh_decode_matches_the_composed_body`
+   (a stale call-count assertion, see 3), 6 `fused_oqh_formats_are_bit_identical`, 4 `act_fold_is_bit_identical`,
+   5 `topk_fold_is_bit_identical`, 4 `verify_window_rows_match`. The failures were stable over three runs and all but the 4
+   call-count ones are bit mismatches. The same file passed 99 of 99 on the base `ef61171b` and had 4 failures on `f59c846f`. The
+   cause of the `0ebc2d51` failures was not investigated.
+2. **The fold1 arm is a different build from the one predeclared.** The predeclared fold1 was `0ebc2d51` with
+   `OMLX_OQH_ACT_FOLD=0`; that build fails candidate 1's own tests too, so it was not used. Candidate 1 was run as `f59c846f`
+   plus one test-only commit, `f8f35738` (branch `perf/qwen4-oqh-topk-fold-c1`, unpushed). The runtime code is `f59c846f`'s.
+3. **The 4 failing assertions on `f59c846f` were updated.** They counted calls of `routed_decode`; with the fold, one-token
+   decode reaches the same fused launches through `routed_decode_logits`, which runs the same down launch. The test now counts
+   either entry point. Read from the code, not measured: the served decode path calls `routed_decode_logits` when the fold
+   applies. After the change the whole file passes, 112 of 112. The arms below are base `ef61171b` against `f8f35738`.
+
+Rows: [`data/raw/oqh-topk-fold/`](data/raw/oqh-topk-fold/), 36 rows, 256 output tokens in every row. Decode tok/s, median of three rounds.
+
+| cell | base | fold1 | gain | base spread | ms per step, base to fold1 |
+|---|---:|---:|---:|---|---|
+| oQ4h-hc8 1K | 112.34 | 114.03 | +1.51% | 110.63 to 113.01 | 8.902 to 8.770 |
+| oQ4h-hc8 8K | 101.38 | 102.53 | +1.13% | 101.28 to 101.57 | 9.864 to 9.753 |
+| oQ4h-hc8 32K (reported only) | 100.62 | 101.60 | +0.98% | 100.58 to 100.68 | 9.939 to 9.842 |
+| oQ4e 1K (control) | 117.60 | 117.81 | +0.18% | 117.55 to 117.94 | |
+| oQ4e 8K (control) | 105.41 | 105.20 | -0.20% | 105.11 to 105.50 | |
+
+**Validity (Measured).** oQ4e moved by at most 0.2% between builds; output token counts are 256 on every row; the base arm is
+within 0.5% of the earlier `ef61171b` rows in all three cells (112.84, 101.26 and 100.37 against 112.34, 101.38 and 100.62). The
+run is valid.
+
+**Verdict: negative for candidate 1.** The gain is 1.51% at 1K and 1.13% at 8K, under the 3% bar at both lengths, and the 1K gain is
+smaller than the base arm's own round-to-round spread (2.4% of the median). The fold1 build is faster than base in every
+oQ4h-hc8 cell, by about 0.1 ms per step, which is the same size as the oQ4e control's noise, so the direction is not evidence of an
+effect. This says the dependency chain removed by the top-k fold is not the cost of the 0.4 ms gap to oQ4e; per the reading rule,
+the next candidate is a kernel-time term (5-bit down, `oqh-residual-gap.md` E2).
+
+**Not established:** anything about candidate 2 (not measured), the folds with MTP on, and why `0ebc2d51` fails bit-identity. The
+fork branches are unpushed.
