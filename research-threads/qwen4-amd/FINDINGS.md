@@ -11,6 +11,55 @@ Labels: **Observed** (runtime, binary or upstream page reported it), **Measured*
 pair), **Derived** (arithmetic), **Inferred** (consistent mechanism, not isolated),
 **Not established**.
 
+## 2026-12-08
+
+### F52. On MI325X (gfx942, 304 CUs) the recipe serves as on MI300X and all three AITER changes hold, the QSA ones by more
+- Recipe (vllm#72457, MI325X render of `17fa93a2`, FP8 + nightly, same command as MI300X): `/v1/models`,
+  reasoning, tool call pass; pass-key 9/9 (2K/35K/143K); GSM8K 5-shot 0.9545 (1319, 0 invalid); MTP accepted
+  length 2.67, acceptance 55.6%; c=1 331 / 358 / 331 tok/s, c=16 2174 tok/s; every phase's request count as
+  expected. **Observed / Measured** (`data/raw/mi325x/1-recipe/`).
+- aiter#9383 split-K: per call main → branch M=1 −0.6%, M=2 −2.3%, M=4 −6.4%, M=8 −10.2%, M=16 +0.3%; rule fires
+  (get_cu_num 304), 12 tests pass. **Measured** (`2-ksplit/summary.csv`).
+- aiter#9419 QSA 304 row vs 80-CU row, 8 shapes: geomean 1.195x, min 0.997x (32K/8192), max 1.64x (16K/8192)
+  — larger than MI300X's 1.06x over 28 shapes; resolves to ("gfx942", 304) without the warning. Ran on the image's
+  AITER with the three QSA files overlaid, not a main build. **Measured** (`3-qsa304/summary.json`).
+- aiter#9384 head-major, HK=2 main → branch: 8K 1.15x, 16K 1.66x, 32K 1.34x, 64K 1.30x; HK=1 unchanged; outputs
+  equal across arms. **Measured** (`4-headmajor/summary.csv`).
+- One GPU, one run per item, on a second machine; not matched in time with the MI300X numbers.
+- Feeds: upstream (MI325X rows for vllm#72457, aiter#9383, #9384, #9419).
+
+### F51. aiter#9383 measured end to end on the actual branch built from AITER main: c=2/4/8 TPOT −1.8/−2.0/−2.5%
+- Both arms run AITER main `f3f7f029a` (Python package and JIT build mounted over the image's AITER); the branch
+  arm adds only the two changed files of `66783dfc8`. Official FP8, TP1, AITER on, MTP off, ABAB x 3 on one GPU,
+  every cell's request count checked. Median TPOT main → branch: c=1 4.503 → 4.508 ms (+0.1%), c=2 5.271 → 5.178
+  (−1.8%), c=4 6.273 → 6.147 (−2.0%), c=8 8.135 → 7.930 (−2.5%), c=16 control 9.418 → 9.501 (+0.9%; pairs −0.5 to
+  +2.3%). c=2/4/8 are faster in all three pairs. **Measured** (`data/raw/moe-memset/ksplit-branch-e2e.csv`).
+- The earlier port onto the image's AITER gave c=8 −3.7% (F43); whether the gap is the AITER version or run-to-run
+  variation is **Not established**. The split values each arm chose were not logged in this run.
+- Feeds: upstream (aiter#9383 body: these numbers replace the image-port e2e).
+
+### F50. aiter#9383's no-split rule is as accurate as the default on real weights, and GSM8K does not move
+- Real checkpoint FP8 experts (layers 0/20/39), real captured MoE inputs and router top-8, branch JIT build vs
+  main's two files, ABAB in one lease: rel L2 vs fp32 dequant at M = 1/2/4/8/16, branch / main: 0.0303 / 0.0303,
+  0.0304 / 0.0307, 0.0311 / 0.0312, 0.0300 / 0.0300, 0.0298 / 0.0298. Branch vs main differ by ~0.013 at M=2-8
+  (the split vs non-split change; same-arm noise ~0.004, either arm's error ~0.03). **Measured**
+  (`data/raw/moe-memset/ksplit-correctness-realw.jsonl`).
+- GSM8K 5-shot, 1,319 items, AITER on, one GPU, main / branch / branch / main, every server log 1,319 requests:
+  strict 0.8749, 0.8832 (main) vs 0.8719, 0.8734 (branch), flexible pooled 0.8548 both; McNemar p ≥ 0.23 for every
+  pair. A difference below ~1 point is **Not established**. The branch arm was the rule ported onto the image's
+  AITER 0.1.29.post1, not a main build (`ksplit-correctness-gsm8k.jsonl`).
+- Feeds: upstream (aiter#9383 correctness evidence).
+
+### F49. vllm#72433 (F36's tuned Triton MoE config) is closed: AITER is the default MoE path on ROCm
+- A reviewer requested changes, citing that official recipes set `VLLM_ROCM_USE_AITER=1`, so the Triton
+  fused-MoE config is read only with AITER off. The PR was closed on 2026-12-08. **Observed** (PR page).
+- The objection holds on our own numbers: AITER on runs c=1 at about 4.6 ms TPOT (F44, F45), faster than the
+  tuned Triton path's 5.20 ms (F36). F36's measurements stand; what was wrong was the choice of target. The
+  remaining use case is deterministic serving with AITER MoE off (F44), which was judged too narrow to argue.
+- Selection rule going forward: an upstream change is chosen only if it helps the default configuration of
+  the official recipe. vllm#72424 (tuner prune) is unaffected and stays a draft.
+- Feeds: article (measure the path users run); upstream (closed).
+
 ## 2026-12-07
 
 ### F48. The QSA AITER prefix-hit regression (F30, F42) is host time: plan and gather launches, not GPU kernels
@@ -119,8 +168,9 @@ pair), **Derived** (arithmetic), **Inferred** (consistent mechanism, not isolate
   **Measured** (`data/raw/qsa/e2e-prefill-perhead/scenarios.jsonl`). Cause **Not established**.
 - Correction to F30: its prefix-hit medians, excluding rep 0, are 0.0897 → 0.0932 s (0.962), not
   0.090 → 0.094. The direction stands.
-- Feeds: upstream (AITER: a ("gfx942", 304) platform row; per-head dispatch built on aiter#7556 in our own
-  branch); article (a microbench gain attributed to the wrong change).
+- Feeds: upstream (the ("gfx942", 304) row, exact-match only, is draft
+  [ROCm/aiter#9419](https://github.com/ROCm/aiter/pull/9419), open at the time of writing; per-head dispatch
+  parked); article (a microbench gain attributed to the wrong change).
 
 ### F41. `benchmark_moe.py` understates in-model fused-MoE gains at small M because its 10 captured calls share one routing; the tuner's picks are unaffected
 - Kernel time per call at M=1, first + second GEMM, default → tuned (F36 shape): in the model 23.43 + 8.13

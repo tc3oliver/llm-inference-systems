@@ -1,0 +1,22 @@
+[03:00:24] image vllm/vllm-openai-rocm@sha256:ae33d5e7466ab2ca373570f3b81bf6555272dddf74b650e965611e435ea897a3
+[03:00:24] setup from the shipped source in src/ (verify sha256, unpack, install the shipped wheels)
+[03:00:28] probe main
+[03:00:43] probe branch
+[03:00:48] JIT build and warm-up (not recorded); the first call compiles the CK MoE modules
+[03:02:59] round 1 main
+[03:03:07] round 1 branch
+[03:03:15] round 2 branch
+[03:03:22] round 2 main
+[03:03:29] round 3 main
+[03:03:36] round 3 branch
+[03:03:43] unit tests on the branch tree (tests/test_moev2_hooks.py tests/test_moe_dispatch_snapshot.py)
+12 passed, 4 warnings in 45.52s
+[03:04:35] summary
+M=1   main    25.67  branch    25.52   -0.59%  ksplit [8]->[8]
+M=2   main    31.39  branch    30.68   -2.27%  ksplit [4]->[0]
+M=4   main    42.53  branch    39.81   -6.40%  ksplit [2]->[0]
+M=8   main    63.51  branch    57.02  -10.21%  ksplit [2]->[0]
+M=16  main    89.15  branch    89.40   +0.28%  ksplit [0]->[0]
+rule fires: True | get_cu_num: 304 | problems: none
+{"product_name": "AMD Instinct MI325X", "exit_code": "0", "start_utc": "2026-12-08T03:00:22Z", "end_utc": "2026-12-08T03:04:36Z"}
+[03:04:37] exit 0 (0 ok, 1 setup or run error, 2 incomplete results, 3 split-K rule did not fire on this GPU, 4 unit tests failed)

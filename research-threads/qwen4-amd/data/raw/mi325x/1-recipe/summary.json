@@ -1,0 +1,45 @@
+{
+  "models_ok": true,
+  "max_model_len": 1048576,
+  "thinking_ok": true,
+  "tool_call_ok": true,
+  "passkey_ok": 9,
+  "passkey_total": 9,
+  "gsm8k_accuracy": 0.954510993176649,
+  "gsm8k_invalid_rate": 0.0,
+  "gsm8k_questions": 1319,
+  "mtp": {
+    "mean_accepted_length": 2.6683375104427736,
+    "acceptance_rate": 0.5561125034809246
+  },
+  "bench": {
+    "c1-r1": {
+      "completed": 32,
+      "failed": 0,
+      "output_throughput": 330.74949936906967,
+      "median_tpot_ms": 2.8841865689177126,
+      "median_ttft_ms": 83.83178999793017
+    },
+    "c1-r2": {
+      "completed": 32,
+      "failed": 0,
+      "output_throughput": 357.87476901508325,
+      "median_tpot_ms": 2.8221098470166126,
+      "median_ttft_ms": 83.96983349666698
+    },
+    "c1-r3": {
+      "completed": 32,
+      "failed": 0,
+      "output_throughput": 331.47929352884904,
+      "median_tpot_ms": 2.5713782409611836,
+      "median_ttft_ms": 83.58678050717572
+    },
+    "c16-r1": {
+      "completed": 64,
+      "failed": 0,
+      "output_throughput": 2173.567681049728,
+      "median_tpot_ms": 5.896117390518191,
+      "median_ttft_ms": 99.85695400246186
+    }
+  }
+}

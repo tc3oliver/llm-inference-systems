@@ -1,0 +1,6 @@
+m,main_us,branch_us,change_pct,main_ksplit,branch_ksplit,out_sha_equal_across_arms
+1,25.67,25.52,-0.59,8,8,False
+2,31.39,30.68,-2.27,4,0,False
+4,42.53,39.81,-6.4,2,0,False
+8,63.51,57.02,-10.21,2,0,False
+16,89.15,89.4,0.28,0,0,False

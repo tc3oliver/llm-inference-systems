@@ -1,0 +1,33 @@
+{
+  "item": "3-qsa304",
+  "status": "ok",
+  "start": "2026-12-08T03:07:43Z",
+  "end": "2026-12-08T03:08:13Z",
+  "image": "vllm/vllm-openai-rocm:nightly-899943466f2da961fc8b31da38a951547966b749",
+  "image_id": "sha256:ae33d5e7466ab2ca373570f3b81bf6555272dddf74b650e965611e435ea897a3",
+  "image_repo_digests": "[\"vllm/vllm-openai-rocm@sha256:ae33d5e7466ab2ca373570f3b81bf6555272dddf74b650e965611e435ea897a3\"]",
+  "code": {
+    "repo": "ROCm/aiter",
+    "base_main_sha": "f3f7f029ae648c6e626b38144cb330a89af1ad6b",
+    "pr37_branch_sha": "6264bafe73f728ed9c104166d92cea151a490a84",
+    "note": "the three QSA paths of that commit are overlaid on the image's aiter (aiter-qsa-files.tar); aiter-qsa.bundle holds the commit"
+  },
+  "flydsl": "0.5.5 (wheel in this directory, installed into a temporary directory)",
+  "env": {
+    "HIP_VISIBLE_DEVICES": "5",
+    "HF_HUB_OFFLINE": "1"
+  },
+  "shapes_ctx_rows": [
+    "8192:4096",
+    "16384:8192",
+    "16384:16384",
+    "32768:8192",
+    "49152:2048",
+    "65536:2048",
+    "131072:4096",
+    "131072:16384"
+  ],
+  "rounds": 8,
+  "iters_per_round": 5,
+  "productname": "GPU[5]\t\t: Card Series: \t\tAMD Instinct MI325X\nGPU[5]\t\t: Card Model: \t\t0x74a5\nGPU[5]\t\t: Card SKU: \t\tM3250101\nGPU[5]\t\t: GFX Version: \t\tgfx942\n"
+}

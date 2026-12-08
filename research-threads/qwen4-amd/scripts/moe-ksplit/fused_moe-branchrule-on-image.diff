@@ -1,0 +1,38 @@
+--- fused_moe_image.py	2026-12-08 01:16:16.375289119 +0000
++++ fused_moe_branchrule.py	2026-12-08 01:16:16.384289189 +0000
+@@ -2493,7 +2493,7 @@
+ 
+ 
+ @functools.lru_cache(maxsize=2048)
+-def get_ksplit(token, topk, expert, inter_dim, model_dim):
++def get_ksplit(token, topk, expert, inter_dim, model_dim, quant_type=None):
+     aiter_ksplit = int(os.environ.get("AITER_KSPLIT", "0"))
+     if aiter_ksplit != 0:
+         return aiter_ksplit
+@@ -2501,6 +2501,17 @@
+     if token * topk > expert:
+         return 0
+     cu_num = get_cu_num()
++    # gfx942 (304 CU) per_1x128: split-K stage 1 is slower than the fused non-split
++    # kernel once a second token is padded in (workspace memset and a separate
++    # silu_and_mul); only the single-token bucket still gains from it. Measured on
++    # 304 CUs only, so other CU counts keep the tile-count heuristic.
++    if (
++        quant_type == QuantType.per_1x128
++        and token >= 2
++        and cu_num == 304
++        and get_gfx_runtime() == "gfx942"
++    ):
++        return 0
+     tileN = 128
+ 
+     tgM = token * topk  # decode tile num
+@@ -4647,7 +4658,7 @@
+             ksplit
+             if (run_1stage)
+             else (
+-                get_ksplit(token, topk, expert, inter_dim, model_dim)
++                get_ksplit(token, topk, expert, inter_dim, model_dim, q_type)
+                 if q_type in [QuantType.per_1x128, QuantType.per_1x32]
+                 else ksplit
+             )

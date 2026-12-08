@@ -22,7 +22,7 @@ Setup: 8x MI300X (gfx942), `Qwen/Qwen4-35B-A3B-FP8` revision `4d35041f`, image
 | [`kernel-profile.md`](kernel-profile.md) | per-step kernel profile, decode and prefill, AITER off/on, MTP | measured |
 | [`quality-instrument.md`](quality-instrument.md) | KL instrument on AMD, noise floor, component bytes | done |
 | [`fp8-trunk.md`](fp8-trunk.md) | all-FP8-trunk checkpoint arm | dropped ([`DECISION-fp8-trunk.md`](DECISION-fp8-trunk.md)) |
-| [`fmoe-tune.md`](fmoe-tune.md) | AITER and Triton MoE tuning A/B on gfx942; emsort bug | measured (AITER rows negative; Triton TP1 config c=1 TPOT -9.7%, draft vllm#72433) |
+| [`fmoe-tune.md`](fmoe-tune.md) | AITER and Triton MoE tuning A/B on gfx942; emsort bug | measured (AITER rows negative; Triton TP1 config c=1 TPOT -9.7%, vllm#72433 closed, F49) |
 | [`gemm-skinny.md`](gemm-skinny.md) | trunk skinny GEMM paths, BF16 vs FP8 with quant counted | measured |
 | [`wvsplitk-m8.md`](wvsplitk-m8.md) | gfx942 `wvSplitK` retune: YTILE 1, 6-8 rows; draft vllm#72420 | measured, draft PR open |
 | [`moe-glue.md`](moe-glue.md) | MoE glue and AITER shared-expert fusion | measured |

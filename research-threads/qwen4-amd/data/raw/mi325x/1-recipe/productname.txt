@@ -1,0 +1,4 @@
+GPU[7]		: Card Series: 		AMD Instinct MI325X
+GPU[7]		: Card Model: 		0x74a5
+GPU[7]		: Card SKU: 		M3250101
+GPU[7]		: GFX Version: 		gfx942

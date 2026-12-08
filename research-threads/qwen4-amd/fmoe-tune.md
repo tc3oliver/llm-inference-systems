@@ -201,7 +201,7 @@ best is `GROUP_SIZE_M 8, num_warps 1, waves_per_eu 2`. Both share the tile 16×6
 were not matched in time, and the difference between them is **Not established** as more than tuning
 noise.
 
-### Results: the tuned TP1 config (draft vllm#72433, open at the time of writing)
+### Results: the tuned TP1 config (vllm#72433, closed 2026-12-08: see F49)
 
 **Serving, AITER off.** The tuned file lowers TPOT at c = 1, 32 and 128. At c = 8 the change is
 within noise. Arms ran A B A B A B on one GPU, 08:45 to 09:29 UTC, all rounds CLEAN. Each cell is the

@@ -156,3 +156,83 @@ two rounds, branch vs the same build with the two changed files reverted; [`kspl
 larger M are within about 2%. Relative L2 error against a float32 dequantized torch reference is 0.042 to 0.046 in both arms. The AITER branch gates the rule
 on 304 CUs, the only count timed. The upstream op test `test_moe_2stage.py` flags every token count as failed at its `atol=0.01` on main and on the branch alike, so
 it is not evidence. The unpushed commit and PR body live outside this repository.
+
+**Correctness with real weights and GSM8K (task #46; aiter#9383 at `66783dfc8`).** The rule passes both checks: on the
+model's own weights the branch is no less accurate than main, and GSM8K does not move beyond run-to-run noise.
+
+*Single layer, real weights*
+([`ksplit-correctness-realw.jsonl`](data/raw/moe-memset/ksplit-correctness-realw.jsonl), 240 rows). Setup:
+- Weights: the checkpoint's FP8 expert weights of layers 0, 20 and 39, converted to E4M3FNUZ as vLLM does on gfx942 and
+  preshuffled.
+- Activations: MoE-input rows captured from the served model on 16 short prompts, 512 prefill and 512 decode rows per layer.
+  The rows are not kept.
+- Routing: softmax of the captured router logits, top-8, renormalized.
+- Arms: the branch's JIT build against the same build with main's two Python files mounted over it, ABAB in one lease.
+- Runs: 8 row draws per layer, source and M; each draw run 3 times per process.
+
+The arms pick ksplit 8/4/2/2/0 (main) and 8/0/0/0/0 (branch) at M = 1, 2, 4, 8, 16, as each log shows. Results against an
+fp32 dequantized reference:
+
+| M | rel L2, branch / main (mean of 48 draws) | draws where branch is closer | branch vs main, rel L2 (median) | run-to-run, same arm (median) |
+|---|---|---|---|---|
+| 1 | 0.0303 / 0.0303 | 20 | 0.0045 | 0.0045 |
+| 2 | 0.0304 / 0.0307 | 33 | 0.0126 | 0.0045 |
+| 4 | 0.0311 / 0.0312 | 24 | 0.0134 | 0.0039 |
+| 8 | 0.0300 / 0.0300 | 34 | 0.0128 | 0.0038 |
+| 16 | 0.0298 / 0.0298 | 21 | 0.0035 | 0.0035 |
+
+**Measured** (matched in time).
+- The branch's error is at or below main's at every M.
+- At M = 2 to 8 the split and non-split outputs differ by about 3x the run-to-run noise. That difference is still well
+  below either arm's error against the reference.
+- At M = 1 and 16 both arms run the same path, and the cross-arm difference equals the noise.
+- The non-split path is nondeterministic too: its outputs differ between repeats at M = 16.
+- Max abs error per draw is about the same in both arms (median 0.15-0.21 of the reference RMS). A few layer-39 rows
+  with outlier inputs reach 2.6 in both arms.
+
+*GSM8K* ([`ksplit-correctness-gsm8k.jsonl`](data/raw/moe-memset/ksplit-correctness-gsm8k.jsonl)). Setup:
+- Harness: lm_eval 0.4.13, 5-shot, all 1,319 items, greedy, 16 concurrent requests.
+- Serving: vLLM with `VLLM_ROCM_USE_AITER=1`, one GPU, order main, branch, branch, main.
+- What ran: `main` is the image's AITER 0.1.29.post1 as shipped. `branch` mounts the image's `aiter/fused_moe.py` with
+  the branch rule ported into it ([`fused_moe-branchrule-on-image.diff`](scripts/moe-ksplit/fused_moe-branchrule-on-image.diff)).
+  That rule is the same condition and the same `q_type` argument. The AITER `main` build itself was not served.
+- Checks: each server log shows 1,319 requests. In the branch logs, ksplit is 8 only for the M = 1 shape and 0 for every
+  other shape.
+
+| run | arm | strict | flexible |
+|---|---|---|---|
+| 0 | main | 0.8749 | 0.8522 |
+| 1 | branch | 0.8719 | 0.8506 |
+| 2 | branch | 0.8734 | 0.8590 |
+| 3 | main | 0.8832 | 0.8575 |
+
+**Measured** (matched in time).
+- Pooled flexible: 0.8548 in both arms.
+- Pooled strict: 0.8726 (branch) against 0.8791 (main). The two main runs alone differ by 0.0083.
+- No pair of runs differs on McNemar: exact p ≥ 0.23 for every pair, within arm and across arms.
+- The two main runs disagree on 129 items, the two branch runs on 144. Cross-arm pairs disagree on 121-146 items.
+- About 10% of responses are byte-identical between any two runs, so serving at this concurrency is far from
+  deterministic in either arm.
+
+**Not established**: a quality difference smaller than about one point; this test cannot resolve one.
+
+**End to end on the real branch code (Measured, task #47; aiter#9383 at `66783dfc8`, open at the time of writing).** The earlier serving
+arm ported the rule into the image's AITER 0.1.29.post1. This one serves AITER `main` (`f3f7f029a`) itself: the repository's python package and its JIT
+builds are mounted over the image's `aiter` with `PYTHONPATH`, and the `branch` arm differs from `main` by exactly the branch's two files
+(`aiter/fused_moe.py`, `aiter/moev2/segments/defaults.py`). vLLM 0.35.0.dev (image `qwen4-gfx942`) runs with it, official FP8, TP1, `VLLM_ROCM_USE_AITER=1`, no MTP,
+one GPU, one server at a time, order A B A B A B, `ab_seq.sh` with a unique port and container; each cell's server request count was checked by the script
+([`ksplit-branch-e2e.csv`](data/raw/moe-memset/ksplit-branch-e2e.csv), 30 cells, 0 failed requests). Median of three, median TPOT:
+
+| c | main ms | branch ms | change | per-pair changes |
+|---|---|---|---|---|
+| 1 | 4.503 | 4.508 | +0.1% | +0.1, +0.1, +0.9 |
+| 2 | 5.271 | 5.178 | -1.8% | -2.0, -1.8, -1.4 |
+| 4 | 6.273 | 6.147 | -2.0% | -1.3, -3.1, -2.0 |
+| 8 | 8.135 | 7.930 | -2.5% | -2.4, -2.4, -2.5 |
+| 16 (control) | 9.418 | 9.501 | +0.9% | -0.5, +0.8, +2.3 |
+
+At c = 2, 4 and 8 the branch is faster in all three pairs. The patched-heuristic run on the image's AITER gave -1.8%, -2.1% and -3.7%; c = 2 and c = 4 agree, and c = 8
+is smaller here (-2.5%, tight across pairs). c = 1 is unchanged, as the rule keeps the split at the single-token bucket. At c = 16, where the rule changes
+nothing, the pair spread is -0.5% to +2.3%, which is the noise to read the other rows against. **Not established**: that the c = 8 difference between the two
+setups comes from the AITER version rather than from run-to-run variation; a longer run was not made. The server logs confirm the mounted tree was imported in every
+arm; whether `main` and `branch` took different ksplit values was not logged in this run and rests on the microbenchmark above.
