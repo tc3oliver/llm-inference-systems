@@ -105,3 +105,26 @@ ones above; the MTP-off cells are not rerun and keep their verdicts.
   paired ratios above 1; "oQ4h-hc8 faster" needs r <= 1/1.03 and at least five of six below 1; otherwise "no
   difference at 3%". The five-of-six allowance replaces "every round" so that one outlier round cannot decide a cell
   alone; any round outside it is listed in the outcome.
+
+## Outcome of the six-round rerun (2026-12-08)
+
+Data: [`data/raw/staged-build-pair-mtp1-six-rounds/`](data/raw/staged-build-pair-mtp1-six-rounds/), graded by
+[`scripts/grade/staged_pair.py`](scripts/grade/staged_pair.py) under the amendment's rule. All rows are from oMLX
+9722db09. Decode tok/s per round (rounds 0 to 5), medians in bold (Measured, matched in time):
+
+| cell | oQ4h-hc8 | oQ4e | ratio r | paired ratios | verdict (amendment rule) |
+|---|---|---|---|---|---|
+| MTP 1, 1K | 140.7, 140.4, 141.0, 141.6, 141.0, 141.2 (**141.0**) | 145.3, 144.9, 145.3, 145.4, 144.8, 144.6 (**145.1**) | 1.029 | 1.033, 1.032, 1.030, 1.026, 1.027, 1.024 | no difference at 3% |
+| MTP 1, 8K | 126.2, 126.6, 127.2, 125.8, 126.8, 126.4 (**126.5**) | 135.7, 135.3, 135.0, 134.0, 135.5, 135.1 (**135.2**) | 1.069 | 1.076, 1.069, 1.062, 1.065, 1.069, 1.069 | oQ4e faster |
+
+- **1K:** oQ4e is ahead in all six paired rounds, by 2.4% to 3.3%, but the median ratio is 1.029, just under the 1.03
+  bar, so by the rule this is no difference at 3%. The direction is consistent; the size is at the bar and is not
+  resolved above it. No cell is noisy (arm spreads 0.5% to 1.3%).
+- **8K:** oQ4e is ahead in all six rounds by 6.2% to 7.6%.
+- **The first run's outliers did not recur** (61.2 and 119.2 tok/s there; every round here is within 1.3% of its arm's
+  median). Their cause is still not established.
+- **Draft acceptance** (server log, identical across rounds): oQ4h-hc8 0.868 at 1K and 0.841 at 8K; oQ4e 0.844 and 0.898,
+  the same as the first run. At 1K oQ4e leads with the lower acceptance. At 8K its higher acceptance can account for
+  part of the lead (Inferred, not isolated).
+- **TTFT** (Measured): 0.708 against 0.703 s at 1K and 5.16 against 5.13 s at 8K; neither checkpoint prefills faster.
+- Not established: the cause of the gap, anything beyond 8K or on another build. Decode speed only; quality is not re-measured here.
