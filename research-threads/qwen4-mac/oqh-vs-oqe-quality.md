@@ -62,3 +62,34 @@ A failure of one gate is reported as a quality trade, not hidden by the others.
 
 That oQ4e should replace oQ4h-hc8 in production, or that it is cheaper to serve: that follows from this note and the speed pair together
 with a release decision that is not made here.
+
+## Result (2026-12-08)
+
+Data: [`data/raw/staged-build-quality-pair/`](data/raw/staged-build-quality-pair/), graded by
+[`scripts/grade/quality_pair.py`](scripts/grade/quality_pair.py). One session on oMLX 9722db09, MTP off, five server starts, the
+order of the arms alternating per task as predeclared, no request failed (Measured, matched in session).
+
+| gate | oQ4h-hc8 | oQ4e | rule | result |
+|---|---|---|---|---|
+| tools, n=200 | 0.950 (95% interval 0.910 to 0.973) | 0.955 | oQ4e at least 0.910 | pass |
+| GSM8K, n=200 | 0.970 (0.936 to 0.986) | 0.970 | oQ4e at least 0.936 | pass |
+| vision, n=60 | 0.733 (0.610 to 0.829) | 0.750 | oQ4e at least 0.610 | pass |
+| tools_long, 100 turns | 0.970; 1 turn without a parsable call | 0.970; 0 such turns | score at least 0.920; no-parsable share at most 0.040 | pass |
+
+**Verdict: oQ4e is not worse than oQ4h-hc8 on all four gates.** The control scores 0.97 on tools_long, above the 0.70 floor, so that gate was informative.
+
+**KL, not gated** (32,704 positions, top-64 plus tail bucket; Measured):
+
+| arm | mean KL | p99 | top-1 agreement |
+|---|---:|---:|---:|
+| oQ4h-hc8 | 0.02820 | 0.3693 | 0.8749 |
+| oQ4e | 0.03075 | 0.3693 | 0.8785 |
+
+oQ4h-hc8 sits closer to BF16 by mean KL (0.0026 lower, about 8%); oQ4e agrees on the top token slightly more often (0.0036 higher).
+The two differences point in opposite directions and the tool has no interval, so this does not separate them.
+
+**What this does and does not say.** Every score is within the resolution limits above of the other arm, so the gates show oQ4e is not
+measurably worse, not that it is equal. The scores and KL match the earlier sessions' rows for the same checkpoints to the printed digits
+(tools 0.955 and 0.950, GSM8K 0.970 both, vision 0.750 and 0.733, KL 0.03075 and 0.02820), as expected of greedy decoding on fixed
+tasks, so the matched session changed nothing the earlier rows showed. Not established: quality on other prompts, with thinking on, with MTP on,
+beyond 32K, or on other builds; and the production decision, which also rests on the release process.
