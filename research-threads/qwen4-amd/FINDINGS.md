@@ -21,6 +21,10 @@ pair), **Derived** (arithmetic), **Inferred** (consistent mechanism, not isolate
   treats as worth a PR (F49's lesson). aiter#9384 and #9419 stay draft; their bodies now say vLLM does not reach these
   paths on gfx942 (F56). aiter#9383 is being rebased after ROCm/aiter#9251 changed the gfx942 dispatch snapshot.
   **Observed**.
+- aiter#9383 rebased onto AITER main `8d9dd98e9` (head `e369e2cc4`): the same 238 gfx942 snapshot keys change, all
+  `per_1x128` CK stage 1 at padded M >= 2; a CPU dispatch query over the 106 tuned cu304 `per_1x128` rows, including
+  #9251's FlyDSL rows, resolves identically on main and the branch; the Qwen4 shape moves from ksplit 4/2/2 to 0 at
+  M=2/4/8. **Observed** (dispatch only; no timing rerun after the rebase).
 - Article material is collected in [`article-notes.md`](article-notes.md).
 
 ### F58. vllm#43190's fused shared-expert gate gives nothing on the default path: the shared expert already runs on an overlapped stream (follows F57)
