@@ -93,13 +93,14 @@ pytest, so the bit-identity tests never executed), and the program stopped befor
 
 **2026-12-08: rerun, candidate 1 only, with deviations from the predeclaration.**
 
-Deviations, in order:
+Deviations, in order. The test counts below are **Observed** from pytest runs in the unpushed fork worktree; the pytest
+output is not stored in this repository, so they cannot be re-derived from `data/`.
 
 1. **Candidate 2 failed bit-identity and was dropped**, as the predeclaration says it is. With pytest installed, the fold
    worktree's test file on `0ebc2d51` (both folds): 23 of 121 failed. By test: 4 `fused_oqh_decode_matches_the_composed_body`
    (a stale call-count assertion, see 3), 6 `fused_oqh_formats_are_bit_identical`, 4 `act_fold_is_bit_identical`,
-   5 `topk_fold_is_bit_identical`, 4 `verify_window_rows_match`. The failures were stable over three runs and all but the 4
-   call-count ones are bit mismatches. The same file passed 99 of 99 on the base `ef61171b` and had 4 failures on `f59c846f`. The
+   5 `topk_fold_is_bit_identical`, 4 `verify_window_rows_match`. The failures were stable over three runs and the other
+   19 are failed bit-equality assertions in the cases shown (not each one inspected). The same file passed 99 of 99 on the base `ef61171b` and had 4 failures on `f59c846f`. The
    cause of the `0ebc2d51` failures was not investigated.
 2. **The fold1 arm is a different build from the one predeclared.** The predeclared fold1 was `0ebc2d51` with
    `OMLX_OQH_ACT_FOLD=0`; that build fails candidate 1's own tests too, so it was not used. Candidate 1 was run as `f59c846f`
@@ -125,9 +126,11 @@ run is valid.
 
 **Verdict: negative for candidate 1.** The gain is 1.51% at 1K and 1.13% at 8K, under the 3% bar at both lengths, and the 1K gain is
 smaller than the base arm's own round-to-round spread (2.1% of the median). The fold1 build is faster than base in every
-oQ4h-hc8 cell, by about 0.1 ms per step, which is the same size as the oQ4e control's noise, so the direction is not evidence of an
-effect. This says the dependency chain removed by the top-k fold is not the cost of the 0.4 ms gap to oQ4e; per the reading rule,
-the next candidate is a kernel-time term (5-bit down, `oqh-residual-gap.md` E2).
+oQ4h-hc8 cell, by about 0.1 ms per step (1.1% to 1.5%). That is not noise: the oQ4e control moved about 0.02 ms (+0.18% and
+-0.20%), and at 8K the oQ4h-hc8 gain of 1.13% is outside the base arm's 0.28% spread (at 1K it is inside the 2.1% spread). So the
+result is a small gain that fails the 3% bar. The dependency chain is not shown to account for the 0.4 ms gap to oQ4e, and a partial
+contribution (about a quarter of the gap) is not excluded. Per the reading rule, the next candidate is a kernel-time term (5-bit
+down, `oqh-residual-gap.md` E2).
 
 **Not established:** anything about candidate 2 (not measured), the folds with MTP on, and why `0ebc2d51` fails bit-identity. The
 fork branches are unpushed.
