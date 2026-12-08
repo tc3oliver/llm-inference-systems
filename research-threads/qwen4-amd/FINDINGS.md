@@ -13,6 +13,22 @@ pair), **Derived** (arithmetic), **Inferred** (consistent mechanism, not isolate
 
 ## 2026-12-08
 
+### F53. Overall at c=1: AITER and MTP3, both already in the official recipe, account for nearly all of the gain over stock; our own kernel changes add 2-4% on top
+- Matched within one session (F35, one GPU, MTP off, random 1024 in / 256 out): stock (AITER off) TPOT 1.251x
+  of AITER on, i.e. 4.584 x 1.251 = 5.73 ms and 203.9 / 1.251 = 163 tok/s; AITER on 4.584 ms, 203.9 tok/s;
+  + our runtime and checkpoint changes 4.409 ms, 213.4 tok/s. Stock → our best stack, MTP off: 1.30x TPOT.
+  **Measured** (ratios) / **Derived** (ms and tok/s for stock) (`data/raw/combined-stack/`).
+- The recipe as rendered for MI300X (vllm#72457: AITER on, MTP3, nightly image, random 1024 in / 1024 out):
+  c=1 median 319 tok/s (296-322), TPOT 3.33 ms (`data/raw/recipe-mi300x/results-rendered.jsonl`). Against F35's
+  stock arm that is 1.96x tok/s and 1.72x TPOT. **Derived**, and not a pair: different session, image and output
+  length, and MTP3 c=1 varies about 20% run to run (F35). Read it as an order of magnitude, about 2x.
+- At c=8 / c=32 the gaps shrink: AITER on is 1.06x / 1.12x over stock, our changes a further 3.7% / 1.4% (TPOT 0.963 / 0.986 of AITER on; c=32 ranges overlap, F35).
+- Kernel changes on the default path each move c=1-8 TPOT by 1-3% (F29, F45/F46, F51); the larger kernel gains
+  (F36 −9.7%, F47 1.33-1.50x, F42 1.06x) sit on paths the default vLLM stack on gfx942 does not run. **Derived**.
+- Not established: that any single further kernel change on the default path would exceed ~3% at c=1. F19's
+  1,394 launches per step suggest the remaining time is spread thin; that launch count is the limit is **Inferred**.
+- Feeds: article (where a 2x on MI300X actually comes from).
+
 ### F52. On MI325X (gfx942, 304 CUs) the recipe serves as on MI300X and all three AITER changes hold, the QSA ones by more
 - Recipe (vllm#72457, MI325X render of `17fa93a2`, FP8 + nightly, same command as MI300X): `/v1/models`,
   reasoning, tool call pass; pass-key 9/9 (2K/35K/143K); GSM8K 5-shot 0.9545 (1319, 0 invalid); MTP accepted
