@@ -58,3 +58,61 @@ trace was not repeated with the flag on).
 - No kernel prototype: the upstream flag is the minimal fusion, so the worktree step was unnecessary.
 - No GSM8K or tool-call run with the flag; that belongs with building the shared-expert-only checkpoint.
 - Not traced: `fillBufferUnAligned`. Repeat `hc-elementwise-fusion.md`'s kernel aggregation with the flag on.
+
+## Official checkpoint, default path, 2026-12-08
+
+Question: with no checkpoint change, can the shared-expert glue (activation, gate sigmoid, output times gate; 569 us and 120 launches in the c=1
+trace, [`aiter-other.md`](aiter-other.md)) be removed? Data: [`data/raw/moe-glue/shared-gate-ceiling.jsonl`](data/raw/moe-glue/shared-gate-ceiling.jsonl),
+script [`scripts/moe-glue/shared_gate_ceiling.py`](scripts/moe-glue/shared_gate_ceiling.py). Kernel-level microbench only, no end-to-end run yet.
+
+### What runs today (Observed, source read of the image's vLLM, nightly `899943466f2d`)
+
+- `Qwen4ExpSparseMoeBlock` inherits `Qwen3NextSparseMoeBlock`; on AMD the shared expert runs inside `FusedMoE`, as `Qwen3MoeMLP.forward`:
+  gate_up GEMM, `maybe_fused_act_quant` (a compiled silu x mul), down GEMM, then `F.sigmoid(self.expert_gate(x)[0]) * out`. That tail is three
+  launches plus the gate GEMV itself (`[M, 2048] x [2048, 1]`, dispatched to `rocm_unquantized_gemm`). It sits behind a custom op, so the compiler
+  does not fuse it.
+- The AITER fusion flag cannot take this shared expert (`moe-glue.md` above). The refusal is in `is_shared_expert_quant_fse_compatible`: for an `Fp8Config`
+  it requires routed and shared experts to be ignored the same way, and the official checkpoint ignores only the shared expert.
+
+### Options
+
+| option | what it removes | status |
+|---|---|---|
+| (a) one row-fused kernel for gate dot, sigmoid and multiply | the gate GEMV, sigmoid and mul launches | exists: vllm#43190, open since 2026-05-20, review required, edits `qwen3_moe.py`; Triton, runs on ROCm |
+| (a2) fold the gate into the activation kernel: scale `silu(a) * b` by `sigmoid(x . wg)` before the down GEMM | the same three launches, and the activation launch is reused | not upstream; my kernel in the script; the down GEMM is linear, so the result is equal in real arithmetic |
+| (b) let the AITER fusion take a BF16 shared expert | all of the glue plus the shared expert's two GEMMs | not upstream; `ONLINE_SHARED_EXPERT_QUANTIZERS` has only MXFP4, so a block-FP8 entry and a relaxed check are needed |
+| (c) anything already merged | nothing found | searched vllm and aiter PRs for the shared-expert gate and fusion; ROCm/aiter#5652 (merged) folds the gate GEMV into `topk_softmax`, which does not apply to Qwen4's router |
+
+### Bound (Measured, graph replay, 40 layer instances, us per layer; M = rows per step)
+
+| M | floor | default (act, gate, sigmoid, mul) | vllm#43190 kernel (+ act) | own row-fused (+ act) | fold (1 launch) |
+|---|---|---|---|---|---|
+| 1 | 1.79 | 8.23 | 3.44 | 3.70 | 1.78 |
+| 4 | 1.79 | 9.54 | 3.69 | 3.86 | 1.88 |
+| 8 | 1.80 | 13.69 | 3.62 | 3.92 | 1.88 |
+
+Per step over 40 layers, at M = 1: #43190 removes 191 us, the own row-fused kernel 181 us, the fold 258 us. Against the 4.58 ms c=1 TPOT
+(**Derived**): **4.2%, 4.0% and 5.6%**. M = 4 is the MTP3 step. The `default` column uses the gate GEMV the model really dispatches
+(`torch.ops.vllm.rocm_unquantized_gemm`); with a plain `F.linear` the default is 13.2 us at M = 1, so the bound would be larger, and the
+dispatched op is the one to trust.
+
+Error against an fp32 reference (relative L2, 4,096 random rows): default 0.00463, row-fused 0.00431, fold 0.00398 (**Measured**, random weights, not a model quality result).
+
+### Reading
+
+- These are kernel-time bounds in an isolated graph. They are not an end-to-end gain: the c=1 step also has gaps and overlap that this
+  does not model, and the earlier trace-based estimate of the same glue was 2.5% to 5% (`hc-elementwise-fusion.md`), of which the flag measured 3.7% (above).
+  The 4.0% to 5.6% should be read as a ceiling, not a prediction (**Not established**: the end-to-end effect).
+- The fold gains 1.6 points over (a) only because it also drops the activation's own launch and the gate GEMV's read of `x`. It changes the order of
+  rounding (the scale is applied before the down GEMM), which the error check above puts at the same size as today's, but it has no upstream owner.
+- (b) is not bounded here. On the FP8-shared-expert checkpoint the flag measured -3.7% at c=1, which is less than the glue bound of (a), because (b)
+  puts the shared expert into the CK expert loop as one more slot. The two do not add. (b) also needs a load-time BF16 to block-FP8 quantizer and a
+  relaxed compatibility check, and it changes the shared expert's numerics, which (a) does not.
+
+### Do / don't
+
+- **Do:** take (a) first. Apply vllm#43190 (or its kernel) to the image's `Qwen3MoeMLP` and run the ABAB x 3 c=1 and c=8 TPOT protocol; nothing here needs
+  a new kernel. Check that the PR still merges onto current `qwen3_moe.py`, where `maybe_fused_act_quant` now sits in the same function (**Not established**: it was
+  not rebased here). If it measures at least 3% at c=1, it is an upstream candidate: a review and a gfx942 result on an existing PR, not a new PR.
+- **Don't** write a new gate kernel, and don't start (b) yet: it overlaps (a)'s gain, needs two code changes in the quantization utilities, and changes the shared expert's weights.
+- The fold (a2) is worth a look only after (a) is measured, as an extension of the same PR.

@@ -1,0 +1,4 @@
+server,log_lines,accepted_tokens,drafted_tokens,mean_acceptance_length_pooled
+r0,13,24312,71658,2.018
+r2,13,24047,73668,1.979
+r4,13,22116,71052,1.934

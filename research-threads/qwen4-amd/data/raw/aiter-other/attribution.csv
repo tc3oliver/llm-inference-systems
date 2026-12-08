@@ -1,0 +1,61 @@
+arm,op,owner,covered_by,launches_per_step,us_per_step,kernel
+a0-mtp0,elementwise,model-runner step glue (outside layers),residual,44.0,253.42,"void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native"
+a0-mtp0,elementwise,shared-expert gate sigmoid,moe-glue.md,40.0,241.49,"void at::native::vectorized_elementwise_kernel<8, at::native::sigmoid_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}"
+a0-mtp0,elementwise,shared-expert activation,moe-glue.md,40.0,234.31,triton_poi_fused_mul_silu_slice_0
+a0-mtp0,elementwise,model-runner step glue (outside layers),residual,55.0,225.78,__amd_rocclr_copyBuffer
+a0-mtp0,elementwise,shared-expert output times gate,moe-glue.md,40.0,152.96,"void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c"
+a0-mtp0,elementwise,"QSA sparse output zero (qsa.py output.zero_(), 1 per QSA layer)",residual,10.0,45.50,"void at::native::vectorized_elementwise_kernel<8, at::native::FillFunctor<c10::BFloat16>, std::array<char*, 1ul> >(int, "
+a0-mtp0,other,"QSA indexer top-k (vLLM per_row, 1 per QSA layer)",residual,10.0,45.42,"void vllm::topKPerRowDecode<512, false, false, false>(float const*, int const*, int*, int, int, int, int, int, float*, i"
+a0-mtp0,elementwise,model-runner step glue (outside layers),residual,3.0,13.10,"void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native:"
+a0-mtp0,elementwise,model-runner step glue (outside layers),residual,2.0,8.71,"void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl<at::native::direct_copy_kernel_cud"
+a0-mtp0,elementwise,model-runner step glue (outside layers),residual,1.0,5.20,"void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native:"
+a0-mtp0,elementwise,model-runner step glue (outside layers),residual,1.0,5.15,"void at::native::vectorized_elementwise_kernel<16, at::native::FillFunctor<bool>, std::array<char*, 1ul> >(int, at::nati"
+a0-mtp0,other,model-runner step glue (outside layers),residual,1.0,4.69,_gather_block_tables_kernel
+a0-mtp0,elementwise,model-runner step glue (outside layers),residual,1.0,4.60,triton_poi_fused_repeat_0
+a0-mtp0,other,model-runner step glue (outside layers),residual,1.0,4.58,"void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at::cuda::det"
+a0-mtp0,other,model-runner step glue (outside layers),residual,1.0,4.58,_scatter_num_accepted_kernel
+a0-mtp0,other,model-runner step glue (outside layers),residual,1.0,4.54,_compute_slot_mappings_kernel
+a0-mtp0,elementwise,model-runner step glue (outside layers),residual,1.0,4.44,"void at::native::vectorized_elementwise_kernel<4, at::native::compare_scalar_kernel<int>(at::TensorIteratorBase&, at::na"
+a0-mtp0,elementwise,model-runner step glue (outside layers),residual,1.0,4.39,"void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<int>, std::array<char*, 3ul> >(int, at::na"
+a0-mtp0,elementwise,model-runner step glue (outside layers),residual,1.0,4.37,"void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl_nocast<at::native::(anonymous name"
+a0-mtp0,elementwise,model-runner step glue (outside layers),residual,1.0,4.29,"void at::native::vectorized_elementwise_kernel<4, at::native::(anonymous namespace)::launch_clamp_scalar(at::TensorItera"
+a0-mtp0,elementwise,model-runner step glue (outside layers),residual,1.0,4.25,"void at::native::vectorized_elementwise_kernel<4, at::native::compare_scalar_kernel<long>(at::TensorIteratorBase&, at::n"
+a0-mtp0,elementwise,model-runner step glue (outside layers),residual,1.0,4.25,"void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl_nocast<at::native::CUDAFunctor_add"
+a0-mtp0,elementwise,model-runner step glue (outside layers),residual,1.0,4.24,"void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native:"
+a0-mtp0,elementwise,model-runner step glue (outside layers),residual,1.0,4.22,"void at::native::unrolled_elementwise_kernel<at::native::CUDAFunctor_add<int>, std::array<char*, 3ul>, 4, TrivialOffsetC"
+a0-mtp0,elementwise,model-runner step glue (outside layers),residual,1.0,4.22,"void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_ker"
+a0-mtp0,other,model-runner step glue (outside layers),residual,1.0,4.14,_post_update_kernel
+a0-mtp0,elementwise,model-runner step glue (outside layers),residual,1.0,4.13,"void at::native::vectorized_elementwise_kernel<2, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native"
+a0-mtp0,other,model-runner step glue (outside layers),residual,1.0,2.89,_prepare_pos_seq_lens_kernel
+a0-mtp0,elementwise,model-runner step glue (outside layers),residual,1.0,2.62,"void (anonymous namespace)::elementwise_kernel_with_index_grid_stride<int, at::native::arange_cuda_out(c10::Scalar const"
+a1-mtp0,other,"AITER per_1x128 activation quant (q1 + q2, 2 per MoE layer)",moe-router.md,80.0,418.37,_ZN5aiter37dynamic_per_group_scaled_quant_kernelIDF16bDB8_Li32ELi128ELb0ELi64ELb0ELb0ELi0ELb0ELb0ELb0ELb0ELb0ELb0EEEvPT0
+a1-mtp0,other,CK stage-1 split-K workspace memset,moe-memset.md,40.0,215.13,__amd_rocclr_fillBufferUnAligned
+a1-mtp0,elementwise,shared-expert gate sigmoid,moe-glue.md,40.0,206.38,"void at::native::vectorized_elementwise_kernel<8, at::native::sigmoid_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}"
+a1-mtp0,elementwise,shared-expert activation,moe-glue.md,40.0,200.21,triton_poi_fused_mul_silu_slice_0
+a1-mtp0,elementwise,shared-expert output times gate,moe-glue.md,40.0,162.80,"void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c"
+a1-mtp0,elementwise,model-runner step glue (outside layers),residual,15.0,54.58,__amd_rocclr_copyBuffer
+a1-mtp0,elementwise,"QSA sparse output zero (qsa.py output.zero_(), 1 per QSA layer)",residual,10.0,46.17,"void at::native::vectorized_elementwise_kernel<8, at::native::FillFunctor<c10::BFloat16>, std::array<char*, 1ul> >(int, "
+a1-mtp0,other,"QSA indexer top-k (vLLM per_row, 1 per QSA layer)",residual,10.0,45.73,"void vllm::topKPerRowDecode<512, false, false, false>(float const*, int const*, int*, int, int, int, int, int, float*, i"
+a1-mtp0,elementwise,model-runner step glue (outside layers),residual,4.0,13.21,"void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native"
+a1-mtp0,elementwise,model-runner step glue (outside layers),residual,3.0,11.97,"void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native:"
+a1-mtp0,elementwise,model-runner step glue (outside layers),residual,2.0,7.32,"void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl<at::native::direct_copy_kernel_cud"
+a1-mtp0,elementwise,model-runner step glue (outside layers),residual,1.0,6.23,"void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native:"
+a1-mtp0,other,model-runner step glue (outside layers),residual,1.0,4.61,_gather_block_tables_kernel
+a1-mtp0,elementwise,model-runner step glue (outside layers),residual,1.0,4.57,"void at::native::vectorized_elementwise_kernel<4, at::native::(anonymous namespace)::launch_clamp_scalar(at::TensorItera"
+a1-mtp0,other,model-runner step glue (outside layers),residual,1.0,4.37,_compute_slot_mappings_kernel
+a1-mtp0,elementwise,model-runner step glue (outside layers),residual,1.0,4.33,"void at::native::vectorized_elementwise_kernel<4, at::native::compare_scalar_kernel<int>(at::TensorIteratorBase&, at::na"
+a1-mtp0,elementwise,model-runner step glue (outside layers),residual,1.0,4.32,"void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native:"
+a1-mtp0,elementwise,model-runner step glue (outside layers),residual,1.0,4.28,"void at::native::vectorized_elementwise_kernel<4, at::native::compare_scalar_kernel<long>(at::TensorIteratorBase&, at::n"
+a1-mtp0,elementwise,model-runner step glue (outside layers),residual,1.0,4.17,"void at::native::vectorized_elementwise_kernel<16, at::native::FillFunctor<bool>, std::array<char*, 1ul> >(int, at::nati"
+a1-mtp0,other,model-runner step glue (outside layers),residual,1.0,3.93,_post_update_kernel
+a1-mtp0,other,model-runner step glue (outside layers),residual,1.0,3.62,"void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at::cuda::det"
+a1-mtp0,elementwise,model-runner step glue (outside layers),residual,1.0,3.57,triton_poi_fused_repeat_0
+a1-mtp0,elementwise,model-runner step glue (outside layers),residual,1.0,3.11,"void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl_nocast<at::native::CUDAFunctor_add"
+a1-mtp0,elementwise,model-runner step glue (outside layers),residual,1.0,3.09,"void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_ker"
+a1-mtp0,elementwise,model-runner step glue (outside layers),residual,1.0,3.06,"void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl_nocast<at::native::(anonymous name"
+a1-mtp0,elementwise,model-runner step glue (outside layers),residual,1.0,3.05,"void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<int>, std::array<char*, 3ul> >(int, at::na"
+a1-mtp0,elementwise,model-runner step glue (outside layers),residual,1.0,2.89,"void at::native::vectorized_elementwise_kernel<2, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native"
+a1-mtp0,other,model-runner step glue (outside layers),residual,1.0,2.82,_prepare_pos_seq_lens_kernel
+a1-mtp0,elementwise,model-runner step glue (outside layers),residual,1.0,2.81,"void at::native::unrolled_elementwise_kernel<at::native::CUDAFunctor_add<int>, std::array<char*, 3ul>, 4, TrivialOffsetC"
+a1-mtp0,other,model-runner step glue (outside layers),residual,1.0,2.76,_scatter_num_accepted_kernel
+a1-mtp0,elementwise,model-runner step glue (outside layers),residual,1.0,2.43,"void (anonymous namespace)::elementwise_kernel_with_index_grid_stride<int, at::native::arange_cuda_out(c10::Scalar const"

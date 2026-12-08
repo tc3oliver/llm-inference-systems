@@ -525,3 +525,83 @@ launches per step for gather. The gather's GPU time (1.6 ms) is offset by the fa
   not run.
 - The stock-image scorer rows substitute AITER's top-k for vLLM's; the native-top-k rows replace
   them for quoting.
+
+## Routing on vLLM main, 2026-12-08
+
+**Recommendation: don't open a separate gfx942 vLLM pull request now.** The vLLM side of the route already exists, for gfx950 only, in
+[vllm#67036](https://github.com/vllm-project/vllm/pull/67036). It also designs away the F48 host cost.
+
+The gfx942 gain is blocked in AITER instead:
+- the paged K/V reader is gfx950-only and unmerged;
+- that reader cannot read the served Qwen4 cache.
+
+Do the AITER work first. Then propose that #67036's architecture gate defer to AITER. A comment draft for that goes to the lead and is not posted. A
+second call site in a competing gfx942 pull request would duplicate #67036 and still need the gather that F48 measured.
+Desk check, no GPU run. Labels: **Observed** (source and pull request state, read 2026-12-08).
+
+**State of the two pull requests.**
+- [vllm#67036](https://github.com/vllm-project/vllm/pull/67036) (head `e847c1bc3`):
+  - Open, not a draft, mergeable after a rebase on 2026-12-07. No human review yet; it says review required.
+  - It sends QSA prefill chunks of at least 768 rows (`FLYDSL_PREFILL_MIN_ROWS`) to AITER's FlyDSL op.
+  - The gate is `rocm_aiter_ops.is_qsa_sparse_prefill_available() and _on_gfx950()`.
+  - Availability needs `VLLM_ROCM_USE_AITER=1` and the aiter#7556 names: `qsa_paged_kv_pool`, `qsa_paged_kv_slots`,
+    `qsa_sparse_prefill_problem` and the warmup.
+  - Whether a call runs is AITER's answer (`qsa_sparse_prefill_problem`). A declined step runs the Triton kernel; there is
+    no gather fallback.
+- [ROCm/aiter#7556](https://github.com/ROCm/aiter/pull/7556) (head `206e4190b`): open. Last commit 2026-11-23. No approving
+  review; a bot comment says it is waiting on the author.
+- AITER `main` at `f3f7f029a` (2026-12-07) has `qsa_sparse_prefill`, but none of the #7556 helpers. So #67036's path
+  is a no-op on every released AITER and on `main` until #7556 merges.
+
+**Can gfx942 join instead of competing?** On the vLLM side, yes: it is one line. vLLM's own code leaves the operand
+rules to AITER, so the `_on_gfx950()` term could become "AITER accepts". On the AITER side, two things are missing:
+1. #7556's gfx950-only rule for strided K/V. It ran on gfx942 once lifted
+   ([304-CU calibration and strided K/V](#304-cu-calibration-and-strided-kv-aiter-side)).
+2. Pool pages whose row count is not a multiple of four. The served cache's per-head block stride is 11,050 rows,
+   2 mod 4, so `qsa_paged_kv_pool` refuses it.
+
+With only the vLLM gate lifted, every gfx942 step would be declined and stay on Triton. That is no loss, and no gain.
+Whether the same refusal hits this model on gfx950 has not been checked here: #67036 was measured on a different
+checkpoint. **Not established**.
+
+Order of work:
+- aiter#9419 (304-CU calibration) and aiter#9384 (head-major HK>1) speed up the kernel once it is reached;
+- then an unaligned-pool change and the gfx942 strided rule, AITER-side, after #7556 lands;
+- then the gate comment on #67036.
+
+Nothing is pushed to #67036 or #7556, which are other authors' branches; coordination is by comment drafts only.
+
+**Is F48's host cost fixable in vLLM?** Mostly yes, and #67036 already does the vLLM part. Four pieces:
+- *Plan and launch cost on short chunks.* The 768-row threshold keeps a prefix hit like F48's (592 recomputed rows) on
+  Triton, which is the "query-token threshold" F48 proposed. Whether 768 is the right cut on gfx942 is untested; F30's
+  microbenchmark gain begins well above it. **Inferred**.
+- *Per-layer index build.* #67036 builds the layout once per step from host lengths in the metadata builder, with no
+  device sync. It caches the slot table per step and block table across the ten layers. F48's other proposal is
+  therefore built in. **Observed** (source).
+- *The gather itself.* #67036 has no gather; it relies on the strided pool. On gfx942 that needs the unaligned-pool
+  change above. **Observed**.
+- *Remaining cost.* The FlyDSL wrapper's own plan, about 164 µs per call in F48 (5 dispatches), sits in AITER. vLLM cannot
+  remove it, because QSA prefill runs eagerly (splitting op) and is not graph-captured.
+
+**Our task #18 branch.** It lives in the build directory `vllm-qsa-prefill`, branch
+`research/qsa-gfx942-flydsl-prefill`, and is uncommitted:
+- a call site in `amd/qsa.py` (+95/-8);
+- `amd/ops/qsa_aiter_prefill.py`: per-request gather of packed K/V, then the stock gfx942 `qsa_sparse_prefill`, with
+  `MAX_CONTEXT_TOKENS` 131,072;
+- a unit test.
+
+Its diff applies cleanly to vLLM `main` at `cc5391ef58` (2026-12-08). No commit since its base `2e609948d8` touches
+the QSA files. **Observed**. As a pull request it has three problems:
+- it competes with #67036 for the same call site;
+- its gate does not check `VLLM_ROCM_USE_AITER`, against vLLM's convention for AITER routes;
+- it keeps the gather and the per-layer index build that F48 measured as the prefix-hit cost.
+
+It stays parked as a fallback if #67036 stalls. It is the only route that works on today's released AITER (0.1.29),
+because it uses only the stock `qsa_sparse_prefill`.
+
+**Does the recipe default reach the path once routed?** Through #67036, yes, but only with a new enough AITER. The
+ROCm recipe sets `VLLM_ROCM_USE_AITER=1`, which is the gate's first condition. The image's AITER 0.1.29.post1 and AITER
+`main` lack #7556's helpers, so today the gate is false on every shipped build, gfx950 included. **Observed**.
+
+The #18 branch would run under the recipe today, because it needs only the stock op. It would also run with AITER off,
+which reviewers object to (see the vllm#72433 lesson).

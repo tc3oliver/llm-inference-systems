@@ -181,6 +181,8 @@ Written up in [`../moe-glue.md`](../moe-glue.md). Image `vllm/vllm-openai-rocm:q
 | `speed.csv` | 12 | hf-scout's trunkA served twice on one GPU (`scripts/fusion/ab_block.sh`), arm A `VLLM_ROCM_USE_AITER_FUSION_SHARED_EXPERTS` unset, arm B =1, benches alternated A B B A A B at c=1 and c=8 (1,024-token prompts, 256 output tokens, seeds 0 to 2; 32 and 64 requests). One row per bench: median TPOT, median TTFT, output tok/s, mean and p99 TPOT. Evidence: Measured (matched in time). |
 | `ab-meta.jsonl` | 2 | Env of each arm, serve arguments, start and end time. |
 | `kl-aiter-fse.jsonl` | 15 (3 runs x 5 categories) | `vllm-score` at `max_num_seqs` 1 against the official FP8 reference with AITER on: official, official with the shared-expert fusion flag (refused, same path), trunkA with the flag (engaged). Evidence: Measured. |
+| `shared-gate-ceiling.jsonl` | 27 (24 timing rows, 3 error rows) | Graph-replay ceiling of the shared-expert tail on the official checkpoint's default path, 2026-12-08: image `vllm/vllm-openai-rocm:nightly-899943466f2d`, one leased MI300X, gate GEMV through `torch.ops.vllm.rocm_unquantized_gemm`. One CUDA graph of 40 layer instances per variant, median of 9 rounds x 50 replays, microseconds per layer, at M = 1, 4, 8. Variants: `floor`, `default` (act + gate + sigmoid + mul), `default_gate_only`, `fused_gate` (own row-fused kernel), `pr43190` (the kernel at vllm#43190 head `67de3377`) with `_only` forms, `fold` (gate folded into the activation). The last three rows are relative L2 errors against an fp32 reference over 4,096 random rows. Script: `scripts/moe-glue/shared_gate_ceiling.py`. Evidence: Measured (kernel level, not end to end). |
+| `shared-gate-ceiling-torch-gemv.jsonl` | 21 (18 timing rows, 3 error rows) | The same script with the gate GEMV as plain `F.linear` (no `gate` field; written before the field was added). Shows the GEMV path matters: `default` is 13.2 us per layer at M = 1 against 8.2 us with the vLLM op. Evidence: Measured (kernel level). |
 
 ## raw/shared-fp8/
 
@@ -305,3 +307,21 @@ Run 2026-12-08 on a second machine through self-contained packages (scripts, pin
 | `2-ksplit/` | dirs + `summary.csv` | aiter#9383: `fused_moe` per call, AITER main `f3f7f029a` vs + the two branch files (`66783dfc8`), random FP8 block weights, M=1/2/4/8/16, 3 rounds alternating; `probe-*.json` (get_cu_num 304, rule fires), `logs/tests.log` (12 passed). `out_sha_equal_across_arms` is false at every M, including M=1 and 16 where both arms take the same path, as in the MI300X dry run: the fused MoE output is not bit-repeatable (F39). | Measured (matched in time) |
 | `3-qsa304/` | 17 rows `sweep.jsonl`, `summary.json` | aiter#9419: the three QSA files of `6264bafe` overlaid on the image's AITER; default (304 row) vs the 80-CU row via `AITER_QSA_PLATFORM`, 8 shapes, 8 rounds x 40; `platform-check.txt` (resolves to ("gfx942", 304), no warning). | Measured (matched in time) |
 | `4-headmajor/` | dirs + `summary.csv` | aiter#9384: HK=2 and HK=1x2, main vs branch `05b9b3d62`, 8K-64K, 3 rounds alternating; `bitwise/` (outputs equal across arms). | Measured (matched in time); bitwise Observed |
+
+## `raw/aiter-other/`: owners of the `other` and `elementwise` decode kernels
+
+| File | Rows | What it is |
+|---|---:|---|
+| `attribution.csv` | 60 | Every `other` and `elementwise` kernel of `decode:1` (MTP off, AITER off `a0-mtp0` and on `a1-mtp0`), with an owner label, the page that covers it (or `residual`), launches per step and microseconds per step, copied from `raw/profile/kernels-*.csv` by `scripts/aiter-other/attribute.py`. Written up in [`../aiter-other.md`](../aiter-other.md). Evidence: Observed durations (one profiled run per arm); owner labels are Inferred from kernel names and a source read. |
+
+## `raw/recipe-profile/`: decode profile of the recipe configuration (AITER on, MTP3), MI300X
+
+[`recipe-profile.md`](../recipe-profile.md). Image `vllm/vllm-openai-rocm` nightly `899943466f2d` (vLLM 0.35.0rc1.dev376, AITER 0.1.30.post2, FlyDSL 0.5.3), official FP8 checkpoint, `VLLM_ROCM_USE_AITER=1`, TP1, prefix caching on, `--max-model-len auto`, no `--monokernel`. Arms MTP3 (draft `lm_head` FP8, `index_share_for_mtp_iteration`) and MTP off. The profile arms ran back to back on one leased GPU. No prompt or completion text is stored.
+
+| File | Rows | What it is |
+|---|---:|---|
+| `ops.csv` | 48 | Per arm (`off`, `mtp3`), scenario (`decode:1`, `decode:8`) and op bucket: launches per engine step, kernel time per step (us), share of kernel time, kernel time and first-to-last-kernel span per step. `rocprofv3 --kernel-trace --selected-regions`, 8 consecutive steps, bucket rules of `scripts/baseline/analyze_profile.py`. Evidence: Observed (tracer inflates durations, see the page). |
+| `kernels.csv` | 372 | The same, per kernel (name truncated to 160 characters): launches and time per step, average duration, registers, LDS, workgroup and grid. |
+| `steps.csv` | 4 | Per arm and scenario: 16 untraced engine steps (wall, tokens produced over all requests) and the 8 traced steps (wall, tokens). The offline driver (`LLM`, single process, 1,024-token prompts cut from ordinary text, greedy, 160 output tokens). Evidence: Measured. |
+| `served.csv` | 24 | `vllm serve` with the recipe's flags (Rust frontend, as the recipe renders for MI300X), arms alternating A B A B A B (A = MTP3, B = off), one server at a time on one GPU. Median TPOT and TTFT per cell, c = 1 and 8, two datasets (`natural_text`: 100 prompts of about 1,000 tokens cut from ordinary text, `random_tokens`: `vllm bench serve --dataset-name random`, 1,024 in / 256 out). `server_requests` is the delta of `vllm:request_success_total` over the cell, equal to `expected_requests` (prompts plus 2 warmups) in all 24. Evidence: Measured (matched in time). |
+| `served-acceptance.csv` | 3 | Pooled mean acceptance length over the speculative-decoding log lines of each MTP3 server (all four cells of that server together). Evidence: Observed. |

@@ -13,6 +13,51 @@ pair), **Derived** (arithmetic), **Inferred** (consistent mechanism, not isolate
 
 ## 2026-12-08
 
+### F57. The shared-expert gate tail is the one default-path glue item above 3%: an open vLLM PR fuses it, bound ~4.2% of c=1 TPOT
+- With AITER on, the official checkpoint runs the shared expert as `Qwen3MoeMLP` inside `FusedMoE`, ending in
+  `sigmoid(expert_gate(x)) * out`: a gate GEMV plus three elementwise launches per layer. AITER's shared-expert fusion
+  refuses this checkpoint because routed and shared quantization differ (F26). **Observed** (source read, nightly image).
+- Graph replay, 40 layer instances, us per layer, default → vllm#43190 (Triton row-fused gate, open, no review):
+  M=1 8.23 → 3.44, M=4 9.54 → 3.69, M=8 13.69 → 3.62. At M=1 that is ~191 us per step, ~4.2% of the 4.58 ms c=1
+  TPOT. **Measured** (kernel times, `data/raw/moe-glue/shared-gate-ceiling.jsonl`) / **Derived** (share of TPOT).
+- Not established: the end-to-end gain. It is an isolated-graph bound; the matched e2e run is task #55.
+- Feeds: upstream (gfx942 data on vllm#43190 if the e2e passes its 3% gate; no new PR).
+
+### F56. Routing gfx942 QSA prefill to AITER in vLLM waits on AITER: vllm#67036 owns the call site, gated to gfx950
+- vllm#67036 (open, no review) sends prefill chunks of 768 rows or more to AITER FlyDSL when AITER reports the path
+  available **and** the GPU is gfx950. Availability needs ROCm/aiter#7556's helpers, which AITER main does not have,
+  so the route is inactive on every released AITER. **Observed** (PR diff, AITER main snapshot, 2026-12-08).
+- Its 768-row cut and once-per-step slot table cover the vLLM side of F48's host cost. **Inferred** (design read; the
+  right cut on gfx942 is untested).
+- For gfx942 to join: AITER must lift #7556's gfx950-only strided K/V rule and accept pool pages whose row count is not
+  a multiple of 4 (the served per-head stride is 11,050 rows), then one gate term changes in vLLM. **Observed** (source).
+- Decision: no separate vLLM PR; aiter#9384 and #9419 stay draft; the task #18 branch stays parked as a fallback.
+  Details: `qsa-gfx942.md`, "Routing on vLLM main, 2026-12-08".
+- Feeds: upstream (sequencing only; a comment draft for #67036 is held, not posted).
+
+### F55. What AITER adds to the c=1 decode "other" bucket is already explained; the unexplained residual is under 3%
+- Of the ~630 us AITER adds to `other` in the c=1 MTP-off trace, 418 us is per_1x128 activation quant (80 launches,
+  `moe-router.md`) and 215 us the split-K workspace memset (40 launches, `moe-memset.md`). Shared-expert glue is 569 us
+  of `elementwise` (F57). **Observed** (`data/raw/aiter-other/attribution.csv`, from the existing trace).
+- Residual: model-runner step glue outside the layers 161 us (2.5% of kernel time), QSA indexer top-k 46 us, QSA
+  `output.zero_()` 46 us (0.7% each). Scaled to graph-replay launch cost, ~2.5% of c=1 TPOT. **Derived**. No item meets
+  the 3% rule, so nothing was benchmarked.
+- Owner labels other than the two QSA items come from kernel names. **Inferred**.
+
+### F54. Correction to F53: on natural text MTP3 is 0.86x of MTP-off c=1 TPOT, against 0.72x on random tokens, so the recipe gain over stock is ~1.4x, not ~2x
+- Recipe config (nightly, AITER on), one GPU, ABABAB, served (Rust frontend), 1,024-token prompts cut from this thread's
+  own notes, median TPOT MTP3 vs off: c=1 3.99 vs 4.61 ms (0.86), c=8 7.97 vs 8.30 (0.96); random tokens on the same
+  servers: c=1 3.31 vs 4.62 (0.72), c=8 7.20 vs 8.27. Every cell's server request count as expected. **Measured**
+  (`data/raw/recipe-profile/served.csv`). Served acceptance length on text: 1.93-2.02 (`served-acceptance.csv`).
+- So F53's "about 2x over stock at c=1" holds for random 1024/1024 only; on text the recipe's gain over stock is about
+  5.73 / 3.99 = 1.44x TPOT. **Derived**, and not a pair: the stock arm is F35's session.
+- Kernel profile of the recipe (8 traced steps per arm, one session): an MTP3 step is +42% kernel time at c=1
+  (dense GEMM +969 us, MoE GEMM +479, HC +417, GDN +317) and +39% at c=8; launches 1,176 → 1,364 (c=1). Largest default-path
+  kernels under MTP3 at c=1: 4-row `wvSplitK` variants (8.4 / 7.8 / 5.6%), `gr_skinny_down_hc4` 7.3%, CK MoE stage 1
+  6.8%. **Observed** (`recipe-profile.md`, `data/raw/recipe-profile/`); the tracer inflates kernel sums 1.2-1.4x.
+- Not established: how verify and draft passes split the MTP3 step (the trace does not separate them).
+- Feeds: article (benchmark choice changes MTP's gain by a factor of two); upstream (vllm#72457 states its workload).
+
 ### F53. Overall at c=1: AITER and MTP3, both already in the official recipe, account for nearly all of the gain over stock; our own kernel changes add 2-4% on top
 - Matched within one session (F35, one GPU, MTP off, random 1024 in / 256 out): stock (AITER off) TPOT 1.251x
   of AITER on, i.e. 4.584 x 1.251 = 5.73 ms and 203.9 / 1.251 = 163 tok/s; AITER on 4.584 ms, 203.9 tok/s;

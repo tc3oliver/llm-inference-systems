@@ -1,0 +1,21 @@
+{"m": 1, "variant": "floor", "kernels_per_layer": 1, "us_per_layer": 1.791, "us_min": 1.79, "us_max": 1.793}
+{"m": 1, "variant": "default", "kernels_per_layer": 4, "us_per_layer": 13.239, "us_min": 13.234, "us_max": 13.248}
+{"m": 1, "variant": "default_gate_only", "kernels_per_layer": 3, "us_per_layer": 11.412, "us_min": 11.408, "us_max": 11.416}
+{"m": 1, "variant": "fused_gate", "kernels_per_layer": 2, "us_per_layer": 3.702, "us_min": 3.7, "us_max": 3.703}
+{"m": 1, "variant": "fused_gate_only", "kernels_per_layer": 1, "us_per_layer": 1.915, "us_min": 1.912, "us_max": 1.915}
+{"m": 1, "variant": "fold", "kernels_per_layer": 1, "us_per_layer": 1.788, "us_min": 1.783, "us_max": 1.789}
+{"m": 4, "variant": "floor", "kernels_per_layer": 1, "us_per_layer": 1.791, "us_min": 1.786, "us_max": 1.792}
+{"m": 4, "variant": "default", "kernels_per_layer": 4, "us_per_layer": 13.717, "us_min": 13.714, "us_max": 13.718}
+{"m": 4, "variant": "default_gate_only", "kernels_per_layer": 3, "us_per_layer": 11.797, "us_min": 11.789, "us_max": 11.799}
+{"m": 4, "variant": "fused_gate", "kernels_per_layer": 2, "us_per_layer": 3.869, "us_min": 3.864, "us_max": 3.87}
+{"m": 4, "variant": "fused_gate_only", "kernels_per_layer": 1, "us_per_layer": 2.044, "us_min": 2.038, "us_max": 2.046}
+{"m": 4, "variant": "fold", "kernels_per_layer": 1, "us_per_layer": 1.881, "us_min": 1.875, "us_max": 1.883}
+{"m": 8, "variant": "floor", "kernels_per_layer": 1, "us_per_layer": 1.811, "us_min": 1.809, "us_max": 1.813}
+{"m": 8, "variant": "default", "kernels_per_layer": 4, "us_per_layer": 13.717, "us_min": 13.712, "us_max": 13.719}
+{"m": 8, "variant": "default_gate_only", "kernels_per_layer": 3, "us_per_layer": 11.813, "us_min": 11.808, "us_max": 11.827}
+{"m": 8, "variant": "fused_gate", "kernels_per_layer": 2, "us_per_layer": 3.947, "us_min": 3.942, "us_max": 3.947}
+{"m": 8, "variant": "fused_gate_only", "kernels_per_layer": 1, "us_per_layer": 2.098, "us_min": 2.094, "us_max": 2.099}
+{"m": 8, "variant": "fold", "kernels_per_layer": 1, "us_per_layer": 1.876, "us_min": 1.875, "us_max": 1.879}
+{"check": "rel_l2_vs_fp32", "variant": "default", "value": 0.004634}
+{"check": "rel_l2_vs_fp32", "variant": "fused_gate", "value": 0.004314}
+{"check": "rel_l2_vs_fp32", "variant": "fold", "value": 0.003982}
