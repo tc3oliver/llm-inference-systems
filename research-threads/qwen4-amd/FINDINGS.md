@@ -28,7 +28,7 @@ pair), **Derived** (arithmetic), **Inferred** (consistent mechanism, not isolate
 - Article material is collected in [`article-notes.md`](article-notes.md).
 
 ### F58. vllm#43190's fused shared-expert gate gives nothing on the default path: the shared expert already runs on an overlapped stream (follows F57)
-- Recipe command (nightly, AITER on, official FP8), one GPU, ABAB x3, median TPOT stock vs patched: MTP off c=1
+- Recipe command (nightly, AITER on, official FP8), one GPU, ABAB x3, random 1,024 in / 256 out, median TPOT stock vs patched: MTP off c=1
   4.642 vs 4.663 ms (+0.5%), c=8 8.266 vs 8.312 (+0.6%). The 3% gate declared in task #55 is not met. **Measured**
   (`data/raw/shared-gate-e2e/speed.jsonl`). A probe confirmed every start ran the patched Triton gate (>=10,000 calls,
   0 fallbacks). **Observed**.
