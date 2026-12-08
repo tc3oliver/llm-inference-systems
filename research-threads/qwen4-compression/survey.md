@@ -1,6 +1,7 @@
 # Qwen4-35B-A3B compression and runtime techniques: a survey for one M4 Max
 
 **Status: desk survey, 2026-12-05. Nothing on this page was measured for it.**
+**Status of the shortlist (2026-12-07): all seven first experiments have been run or decided; the outcome of each is on its item below. The survey text itself was not revised.**
 It ranks first experiments for phase 2 of the Qwen4 efficiency program. Labels follow
 [`EVIDENCE.md`](../../EVIDENCE.md), plus one more:
 
@@ -170,6 +171,7 @@ and both oQ4e and oQ4h-hc8 as controls.
      (a dispatch probe like `scripts/hc-fused-probe`).
    - Cost: 2 rebuilds plus KL plus one matched speed pair with MTP off and depth 1, about 6 to 8 h.
 2. **Static top-k reduction, per modality.**
+   - Outcome ([`topk-reduction.md`](topk-reduction.md), 2026-12-06): no k-reduced arm counts; MTP-off gains of 1.6% to 3.9% came at 5.1 times the KL.
    - Question: on oQ4h-hc8, does `num_experts_per_tok` 8 → 7 → 6 (head kept at 8, then
      reduced) raise decode tok/s by at least 4% at k=6, with mean KL at most 1.5 × k=8 and no
      loss in tool-call JSON validity? Separate reading for image prompts.
@@ -179,6 +181,7 @@ and both oQ4e and oQ4h-hc8 as controls.
    - Watch: MTP acceptance, since the head's own top-k shapes drafts.
    - Cost: KL at three k values plus one speed grid, about 2 to 3 h.
 3. **REAP 25% expert pruning against the equal-byte oQ level, gated by a Super Experts scan.**
+   - Outcome ([`reap-pruning.md`](reap-pruning.md), [`combo-reap-ple.md`](combo-reap-ple.md), [`expert-pruning-revisit.md`](expert-pruning-revisit.md), 2026-12-06 to 07): P25 loses to the same-size lower-bit control on KL; P19 is mixed and with PLE2 is not a release candidate; the 224-expert arm did not beat the size-nearest PLE3 build on KL. Pruning is a size tier argument only.
    - Question: at equal routed-expert bytes, does REAP-25% + oQ4h beat the unpruned build at the
      lower bit level (oQ3.5h-hc8 or the oQ level whose expert bytes match) on mean KL, tool-call
      validity and runaway rate? Falsified if it does not win on KL and on the task suite. REAP's
@@ -192,12 +195,14 @@ and both oQ4e and oQ4h-hc8 as controls.
    - Cost: scoring pass about 3 to 5 h (one BF16 layer at a time over a calibration set), one
      rebuild, KL plus task suite plus 32 GB-cap load check, about 10 to 12 h in all.
 4. **Lower-bit `lm_head` and shared-expert protection, priced in decode bytes.**
+   - Outcome ([`gdn-bits.md`](gdn-bits.md), [`allocator-v2.md`](allocator-v2.md), 2026-12-06 to 07): the 4-bit `lm_head` (`head4`) is a width-only option with no penalty resolved at n = 400; the shared-expert half was not separately run.
    - Question: does `lm_head` at 4-bit g64 instead of 6-bit change mean KL by less than 5% and
      raise decode by at least 2%? `lm_head` is about 0.41 GB per token at 6.5 bpw (Derived).
      Bundle with QuantMoE-Bench's shared-expert point: read the bits the shared expert holds in
      each build; if below 8, does raising it to 8 (about +0.06 GB from 4.5 bpw) lower KL measurably?
    - Cost: 2 rebuilds plus KL plus one speed pair, about 5 h. Can share a session with item 1.
 5. **Image-aware calibration for expert bits (MODE / AlphaQ signals inside oQ).**
+   - Outcome ([`image-calibration.md`](image-calibration.md), 2026-12-07): the layer ranking moves (rho 0.86 to 0.87) but the experiment is parked; the vision eval here cannot resolve the effect.
    - Question: does adding image-token batches to oQ's calibration (MODE's per-modality
      frequency) improve the vision task score and image-prompt KL at the same size, without
      raising text KL by more than 5%? Falsified if vision scores do not move beyond the noise of
@@ -207,6 +212,7 @@ and both oQ4e and oQ4h-hc8 as controls.
    - Cost: an image-prompt KL reference (needs a BF16 streamed pass on image prompts), one
      rebuild, KL plus vision tasks: about 6 to 8 h.
 6. **DWQ on oQ3.5e-hc8, feasibility first.**
+   - Outcome ([`dwq-feasibility.md`](dwq-feasibility.md), [`dwq.md`](dwq.md), [`dwq-diagnosis.md`](dwq-diagnosis.md), 2026-12-06 to 07): ported on oQ4e (not oQ3.5e); no run reached the 15% line; closed at this budget.
    - Question 1 (go/no-go, about 1 h): can `mlx_lm.dwq`'s loop run one step on a Qwen4 student
      through the mlx-vlm model class within 51 GiB, with teacher targets precomputed from an
      8-bit, table-offloaded teacher?
@@ -215,6 +221,7 @@ and both oQ4e and oQ4h-hc8 as controls.
    - Cost: target generation plus training, likely 10 to 20 h; ranked low because the port risk
      is unknown, not because the upside is small.
 7. **KV quantization at long context, as a memory claim only.**
+   - Outcome ([`kv-state-quant.md`](kv-state-quant.md), [`kv-quant-engaged.md`](kv-quant-engaged.md), 2026-12-06 to 07): the first five arms were inert; once engaged it costs no measurable TTFT at 65K or 131K and retrieval did not collapse, but the served-request memory saving was not resolved.
    - Question: does oMLX's `turboquant_kv_bits` 4 (or Affine8 KV) take effect on the QSA cache,
      and at 128K does it cut peak memory by at least 1 GB with decode within 2% and
      long-context KL within 5%? Item 2 predicts no decode benefit below 128K.

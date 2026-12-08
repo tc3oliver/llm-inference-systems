@@ -1,5 +1,7 @@
 # Expert pruning revisited: which of the earlier failures were the method's, and which the runtime's
 
+**Status (2026-12-07): Pruning stays not closed as a method, but the 2026-12-07 reap12m quality gate (224 experts, 32.92 GB) was not killed on tools (0.950 against 0.950) and did not beat the size-nearest PLE3 build on KL (0.0383 against 0.0325). Build directories are removed. reap12m+PLE2 is not built.**
+
 Written 2026-12-07 from the recorded data and the research fork's source (fork commit `46a31ded`, paths below are
 repo-relative to that fork). Nothing was run for this note. It does not repeat what already has solid evidence: P25 loses
 to the same-size lower-bit control on KL, and merging fails its predeclared gate (`reap-pruning.md`, `expert-merging.md`).

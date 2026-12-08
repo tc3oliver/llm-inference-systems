@@ -1,5 +1,7 @@
 # Does a smaller image token budget cut TTFT without costing vision score on oQ4h-hc8?
 
+**Status (2026-12-07): Graded 2026-12-06: the resize engaged and the 256-px budget cut TTFT; number reading improved at 256 px and count was flat (native-render follow-up confirms). Cause of the number gain not established. Nothing running.**
+
 Written 2026-12-06, before any image was sent. Step 1 (source reading) is done; nothing has been run on the GPU.
 
 ## What the vision path does (read from the checkpoint files and the research oMLX source; Observed in the files)

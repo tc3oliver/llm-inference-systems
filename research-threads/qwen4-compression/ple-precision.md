@@ -1,5 +1,7 @@
 # Can the n-gram (PLE) table and the vision tower give back size cheaply?
 
+**Status (2026-12-07): Graded 2026-12-05 to 06: PLE2 dominates its control on pooled KL at 30.06 GB; release-gate and combination follow-ups are in [`gdn-uniform.md`](gdn-uniform.md) and [`combo-reap-ple.md`](combo-reap-ple.md). Nothing running here.**
+
 Written 2026-12-05, before any lower-bit table was built or scored.
 
 ## Question

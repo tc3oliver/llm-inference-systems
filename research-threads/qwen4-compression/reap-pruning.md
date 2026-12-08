@@ -1,5 +1,7 @@
 # Does REAP expert pruning of oQ4h-hc8 beat the lower-bit oQ3.5h-hc8 at equal or smaller size?
 
+**Status (2026-12-07): Graded 2026-12-06: P25 loses to the same-size lower-bit control; P19 is mixed (KL lower, tool_json p99 higher). The pruning question was reopened in [`expert-pruning-revisit.md`](expert-pruning-revisit.md); its 224-expert gate (2026-12-07) did not beat the size-nearest PLE3 build on KL. The 'Next, if pursued' line at the end is superseded by that file.**
+
 Written 2026-12-05, before any saliency was computed or any pruned arm was built. Nothing here was run except
 the size arithmetic from the checkpoint headers and the aggregation tests.
 
@@ -119,5 +121,5 @@ experts per arm were never routed to in calibration.
   shows against oQ3.5h-hc8 at this size. Mean KL is one distance measure on 32,704 positions; it does not show that
   P19 would match oQ3.5h-hc8 on tool-call validity or runaway rate, which the design says is where pruning fails.
 
-Next, if pursued: the task-level suite (tool-call validity, runaway rate) on P19 against oQ3.5h-hc8 and PLE2; no decode
+Next, if pursued (written 2026-12-06; the task-level suite was run in [`combo-reap-ple.md`](combo-reap-ple.md)): the task-level suite (tool-call validity, runaway rate) on P19 against oQ3.5h-hc8 and PLE2; no decode
 run was made, and none is warranted for a mixed verdict.

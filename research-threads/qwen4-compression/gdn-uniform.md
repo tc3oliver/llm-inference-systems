@@ -1,5 +1,7 @@
 # Does giving oQ3.5h-hc8's GDN input projections one bit width per layer restore the fused path, and does that speed up MTP-on decode?
 
+**Status (2026-12-07): Graded 2026-12-06. `u5` and `u3` are positive on the oQ3.5h-hc8 base; the `ple2-u5` release gates failed (tools 0.86 against 0.92 and others), so nothing is published and the quantizer PR is held. Later GDN-width measurements on the oQh base are in [`allocator-v2.md`](allocator-v2.md).**
+
 Written 2026-12-06, before any run of this experiment. Arms are built; nothing has been timed or scored.
 
 ## Question
@@ -175,8 +177,8 @@ across sessions, so it is not a matched pair.
 
 ## Next steps (predeclared)
 
-- `oQ3.5h-hc8-ple2` with the same `u5` and `u3` changes is queued: same gate, KL and speed, against the published
-  `oQ3.5h-hc8-ple2`, same rule.
+- `oQ3.5h-hc8-ple2` with the same `u5` and `u3` changes was the next step when this was written (2026-12-06); it ran, and its release-gate outcome is in
+  'Release gate outcome for oQ3.5h-hc8-ple2-u5' below (fails Gates A, B and D).
 - Quantizer finding, written for an oQ pull request: see the section below.
 
 ### Quantizer finding (for an oQ pull request)

@@ -1,5 +1,7 @@
 # Allocator v2: can a hardware- and kernel-aware cost model predict the decode speed of the builds we already measured?
 
+**Status (2026-12-07): Closed at the proof-of-concept level. The speed-cost-model backtest fired its kill criterion on the oQe term and scope was restricted to the oQh family; candidate C1 was killed at gate A on tools; Stage 1 and Stage 2 graded (`gdn4` reproduced at about 5 points under round-to-nearest, `gdn5` and `head4` width-only). The rule that remains: a KL and size objective is adequate inside the width-only family, a tools-score term is needed outside it. Nothing from this file is running or queued.**
+
 Written 2026-12-07, before any model was fitted or any prediction made. I had read the per-session decode medians (the
 numbers in the tables of `data/speed/` and `data/raw/gdn-*`) to choose the design; no parameter was fitted and no prediction compared
 to a measurement before this text was committed. CPU only.
@@ -99,9 +101,8 @@ carries unfused hyper-connections, so `U` for them is not modelled).
 ## Deviation after the kill, 2026-12-07: scope restricted to the oQh family (not a pass)
 
 The backtest above **failed** the predeclared criterion. This section is a change of scope decided after seeing that result, recorded so it cannot be read as
-a pass. The kill criterion and its verdict stand and are not reworded. A new matched oQ4e / oQ4h-hc8 / oQ3.5h-hc8 decode session is queued
-(`scripts/allocator-session.sh`), to make the oQe term testable leave-one-session-out; it will be graded under the same rule. Until it is in, the oQe term is
-**unvalidated** and no oQe build appears below.
+a pass. The kill criterion and its verdict stand and are not reworded. A new matched oQ4e / oQ4h-hc8 / oQ3.5h-hc8 decode session was run afterwards (`scripts/allocator-session.sh`; graded under the same rule in the
+'second oQ4e session' section below). Until it was in, the oQe term was **unvalidated**; at the time of writing this paragraph no oQe build appeared below.
 
 **What was built (CPU, Derived and Inferred).** `tools/optkit/pareto_front.py` enumerates every build that takes at most one option per component of one of two measured bases (oQ4h-hc8, oQ3.5h-hc8),
 and keeps the non-dominated set over size (minimise), mean KL (minimise) and predicted MTP-off decode ratio at 1K (maximise). Options and their measured KL files are in
@@ -143,7 +144,7 @@ and the built oQ3.5h-hc8-ple2-u5 (26.78 GB, KL 0.0662) at an extra 0.016 KL for 
 
 **Cost to verify (estimates from the earlier arms, the build time was not recorded).** Build: re-quantize the GDN input projections of the existing PLE3 and PLE2 checkpoints with `scripts/requant_tensors.py`, round-to-nearest
 as the earlier 4-bit arm, CPU only, two checkpoints of about 32 and 30 GB (disk: both fit the 200 GB free-space rule, check before writing). GPU: KL scoring about 1 minute per model plus load; one matched MTP-off and MTP-on speed session of the two
-candidates and the oQ4h-hc8 reference, 1K and 8K, three rounds, about 40 minutes by the earlier GDN sessions' own estimate. Not built, not queued, awaiting a decision.
+candidates and the oQ4h-hc8 reference, 1K and 8K, three rounds, about 40 minutes by the earlier GDN sessions' own estimate. Not built at the time of writing; the C1 build and its gate A came later (section below), and were killed.
 
 **Not established.** Any speed of an unbuilt build; KL additivity beyond the three pairs above (and the third of them failed); MTP-on speed of any candidate; whether the cost model holds for a layer-uniform GDN plan on the oQ4h-hc8 base (no such arm exists);
 anything about oQe builds.

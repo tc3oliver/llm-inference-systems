@@ -1,5 +1,7 @@
 # Does routing fewer experts per token buy decode speed at a lower KL cost than a lower-bit checkpoint?
 
+**Status (2026-12-07): Closed 2026-12-06: no k-reduced arm counts (MTP-off gains of 1.6% to 3.9% at 5.1 times the KL; the four MTP-on passes are an artefact of the rule). Nothing running.**
+
 Written 2026-12-05, before any k-reduced arm was run. Nothing here was run except the source read.
 
 ## Question

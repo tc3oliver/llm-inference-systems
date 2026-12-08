@@ -1,5 +1,7 @@
 # Could LoRA or QAT recovery lift oQ3.5h or oQ3.5h-hc8-ple2 at the same size?
 
+**Status (2026-12-07): Closed on paper 2026-12-06, nothing run. The open diagnostic it names (plain-MLX against served forward) was taken up in [`dwq-diagnosis.md`](dwq-diagnosis.md); trained recovery on the trunk was not tried.**
+
 Written 2026-12-06 as a paper check. Nothing was run on a GPU and no adapter was built. Everything below is read from the
 oMLX research build (`46a31ded`) and from safetensors headers. Labels follow [`EVIDENCE.md`](../../EVIDENCE.md); here
 "Inferred" means read from code and not executed.

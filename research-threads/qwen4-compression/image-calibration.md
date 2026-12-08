@@ -1,5 +1,7 @@
 # Does calibrating oQ with image+text inputs change which layers get bits, or vision quality?
 
+**Status (2026-12-07): Parked 2026-12-07 (see 'Parked' below): the POC proceeded by the letter of its rule (rho 0.86 to 0.87), but the vision eval here cannot resolve the effect and the seed-fixed text rerun is not queued. Nothing running.**
+
 Written 2026-12-07, before any run. Step 1 (reading the quantizer) is done; nothing has been run on the GPU and no image has
 been fetched. Labels follow [`EVIDENCE.md`](../../EVIDENCE.md).
 
@@ -132,7 +134,7 @@ an oQ3.5-class build's allocation; whether that helps vision is untested.
 **Not established.** The imatrix path (per-channel statistics that weight rounding) was not measured at all. Real photographs. Sensitivity
 scored at the level-3.5 predicate. A seed-to-seed noise floor for the text arm. Whether 15 changed tensors move vision quality.
 
-**Next step if pursued (not started):** re-score at the 3-bit predicate with a text corpus that really varies with the seed, then a vision
+**Next step if pursued (parked 2026-12-07, not started):** re-score at the 3-bit predicate with a text corpus that really varies with the seed, then a vision
 screen (`--tasks vision --n 60`, powered only for large changes) of an oQ3.5h-hc8 re-allocated with the image map against the current one
 at the same size.
 

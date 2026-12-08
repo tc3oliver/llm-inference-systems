@@ -1,5 +1,7 @@
 # Can skipping the least sensitive decoder layers of oQ4h-hc8 beat the lower-bit oQ3.5h-hc8 on speed and KL together?
 
+**Status (2026-12-07): Closed 2026-12-06: stopped by the predeclared rule on KL (skipping 6 layers gives 0.246 against 0.0282); no speed run.**
+
 Written 2026-12-06, before any layer was scored. Nothing here was run except the unit tests.
 
 ## Question

@@ -1,5 +1,7 @@
 # Can merging similar routed experts of oQ4e beat the lower-bit oQ3.5h-hc8 at the same size?
 
+**Status (2026-12-07): Closed 2026-12-06: the stage B gate failed in every layer, no merged arm was built. Merging is not retried here; routing-weighted distance and trained merges are not tested.**
+
 Written 2026-12-05. Stage A (weight and co-activation similarity of the BF16 reference) had been run before this
 file was written and is reported as a result below; stages B and C had not been run.
 

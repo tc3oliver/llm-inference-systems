@@ -1,6 +1,6 @@
 # Can DWQ (distilled weight quantization) run on Qwen4-35B-A3B here?
 
-Written 2026-12-06. **Status: static findings plus reduced training runs (one layer; layer ranges up to 114 of 120 modules). The all-120 run did not complete.** Survey item 6 in [`survey.md`](survey.md), question 1.
+Written 2026-12-06. **Status (2026-12-07): closed as a feasibility note; the training outcome is in [`dwq.md`](dwq.md) and [`dwq-diagnosis.md`](dwq-diagnosis.md). Status when written: static findings plus reduced training runs (one layer; layer ranges up to 114 of 120 modules). The all-120 run did not complete.** Survey item 6 in [`survey.md`](survey.md), question 1.
 
 ## Verdict
 
@@ -16,8 +16,7 @@ Written 2026-12-06. **Status: static findings plus reduced training runs (one la
   the run (Observed, [`data/raw/dwq/swap-trace-all120-oq4e.jsonl`](data/raw/dwq/swap-trace-all120-oq4e.jsonl); system-wide, not
   per process).
   A layer-range bisection (below) shows every range that includes layer 0 or layer 1 is killed, and every range
-  from layer 2 up ran its three steps, including layers 2 to 39 (114 modules, peak 39.46 GiB). A longer run with the
-  6 expert modules of layers 0 and 1 frozen is the next step; three steps do not show that it completes.
+  from layer 2 up ran its three steps, including layers 2 to 39 (114 modules, peak 39.46 GiB). That longer run was made (layers 2 to 39 trained, 0 and 1 frozen; see [`dwq.md`](dwq.md)); three steps alone did not show that it completes.
 
 ## Measured: one layer
 

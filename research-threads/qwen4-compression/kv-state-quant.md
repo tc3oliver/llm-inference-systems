@@ -1,5 +1,7 @@
 # Does KV or recurrent-state quantization buy memory at long context on Qwen4 without costing speed or retrieval?
 
+**Status (2026-12-07): Closed 2026-12-06: all five arms were inert (oMLX could not quantize the QSA cache on that build). Superseded by [`kv-quant-engaged.md`](kv-quant-engaged.md), which engaged it.**
+
 Written 2026-12-05, before any run of this experiment.
 
 ## Question

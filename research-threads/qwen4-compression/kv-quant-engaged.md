@@ -1,5 +1,7 @@
 # Can KV quantization be made to engage on Qwen4's QSA layers, and does it hold at long context?
 
+**Status (2026-12-07): POC and the reduced 64K and 131K stage ran 2026-12-07: the patch engages and costs no measurable TTFT or 65K decode; greedy output departs within 15 tokens; served-request memory saving not resolved. Nothing running; any upstream note stays a draft.**
+
 Written 2026-12-07, before any run of this experiment. Follows `kv-state-quant.md`, whose five arms were all inert.
 
 ## Why the earlier arms did nothing (source read, oMLX at upstream `546aa681`, read-only)

@@ -1,5 +1,7 @@
 # Does DWQ lower the KL of Qwen4-35B-A3B oQ4e at the same size?
 
+**Status (2026-12-07): Closed 2026-12-06 as negative: Gate 1 failed (step-100 student 2.09 times the control's KL) and the run was stopped. Follow-up diagnosis and small runs are in [`dwq-diagnosis.md`](dwq-diagnosis.md), which also closed without a candidate.**
+
 Written 2026-12-06, **before any training**. Follows [`dwq-feasibility.md`](dwq-feasibility.md), which showed that
 training the expert scales and biases of layers 2 to 39 runs on this machine (114 modules, peak 39.46 GiB, 10 to
 14 s per 512-token step) and that layers 0 and 1 cannot be trained (the kill follows backprop through layer 2's

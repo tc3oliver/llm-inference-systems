@@ -1,5 +1,7 @@
 # Can training-free low-rank error compensation recover what oQ4e loses, at 1% of the bytes?
 
+**Status (2026-12-07): Killed 2026-12-07 on both predeclared conditions (3.0% of error energy at 1% of bytes against 12.3% for +1 bit; zero-byte refit 0.76%). Nothing running.**
+
 Written 2026-12-07, before the CPU stage ran. Task T29. Labels follow [`EVIDENCE.md`](../../EVIDENCE.md).
 
 [`lora-recovery.md`](lora-recovery.md) closed trained adapters on paper. This file asks whether recovery that needs

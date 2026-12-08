@@ -1,5 +1,7 @@
 # Does expert pruning stack with the 2-bit PLE table, and does pruning survive a task-level check?
 
+**Status (2026-12-07): Closed 2026-12-06 as a release candidate (P19+PLE2 fails decode speed, MTP head did not load, vision lower). The pruning question was reopened and re-measured in [`expert-pruning-revisit.md`](expert-pruning-revisit.md), which supersedes this file's next-step wording; reap12m+PLE2 was not built.**
+
 Written 2026-12-06, before the combination arm was built or any task score of a pruned arm was taken. Nothing here
 was run except the size arithmetic from adapter figures already recorded.
 

@@ -1,5 +1,7 @@
 # Why did the first DWQ run make oQ4e worse, and does any small setting lower its KL?
 
+**Status (2026-12-07): Closed at this budget 2026-12-07. The cause of the first run's rise was narrowed (stages a to d), blockwise training on synthetic-heavy text cut KL 9.3% in synthetic categories only (stage e), and training on real text gave about 3% on wikitext and 2.2% on the mean (stage f). No run produced a candidate; reopening needs a larger real-text training set and a held-out set with measured per-category noise.**
+
 Written 2026-12-07, **before** any of the analyses below was run. Follows [`dwq.md`](dwq.md): one run (lr 1e-5, batch 1,
 layers 2 to 39) was stopped at step 130 with rising loss, and its step-100 student scored 0.0644 held-out mean KL against
 the control's 0.0308. The cause was not established. This file tests two candidate causes cheaply and, only if they

@@ -1,5 +1,7 @@
 # Do the GDN, attention, PLE and lm_head weights have a spectrum steep enough for low-rank factors to beat quantization?
 
+**Status (2026-12-07): Closed 2026-12-06: no family has low-rank factors smaller than 3-bit quantization at equal weight-space error. Training-free error compensation is in [`error-compensation.md`](error-compensation.md) (killed).**
+
 Written 2026-12-06 **after** the CPU stage ran; the stopping rule below comes from the task statement (T15) and was
 fixed before the run, but this file was not committed before it. No GPU arm was built or run.
 
