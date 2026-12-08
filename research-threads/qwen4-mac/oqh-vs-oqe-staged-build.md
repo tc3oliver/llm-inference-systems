@@ -81,7 +81,7 @@ effect; at 8K its acceptance is higher, which can account for part of its lead (
 s at 8K, MTP off; prefill about 1,632 tok/s at 1K and 1,703 against 1,710 at 8K). Neither checkpoint prefills faster.
 
 **Reading.** With MTP off, oQ4e decodes 4.3% (1K) and 3.9% (8K) faster, in every paired round. With MTP depth 1 the
-result is not resolved by the rule: the medians put oQ4e 4.6% (1K) and 7.0% (8K) ahead, and in the five paired rounds
+result is not resolved by the rule: the medians put oQ4e 4.6% (1K) and 7.0% (8K) ahead, and in the four paired rounds
 other than the two outliers it leads by 2.9% to 7.0%, but that is a look at the data after the rule failed to resolve
 them (post hoc), not a verdict. No cell shows oQ4h-hc8 faster. This is decode speed only; quality is not re-measured here.
 A rerun of the two MTP-on cells with more rounds would settle them. Not established: the cause of the gap, the two
