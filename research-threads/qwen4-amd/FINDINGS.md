@@ -13,6 +13,21 @@ pair), **Derived** (arithmetic), **Inferred** (consistent mechanism, not isolate
 
 ## 2026-12-08
 
+### F58. vllm#43190's fused shared-expert gate gives nothing on the default path: the shared expert already runs on an overlapped stream (follows F57)
+- Recipe command (nightly, AITER on, official FP8), one GPU, ABAB x3, median TPOT stock vs patched: MTP off c=1
+  4.642 vs 4.663 ms (+0.5%), c=8 8.266 vs 8.312 (+0.6%). The 3% gate declared in task #55 is not met. **Measured**
+  (`data/raw/shared-gate-e2e/speed.jsonl`). A probe confirmed every start ran the patched Triton gate (>=10,000 calls,
+  0 fallbacks). **Observed**.
+- Control with `VLLM_DISABLE_SHARED_EXPERTS_STREAM=1` in both arms, c=1: 5.110 → 4.842 ms (−5.2%), near F57's bound.
+  **Measured**. vLLM runs the shared expert on an aux stream for batches up to 256 tokens on ROCm too (source read,
+  **Observed**); that the overlap hides the gate tail is **Inferred** from the two pairs (no overlapped trace taken).
+- MTP3: c=1 3.609 vs 3.480, c=8 6.977 vs 6.477, but stock alone spans 3.28-3.75 ms at c=1 (F39). **Not established**.
+- Correctness: GSM8K 5-shot 1319, pooled strict 0.8772 stock vs 0.8741 patched, McNemar p >= 0.11 (within noise);
+  real-weight relative L2 lower than stock in all 6 cells. **Measured** (`gsm8k.jsonl`, `l2-realw.jsonl`).
+- Consequence: F57's isolated-graph bound was off the critical path. No comment on #43190, no PR. Prefill steps above
+  256 tokens run the shared expert serially and might gain: **Not established**.
+- Feeds: article (an isolated kernel bound is not an e2e bound when the kernel is already overlapped).
+
 ### F57. The shared-expert gate tail is the one default-path glue item above 3%: an open vLLM PR fuses it, bound ~4.2% of c=1 TPOT
 - With AITER on, the official checkpoint runs the shared expert as `Qwen3MoeMLP` inside `FusedMoE`, ending in
   `sigmoid(expert_gate(x)) * out`: a gate GEMV plus three elementwise launches per layer. AITER's shared-expert fusion

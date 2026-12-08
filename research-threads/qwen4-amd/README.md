@@ -35,6 +35,7 @@ Setup: 8x MI300X (gfx942), `Qwen/Qwen4-35B-A3B-FP8` revision `4d35041f`, image
 | [`mtp-variance.md`](mtp-variance.md) | MTP acceptance variance (AITER MoE nondeterminism) and the TTFT gap (lockstep artifact) | measured |
 | [`recipe-profile.md`](recipe-profile.md) | recipe config (AITER on, MTP3) kernel profile and served TPOT, natural text vs random tokens | measured (F54) |
 | [`aiter-other.md`](aiter-other.md) | owners of the AITER-on `other`/`elementwise` decode kernels; unexplained residual | trace attribution (F55, residual < 3%) |
+| [`shared-expert-gate-e2e.md`](shared-expert-gate-e2e.md) | vllm#43190 fused shared-expert gate, e2e on the recipe config | measured (negative on the default path, F58) |
 | [`qsa-gfx942.md`](qsa-gfx942.md) | FP8 indexer fnuz path (negative) and FlyDSL sparse prefill (prototype) | measured |
 
 Data provenance and row counts: [`data/README.md`](data/README.md).
