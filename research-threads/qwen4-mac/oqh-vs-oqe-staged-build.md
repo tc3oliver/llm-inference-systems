@@ -52,3 +52,37 @@ starts with a different source (the sha check) or if a depth-1 cell has no MTP a
 Quality or long-context behaviour of either checkpoint; anything on a build other than this one; any prompt length
 beyond 8K; concurrency; the cause of any difference found (a checkpoint's quantization layout and the fused kernels it
 can use are both candidates, and this design does not separate them).
+
+## Outcome (2026-12-08)
+
+Data `data/raw/staged-build-pair/`, graded by `scripts/grade/staged_pair.py`. All 24 rows carry server git sha `9722db09` and
+the predeclared settings; every depth-1 cell has an acceptance record for both arms. Stored bytes: oQ4h-hc8
+35,182,307,797 and oQ4e 35,215,477,491 (earlier run, same checkpoints). Decode tok/s per round (rounds 0, 1, 2), medians
+in bold:
+
+| cell | oQ4h-hc8 | oQ4e | ratio r | paired ratios | verdict (predeclared rule) |
+|---|---|---|---|---|---|
+| MTP off, 1K | 110.8, 112.2, 112.2 (**112.2**) | 117.0, 116.9, 117.3 (**117.0**) | 1.043 | 1.056, 1.042, 1.045 | oQ4e faster |
+| MTP off, 8K | 98.0, 101.6, 101.4 (**101.4**) | 105.3, 105.7, 105.3 (**105.3**) | 1.039 | 1.075, 1.040, 1.039 | oQ4e faster |
+| MTP 1, 1K | 61.2, 138.4, 140.6 (**138.4**) | 144.7, 145.1, 144.8 (**144.8**) | 1.046 | 2.364, 1.048, 1.029 | not resolved (noisy) |
+| MTP 1, 8K | 125.4, 126.2, 125.9 (**125.9**) | 119.2, 134.8, 134.7 (**134.7**) | 1.070 | 0.950, 1.069, 1.070 | no difference at 3% |
+
+The MTP-off 8K cell is flagged noisy (oQ4h-hc8 spread 3.6%) and still passes the noisy-cell condition (worst oQ4e round
+105.3 against best oQ4h-hc8 round 101.6 times 1.03 = 104.6). The two MTP-on cells are the ones that bear on production, and
+by the rule neither is a verdict: round 0 of oQ4h-hc8 at 1K (61.2 tok/s) and round 0 of oQ4e at 8K (119.2 tok/s) are
+outliers whose cause was not identified; they sit in different arms and different positions of the round, so "the first
+MTP-on request after a reload" does not explain both.
+
+**Draft acceptance (log; identical in all three rounds of an arm):** oQ4h-hc8 0.868 at 1K and 0.841 at 8K; oQ4e 0.844 at
+1K and 0.898 at 8K. At 1K oQ4e is faster with a lower acceptance, so its depth-1 lead there is not an acceptance
+effect; at 8K its acceptance is higher, which can account for part of its lead (Inferred, not isolated).
+
+**TTFT and prefill (Measured):** equal within 1% in every cell (median TTFT 0.693 against 0.688 s at 1K, 4.97 against 4.95
+s at 8K, MTP off; prefill about 1,632 tok/s at 1K and 1,703 against 1,710 at 8K). Neither checkpoint prefills faster.
+
+**Reading.** With MTP off, oQ4e decodes 4.3% (1K) and 3.9% (8K) faster, in every paired round. With MTP depth 1 the
+result is not resolved by the rule: the medians put oQ4e 4.6% (1K) and 7.0% (8K) ahead, and in the five paired rounds
+other than the two outliers it leads by 2.9% to 7.0%, but that is a look at the data after the rule failed to resolve
+them (post hoc), not a verdict. No cell shows oQ4h-hc8 faster. This is decode speed only; quality is not re-measured here.
+A rerun of the two MTP-on cells with more rounds would settle them. Not established: the cause of the gap, the two
+outliers, and anything beyond 8K or on another build.

@@ -53,6 +53,7 @@ logged `PLE mode ... resident`), sampled at 21.2 GB, below its 35.2 GB of weight
 `peak_rss_gb` counts mapped pages only once touched, and a few requests touch few of 256 experts, so a checkpoint
 whose weights stay file-mapped looks smaller than one whose loader copies them (Inferred; not isolated). Within one
 checkpoint, offload on vs off, it still shows the table moving out (Observed).
+| `staged-build-pair/raw-Qwen4-35B-A3B-<arm>-mtp.jsonl`, `compare.jsonl`, `grade.json` | 12 each (24); 8; 1 object | `../../oqh-vs-oqe-staged-build.md` (2026-12-08): `tools.optkit.compare` on oQ4h-hc8 and oQ4e, three rounds with the arm order rotated, each arm on its own server start, code prompts of 1,024 and 8,192 tokens, 256 output tokens, cold cache, thinking off, greedy, MTP off then `mtp_fixed_depth: 1`; table resident, SpecPrefill off. Server: the staged production build's source (oMLX `9722db09`, upstream `546aa681` plus #5998) from a read-only copy, on its own interpreter and compiled kernels, research port and state. `repeat` is the round. `model_revision` is null (not set). `compare.jsonl` holds per-arm, per-cell medians; `grade.json` is `../scripts/grade/staged_pair.py`'s output (per-round values, ratios, verdicts). Raw notes had the source-copy path replaced. MTP acceptance is from the server log and is identical across the three rounds of an arm (greedy, same prompt). Do not read `peak_rss_gb` (the MTP-off sampling artefact above). Evidence: Measured (matched in time). |
 
 ## profile/
 
