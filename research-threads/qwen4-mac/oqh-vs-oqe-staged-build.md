@@ -86,3 +86,22 @@ other than the two outliers it leads by 2.9% to 7.0%, but that is a look at the 
 them (post hoc), not a verdict. No cell shows oQ4h-hc8 faster. This is decode speed only; quality is not re-measured here.
 A rerun of the two MTP-on cells with more rounds would settle them. Not established: the cause of the gap, the two
 outliers, and anything beyond 8K or on another build.
+
+## Amendment (2026-12-08, before the rerun): the two MTP depth 1 cells again, six rounds
+
+Written before any request of the rerun was sent. It repeats only the two cells the rule left unresolved: MTP depth 1
+at 1K and at 8K prompts. The build (oMLX 9722db09), checkpoints, settings, output length and greedy decoding are the
+ones above; the MTP-off cells are not rerun and keep their verdicts.
+
+- **Rounds:** six per cell, arm order rotated left by one each round, each arm started fresh for each round (one reload
+  per arm per round).
+- **Warm-up:** unchanged from the first run and stated here so it is on record: the harness sends one uncounted,
+  unrecorded request with the cell's own prompt after each reload and again before each cell (two cells, so two per
+  arm per round), and no counted request precedes the first of them. Those warm-ups were present in the first run and
+  did not prevent the two outliers above, so the rerun does not assume they prevent them; the six rounds are the
+  remedy, the warm-up is not.
+- **Verdict rule for six rounds** (the 3% bar and the noisy-cell condition are unchanged): r is the median of the
+  six rounds of oQ4e over the median of the six of oQ4h-hc8. "oQ4e faster" needs r >= 1.03 and at least five of the six
+  paired ratios above 1; "oQ4h-hc8 faster" needs r <= 1/1.03 and at least five of six below 1; otherwise "no
+  difference at 3%". The five-of-six allowance replaces "every round" so that one outlier round cannot decide a cell
+  alone; any round outside it is listed in the outcome.
