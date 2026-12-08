@@ -114,3 +114,17 @@ def test_loader_dispatch_covers_qwen35_and_refuses_others(tmp_path):
 
     with pytest.raises(SystemExit, match="layer_sensitivity supports"):
         _load(A)
+
+
+def test_skip_plain_keeps_the_attention_module_the_model_loop_reads():
+    import pytest
+
+    pytest.importorskip("mlx")
+    from tools.optkit.layer_sensitivity import _modules
+
+    class Inner:
+        is_linear, self_attn = False, object()
+
+    Plain = _modules()[2]
+    p = Plain(Inner())
+    assert p.self_attn is Inner.self_attn and p(7, mask=None, cache=None) == 7

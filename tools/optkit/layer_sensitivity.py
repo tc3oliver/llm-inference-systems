@@ -72,6 +72,9 @@ def _modules():
             super().__init__()
             self.inner = inner
             self.is_linear = inner.is_linear
+            # the model loop reads the attention module of full-attention layers (rotary flags) before calling the layer
+            if hasattr(inner, "self_attn"):
+                self.self_attn = inner.self_attn
 
         def __call__(self, x, *args, **kwargs):
             return x

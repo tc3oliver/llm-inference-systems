@@ -36,7 +36,7 @@ Checkpoints used (all quantized; no BF16 copy of the non-Qwen4 models is local, 
 | `topk_arm` | config | run | works by construction (`num_experts_per_tok` present); not run | fails with a bare KeyError (`num_experts_per_tok` absent) |
 | `svd_spectrum` | BF16 safetensors | run | needs a BF16 checkpoint; not run | same; its PLE rows are Qwen4-only |
 | `expert_stats`, `expert_saliency`, `expert_function` | forward on GPU | run | refuses (`require_arch`); loader is Qwen4-specific | n/a, no experts |
-| `layer_sensitivity` | forward on GPU | run | loader and skip module written, not yet run (null) | same (null) |
+| `layer_sensitivity` | forward on GPU | run | loader written, not run (null) | run, both models (Observed, self-reference, below) |
 | `expert_similarity` | BF16 safetensors | run | Qwen4 key names only; not run | n/a |
 | `compare`, `kv_arms`, `vision_budget` | a running server | run | model-agnostic in code; not run | not run |
 | `gdn_planner` | oMLX oQ planner | run | Qwen4 tensor names; not run | not run |
@@ -58,6 +58,18 @@ The `ple` mismatch in the Qwen4 cross-check is one parameter: the quantized chec
 `layer_sensitivity selfref` builds the reference cache from the model's own unablated forward, because no BF16 copy of the
 non-Qwen4 models is local. KL against it is a layer ranking only: it measures how far an ablation moves this quantized
 model's distribution, not its distance from BF16, and it is not comparable with BF16-referenced KL (Qwen4 rows).
+
+## Forward-pass run on the dense Qwen3.5 family (Observed, self-reference KL: a layer ranking only)
+
+- **0.8B, 4-bit, smoke.** `selfref` (4 sequences of 256 tokens, 1,020 positions) and `arm` ran. Skipping layer 3 (full
+  attention) gives KL 0.137 and layer 2 (GDN) 0.306 against the model's own distribution. One run each, so a smoke test
+  of the loader, not a sensitivity finding.
+- **27B oQ4e, full `score`.** 64 layers, both variants, same 4-by-256 corpus, 129 rows, 531 s of scoring.
+  Skipping a whole layer: least sensitive layers 16, 39, 13, 38 (KL 0.009 to 0.010), most sensitive layer 0 (8.30) then
+  layer 63 (0.935). Zeroing only the MLP: least sensitive layers 13, 15, 12, 9 (0.005 to 0.007), most sensitive layer 63
+  (0.508) then 62 (0.067). 1,020 positions from four sequences, so the small differences between the least sensitive
+  layers are not resolved. Rows: `research-threads/qwen4-compression/data/raw/optkit-arch/`.
+- **Not run:** `expert_stats` and the other MoE forward tools on `qwen3_5_moe`; they still refuse (null).
 
 ## Not established
 
