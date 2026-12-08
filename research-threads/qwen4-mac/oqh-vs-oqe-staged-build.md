@@ -96,8 +96,8 @@ ones above; the MTP-off cells are not rerun and keep their verdicts.
 - **Rounds:** six per cell, arm order rotated left by one each round, each arm started fresh for each round (one reload
   per arm per round).
 - **Warm-up:** unchanged from the first run and stated here so it is on record: the harness sends one uncounted,
-  unrecorded request with the cell's own prompt after each reload and again before each cell (two cells, so two per
-  arm per round), and no counted request precedes the first of them. Those warm-ups were present in the first run and
+  unrecorded request with the cell's own prompt before each cell, after the reload for the first cell (two cells, so
+  two per arm per round), and no counted request precedes the first of them. Those warm-ups were present in the first run and
   did not prevent the two outliers above, so the rerun does not assume they prevent them; the six rounds are the
   remedy, the warm-up is not.
 - **Verdict rule for six rounds** (the 3% bar and the noisy-cell condition are unchanged): r is the median of the
