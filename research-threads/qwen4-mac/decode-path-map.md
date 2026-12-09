@@ -103,7 +103,7 @@ from the GitHub pulls API on `jundot/omlx`, as of 2026-12-05.
 2. **The HC fallback when `hc_fused` is ineligible.**
    - Saves: about 8 × 81 ≈ 650, and it is worst with MTP on.
    - Where: `V/language.py:3108` and `:3121`, `V/qwen4_exp.py:336`.
-   - Upstream: open PR #6000 pins HC projections to 8-bit group-size-64, so they stay
+   - Upstream: PR #6000 (open when this was written, merged 2026-12-06) pins HC projections to 8-bit group-size-64, so they stay
      eligible. It saves nothing on hc8 checkpoints, which are eligible already.
 3. **One grouped projection in the gathered QSA decode past 2048 tokens.**
    - Saves: 3 × 10 = 30, and perhaps another ~20 from the indexer pre-ops.

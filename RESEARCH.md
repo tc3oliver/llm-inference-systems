@@ -47,7 +47,7 @@ The [Qwen4 intake plan](research-threads/qwen4-inference-optimization.md) has a
 measured Mac track, [`research-threads/qwen4-mac/`](research-threads/qwen4-mac/README.md):
 two published checkpoints and two feature pull requests to oMLX,
 [jundot/omlx#5998](https://github.com/jundot/omlx/pull/5998) and
-[#6000](https://github.com/jundot/omlx/pull/6000), open at the time of writing.
+[#6000](https://github.com/jundot/omlx/pull/6000); #5998 is open at the time of writing and #6000 was merged on 2026-12-06.
 Its AMD track has no measurements here. New runtime and hardware
 claims require independent evidence; historical measurements do
 not establish them. Weight-changing methods enter only as distinct,

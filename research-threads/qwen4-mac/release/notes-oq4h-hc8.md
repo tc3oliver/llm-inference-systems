@@ -89,6 +89,6 @@ Name key: **h** = Hadamard-rotated experts, **hc8** = hyper-connection projectio
 - Two local changes to oMLX `46a31ded` were applied for the build; the served model needs neither:
   1. The streamed refinement step loaded the tokenizer without `trust_remote_code`, so every Qwen4 oQe/oQh build
      failed at its last step. Submitted upstream as
-     [jundot/omlx#5930](https://github.com/jundot/omlx/pull/5930), open at the time of writing.
+     [jundot/omlx#5930](https://github.com/jundot/omlx/pull/5930), merged on 2026-12-06.
   2. Decoder hyper-connection projections are held at 8-bit, group 64 (the `hc8` in the name), the widths oMLX's
      fused hyper-connection kernels accept. They are 0.6% of the parameters.

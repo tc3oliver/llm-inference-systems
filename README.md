@@ -333,8 +333,7 @@ and a fork patch for that decodes oQh 9% to 10% faster in a matched pair
 checkpoints, [oQ3.5h-hc8](https://huggingface.co/tc3oliver/Qwen4-35B-A3B-oQ3.5h-hc8-mtp)
 and [oQ4h-hc8](https://huggingface.co/tc3oliver/Qwen4-35B-A3B-oQ4h-hc8-mtp), and sent two feature pull requests,
 [jundot/omlx#5998](https://github.com/jundot/omlx/pull/5998) and
-[jundot/omlx#6000](https://github.com/jundot/omlx/pull/6000) upstream, both open
-at the time of writing. The [intake plan](research-threads/qwen4-inference-optimization.md)
+[jundot/omlx#6000](https://github.com/jundot/omlx/pull/6000) upstream; #5998 is open at the time of writing and #6000 was merged on 2026-12-06. The [intake plan](research-threads/qwen4-inference-optimization.md)
 stays as written; its AMD track has no measurements here. The three completed
 experiments retain their original scope and evidence.
 
