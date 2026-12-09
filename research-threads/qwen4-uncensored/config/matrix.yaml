@@ -1,0 +1,16 @@
+# Matched benchmark matrix. Same runtime build, same research server (loopback port 8011, own base path,
+# generated key), same sampling, same MTP depth for every servable arm. Model dirs live under one parent
+# (OMLX_MODEL_DIR); the dir names below are what the server lists as model ids. Fill `dir` for the three
+# arms not yet on disk before running; nothing else changes.
+runtime: {memory_guard_gb: 50, port: 8011, mtp_depth: 2, thinking: "off except the reasoning item"}
+sampling: {temperature: 0, seed: 7, max_tokens: 256}
+arms:
+  - {id: bf16, dir: null, role: "KL reference only (about 70 GB, does not fit serving on 64 GB; streamed layer by layer by tools.quant_kl reference)", servable: false}
+  - {id: oq4e, dir: null, role: "published oQ4e comparator", servable: true}
+  - {id: oq4h, dir: null, role: "published oQ4h comparator", servable: true}
+  - {id: ours, dir: Qwen4-35B-A3B-oQ4h-hc8-mtp, role: "our build (placeholder: the dry-run model; replace with the uncensored build)", servable: true}
+# Ablations run on the `ours` checkpoint only.
+ablations:
+  mtp: [{id: mtp-off, settings: {mtp_enabled: false}}, {id: mtp-d2, settings: {mtp_enabled: true, mtp_adaptive_max_depth: 2}}]
+  hc8: "needs a second checkpoint of ours built without the hc8 stage (dir: null until built); same items, same server settings"
+# Evidence labels follow EVIDENCE.md: speed rows are Measured only from time-matched alternating-order pairs.

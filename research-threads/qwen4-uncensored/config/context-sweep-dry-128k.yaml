@@ -1,0 +1,30 @@
+# Admission check: one 128K cell, 16 output tokens, no warmup, MTP depth 2.
+exp: qwen4-uncensored-context-sweep
+reload_on_change: true
+defaults:
+  endpoint: openai
+  max_tokens: 16
+  temperature: 0
+  chat_template_kwargs:
+    enable_thinking: false
+  seed: 7
+  warmup: 0
+  record_output: false
+  sample_memory: true
+cells:
+- name: 128k/mtp2
+  settings:
+    trust_remote_code: true
+    mtp_enabled: true
+    mtp_adaptive_max_depth: 2
+    mtp_fixed_depth: null
+    specprefill_enabled: false
+    qwen4_ple_ssd_offload: false
+  workload:
+    prompt_tokens: 131072
+    kind: code
+    seed: 728
+    instruction: Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only.
+  cache_clear: true
+  repeats: 1
+  repeat_offset: 0
