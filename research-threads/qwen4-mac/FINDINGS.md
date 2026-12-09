@@ -73,7 +73,7 @@ it was graded.
 - Candidate 1 (top-k fold) on oQ4h-hc8, MTP off, median of three: 112.34 → 114.03 tok/s at 1K (+1.51%), 101.38 →
   102.53 at 8K (+1.13%); the oQ4e control moved at most 0.2%. **Measured** (`oqh-topk-fold.md`;
   `data/raw/oqh-topk-fold/`).
-- The gain is real (outside the base spread at 8K) and fails the bar. Candidate 2 (activation fold) failed its
+- The gain is outside the base spread at 8K only (at 1K the 1.51% is inside the base's 2.1% spread), and it fails the bar. Candidate 2 (activation fold) failed its
   bit-identity tests and was dropped; those test counts are **Observed** from fork runs not stored here.
 - Deviation: the measured fold build is not the predeclared one; the source file lists the deviations.
 - Feeds: article (a fold that is correct and real but too small); nothing upstream.
@@ -103,7 +103,7 @@ it was graded.
 - Block-wise DWQ on synthetic-heavy text: full-set held-out KL falls 9.3%, in the synthetic categories only; wikitext
   rises 1.0%. On wikitext only: wikitext −3.02% (on the 3% kill line), mean −2.2% to 0.02973, tool_json +6.7%.
   **Measured**, one run each (`../qwen4-compression/dwq-diagnosis.md`;
-  `../qwen4-compression/data/raw/dwq/blocks-wiki-only.jsonl`).
+  `../qwen4-compression/data/raw/dwq/blocks-full.jsonl`, `blocks-wiki-only.jsonl`).
 - No run meets the candidate gate (full-set KL at or below oQ4h-hc8's 0.0282). That the tuning helps only its training
   text at 400 sequences is **Inferred** from two uncontrolled runs.
 - The fused HC kernel carried the first run's forward mismatch; a straight-through wrapper reproduces the served
@@ -143,10 +143,11 @@ it was graded.
   **Observed**.
 - Feeds: article.
 
-### F20. Affine KV quantization engages on the QSA layers and costs no measurable speed to 131K; memory saving not resolved (compression thread)
+### F20. Affine KV quantization engages on the QSA layers: no measurable TTFT cost to 131K, decode equal at 65K; memory saving not resolved (compression thread)
 - With upstream PR #6015 applied, 9 of 40 cache layers convert to 4 bits (**Observed**, log). At 33K: TTFT equal,
   decode within 0.2%, tools_long 97 of 100 in both arms (quality pair not matched in time). At 65K and 131K: TTFT
-  0.3% to 0.4% lower, decode equal at 65K, needle 8 of 8 per arm. **Measured** (`../qwen4-compression/kv-quant-engaged.md`;
+  0.3% to 0.4% lower, decode equal at 65K, needle 8 of 8 per arm; decode at 131K is not resolved (one affine4 cell is an
+  unexplained outlier). **Measured** (`../qwen4-compression/kv-quant-engaged.md`;
   `../qwen4-compression/data/raw/kv-quant-engaged/`).
 - Greedy output departs from the unquantized arm within the first 15 tokens at every length tested. **Observed**. The
   served-request memory difference is inside the within-arm spread: **Not established**.
@@ -185,7 +186,8 @@ it was graded.
 - Feeds: article.
 
 ### F15. Layer skip is stopped by its KL rule: skipping 6 layers gives 0.246 against the control's 0.0630 (compression thread)
-- S6 / S8 / S10 mean KL 0.246 / 0.307 / 0.414 against 0.0282 for oQ4h-hc8; no speed run. Single-layer deltas predict
+- S6 / S8 / S10 mean KL 0.246 / 0.307 / 0.414, against the control's 0.0630 (S6 is 3.9x) and oQ4h-hc8's 0.0282
+  (S6 is 8.7x); no speed run. Single-layer deltas predict
   the set costs to within about 6%. **Measured** / **Derived** (`../qwen4-compression/layer-skip.md`;
   `../qwen4-compression/data/raw/layer-sensitivity/`).
 - Feeds: article.
@@ -213,9 +215,11 @@ it was graded.
 
 ### F11. The two 2-bit-table (PLE2) checkpoints are published
 - `tc3oliver/Qwen4-35B-A3B-oQ4h-hc8-ple2-mtp` and `tc3oliver/Qwen4-35B-A3B-oQ3.5h-hc8-ple2-mtp`, after their release
-  gates passed; every uploaded file's hash or size matched the local file (23 and 21 files). **Observed**
-  (`../qwen4-compression/ple-precision.md`, "Release"; gate data in `../qwen4-compression/data/evals/` and
-  `../qwen4-compression/data/raw/memcap/`).
+  gates passed (gate data in `../qwen4-compression/data/evals/` and `../qwen4-compression/data/raw/memcap/`). After
+  upload, every file on the Hub matched the local file by hash or size. **Observed**
+  (`../qwen4-compression/ple-precision.md`, "Release"; that comparison is not stored in `data/`, so no count is quoted).
+- Every tensor other than the n-gram table is byte-identical to the published checkpoint it was made from (2,995 and
+  2,875 tensors, none different). **Observed** (`../qwen4-compression/data/quality/byte-identity-ple2.json`).
 - Their cards state the tool_json tail: mean KL 0.0273 against 0.0120 for oQ4h-hc8. **Measured** (F9's data).
 - Feeds: OSS model.
 
@@ -276,5 +280,5 @@ it was graded.
 
 ### F1. Holding the HC projections at a fused-kernel width speeds up MTP-on decode
 - With MTP on, oQ3.5e-hc8 decodes 12.5% faster at 1K and 8.1% at 8K. **Measured** (`hc-floor-mtp.md`;
-  `data/raw/hc-floor-pair/`, `data/raw/hc-floor-mtp1/`). Upstreamed as #6000, merged (F30).
+  `data/raw/hc-floor-mtp1/`; the MTP-off pair in `data/raw/hc-floor-pair/` is another session, context only). Upstreamed as #6000, merged (F30).
 - Feeds: upstream, OSS model (the `-hc8` builds).
