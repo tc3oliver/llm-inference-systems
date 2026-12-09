@@ -5,7 +5,7 @@ Material for a meowcoder.com/study article on the Mac track (this thread and
 number of its own: each point names the findings in [`FINDINGS.md`](FINDINGS.md) that carry the number, its evidence
 label and its data. Where this page and `FINDINGS.md` disagree, `FINDINGS.md` is correct.
 
-Status, 2026-12-09: the article is not written.
+Status, 2026-12-09: the article is published at https://meowcoder.com/study/261209-qwen4-mac-mi300x/, as one article with the MI300X track. This outline is kept as written.
 
 ## Working title
 
@@ -59,5 +59,5 @@ Per the repository rules: this thread's [`README.md`](README.md) and [`FINDINGS.
 thread's [`README.md`](../qwen4-compression/README.md), [`data/README.md`](data/README.md) and
 [`../qwen4-compression/data/README.md`](../qwen4-compression/data/README.md) for provenance, the four published
 checkpoints (`tc3oliver/Qwen4-35B-A3B-oQ3.5h-hc8-mtp`, `-oQ4h-hc8-mtp`, `-oQ4h-hc8-ple2-mtp`, `-oQ3.5h-hc8-ple2-mtp`),
-the upstream pull requests above, and the portfolio page. The thread README links back to the article once it is
-published.
+the upstream pull requests above, and the portfolio page. The thread README links back to the article (done,
+2026-12-09).

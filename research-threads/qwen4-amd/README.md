@@ -1,5 +1,7 @@
 # Qwen4-35B-A3B on AMD MI300X (gfx942): thread index
 
+**Article:** [https://meowcoder.com/study/261209-qwen4-mac-mi300x/](https://meowcoder.com/study/261209-qwen4-mac-mi300x/), published 2026-12-09, covers the Mac and MI300X tracks together. Where the article and these files disagree, the files here are correct.
+
 The AMD track of [the Qwen4 intake](../qwen4-inference-optimization.md). Two lines run in
 parallel: upstream runtime contributions (vLLM, AITER) and an optimized model for MI300X
 deployment. The Mac track's results are in [`../qwen4-mac/`](../qwen4-mac/README.md) and
@@ -41,7 +43,7 @@ image carries gfx942 code; later findings name the image they ran on.
 | [`recipe-profile.md`](recipe-profile.md) | recipe config (AITER on, MTP3) kernel profile and served TPOT, natural text vs random tokens | measured (F54) |
 | [`aiter-other.md`](aiter-other.md) | owners of the AITER-on `other`/`elementwise` decode kernels; unexplained residual | trace attribution (F55, residual < 3%) |
 | [`shared-expert-gate-e2e.md`](shared-expert-gate-e2e.md) | vllm#43190 fused shared-expert gate, e2e on the recipe config | measured (negative on the default path, F58) |
-| [`article-notes.md`](article-notes.md) | outline for the study article, pointing at the findings that carry each number | notes (thread closing, F59) |
+| [`article-notes.md`](article-notes.md) | outline for the study article, pointing at the findings that carry each number | notes; article published 2026-12-09 |
 | [`qsa-gfx942.md`](qsa-gfx942.md) | FP8 indexer fnuz path (negative) and FlyDSL sparse prefill (prototype) | measured |
 
 Data provenance and row counts: [`data/README.md`](data/README.md).

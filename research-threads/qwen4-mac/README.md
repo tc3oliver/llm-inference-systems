@@ -2,6 +2,8 @@
 
 **Status: closed 2026-12-09 (F32), together with [`../qwen4-compression/`](../qwen4-compression/README.md).** jundot/omlx#5998 is open; states in [`UPSTREAM.md`](../../UPSTREAM.md).
 
+**Article:** [https://meowcoder.com/study/261209-qwen4-mac-mi300x/](https://meowcoder.com/study/261209-qwen4-mac-mi300x/), published 2026-12-09, covers the Mac and MI300X tracks together. Where the article and these files disagree, the files here are correct.
+
 This thread asked two things about Qwen4-35B-A3B on Apple Silicon, served by oMLX on one M4 Max
 (64 GB):
 
@@ -32,7 +34,7 @@ with its evidence label and what it could feed (article, OSS model, upstream).
 | file | what | status |
 |---|---|---|
 | [`FINDINGS.md`](FINDINGS.md) | findings log, newest first, Mac and compression threads | closed log (F1 to F32) |
-| [`article-notes.md`](article-notes.md) | outline for the study article, pointing at the findings that carry each number | notes, article not written |
+| [`article-notes.md`](article-notes.md) | outline for the study article, pointing at the findings that carry each number | notes; article published 2026-12-09 |
 | [`decode-path-map.md`](decode-path-map.md) | per-token decode path and unfused ops, from code | source read |
 | [`decode-fusion-control.md`](decode-fusion-control.md) | is the oQh gap the skipped routed-decode fusion? | measured (F2) |
 | [`oqh-fusion-fix.md`](oqh-fusion-fix.md) | fused one-token and verify-window routed experts for oQh; jundot/omlx#5998 | measured (F3, F4, F10), PR open |
