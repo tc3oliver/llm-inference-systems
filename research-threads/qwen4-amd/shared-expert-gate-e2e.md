@@ -1,10 +1,10 @@
-# vllm#43190 (fused shared-expert sigmoid gate) end to end on MI300X, recipe config (task #55)
+# vllm#43190 (fused shared-expert sigmoid gate) end to end on MI300X, recipe config (F58)
 
 **Result: the gate is not met.** On the recipe's default path, c=1 without MTP, the patch changes median TPOT by **+0.5%**
 (4.642 ms stock, 4.663 ms patched); the declared gate was an improvement of at least 3%. **Measured** (matched in time).
-The kernel does what it claims. With the shared-expert stream turned off it removes 5.2% at c=1, close to #54's
+The kernel does what it claims. With the shared-expert stream turned off it removes 5.2% at c=1, close to F57's
 4.2% kernel-time bound. On the default path, though, vLLM already runs the shared expert on a second stream at decode,
-so the glue it removes is hidden behind the routed experts. Correctness is fine:
+so the glue it removes is hidden behind the routed experts (Inferred; no trace of the overlapped step was taken). Correctness is fine:
 - GSM8K: within run-to-run noise.
 - Real-weight error: slightly lower than stock.
 
@@ -12,7 +12,7 @@ Outcome per the gate: no review comment on [vllm#43190](https://github.com/vllm-
 request.
 
 Data: [`data/raw/shared-gate-e2e/`](data/raw/shared-gate-e2e/). Scripts: [`scripts/shared-gate-e2e/`](scripts/shared-gate-e2e/).
-Context: [`moe-glue.md`](moe-glue.md), "Official checkpoint, default path" (#54).
+Context: [`moe-glue.md`](moe-glue.md), "Official checkpoint, default path" (F57).
 
 ## Setup
 
@@ -66,7 +66,7 @@ tokens and the platform is CUDA-like, which includes ROCm (source read, **Observ
 therefore overlap the routed experts on the main stream.
 
 The control sets `VLLM_DISABLE_SHARED_EXPERTS_STREAM=1` in both arms, so the shared expert runs serially. Then the patch
-gains 5.2% at c=1, against #54's graph-replay bound of 4.2% (191 µs of 4.58 ms). **Measured**. The same control also shows
+gains 5.2% at c=1, against F57's graph-replay bound of 4.2% (191 µs of 4.58 ms). **Measured**. The same control also shows
 what the stream is worth on stock: 5.11 ms serial against 4.64 ms overlapped (-9%). The overlap is the reason the
 microbenchmark bound did not carry over. That reading is **Inferred** from the two pairs; no trace of the overlapped step
 was taken.
@@ -116,11 +116,11 @@ layers 0 and 20, 0.0156-0.0625 in layer 39, whose output RMS is 0.11-0.39. **Mea
 
 ## Reading
 
-- The 4.2% bound in #54 is real kernel time, but on the recipe path it is off the critical path. A gain from removing
+- The 4.2% bound in F57 is real kernel time, but on the recipe path it is off the critical path. A gain from removing
   shared-expert glue at decode needs the main stream to wait on the auxiliary stream. Nothing here shows that it does at
   c=1 or c=8. **Not established**: whether larger batches above the 256-token stream threshold, i.e. prefill-heavy steps,
   gain. Those steps run serially, and the control suggests about the bound's size per step there. They were not timed.
-- The same applies to #54's own row-fused kernel and fold variant: both remove glue that is hidden on this path. Before
+- The same applies to F57's own row-fused kernel and fold variant: both remove glue that is hidden on this path. Before
   any of them is worth a pull request on ROCm, it needs an end-to-end run of the default path.
 - The patch does no harm on correctness. #43190 stays a reasonable change on its own terms, for the serial case and for
   any platform without the overlap. The gfx942 data here does not argue for or against it strongly enough to comment.

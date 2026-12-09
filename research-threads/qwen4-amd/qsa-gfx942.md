@@ -535,7 +535,7 @@ The gfx942 gain is blocked in AITER instead:
 - the paged K/V reader is gfx950-only and unmerged;
 - that reader cannot read the served Qwen4 cache.
 
-Do the AITER work first. Then propose that #67036's architecture gate defer to AITER. A comment draft for that goes to the lead and is not posted. A
+Do the AITER work first. Then propose that #67036's architecture gate defer to AITER. A comment draft for that is held and not posted. A
 second call site in a competing gfx942 pull request would duplicate #67036 and still need the gather that F48 measured.
 Desk check, no GPU run. Labels: **Observed** (source and pull request state, read 2026-12-08).
 
@@ -583,7 +583,7 @@ Nothing is pushed to #67036 or #7556, which are other authors' branches; coordin
 - *Remaining cost.* The FlyDSL wrapper's own plan, about 164 µs per call in F48 (5 dispatches), sits in AITER. vLLM cannot
   remove it, because QSA prefill runs eagerly (splitting op) and is not graph-captured.
 
-**Our task #18 branch.** It lives in the build directory `vllm-qsa-prefill`, branch
+**Our task #18 branch.** It lives in a local build tree, branch
 `research/qsa-gfx942-flydsl-prefill`, and is uncommitted:
 - a call site in `amd/qsa.py` (+95/-8);
 - `amd/ops/qsa_aiter_prefill.py`: per-request gather of packed K/V, then the stock gfx942 `qsa_sparse_prefill`, with

@@ -111,6 +111,10 @@ Error against an fp32 reference (relative L2, 4,096 random rows): default 0.0046
 
 ### Do / don't
 
+Outcome: (a) was measured end to end in [`shared-expert-gate-e2e.md`](shared-expert-gate-e2e.md) (F58): +0.5% at c=1 on the
+default path, below the 3% gate, because the shared expert already runs on an overlapped stream.
+
+
 - **Do:** take (a) first. Apply vllm#43190 (or its kernel) to the image's `Qwen3MoeMLP` and run the ABAB x 3 c=1 and c=8 TPOT protocol; nothing here needs
   a new kernel. Check that the PR still merges onto current `qwen3_moe.py`, where `maybe_fused_act_quant` now sits in the same function (**Not established**: it was
   not rebased here). If it measures at least 3% at c=1, it is an upstream candidate: a review and a gfx942 result on an existing PR, not a new PR.

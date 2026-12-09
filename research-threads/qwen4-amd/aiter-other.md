@@ -28,7 +28,7 @@ Everything that AITER adds is already explained; the residual is small and AITER
 
   The three rows total 253 us, 3.9% of kernel time, over 64 launches.
 
-## Why the profile overstates these (Derived, not Established)
+## Why the profile overstates these (Derived from an Inferred scaling)
 
 Every kernel in the residual sits at the tracer's duration floor of about 4 to 5 us (`kernel-profile.md`). `moe-router.md` measured the same
 kinds of kernels as graph replays: the launch floor is 1.77 us and the per_1x128 quants are 1.96 and 2.03 us, against 5.2 us average in the
@@ -58,8 +58,7 @@ the existing flag on an FP8-shared-expert checkpoint, `moe-glue.md`).
 
 ## Limits
 
-- One profiled run per arm, 8 steps, MTP off; the arms are not matched in time (`kernel-profile.md`). T1's traces had not landed; add them
-  here when they do.
+- One profiled run per arm, 8 steps, MTP off; the arms are not matched in time (`kernel-profile.md`). The recipe-config traces of [`recipe-profile.md`](recipe-profile.md) were not folded in.
 - The AITER-off arm's "step glue" rows in `attribution.csv` (124 launches) also contain the Triton MoE path's per-layer `Fill` and `copyBuffer`
   (84 launches), which the AITER-on arm does not have; compare on the AITER-on arm.
 - Owners come from kernel names and the order in `chain-decode1-a0-mtp0.csv` plus reading the image's vLLM source (nightly `899943466f2d`). No

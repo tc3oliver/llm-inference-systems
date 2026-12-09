@@ -150,7 +150,7 @@ rests on the single M = 1 cell of the model shape (tg 64 wins, 96 and 132 lose) 
 costing 4% at M = 1 on the model shape. Not tested: other CU counts (MI325X, MI355X), real weights (routing here is uniform random, which
 maximizes distinct experts per token), MTP.
 
-**Branch build check (Measured, task #39; draft ROCm/aiter#9383, open at the time of writing).** On a JIT build of current AITER main (preshuffled FP8 block-scale weights, same random-weight microbench,
+**Branch build check (Measured, task #39; ROCm/aiter#9383, open at the time of writing).** On a JIT build of current AITER main (preshuffled FP8 block-scale weights, same random-weight microbench,
 two rounds, branch vs the same build with the two changed files reverted; [`ksplit-branch-ab.csv`](data/raw/moe-memset/ksplit-branch-ab.csv)) the rule
 "no split at padded M >= 2" gives -5% to -8% at M = 2 to 8 on the model shape and -6% to -10% at M = 2 to 4 on the other two shapes; M = 1 and the
 larger M are within about 2%. Relative L2 error against a float32 dequantized torch reference is 0.042 to 0.046 in both arms. The AITER branch gates the rule

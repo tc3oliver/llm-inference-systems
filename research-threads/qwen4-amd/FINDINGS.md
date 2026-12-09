@@ -26,6 +26,8 @@ pair), **Derived** (arithmetic), **Inferred** (consistent mechanism, not isolate
   #9251's FlyDSL rows, resolves identically on main and the branch; the Qwen4 shape moves from ksplit 4/2/2 to 0 at
   M=2/4/8. **Observed** (dispatch only; no timing rerun after the rebase).
 - Article material is collected in [`article-notes.md`](article-notes.md).
+- Correction to F52: its recipe bench rows (c=1 331 / 358 / 331, c=16 2174 tok/s) are a single arm, so they are
+  **Observed**, not Measured.
 
 ### F58. vllm#43190's fused shared-expert gate gives nothing on the default path: the shared expert already runs on an overlapped stream (follows F57)
 - Recipe command (nightly, AITER on, official FP8), one GPU, ABAB x3, random 1,024 in / 256 out, median TPOT stock vs patched: MTP off c=1

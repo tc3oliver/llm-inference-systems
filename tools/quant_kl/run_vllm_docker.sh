@@ -3,7 +3,7 @@
 # Runs `python -m tools.quant_kl <args>` in the vLLM ROCm image on exactly the
 # leased GPU: gpu-lease exports GPU_DOCKER_ARGS (--device nodes for those GPUs).
 # Do not pass HIP_VISIBLE_DEVICES with all of /dev/dri: its index is not the
-# lease index on this host, so the container can land on someone else's GPU.
+# lease index, so the container can land on another job's GPU.
 # Env: MODELS_DIR, optional MODELS_DIR2 (both mounted read-only at the same path), KL_OUT (mounted at /out), VLLM_IMAGE.
 set -euo pipefail
 : "${GPU_DOCKER_ARGS:?run under gpu-lease}"
