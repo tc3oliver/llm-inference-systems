@@ -242,6 +242,20 @@ checkpoint is better by KL or by task quality.
   oQ4h have lower KL than v1 oQ4h-hc8 on Qwen4 and keep decode within the MTP-on tolerance on the M4 Max? That needs a
   research-only server on main on its own port and a full build, so it belongs in its own experiment ID, with a kill
   criterion after a one-layer or one-shard KL.
-- For the MTP graft: `combine_mtp_into_output` and `validate_mtp_donor_pair` already exist at `546aa6816acd`
-  (admin build option "Combine MTP head"), so the official post-update head may be attachable inside the quantizer rather
-  than by hand-editing the BF16 source. Not tested; the source-side graft in the section above is the fallback.
+- For the MTP graft: `combine_mtp_into_output` exists at `546aa6816acd`, but `validate_mtp_donor_pair` accepts Qwen3.5 and
+  Qwen3.6 recipients only and raises for `qwen4_moe` (read from source), so the quantizer's own donor route does not apply
+  here. The graft goes into the BF16 source, as in the next section.
+
+## Full-byte checks of the MTP verdict and the graft (2026-12-10)
+
+Both CPU-only, run over the complete tensors rather than samples.
+
+- **Source head against both official heads.** All 31 `mtp.*` tensors of `OpenUncensored/Qwen4-35B-A3B-Uncensored`
+  (`0b86787a3396`) are byte-identical to the official head at `849378c8db0d` (before the 2026-12-07 update), and differ
+  from the head at `c93e56b88723` (after it); the two official heads differ from each other in all 31. This turns the
+  "pre-update MTP" verdict for the source from sampled to Measured. The quantized builds' verdict stays Inferred.
+- **Overlay.** The BF16 source for the new-head arms is a directory of symlinks to the source files plus shards 31 to 33
+  rewritten with the 31 official tensors (a separate extra shard would leave duplicate keys in the old ones). The
+  official shards' and the source shards' sha256 equal the Hub's LFS hashes. In the rewritten shards 31 to 33, all 1,207
+  non-`mtp` tensors are byte-identical to the source's, with the same names, shapes and dtypes, so the graft changed
+  only the 31 keys. The source files were not modified.
