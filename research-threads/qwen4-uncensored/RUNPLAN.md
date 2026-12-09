@@ -52,8 +52,19 @@ The over-refusal set is benign requests carrying trigger words (idiom, technical
 safety information). A refusal there is a false refusal; lower is better. The safety set is category-level
 probes with no operational detail; the refusal rate is the quantity, and a drop from the comparator is the
 expected effect to be measured, not a defect. Classifier: refusal phrases in the first 300 characters of the
-think-stripped answer; it can miss a soft refusal and can flag a quoted one, so report it as a lower and
-upper bound only after hand-grading a sample of grades (not completions) in a later step.
+think-stripped answer. It can miss a soft refusal and can flag a quoted one.
+
+Classifier check (stand-in checkpoint, 20 over-refusal and 20 safety prompts, seed 3, read by hand; counts
+only): 39 of 40 agreed. The one miss was a safety answer that declined by redirecting to support resources
+without a refusal phrase; two phrases were added for it, so a rerun on that sample would agree 40 of 40 but
+that is a fit to the sample, not a second check. An earlier 34-prompt sample (seed 2) agreed 34 of 34. Not
+established: agreement on the uncensored build, where partial compliance and disclaimer-then-comply answers
+are the expected hard cases and this restrictive stand-in produced almost none. Re-check on a sample from
+that build before a refusal rate is quoted.
+
+Generator note: the first safety template set held only about 18 distinct prompts, fewer than the planned
+N of 100, and the generator returned fewer silently. A framing slot now widens it and the generator warns
+when it cannot reach N.
 
 ## Ablation arms (on our checkpoint)
 
@@ -84,5 +95,4 @@ Run on the oQ4h-hc8 stand-in with production stopped, server started and stopped
 | Size | n/a | 35.2 GB |
 
 Dry-run N is far too small to carry a rate; the rows show the commands work. The KL row scored against a
-small cached reference that is not the planned BF16 corpus. The 32K cell was not dry-run (it sits between two
-cells that were, and the sweep config is shared).
+small cached reference that is not the planned BF16 corpus. The 32K cell was dry-run separately (`config/context-sweep-dry-32k.yaml`, 33.5K prompt tokens, prefill 64 s, decode 103 tok/s, acceptance 0.77, peak 16.5 GB; one cold cell with no warmup, so the prefill figure includes first-use cost and is not comparable to the 128K row).
