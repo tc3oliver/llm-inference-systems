@@ -21,6 +21,10 @@ fields before running experiments. Unknown is not unsupported.
 - Blockers, negative results and limitations:
 - Related research threads, experiment IDs and upstream PRs:
 
+Register the page in [`research-threads/README.md`](../research-threads/README.md).
+When the thread gets data of its own, turn it into a directory with the layout in
+[playbook section 8](new-model-optimization-playbook.md#8-keeping-the-record-cumulative).
+
 Use the [playbook](new-model-optimization-playbook.md) for the procedure,
 [EVIDENCE.md](../EVIDENCE.md) for claim grading and
 [DATA_POLICY.md](../DATA_POLICY.md) for publication. Do not reserve an experiment

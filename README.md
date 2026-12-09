@@ -211,7 +211,9 @@ Eleven pull requests went to oMLX as a result. **Five are merged,
 one is open at the time of writing**; two, #3792 and #3964, were closed
 unmerged by the maintainer, and the repository's bot closed #3962 for merge
 conflicts and no new commits in over 30 days, and #3762 and #3811 on 2026-11-26
-for no new commits in 60 days.
+for no new commits in 60 days. The list below is the oMLX work before the Qwen4 threads;
+[`UPSTREAM.md`](UPSTREAM.md) lists every pull request from every thread, oMLX,
+vLLM and AITER, with its state on the date it was last checked.
 
 - [PR #3664](https://github.com/jundot/omlx/pull/3664) — **merged 2026-09-17**.
   `convert_responses_tools()` kept only bare function tools, so a namespace
@@ -334,14 +336,16 @@ checkpoints, [oQ3.5h-hc8](https://huggingface.co/tc3oliver/Qwen4-35B-A3B-oQ3.5h-
 and [oQ4h-hc8](https://huggingface.co/tc3oliver/Qwen4-35B-A3B-oQ4h-hc8-mtp), and sent two feature pull requests,
 [jundot/omlx#5998](https://github.com/jundot/omlx/pull/5998) and
 [jundot/omlx#6000](https://github.com/jundot/omlx/pull/6000) upstream; #5998 is open at the time of writing and #6000 was merged on 2026-12-06. The [intake plan](research-threads/qwen4-inference-optimization.md)
-stays as written; its AMD track has no measurements here. The three completed
+stays as written. Its AMD track, one MI300X with vLLM and AITER, is [`research-threads/qwen4-amd/`](research-threads/qwen4-amd/README.md), closed on 2026-12-08: AITER and MTP3, both already in the official recipe, account for nearly all of the gain over stock, and the thread's own runtime and checkpoint changes add 3.8% at c=1 with MTP off on random tokens, about 2.7 points of it from the checkpoint, and 1.4% at c=32, where the ranges overlap (qwen4-amd F35, F53). On natural text the recipe's gain over stock is about 1.4x (derived, not a matched pair; qwen4-amd F54). Every upstream pull request is listed in [`UPSTREAM.md`](UPSTREAM.md). The three completed
 experiments retain their original scope and evidence.
 
 ## How to read the rest
 
 [`ENGINEERING.md`](ENGINEERING.md) is the system as it evolved.
 [`RESEARCH.md`](RESEARCH.md) maps what is finished, what is a thread, and
-what is still open.
+what is still open;
+[`research-threads/README.md`](research-threads/README.md) lists every thread
+with its status, and [`UPSTREAM.md`](UPSTREAM.md) every upstream pull request.
 [`EVIDENCE.md`](EVIDENCE.md) is the evidence ladder the findings are graded
 against. [`docs/terminology.md`](docs/terminology.md) defines the two terms
 this study introduces and the supporting vocabulary.

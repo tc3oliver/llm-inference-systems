@@ -48,7 +48,7 @@ measured Mac track, [`research-threads/qwen4-mac/`](research-threads/qwen4-mac/R
 two published checkpoints and two feature pull requests to oMLX,
 [jundot/omlx#5998](https://github.com/jundot/omlx/pull/5998) and
 [#6000](https://github.com/jundot/omlx/pull/6000); #5998 is open at the time of writing and #6000 was merged on 2026-12-06.
-Its AMD track has no measurements here. New runtime and hardware
+Its AMD track, one MI300X with vLLM and AITER, is [`research-threads/qwen4-amd/`](research-threads/qwen4-amd/README.md), closed on 2026-12-08: AITER and MTP3, both already in the official recipe, account for nearly all of the gain over stock, and the thread's own runtime and checkpoint changes add 3.8% at c=1 with MTP off on random tokens, about 2.7 points of it from the checkpoint, and 1.4% at c=32, where the ranges overlap (qwen4-amd F35, F53). On natural text the recipe's gain over stock is about 1.4x (derived, not a matched pair; qwen4-amd F54). Every upstream pull request is listed in [`UPSTREAM.md`](UPSTREAM.md). New runtime and hardware
 claims require independent evidence; historical measurements do
 not establish them. Weight-changing methods enter only as distinct,
 inference-motivated experiments with quality controls.

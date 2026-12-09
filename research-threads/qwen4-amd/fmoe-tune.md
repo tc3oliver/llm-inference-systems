@@ -1,7 +1,7 @@
 # MoE tuning on gfx942: Triton config and AITER fMoE rows
 
-Status: running (2026-12-07). Results sections are filled in as runs finish; nothing below is a
-result until its row exists in [`data/raw/fmoe-tune/`](data/raw/fmoe-tune/).
+Status: measured; thread closed 2026-12-08 (F59). Nothing below is a result unless its row exists in
+[`data/raw/fmoe-tune/`](data/raw/fmoe-tune/).
 
 Qwen4-35B-A3B-FP8 runs its routed experts through one of two backends on MI300X, depending on
 `VLLM_ROCM_USE_AITER` (F6, F7 in [`FINDINGS.md`](FINDINGS.md)):

@@ -5,12 +5,17 @@ parallel: upstream runtime contributions (vLLM, AITER) and an optimized model fo
 deployment. The Mac track's results are in [`../qwen4-mac/`](../qwen4-mac/README.md) and
 [`../qwen4-compression/`](../qwen4-compression/survey.md); none of them is assumed to hold here.
 
+**Status: closed 2026-12-08 (F59).** No runtime direction left on the default path cleared the 3%
+gate. The optimized-model line has no release on the F35 evidence (c=1 −3.8% against a 5% gate). The overall result is F53, corrected for natural text by
+F54; upstream pull requests and their current states are in [`../../UPSTREAM.md`](../../UPSTREAM.md).
+
 **[`FINDINGS.md`](FINDINGS.md) is the running log of results**, each with its evidence label and
 what it could feed (article, OSS model, upstream).
 
 Setup: 8x MI300X (gfx942), `Qwen/Qwen4-35B-A3B-FP8` revision `4d35041f`, image
 `vllm/vllm-openai-rocm:qwen4` with the gfx942 native-extension overlay in
-[`runtime/`](runtime/Dockerfile.gfx942) (see F1 in the findings).
+[`runtime/`](runtime/Dockerfile.gfx942) (see F1 in the findings). F32 found that the upstream nightly ROCm
+image carries gfx942 code; later findings name the image they ran on.
 
 | file | what | status |
 |---|---|---|
