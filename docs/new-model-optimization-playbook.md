@@ -128,7 +128,16 @@ A backend should expose capabilities, start/attach/stop (only its own
 process), request, reset, and collect telemetry; unavailable metrics are null.
 Add model inspection and profiling helpers only when exercised by an experiment.
 Do not create unused framework directories or replace the research repository
-with a serving library. Runtime patches belong in the relevant upstream/fork;
+with a serving library.
+
+The qwen4-amd thread drove vLLM on ROCm with shell scripts and no backend
+interface. The parts a second vLLM or ROCm thread would repeat are in
+`research-threads/qwen4-amd/scripts/grade/`: launching one arm in a container
+on a leased GPU (`serve_arm.sh`), the timed and quality blocks
+(`speed_block.sh`, `eval_block.sh`, `gsm8k_serial.sh`, `kl_pair.sh`) and the
+collector (`aggregate.py`). When that second thread starts, extract them into
+`tools/` with tests, and leave the originals where they are: they are the
+record of how the qwen4-amd numbers were produced. Runtime patches belong in the relevant upstream/fork;
 weight artifacts belong in a separately licensed artifact repository.
 
 ## 6. Independent platform tracks
@@ -201,7 +210,10 @@ moved to fit this layout.
 
 **Finding numbers.** Numbers restart in each results log and are never reused
 or renumbered. A correction is a new entry that names the one it corrects;
-the old entry stays. Outside its own thread a finding is cited with the thread
+the old entry stays. When an open thread's log passes about 1,000 lines,
+start a new file for later entries (for example `FINDINGS-2.md`), continue
+the numbering, and link both files from the thread README; the first file
+keeps its path. Outside its own thread a finding is cited with the thread
 name, as in "qwen4-amd F53".
 
 **Registration.** A new thread gets a row in

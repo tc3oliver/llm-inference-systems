@@ -334,7 +334,7 @@ pair), **Derived** (arithmetic), **Inferred** (consistent mechanism, not isolate
   **Derived**. The tuned grid at batch 1 is 4× larger; that the parallelism explains it is **Inferred**.
 - The standalone `benchmark_moe` microbench shows only −13% at M=1 (never slower at any M); why it
   understates the in-model gain is **Not established**.
-- Feeds: upstream (draft [vllm#72433](https://github.com/vllm-project/vllm/pull/72433), open at the time of writing); article (tune and validate in the model, not only in
+- Feeds: upstream (draft [vllm#72433](https://github.com/vllm-project/vllm/pull/72433), open at the time of writing; closed 2026-12-08, F49); article (tune and validate in the model, not only in
   `benchmark_moe`).
 
 ### F35. Stacked, our runtime and checkpoint changes give −3.8% c=1 TPOT over AITER-on stock: under the 5% release gate
@@ -459,7 +459,7 @@ pair), **Derived** (arithmetic), **Inferred** (consistent mechanism, not isolate
 - Independent verification of the final commit `b679d14d`: tests 520 passed / 2,534 skipped; c=1, 4 reps vs main,
   matched in time but main always first in each rep, PR lower in 4/4 pairs, mean ratio 0.989
   (`data/raw/skinny-gemm/verify-b679d14d-e2e.csv`). **Measured**. Opened as draft
-  [vllm#72420](https://github.com/vllm-project/vllm/pull/72420), open at the time of writing.
+  [vllm#72420](https://github.com/vllm-project/vllm/pull/72420), open at the time of writing; closed 2026-12-08 (F59).
 - Feeds: upstream (vllm#72420); article (where the dense-GEMM third of decode goes).
 
 ### F28. The 215 µs/step memset at c=1 decode is launched inside each layer's routed experts
