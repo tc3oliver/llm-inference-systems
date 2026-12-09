@@ -164,3 +164,84 @@ mlx-vlm. Verdict: oMLX is the only runtime here that serves these checkpoints wi
 - Byte comparison is three 4 KB ranges per MTP tensor and three revisions; differences are conclusive, equalities are
   sampled. Official shards 31 to 33 were compared at tensor level only for `mtp.*`.
 - All third-party numbers above are the authors' own and unreplicated. Nothing was downloaded, loaded or timed.
+
+## oQh v2 (trellis) against the v1 format of the existing builds
+
+Added 2026-12-10. Sources: the bodies and diffs of oMLX pull requests #6211 and #6266 (both merged 2026-12-09), the
+oMLX source at `546aa6816acd` and at main `15574582`, and one small run (last subsection).
+
+### What v2 changes (Observed, from the diff and the PR body)
+
+- Format: v1 stores Hadamard-rotated affine codes (`weight`, `rscale`, `oqh_signs`, optional `oqh_scales` and
+  `oqh_biases`). v2 stores trellis-coded linears (QTIP-style; tensors `tq_words`, `tq_rscale`, `tq_isign`, `tq_osign`),
+  code types t2 to t6 at the planner's byte budget, block-LDLQ rounding with a Metal tile search. The oQ planner still
+  chooses the bits per tensor; the file stays the planned size. `config["omlx_oqh"].version` becomes 2.
+- The v1 writer is removed from main. A v1 build needs the pre-#6211 tree (`546aa6816acd` has it).
+- Applies to decoder linears only: attention, DeltaNet and routed and shared experts. Not to embeddings, the head,
+  routers, norms or MTP heads (the target matcher skips any path containing `mtp`); the PR states that the Qwen4
+  hyper-connection projections stay affine 8-bit. MTP routed experts stay affine at 4 bits or more, as in the v0.8.5 builds.
+- Entry points: the oQ admin build (Precision "oQh", `oq.py`, `omlx/oqh/quantize.py`, `writer.py`), plus a
+  `--resume` of interrupted builds. No standalone CLI was found; the lowest-level API is `quantize.Job` and `Engine`.
+- Not supported by v2, per the docs: mlx-lm, mlx-vlm, Splash, A8 and ANE prefill, cluster tensor parallel, and MoE expert
+  offload (this is not the Qwen4 n-gram PLE offload; that is a separate path, not examined here).
+
+### Claims and their evidence
+
+- All numbers are the author's, on M3 Ultra, M5 Ultra, M5 Max and M2 Max; none on an M4 Max. Not replicated here.
+- Quality (KL against BF16, same file size, v1 against v2): Qwen3.5-9B oQ2.5h 0.118 to 0.061; Qwen3.5-0.8B 0.322 to 0.215.
+  For Qwen4-35B-A3B the PR gives v2 oQ3h only: FLORES KL 0.092 against oQ3e 0.162 and oQ4e 0.073 (oQ3h is 28.9 GiB, oQ4e
+  32.8 GiB). **No Qwen4 oQ4h v2 number and no v1 to v2 comparison on Qwen4 is given.** The gain at 4 bits, where v1 already
+  used group scales, is therefore Not established.
+- Speed (oQ3h, MTP off): decode 92% to 96% of oQ3e, and 90% to 102% of oQ4e depending on the Mac; 8K prefill 93% to 103%
+  of oQ4e. The same row says a busy system process made one M5 Max figure CPU-bound. With MTP on the share is unchanged
+  (two Macs). #6266 gives micro-benchmarks only: Qwen4 t4 MoE block 3% to 13% faster, end to end +0.7% (within spread).
+- Our own v1 oQ4h-hc8 already decodes 12% to 14% slower than oQ4e on the M4 Max (see `qwen4-mac/release/DECISION-oq4h.md`),
+  so "a few percent slower" in the v2 PR is a different baseline from ours, not a contradiction.
+
+### Can the serving runtime load v2?
+
+No. Measured from source: at `546aa6816acd`, `omlx/oqh/loading.py` compares the checkpoint's `omlx_oqh.version` to the
+loader's `FORMAT_VERSION` (1) and raises "this oMLX reads version 1" otherwise; the v2 tensors do not exist in that tree.
+v1 checkpoints load on main, so the move is one-way: main reads both, the serving build reads only v1. Running v2 means
+serving from main (64 commits ahead, including the unreleased `v0.8.6rc1` line), which is a runtime change for the whole
+machine and falls outside this thread's remit. PR #5998 (fused grouped v1 experts) is a v1 optimization and would be
+unrelated to v2 kernels.
+
+### Small run (about 30 s of GPU, nothing else running)
+
+Port 8011 had no listener and no oMLX, mlx-lm or mlx-vlm process was running before the run. A research-only environment
+was built from main `15574582` with `uv` in a scratch directory outside the production release; it imports and reports
+`TRELLIS_VERSION` 2. The v2 `Engine` and `Job` were run at code t4 on two real BF16 tensors of the uncensored source
+(layer 9 shared-expert `down_proj` 2048 x 512 and DeltaNet `out_proj` 2048 x 4096) and decoded back through
+`TrellisLinear`. The output error was measured against a BF16 reference on 64 random rows, with an identity-like
+Gram (random inputs, so no calibration); the affine baseline is plain `mx.quantize` 4-bit group 64.
+
+| tensor | trellis t4 relative output error | affine 4-bit g64 relative output error | stored bytes, trellis / affine |
+|---|---|---|---|
+| shared-expert `down_proj` | 0.065 | 0.100 | 524,288 / 589,824 |
+| DeltaNet `out_proj` | 0.048 | 0.097 | 4,194,304 / 4,718,592 |
+
+Measured, on two tensors with no calibration and an output-error metric that is not KL: the v2 path runs on this machine,
+and at 4 bits its weight-space error is about half that of plain affine 4-bit, in 11% fewer bytes (the byte difference is
+affine scales and biases; the real oQ4h plan also differs). Time was 13.9 s for the 8.4 M-weight tensor. Scaled linearly to
+the 7.6 B decoder weights this is roughly 3.5 hours for a full build without calibration, Derived and likely a lower
+bound, since the real build adds imatrix calibration, and the batched-expert path may differ. This does not say the
+checkpoint is better by KL or by task quality.
+
+### Recommendation
+
+**Build ours as v1 now; run v2 as a separate, later experiment.**
+
+- v1 matches the serving runtime (`546aa6816acd` plus #5998), so the build can be served, A/B-ed against the existing
+  oQ4h-hc8 and the two third-party builds, and rolled back, without a runtime change. v1 is also what dsif2012 and
+  zviratko published, so the comparison is like for like.
+- v2's published evidence is oQ3h, M3/M5 hardware, and no Qwen4 4-bit v1-to-v2 pair. The POC shows the path works and
+  hints at a weight-space gain; it does not show a KL or task gain, nor a speed result on the M4 Max.
+- v2 costs a runtime move to main (loading, MoE expert offload unsupported, a longer build), and cannot be rolled back
+  by the same serving build. If we want it, the falsifiable question is: at matched size and the same imatrix, does v2
+  oQ4h have lower KL than v1 oQ4h-hc8 on Qwen4 and keep decode within the MTP-on tolerance on the M4 Max? That needs a
+  research-only server on main on its own port and a full build, so it belongs in its own experiment ID, with a kill
+  criterion after a one-layer or one-shard KL.
+- For the MTP graft: `combine_mtp_into_output` and `validate_mtp_donor_pair` already exist at `546aa6816acd`
+  (admin build option "Combine MTP head"), so the official post-update head may be attachable inside the quantizer rather
+  than by hand-editing the BF16 source. Not tested; the source-side graft in the section above is the fallback.
