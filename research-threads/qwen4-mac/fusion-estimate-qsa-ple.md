@@ -1,5 +1,7 @@
 # Is fusing the gathered QSA projections, the PLE epilogue or the QSA dense leftovers worth 3%?
 
+**Status (2026-12-09): no-go on all three items, an estimate read from code with nothing built; cited by [`decode-path-map.md`](decode-path-map.md) items 3 to 5.**
+
 Written 2026-12-08 (task T36). An estimate read from code, with nothing built or run. It covers items 3 to 5 of
 [`decode-path-map.md`](decode-path-map.md). Labels follow [`EVIDENCE.md`](../../EVIDENCE.md). `V/` is the vendored
 `qwen4_exp` model under `omlx/patches/mlx_vlm_qwen4_exp_compat/`, as in the map.

@@ -1,5 +1,7 @@
 # Does SSD N-gram Offload stay cheap under real memory pressure?
 
+**Status (2026-12-09): graded 2026-12-05 (result below); nothing is running. It was measured on oQ4h-hc8 and oQ3.5h-hc8; the checkpoint now carried forward on the staged build is oQ4e ([`oqh-vs-oqe-quality.md`](oqh-vs-oqe-quality.md)), whose offload cost was not measured here.**
+
 Written 2026-12-05, before any run of this experiment.
 
 ## Question

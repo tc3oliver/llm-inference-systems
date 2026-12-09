@@ -1,5 +1,7 @@
 # How much of the long-context decode drop is the QSA path switch?
 
+**Status (2026-12-09): graded 2026-12-05 (result below). The follow-on idea of grouping the gathered QSA projections was estimated in [`fusion-estimate-qsa-ple.md`](fusion-estimate-qsa-ple.md) at no-go (at most 0.6% per MTP depth 1 cycle); not built.**
+
 Written 2026-12-05, before any run of this experiment.
 
 ## Question

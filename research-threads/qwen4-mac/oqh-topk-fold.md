@@ -1,5 +1,7 @@
 # Do the oQh top-k fold and the activation fold close the decode gap to oQ4e?
 
+**Status (2026-12-09): graded 2026-12-08, negative for candidate 1 (1.51% at 1K, 1.13% at 8K, under the 3% bar); candidate 2 (activation fold) failed bit-identity and was not measured; the folds with MTP on were not run. The decode gap to oQ4e stays unexplained, and nothing here is pending.**
+
 Predeclaration, written 2026-12-05 before any run of either fold build. Nothing here was run. Revised the same day, before any
 run, to grade at the program's 3% bar and to measure both candidates together.
 

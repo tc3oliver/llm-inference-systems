@@ -1,5 +1,7 @@
 # What is left of the oQ4h-hc8 decode gap after the fused routed path?
 
+**Status (2026-12-09): closed without an explanation of the gap. The shared-expert fold gained 0.6% and 0.0%, E2 was invalid by its own check, and the top-k fold (candidate 1) gained 1.1% to 1.5% on oQ4h-hc8 ([`oqh-topk-fold.md`](oqh-topk-fold.md)), all under the bar. The 'next step' wordings below are as written when each section was recorded. On the staged build oQ4e decodes 3.9% to 7.0% faster than oQ4h-hc8 and is the checkpoint carried forward ([`oqh-vs-oqe-staged-build.md`](oqh-vs-oqe-staged-build.md)); no fold is queued.**
+
 Design, no runs yet. Written 2026-12-05 from the code of the oMLX fork (upstream main
 `020e17c5` plus the pull request commit `ffee47d2`, [#5998](https://github.com/jundot/omlx/pull/5998))
 and from tables already in `data/`. Nothing here was run for this note.
@@ -345,7 +347,7 @@ cell, decode tok/s.
 - **Not established.** Whether the fold helps with MTP on; the one cell that clears 3%
   (prose at 1K) is also the cell where the oQ4e control fails. Whether any per-launch cost
   explains the rest of the 0.37 to 0.44 ms.
-- **Next candidate.** The reading rule's next step: E2, the chained-graph timing of one
+- **Next candidate (as written 2026-12-05; E2 ran and was invalid, see its result below).** The reading rule's next step: E2, the chained-graph timing of one
   oQh block (5-bit against 4-bit down, rotation launch skipped, `act_split_had` replaced by
   an elementwise SwiGLU). The shared expert is ruled out as the main term, so what is left
   is the kernels that exist only for the oQh format: the paired gate/up kernel, the

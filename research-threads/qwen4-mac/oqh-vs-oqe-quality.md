@@ -1,5 +1,7 @@
 # Is oQ4e as good as oQ4h-hc8 on task quality, on the same build?
 
+**Status (2026-12-09): graded 2026-12-08: oQ4e is not worse than oQ4h-hc8 on all four gates (tools, GSM8K, vision, tools_long), at KL 0.03075 against 0.02820. Together with the speed pair, oQ4e on the staged build is the qualified candidate; go-live is not decided and rests on the release process.**
+
 Written 2026-12-08, **before any request of the run was sent**. Follows [`oqh-vs-oqe-staged-build.md`](oqh-vs-oqe-staged-build.md),
 where oQ4e decodes as fast or faster than oQ4h-hc8 on the staged production build (MTP off: 3.9% to 4.3% faster; MTP depth 1: 2.9% faster at 1K, 6.9% at 8K).
 Speed therefore favours oQ4e or does not separate the two, so the question that decides which one is served is whether oQ4e gives up

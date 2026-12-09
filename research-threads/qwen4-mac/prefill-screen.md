@@ -1,5 +1,7 @@
 # Does any model setting speed up Qwen4 prefill on an M4 Max?
 
+**Status (2026-12-09): no valid run on oQ4h-hc8 (oMLX refused expert offload there, so the screen moved to oQ4e); the thread's index lists it as pending. Nothing is running.**
+
 Written 2026-12-05, before any run of this experiment.
 
 ## Question

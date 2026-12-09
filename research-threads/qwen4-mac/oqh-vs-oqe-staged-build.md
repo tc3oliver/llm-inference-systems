@@ -1,5 +1,7 @@
 # Which of oQ4h-hc8 and oQ4e decodes faster on the staged production build, with MTP on and off?
 
+**Status (2026-12-09): graded 2026-12-08 (outcome and six-round rerun below): oQ4e is faster with MTP off (4.3% at 1K, 3.9% at 8K), no resolved difference at 3% at MTP depth 1 1K (2.9%), faster at 8K (6.9%). Quality is checked in [`oqh-vs-oqe-quality.md`](oqh-vs-oqe-quality.md). Go-live is not decided here.**
+
 Written 2026-12-08, before any run of this experiment.
 
 ## Question
