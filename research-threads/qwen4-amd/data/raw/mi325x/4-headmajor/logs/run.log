@@ -1,0 +1,20 @@
+[03:04:38] image vllm/vllm-openai-rocm@sha256:ae33d5e7466ab2ca373570f3b81bf6555272dddf74b650e965611e435ea897a3
+[03:04:38] setup from the shipped source in src/ (verify sha256, unpack, install the shipped wheels)
+[03:04:41] probe main
+[03:04:57] probe branch
+[03:05:03] bitwise main
+[03:05:32] bitwise branch
+[03:06:02] timing round 1 main
+[03:06:18] timing round 1 branch
+[03:06:33] timing round 2 branch
+[03:06:49] timing round 2 main
+[03:07:05] timing round 3 main
+[03:07:21] timing round 3 branch
+[03:07:37] summary
+  8K  HK=2 main    496.6  branch    432.7  1.15x   two HK=1 main    493.4  branch    490.5
+ 16K  HK=2 main    835.8  branch    505.1  1.66x   two HK=1 main    542.8  branch    549.8
+ 32K  HK=2 main   1100.3  branch    820.8  1.34x   two HK=1 main    765.3  branch    764.6
+ 64K  HK=2 main   1367.0  branch   1053.2  1.30x   two HK=1 main   1030.5  branch   1022.8
+bitwise pairs 24, mismatches none, problems none
+{"product_name": "AMD Instinct MI325X", "exit_code": "0", "start_utc": "2026-12-08T03:04:38Z", "end_utc": "2026-12-08T03:07:38Z"}
+[03:07:40] exit 0 (0 ok, 1 setup or run error, 2 incomplete results, 5 outputs differ between main and the branch)

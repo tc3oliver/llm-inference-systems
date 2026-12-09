@@ -1,0 +1,5 @@
+arm,scenario,timed_steps,timed_wall_s,timed_tokens,traced_steps,traced_wall_s,traced_tokens
+off,decode:1,16,0.0732,16,8,0.0451,8
+off,decode:8,16,0.1297,128,8,0.0754,64
+mtp3,decode:1,16,0.1168,42,8,0.0671,22
+mtp3,decode:8,16,0.1841,273,8,0.1041,140

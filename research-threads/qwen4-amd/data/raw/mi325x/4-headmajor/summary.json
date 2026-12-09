@@ -1,0 +1,85 @@
+{
+ "rounds": 3,
+ "table": [
+  {
+   "ctx": 8192,
+   "main_hk2_us": 496.6,
+   "branch_hk2_us": 432.7,
+   "speedup_hk2": 1.148,
+   "main_hk1x2_us": 493.4,
+   "branch_hk1x2_us": 490.5,
+   "main_hk2_rounds": [
+    496.6,
+    496.5,
+    500.4
+   ],
+   "branch_hk2_rounds": [
+    431.6,
+    433.0,
+    432.7
+   ],
+   "outputs_equal_across_arms": true
+  },
+  {
+   "ctx": 16384,
+   "main_hk2_us": 835.8,
+   "branch_hk2_us": 505.1,
+   "speedup_hk2": 1.655,
+   "main_hk1x2_us": 542.8,
+   "branch_hk1x2_us": 549.8,
+   "main_hk2_rounds": [
+    835.8,
+    834.4,
+    838.0
+   ],
+   "branch_hk2_rounds": [
+    505.1,
+    504.7,
+    524.3
+   ],
+   "outputs_equal_across_arms": true
+  },
+  {
+   "ctx": 32768,
+   "main_hk2_us": 1100.3,
+   "branch_hk2_us": 820.8,
+   "speedup_hk2": 1.341,
+   "main_hk1x2_us": 765.3,
+   "branch_hk1x2_us": 764.6,
+   "main_hk2_rounds": [
+    1104.9,
+    1097.4,
+    1100.3
+   ],
+   "branch_hk2_rounds": [
+    820.8,
+    827.2,
+    815.9
+   ],
+   "outputs_equal_across_arms": true
+  },
+  {
+   "ctx": 65536,
+   "main_hk2_us": 1367.0,
+   "branch_hk2_us": 1053.2,
+   "speedup_hk2": 1.298,
+   "main_hk1x2_us": 1030.5,
+   "branch_hk1x2_us": 1022.8,
+   "main_hk2_rounds": [
+    1367.0,
+    1366.8,
+    1369.6
+   ],
+   "branch_hk2_rounds": [
+    1042.2,
+    1053.2,
+    1055.9
+   ],
+   "outputs_equal_across_arms": true
+  }
+ ],
+ "bitwise_pairs": 24,
+ "mismatches": [],
+ "problems": [],
+ "product_name": "AMD Instinct MI325X"
+}

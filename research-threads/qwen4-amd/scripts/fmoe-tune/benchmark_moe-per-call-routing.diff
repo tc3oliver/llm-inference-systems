@@ -1,0 +1,23 @@
+189c189,190
+<     gating_output = torch.randn(num_iters, num_tokens, num_experts, dtype=torch.float32)
+---
+>     # local variant (task #36): independent routing for each of the 10 captured calls
+>     gating_output = torch.randn(num_iters, 10, num_tokens, num_experts, dtype=torch.float32)
+252c253
+<     input_gating = torch.empty(num_tokens, num_experts, dtype=torch.float32)
+---
+>     input_gating = torch.empty(10, num_tokens, num_experts, dtype=torch.float32)
+257c258
+<     def run():
+---
+>     def run(j: int = 0):
+311c312
+<                 x, input_gating, topk, renormalize=not use_deep_gemm
+---
+>                 x, input_gating[j], topk, renormalize=not use_deep_gemm
+346,347c347,348
+<         for _ in range(10):
+<             run()
+---
+>         for j in range(10):
+>             run(j)

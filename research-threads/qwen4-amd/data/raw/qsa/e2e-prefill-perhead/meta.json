@@ -1,0 +1,32 @@
+{
+ "kind": "meta",
+ "date": "2026-12-07",
+ "image": "vllm/vllm-openai-rocm:qwen4-gfx942",
+ "image_id": "ef02453dcb40",
+ "aiter": "image (0.1.29.post1), no overlay",
+ "gpus": 1,
+ "model": "Qwen/Qwen4-35B-A3B-FP8",
+ "max_model_len": 131072,
+ "max_num_batched_tokens": 16384,
+ "rounds": [
+  "off",
+  "gather",
+  "perhead",
+  "perhead",
+  "gather",
+  "off"
+ ],
+ "off": "image amd/qsa.py unchanged",
+ "gather": {
+  "amd/qsa.py": "ba3df888ec0c",
+  "amd/ops/qsa_aiter_prefill.py": "446916aa6174",
+  "note": "prototype with MAX_CONTEXT_TOKENS 2**30: gather K/V, one HK=2 call"
+ },
+ "perhead": {
+  "amd/qsa.py": "ba3df888ec0c",
+  "amd/ops/qsa_aiter_prefill.py": "36ba7b113e52",
+  "note": "same, but one HK=1 call per KV head on that head's gathered K/V (q sliced to its 8 heads)"
+ },
+ "client": "scripts/qsa/scenarios_client.py --modes ttft prefix --ttft-words 8192 32000 --reps 4",
+ "server_log_check": "each start logged 18 POST requests (10 ttft + 8 prefix); gather/perhead starts logged the AITER line, perhead starts the per-KV-head line, off starts neither"
+}

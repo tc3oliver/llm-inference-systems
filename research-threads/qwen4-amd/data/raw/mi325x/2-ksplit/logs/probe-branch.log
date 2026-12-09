@@ -1,0 +1,2 @@
+[aiter] import [module_aiter_core] under /aiter/aiter/jit/module_aiter_core.so
+{"arm": "branch", "device_count": 1, "product_name": "AMD Instinct MI325X", "gcn_arch": "gfx942:sramecc+:xnack-", "torch_cu_count": 304, "aiter_get_cu_num": 304, "aiter_gfx_runtime": "gfx942", "aiter_file": "/aiter/aiter/__init__.py", "torch": "2.14.0+rocm10.1.0", "hip": "7.16.26385", "flydsl": "0.5.5", "AITER_KSPLIT": null, "get_ksplit_per_1x128": {"1": 8, "2": 0, "3": 0, "4": 0, "8": 0, "9": 0, "16": 0}}

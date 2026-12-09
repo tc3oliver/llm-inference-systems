@@ -1,0 +1,9 @@
+240 _ZN4vllm18act_and_mul_kernelIN3c108BFloat16E15__hip_bfloat16 <- M:language_model.model.layers.N.mlp.shared_expert.act_fn
+240 void at::native::vectorized_elementwise_kernel<8, at::native <- M:language_model.model.layers.N.mlp.shared_expert
+240 void at::native::elementwise_kernel_manual_unroll<128, 8, at <- M:language_model.model.layers.N.mlp.shared_expert
+240 void aiter::topk_gating_kernel_prefill<hip_bfloat16, float,  <- M:language_model.model.layers.N.mlp.experts
+200 __amd_rocclr_fillBufferUnAligned.kd <- M:language_model.model.layers.N.mlp.experts
+200 _ZN5aiter18act_and_mul_kernelIfDF16bTnPFfRKT_EXadL_ZNS_11sil <- M:language_model.model.layers.N.mlp.experts
+150 fused_rearrange_sigmoid_gated_delta_rule_update_kernel.kd <- M:language_model.model.layers.N.linear_attn
+120 void at::native::vectorized_elementwise_kernel<8, at::native <- M:language_model.model.layers.N.self_attn
+6 void at::native::elementwise_kernel_manual_unroll<128, 8, at <- M:language_model.model.layers.N.ple

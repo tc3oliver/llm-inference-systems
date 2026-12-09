@@ -7,6 +7,7 @@ numeric arrays only, never text.
 """
 
 import argparse
+import importlib
 import json
 import os
 import sys
@@ -199,5 +200,25 @@ def main():
     s.add_argument("--out", required=True)
     s.add_argument("--ple-mode", default="mmap")
     s.set_defaults(fn=score)
+    for name, fn_name in (("vllm-reference", "reference"), ("vllm-score", "score")):
+        v = sub.add_parser(name, help="vLLM backend (see vllm_backend.py); no MLX needed")
+        v.add_argument("--model", required=True)
+        v.add_argument("--max-num-seqs", type=int, default=1, help="1 = every sequence alone, batch-independent (see quality-instrument.md)")
+        v.add_argument("--enforce-eager", action="store_true")
+        v.add_argument("--gpu-mem", type=float, default=0.85)
+        v.add_argument("--seq-len", type=int, default=512)
+        if fn_name == "reference":
+            v.add_argument("--out", default=str(DEFAULT_CACHE))
+            v.add_argument("--n-seq", type=int, default=64)
+            v.add_argument("--k", type=int, default=64)
+            v.add_argument("--seed", type=int, default=0)
+            v.add_argument("--wiki-split", default="test")
+            v.add_argument("--wiki-pages", type=int, default=3)
+        else:
+            v.add_argument("--cache", default=str(DEFAULT_CACHE))
+            v.add_argument("--out-file", required=True)
+            v.add_argument("--label")
+            v.add_argument("--chunk", type=int, default=64, help="sequences submitted per generate() call")
+        v.set_defaults(fn=lambda a, n=fn_name: getattr(importlib.import_module(".vllm_backend", __package__), n)(a))
     a = p.parse_args()
     a.fn(a)

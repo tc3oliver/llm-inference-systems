@@ -1,0 +1,2 @@
+{"name":"ksplit","env_A":"-e VLLM_ROCM_USE_AITER=1","env_B":"-e VLLM_ROCM_USE_AITER=1 -e AITER_KSPLIT=1","extra":"--max-num-seqs 64","start":"2026-12-07T06:52:43+00:00"}
+{"name":"ksplit","end":"2026-12-07T07:26:15+00:00"}

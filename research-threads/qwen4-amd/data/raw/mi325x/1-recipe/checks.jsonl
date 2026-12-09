@@ -1,0 +1,13 @@
+{"id_present": true, "max_model_len": 1048576, "check": "models"}
+{"finish": "stop", "has_reasoning": true, "answer_ok": true, "completion_tokens": 16, "out_sha": "a934c244755c", "check": "thinking_on"}
+{"finish": "tool_calls", "name_ok": true, "args_valid_json": true, "city_ok": true, "check": "tool_call"}
+{"target_tokens": 2048, "depth": 0.05, "prompt_tokens": 2297, "ok": true, "check": "passkey"}
+{"target_tokens": 2048, "depth": 0.5, "prompt_tokens": 2297, "ok": true, "check": "passkey"}
+{"target_tokens": 2048, "depth": 0.95, "prompt_tokens": 2297, "ok": true, "check": "passkey"}
+{"target_tokens": 35000, "depth": 0.05, "prompt_tokens": 38225, "ok": true, "check": "passkey"}
+{"target_tokens": 35000, "depth": 0.5, "prompt_tokens": 38225, "ok": true, "check": "passkey"}
+{"target_tokens": 35000, "depth": 0.95, "prompt_tokens": 38225, "ok": true, "check": "passkey"}
+{"target_tokens": 143000, "depth": 0.05, "prompt_tokens": 156065, "ok": true, "check": "passkey"}
+{"target_tokens": 143000, "depth": 0.5, "prompt_tokens": 156065, "ok": true, "check": "passkey"}
+{"target_tokens": 143000, "depth": 0.95, "prompt_tokens": 156065, "ok": true, "check": "passkey"}
+{"drafts": 1197.0, "draft_tokens": 3591.0, "accepted": 1997.0, "mean_accepted_length": 2.6683375104427736, "acceptance_rate": 0.5561125034809246, "workload": "8 code-writing chats, 400 tokens, thinking off", "check": "mtp_acceptance"}

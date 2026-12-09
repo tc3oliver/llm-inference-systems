@@ -1,0 +1,2 @@
+{"name":"shared-fp8","env_A":"-e VLLM_ROCM_USE_AITER=1","env_B":"-e VLLM_ROCM_USE_AITER=1 -e VLLM_ROCM_USE_AITER_FUSION_SHARED_EXPERTS=1","extra":"--max-num-seqs 64","start":"2026-12-07T05:40:14+00:00"}
+{"name":"shared-fp8","end":"2026-12-07T06:12:43+00:00"}

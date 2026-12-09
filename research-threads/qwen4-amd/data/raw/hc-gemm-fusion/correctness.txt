@@ -1,0 +1,5 @@
+max abs difference of the prototype vs the AITER two-kernel op and each vs an fp32 PyTorch reference (reference.py of AITER), random bf16 inputs, M = 1..4
+M=1 r2 0 | block_input aiter-vs-proto 0, both vs ref 0.003558 | inj aiter-vs-proto 0, both vs ref 0.01387
+M=2 r2 0 | block_input 0, both vs ref 0.004062 | inj 0, both vs ref 0.01082
+M=3 r2 0 | block_input 0, both vs ref 0.003763 | inj 0, both vs ref 0.007288
+M=4 r2 4.768e-07 | block_input 0, both vs ref 0.003687 | inj 0, both vs ref 0.009651

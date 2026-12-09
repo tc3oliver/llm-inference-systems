@@ -1,0 +1,2 @@
+{"label": "branch", "aiter_ksplit_env": null, "round": null, "heuristic_ksplit": 8, "m": 1, "us_per_call_median": 25.446, "us_per_call_min": 25.44, "us_per_call_max": 25.47, "eager_vs_graph_max_abs": 7.62939453125e-06, "out_abs_mean": 0.0001484337990405038, "out_sha": "67d14850e6ff1f41"}
+{"label": "branch", "aiter_ksplit_env": null, "round": null, "heuristic_ksplit": 0, "m": 2, "us_per_call_median": 30.623, "us_per_call_min": 30.609, "us_per_call_max": 30.649, "eager_vs_graph_max_abs": 3.814697265625e-06, "out_abs_mean": 0.00010954999015666544, "out_sha": "13e980e1625f7639"}

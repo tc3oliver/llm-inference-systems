@@ -1,0 +1,2 @@
+{"name":"trunkA-fse","env_A":"-e VLLM_ROCM_USE_AITER=1","env_B":"-e VLLM_ROCM_USE_AITER=1 -e VLLM_ROCM_USE_AITER_FUSION_SHARED_EXPERTS=1","extra":"--gpu-memory-utilization 0.45 --max-num-seqs 32","start":"2026-12-07T05:27:10+00:00"}
+{"name":"trunkA-fse","end":"2026-12-07T05:37:26+00:00"}

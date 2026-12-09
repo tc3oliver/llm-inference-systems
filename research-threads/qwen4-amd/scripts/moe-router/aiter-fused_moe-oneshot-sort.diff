@@ -1,0 +1,42 @@
+--- a/aiter/fused_moe.py (aiter 0.1.29.post1, image qwen4-gfx942)
++++ b/aiter/fused_moe.py
+@@ -812,6 +812,25 @@
+     return ret
+ 
+ 
++def _flydsl_oneshot_decode_sort(topk_ids, num_experts, block_size, expert_mask, num_local_tokens):
++    """gfx942: the FlyDSL sort's one-workgroup (oneshot) path beats the Opus sort at decode sizes.
++
++    Only when FlyDSL would not need its multiphase workspace (that path shares one cached buffer across
++    calls), without an EP mask or a device token count, and when no backend is forced.
++    """
++    if (
++        _MOE_SORT_BACKEND in ("opus", "ck")
++        or expert_mask is not None
++        or num_local_tokens is not None
++        or get_gfx() != "gfx942"
++    ):
++        return False
++    from aiter.ops.flydsl.kernels.moe_sorting_kernel import moe_sorting_get_workspace_size
++
++    M, topk = topk_ids.shape
++    return moe_sorting_get_workspace_size(M, num_experts, topk, int(block_size)) == 0
++
++
+ def moe_sorting(
+     topk_ids,
+     topk_weights,
+@@ -831,7 +850,12 @@
+     asm_mode = AsmMoeMode(flat)
+     if (
+         not _USE_CK_MOE_SORTING
+-        and _USE_FLYDSL_MOE_SORTING
++        and (
++            _USE_FLYDSL_MOE_SORTING
++            or _flydsl_oneshot_decode_sort(
++                topk_ids, num_experts, block_size, expert_mask, num_local_tokens
++            )
++        )
+         and not return_local_topk_ids
+         and asm_mode.requires_host_sort
+         and not output_aux

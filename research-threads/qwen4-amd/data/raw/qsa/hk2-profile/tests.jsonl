@@ -1,0 +1,20 @@
+{"build": "main", "case": "hk2_ragged", "heads": "12", "flydsl err": "0", "triton err": "0", "suite_exit": 0}
+{"build": "main", "case": "hk16_chunk_4096_ctx_12288", "heads": "96", "flydsl err": "0", "triton err": "0", "suite_exit": 0}
+{"build": "main", "case": "ragged_4", "heads": "6", "flydsl err": "0", "triton err": "0", "suite_exit": 0}
+{"build": "main", "case": "chunk_1024_ctx_31024_random", "heads": "6", "flydsl err": "0", "triton err": "0", "suite_exit": 0}
+{"build": "main", "case": "extend_64_ctx_70065", "heads": "6", "flydsl err": "0", "triton err": "0", "suite_exit": 0}
+{"build": "main", "case": "mixed_union_raw", "heads": "16", "flydsl err": "0", "triton err": "0", "suite_exit": 0}
+{"build": "main", "case": "kv_slots_hk2_ragged", "heads": "12", "flydsl_gather err": "0", "flydsl_kv_slots err": "0", "suite_exit": 0}
+{"build": "main", "case": "kv_slots_g16_hk2_ragged", "heads": "32", "flydsl_gather err": "0", "flydsl_kv_slots err": "0", "suite_exit": 0}
+{"build": "main", "case": "kv_slots_ragged_4", "heads": "6", "flydsl_gather err": "0", "flydsl_kv_slots err": "0", "suite_exit": 0}
+{"build": "main", "case": "batch_invariance_h12", "heads": "12", "flydsl err": "0", "default mode err": "0", "differing elements": "0", "suite_exit": 0}
+{"build": "head-major", "case": "hk2_ragged", "heads": "12", "flydsl err": "0", "triton err": "0", "suite_exit": 0}
+{"build": "head-major", "case": "hk16_chunk_4096_ctx_12288", "heads": "96", "flydsl err": "0", "triton err": "0", "suite_exit": 0}
+{"build": "head-major", "case": "ragged_4", "heads": "6", "flydsl err": "0", "triton err": "0", "suite_exit": 0}
+{"build": "head-major", "case": "chunk_1024_ctx_31024_random", "heads": "6", "flydsl err": "0", "triton err": "0", "suite_exit": 0}
+{"build": "head-major", "case": "extend_64_ctx_70065", "heads": "6", "flydsl err": "0", "triton err": "0", "suite_exit": 0}
+{"build": "head-major", "case": "mixed_union_raw", "heads": "16", "flydsl err": "0", "triton err": "0", "suite_exit": 0}
+{"build": "head-major", "case": "kv_slots_hk2_ragged", "heads": "12", "flydsl_gather err": "0", "flydsl_kv_slots err": "0", "suite_exit": 0}
+{"build": "head-major", "case": "kv_slots_g16_hk2_ragged", "heads": "32", "flydsl_gather err": "0", "flydsl_kv_slots err": "0", "suite_exit": 0}
+{"build": "head-major", "case": "kv_slots_ragged_4", "heads": "6", "flydsl_gather err": "0", "flydsl_kv_slots err": "0", "suite_exit": 0}
+{"build": "head-major", "case": "batch_invariance_h12", "heads": "12", "flydsl err": "0", "default mode err": "0", "differing elements": "0", "suite_exit": 0}

@@ -1,0 +1,5 @@
+ctx,main_hk2_us,branch_hk2_us,speedup_hk2,main_hk1x2_us,branch_hk1x2_us,outputs_equal_across_arms
+8192,496.6,432.7,1.148,493.4,490.5,True
+16384,835.8,505.1,1.655,542.8,549.8,True
+32768,1100.3,820.8,1.341,765.3,764.6,True
+65536,1367.0,1053.2,1.298,1030.5,1022.8,True

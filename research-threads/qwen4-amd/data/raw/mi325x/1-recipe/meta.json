@@ -1,0 +1,23 @@
+{
+  "item": "1-recipe",
+  "status": "ok",
+  "start": "2026-12-08T02:59:44Z",
+  "end": "2026-12-08T03:10:11Z",
+  "image": "vllm/vllm-openai-rocm:nightly-899943466f2da961fc8b31da38a951547966b749",
+  "image_id": "sha256:ae33d5e7466ab2ca373570f3b81bf6555272dddf74b650e965611e435ea897a3",
+  "image_repo_digests": "[\"vllm/vllm-openai-rocm@sha256:ae33d5e7466ab2ca373570f3b81bf6555272dddf74b650e965611e435ea897a3\"]",
+  "code": {
+    "recipe_branch": "recipe/qwen4-verify-mi300x",
+    "recipe_sha": "17fa93a20c522e93fe17a793eae3447faa8fc01f",
+    "pr": "vllm-project/vllm#72457",
+    "note": "the rendered command is embedded in run.sh; no repository checkout is needed"
+  },
+  "env": {
+    "VLLM_ROCM_USE_AITER": "1",
+    "VLLM_USE_RUST_FRONTEND": "1",
+    "HIP_VISIBLE_DEVICES": "7",
+    "port": "18731"
+  },
+  "model_revision_expected": "4d35041f",
+  "productname": "GPU[7]\t\t: Card Series: \t\tAMD Instinct MI325X\nGPU[7]\t\t: Card Model: \t\t0x74a5\nGPU[7]\t\t: Card SKU: \t\tM3250101\nGPU[7]\t\t: GFX Version: \t\tgfx942\n"
+}

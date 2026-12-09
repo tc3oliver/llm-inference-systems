@@ -1,0 +1,4 @@
+[aiter] import [module_aiter_core] under /usr/local/lib/python3.14/dist-packages/aiter/jit/module_aiter_core.so
+cu 304 gfx gfx942
+calibrated ('gfx942', 304)
+fields_differing_from_80cu_row {'union_ratio': (1.7, 4.0), 'union_min_rows': (384, 4096), 'pack_tokens_per_row': (32, 0)}

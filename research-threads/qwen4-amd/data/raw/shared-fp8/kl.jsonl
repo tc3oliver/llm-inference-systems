@@ -1,0 +1,1 @@
+{"model": "sharedS-aiter1-fse", "category": "all", "n_tokens": 32704, "kl_mean": 0.01857806852029735, "kl_p50": 0.006053658778581009, "kl_p99": 0.22360243639397276, "top1_agreement": 0.9007155088062623, "ppl_ref": 6.9338226318359375, "ppl_cand": 6.909092903137207, "k": 64, "backend": "vllm", "max_num_seqs": 1, "enforce_eager": false, "chunk": 64, "seconds": 104.51061868667603}

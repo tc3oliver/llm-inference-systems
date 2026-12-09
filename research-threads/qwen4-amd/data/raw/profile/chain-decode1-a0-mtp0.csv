@@ -1,0 +1,1395 @@
+idx,op,dur_us,kernel
+0,elementwise,4.97,"void at::native::vectorized_elementwise_kernel<16, at::native::FillFunctor<bool>, std::array<char*, 1ul> >(int, at::nati"
+1,elementwise,3.93,__amd_rocclr_copyBuffer
+2,elementwise,2.56,"void (anonymous namespace)::elementwise_kernel_with_index_grid_stride<int, at::native::arange_cuda_out(c10::Scalar const"
+3,elementwise,4.53,"void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native"
+4,elementwise,4.13,__amd_rocclr_copyBuffer
+5,other,3.04,_prepare_pos_seq_lens_kernel
+6,ple_embed,4.41,_combine_sampled_and_draft_tokens_kernel
+7,other,4.77,_gather_block_tables_kernel
+8,other,4.49,_compute_slot_mappings_kernel
+9,elementwise,4.33,__amd_rocclr_copyBuffer
+10,elementwise,4.33,__amd_rocclr_copyBuffer
+11,elementwise,4.33,__amd_rocclr_copyBuffer
+12,elementwise,4.37,__amd_rocclr_copyBuffer
+13,elementwise,4.25,__amd_rocclr_copyBuffer
+14,elementwise,4.21,"void at::native::unrolled_elementwise_kernel<at::native::CUDAFunctor_add<int>, std::array<char*, 3ul>, 4, TrivialOffsetC"
+15,elementwise,4.37,"void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<int>, std::array<char*, 3ul> >(int, at::na"
+16,elementwise,4.33,"void at::native::vectorized_elementwise_kernel<4, at::native::compare_scalar_kernel<int>(at::TensorIteratorBase&, at::na"
+17,elementwise,4.45,__amd_rocclr_copyBuffer
+18,qsa,4.49,_build_qsa_metadata_kernel
+19,qsa,4.41,_build_qsa_metadata_kernel
+20,elementwise,4.29,"void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl<at::native::direct_copy_kernel_cud"
+21,other,4.57,"void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at::cuda::det"
+22,elementwise,4.49,__amd_rocclr_copyBuffer
+23,rope_cache,4.73,_prepare_rope_positions_kernel
+24,elementwise,4.17,__amd_rocclr_copyBuffer
+25,elementwise,4.09,"void at::native::vectorized_elementwise_kernel<2, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native"
+26,elementwise,4.17,"void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native"
+27,elementwise,4.09,"void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native:"
+28,elementwise,4.37,"void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl<at::native::direct_copy_kernel_cud"
+29,elementwise,4.17,"void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl_nocast<at::native::CUDAFunctor_add"
+30,elementwise,4.21,"void at::native::vectorized_elementwise_kernel<4, at::native::compare_scalar_kernel<long>(at::TensorIteratorBase&, at::n"
+31,elementwise,4.21,"void at::native::vectorized_elementwise_kernel<4, at::native::(anonymous namespace)::launch_clamp_scalar(at::TensorItera"
+32,elementwise,4.09,"void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_ker"
+33,elementwise,4.53,"void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native:"
+34,elementwise,4.25,"void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native"
+35,elementwise,4.33,"void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl_nocast<at::native::(anonymous name"
+36,elementwise,4.73,__amd_rocclr_copyBuffer
+37,elementwise,4.57,triton_poi_fused_repeat_0
+38,norm,4.41,_grouped_gemma_rmsnorm_kernel
+39,dense_gemm,4.65,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+40,hc,4.13,_hc_silu_kernel
+41,dense_gemm,4.57,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+42,hc,4.41,_hc_gate_mix_kernel
+43,dense_gemm,14.06,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+44,dense_gemm,4.61,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+45,gdn,4.89,_causal_conv1d_update_kernel
+46,gdn,7.41,fused_recurrent_gated_delta_rule_packed_decode_kernel
+47,dense_gemm,4.33,triton_per_fused__to_copy_add_mean_mul_pow_rocm_unquantized_gemm_rsqrt_sigmoid_view_0
+48,dense_gemm,6.97,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+49,hc,4.45,_hc_combine_norm_kernel
+50,dense_gemm,4.77,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+51,hc,4.13,_hc_silu_kernel
+52,dense_gemm,4.57,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+53,hc,3.93,_hc_gate_mix_kernel
+54,dense_gemm,3.12,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+55,dense_gemm,3.49,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+56,elementwise,5.77,triton_poi_fused_mul_silu_slice_0
+57,moe_other,10.46,"void vllm::moe::topkGating<8, 256, 4, 16, 64, int, __hip_bfloat16, (vllm::moe::ScoringFunc)0, false>(__hip_bfloat16 cons"
+58,dense_gemm,4.37,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+59,dense_gemm,5.97,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+60,moe_other,5.73,"void per_token_group_quant_8bit_register_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, false, 128>(c10::BFloat16 co"
+61,elementwise,5.81,"void at::native::vectorized_elementwise_kernel<8, at::native::sigmoid_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}"
+62,elementwise,5.77,"void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native"
+63,elementwise,3.73,"void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c"
+64,moe_gemm,24.08,fused_moe_kernel
+65,moe_other,4.53,"void vllm::silu_and_mul_per_block_quant_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, 128>(c10::Float8_e4m3fnuz*, f"
+66,moe_gemm,8.29,fused_moe_kernel
+67,moe_other,4.69,"void vllm::moe::moe_sum_vec_kernel<c10::BFloat16, int, 8, false>(c10::BFloat16*, c10::BFloat16 const*, long, int, long, "
+68,elementwise,3.81,__amd_rocclr_copyBuffer
+69,ple_embed,3.44,_ple_ngram_ids_kernel
+70,ple_embed,4.61,_lookup_ple_embedding_from_pinned_kernel
+71,elementwise,4.57,__amd_rocclr_copyBuffer
+72,dense_gemm,4.13,triton_poi_fused__to_copy_mul_rocm_unquantized_gemm_1
+73,dense_gemm,12.42,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+74,hc,4.49,triton_poi_fused_add_qwen4_exp_hc_combine_split_with_sizes_2
+75,hc,4.61,_hc_combine_kernel
+76,ple_embed,4.77,_ple_gate_kernel
+77,ple_embed,6.73,_ple_conv_kernel
+78,norm,4.33,_grouped_gemma_rmsnorm_kernel
+79,dense_gemm,4.57,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+80,hc,4.13,_hc_silu_kernel
+81,dense_gemm,4.69,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+82,hc,4.21,_hc_gate_mix_kernel
+83,dense_gemm,13.98,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+84,dense_gemm,4.65,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+85,gdn,4.77,_causal_conv1d_update_kernel
+86,gdn,6.65,fused_recurrent_gated_delta_rule_packed_decode_kernel
+87,dense_gemm,4.33,triton_per_fused__to_copy_add_mean_mul_pow_rocm_unquantized_gemm_rsqrt_sigmoid_view_0
+88,dense_gemm,6.77,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+89,hc,5.13,_hc_combine_norm_kernel
+90,dense_gemm,4.81,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+91,hc,4.09,_hc_silu_kernel
+92,dense_gemm,4.49,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+93,hc,3.69,_hc_gate_mix_kernel
+94,dense_gemm,3.08,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+95,dense_gemm,3.61,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+96,elementwise,5.69,triton_poi_fused_mul_silu_slice_0
+97,moe_other,10.5,"void vllm::moe::topkGating<8, 256, 4, 16, 64, int, __hip_bfloat16, (vllm::moe::ScoringFunc)0, false>(__hip_bfloat16 cons"
+98,dense_gemm,4.33,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+99,dense_gemm,5.01,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+100,moe_other,4.81,"void per_token_group_quant_8bit_register_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, false, 128>(c10::BFloat16 co"
+101,elementwise,6.01,"void at::native::vectorized_elementwise_kernel<8, at::native::sigmoid_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}"
+102,elementwise,5.73,"void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native"
+103,elementwise,3.61,"void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c"
+104,moe_gemm,22.59,fused_moe_kernel
+105,moe_other,4.57,"void vllm::silu_and_mul_per_block_quant_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, 128>(c10::Float8_e4m3fnuz*, f"
+106,moe_gemm,8.05,fused_moe_kernel
+107,moe_other,4.57,"void vllm::moe::moe_sum_vec_kernel<c10::BFloat16, int, 8, false>(c10::BFloat16*, c10::BFloat16 const*, long, int, long, "
+108,elementwise,3.89,__amd_rocclr_copyBuffer
+109,hc,2.04,triton_poi_fused_add_qwen4_exp_hc_combine_norm_split_with_sizes_1
+110,hc,4.41,_hc_combine_norm_kernel
+111,dense_gemm,4.45,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+112,hc,4.09,_hc_silu_kernel
+113,dense_gemm,4.45,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+114,hc,4.33,_hc_gate_mix_kernel
+115,dense_gemm,14.18,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+116,dense_gemm,4.61,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+117,gdn,4.89,_causal_conv1d_update_kernel
+118,gdn,6.57,fused_recurrent_gated_delta_rule_packed_decode_kernel
+119,dense_gemm,4.13,triton_per_fused__to_copy_add_mean_mul_pow_rocm_unquantized_gemm_rsqrt_sigmoid_view_0
+120,dense_gemm,6.73,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+121,hc,4.33,_hc_combine_norm_kernel
+122,dense_gemm,4.45,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+123,hc,4.13,_hc_silu_kernel
+124,dense_gemm,4.49,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+125,hc,3.77,_hc_gate_mix_kernel
+126,dense_gemm,3.04,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+127,dense_gemm,3.37,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+128,elementwise,5.69,triton_poi_fused_mul_silu_slice_0
+129,moe_other,10.34,"void vllm::moe::topkGating<8, 256, 4, 16, 64, int, __hip_bfloat16, (vllm::moe::ScoringFunc)0, false>(__hip_bfloat16 cons"
+130,dense_gemm,4.33,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+131,dense_gemm,6.01,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+132,moe_other,5.69,"void per_token_group_quant_8bit_register_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, false, 128>(c10::BFloat16 co"
+133,elementwise,5.73,"void at::native::vectorized_elementwise_kernel<8, at::native::sigmoid_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}"
+134,elementwise,5.81,"void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native"
+135,elementwise,3.65,"void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c"
+136,moe_gemm,22.91,fused_moe_kernel
+137,moe_other,4.49,"void vllm::silu_and_mul_per_block_quant_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, 128>(c10::Float8_e4m3fnuz*, f"
+138,moe_gemm,7.93,fused_moe_kernel
+139,moe_other,4.57,"void vllm::moe::moe_sum_vec_kernel<c10::BFloat16, int, 8, false>(c10::BFloat16*, c10::BFloat16 const*, long, int, long, "
+140,elementwise,3.89,__amd_rocclr_copyBuffer
+141,hc,2.04,triton_poi_fused_add_qwen4_exp_hc_combine_norm_split_with_sizes_1
+142,hc,4.37,_hc_combine_norm_kernel
+143,dense_gemm,4.61,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+144,hc,4.09,_hc_silu_kernel
+145,dense_gemm,4.61,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+146,hc,4.45,_hc_gate_mix_kernel
+147,dense_gemm,13.78,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+148,dense_gemm,4.57,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+149,qsa,4.93,_qsa_prepare_kernel
+150,qsa,4.85,_qsa_paged_mqa_logits_stacked_NUM_HEADS_4_HEAD_DIM_128_COMPRESS_RATIO_4_BMT_4_BN_32_KEY_FMT_0
+151,other,4.53,"void vllm::topKPerRowDecode<512, false, false, false>(float const*, int const*, int*, int, int, int, int, int, float*, i"
+152,qsa,4.29,_expand_qsa_indices_kernel
+153,elementwise,4.49,"void at::native::vectorized_elementwise_kernel<8, at::native::FillFunctor<c10::BFloat16>, std::array<char*, 1ul> >(int, "
+154,qsa,7.69,_qsa_sparse_paged_gqa_splitk_kernel
+155,qsa,4.49,_qsa_merge_splitk_kernel
+156,dense_gemm,4.21,triton_poi_fused_mul_rocm_unquantized_gemm_sigmoid_view_0
+157,dense_gemm,7.05,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+158,hc,4.25,_hc_combine_norm_kernel
+159,dense_gemm,4.53,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+160,hc,4.05,_hc_silu_kernel
+161,dense_gemm,4.41,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+162,hc,3.77,_hc_gate_mix_kernel
+163,dense_gemm,3.08,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+164,dense_gemm,3.4,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+165,elementwise,5.77,triton_poi_fused_mul_silu_slice_0
+166,moe_other,10.38,"void vllm::moe::topkGating<8, 256, 4, 16, 64, int, __hip_bfloat16, (vllm::moe::ScoringFunc)0, false>(__hip_bfloat16 cons"
+167,dense_gemm,4.21,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+168,dense_gemm,5.01,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+169,moe_other,5.17,"void per_token_group_quant_8bit_register_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, false, 128>(c10::BFloat16 co"
+170,elementwise,5.13,"void at::native::vectorized_elementwise_kernel<8, at::native::sigmoid_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}"
+171,elementwise,4.89,"void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native"
+172,elementwise,3.81,"void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c"
+173,moe_gemm,23.4,fused_moe_kernel
+174,moe_other,4.53,"void vllm::silu_and_mul_per_block_quant_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, 128>(c10::Float8_e4m3fnuz*, f"
+175,moe_gemm,7.89,fused_moe_kernel
+176,moe_other,4.57,"void vllm::moe::moe_sum_vec_kernel<c10::BFloat16, int, 8, false>(c10::BFloat16*, c10::BFloat16 const*, long, int, long, "
+177,elementwise,3.89,__amd_rocclr_copyBuffer
+178,hc,2.12,triton_poi_fused_add_qwen4_exp_hc_combine_norm_split_with_sizes_1
+179,hc,4.33,_hc_combine_norm_kernel
+180,dense_gemm,4.65,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+181,hc,4.29,_hc_silu_kernel
+182,dense_gemm,4.69,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+183,hc,4.29,_hc_gate_mix_kernel
+184,dense_gemm,14.3,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+185,dense_gemm,4.61,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+186,gdn,4.89,_causal_conv1d_update_kernel
+187,gdn,6.77,fused_recurrent_gated_delta_rule_packed_decode_kernel
+188,dense_gemm,4.45,triton_per_fused__to_copy_add_mean_mul_pow_rocm_unquantized_gemm_rsqrt_sigmoid_view_0
+189,dense_gemm,6.85,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+190,hc,4.17,_hc_combine_norm_kernel
+191,dense_gemm,4.57,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+192,hc,4.01,_hc_silu_kernel
+193,dense_gemm,4.49,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+194,hc,3.81,_hc_gate_mix_kernel
+195,dense_gemm,3.12,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+196,dense_gemm,3.65,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+197,elementwise,5.73,triton_poi_fused_mul_silu_slice_0
+198,moe_other,10.54,"void vllm::moe::topkGating<8, 256, 4, 16, 64, int, __hip_bfloat16, (vllm::moe::ScoringFunc)0, false>(__hip_bfloat16 cons"
+199,dense_gemm,4.25,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+200,dense_gemm,5.05,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+201,moe_other,5.13,"void per_token_group_quant_8bit_register_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, false, 128>(c10::BFloat16 co"
+202,elementwise,5.17,"void at::native::vectorized_elementwise_kernel<8, at::native::sigmoid_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}"
+203,elementwise,4.89,"void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native"
+204,elementwise,3.85,"void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c"
+205,moe_gemm,24.16,fused_moe_kernel
+206,moe_other,4.57,"void vllm::silu_and_mul_per_block_quant_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, 128>(c10::Float8_e4m3fnuz*, f"
+207,moe_gemm,8.33,fused_moe_kernel
+208,moe_other,4.57,"void vllm::moe::moe_sum_vec_kernel<c10::BFloat16, int, 8, false>(c10::BFloat16*, c10::BFloat16 const*, long, int, long, "
+209,elementwise,3.77,__amd_rocclr_copyBuffer
+210,hc,2.12,triton_poi_fused_add_qwen4_exp_hc_combine_norm_split_with_sizes_1
+211,hc,4.49,_hc_combine_norm_kernel
+212,dense_gemm,4.61,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+213,hc,4.21,_hc_silu_kernel
+214,dense_gemm,4.57,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+215,hc,4.37,_hc_gate_mix_kernel
+216,dense_gemm,14.14,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+217,dense_gemm,4.61,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+218,gdn,4.85,_causal_conv1d_update_kernel
+219,gdn,6.53,fused_recurrent_gated_delta_rule_packed_decode_kernel
+220,dense_gemm,4.29,triton_per_fused__to_copy_add_mean_mul_pow_rocm_unquantized_gemm_rsqrt_sigmoid_view_0
+221,dense_gemm,6.89,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+222,hc,4.33,_hc_combine_norm_kernel
+223,dense_gemm,4.53,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+224,hc,4.01,_hc_silu_kernel
+225,dense_gemm,4.41,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+226,hc,3.65,_hc_gate_mix_kernel
+227,dense_gemm,2.96,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+228,dense_gemm,3.49,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+229,elementwise,5.89,triton_poi_fused_mul_silu_slice_0
+230,moe_other,10.29,"void vllm::moe::topkGating<8, 256, 4, 16, 64, int, __hip_bfloat16, (vllm::moe::ScoringFunc)0, false>(__hip_bfloat16 cons"
+231,dense_gemm,4.41,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+232,dense_gemm,5.85,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+233,moe_other,5.85,"void per_token_group_quant_8bit_register_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, false, 128>(c10::BFloat16 co"
+234,elementwise,5.81,"void at::native::vectorized_elementwise_kernel<8, at::native::sigmoid_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}"
+235,elementwise,5.77,"void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native"
+236,elementwise,3.69,"void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c"
+237,moe_gemm,22.95,fused_moe_kernel
+238,moe_other,4.49,"void vllm::silu_and_mul_per_block_quant_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, 128>(c10::Float8_e4m3fnuz*, f"
+239,moe_gemm,7.97,fused_moe_kernel
+240,moe_other,4.53,"void vllm::moe::moe_sum_vec_kernel<c10::BFloat16, int, 8, false>(c10::BFloat16*, c10::BFloat16 const*, long, int, long, "
+241,elementwise,3.85,__amd_rocclr_copyBuffer
+242,hc,2.2,triton_poi_fused_add_qwen4_exp_hc_combine_norm_split_with_sizes_1
+243,hc,4.57,_hc_combine_norm_kernel
+244,dense_gemm,4.69,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+245,hc,4.21,_hc_silu_kernel
+246,dense_gemm,4.61,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+247,hc,4.25,_hc_gate_mix_kernel
+248,dense_gemm,14.14,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+249,dense_gemm,4.49,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+250,gdn,4.81,_causal_conv1d_update_kernel
+251,gdn,6.89,fused_recurrent_gated_delta_rule_packed_decode_kernel
+252,dense_gemm,4.17,triton_per_fused__to_copy_add_mean_mul_pow_rocm_unquantized_gemm_rsqrt_sigmoid_view_0
+253,dense_gemm,6.77,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+254,hc,4.21,_hc_combine_norm_kernel
+255,dense_gemm,4.49,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+256,hc,4.09,_hc_silu_kernel
+257,dense_gemm,4.37,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+258,hc,3.89,_hc_gate_mix_kernel
+259,dense_gemm,3.04,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+260,dense_gemm,3.4,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+261,elementwise,5.77,triton_poi_fused_mul_silu_slice_0
+262,moe_other,10.42,"void vllm::moe::topkGating<8, 256, 4, 16, 64, int, __hip_bfloat16, (vllm::moe::ScoringFunc)0, false>(__hip_bfloat16 cons"
+263,dense_gemm,4.33,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+264,dense_gemm,4.97,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+265,moe_other,4.97,"void per_token_group_quant_8bit_register_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, false, 128>(c10::BFloat16 co"
+266,elementwise,6.13,"void at::native::vectorized_elementwise_kernel<8, at::native::sigmoid_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}"
+267,elementwise,5.77,"void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native"
+268,elementwise,3.65,"void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c"
+269,moe_gemm,23.68,fused_moe_kernel
+270,moe_other,4.53,"void vllm::silu_and_mul_per_block_quant_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, 128>(c10::Float8_e4m3fnuz*, f"
+271,moe_gemm,7.97,fused_moe_kernel
+272,moe_other,4.73,"void vllm::moe::moe_sum_vec_kernel<c10::BFloat16, int, 8, false>(c10::BFloat16*, c10::BFloat16 const*, long, int, long, "
+273,elementwise,4.41,__amd_rocclr_copyBuffer
+274,hc,2.12,triton_poi_fused_add_qwen4_exp_hc_combine_norm_split_with_sizes_1
+275,hc,4.45,_hc_combine_norm_kernel
+276,dense_gemm,4.53,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+277,hc,4.17,_hc_silu_kernel
+278,dense_gemm,4.41,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+279,hc,4.33,_hc_gate_mix_kernel
+280,dense_gemm,14.22,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+281,dense_gemm,4.61,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+282,qsa,4.81,_qsa_prepare_kernel
+283,qsa,4.69,_qsa_paged_mqa_logits_stacked_NUM_HEADS_4_HEAD_DIM_128_COMPRESS_RATIO_4_BMT_4_BN_32_KEY_FMT_0
+284,other,4.37,"void vllm::topKPerRowDecode<512, false, false, false>(float const*, int const*, int*, int, int, int, int, int, float*, i"
+285,qsa,4.49,_expand_qsa_indices_kernel
+286,elementwise,4.41,"void at::native::vectorized_elementwise_kernel<8, at::native::FillFunctor<c10::BFloat16>, std::array<char*, 1ul> >(int, "
+287,qsa,7.81,_qsa_sparse_paged_gqa_splitk_kernel
+288,qsa,4.97,_qsa_merge_splitk_kernel
+289,dense_gemm,4.25,triton_poi_fused_mul_rocm_unquantized_gemm_sigmoid_view_0
+290,dense_gemm,6.77,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+291,hc,4.29,_hc_combine_norm_kernel
+292,dense_gemm,4.65,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+293,hc,4.13,_hc_silu_kernel
+294,dense_gemm,4.49,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+295,hc,3.65,_hc_gate_mix_kernel
+296,dense_gemm,3.0,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+297,dense_gemm,3.53,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+298,elementwise,5.85,triton_poi_fused_mul_silu_slice_0
+299,moe_other,10.78,"void vllm::moe::topkGating<8, 256, 4, 16, 64, int, __hip_bfloat16, (vllm::moe::ScoringFunc)0, false>(__hip_bfloat16 cons"
+300,dense_gemm,4.37,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+301,dense_gemm,5.09,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+302,moe_other,4.81,"void per_token_group_quant_8bit_register_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, false, 128>(c10::BFloat16 co"
+303,elementwise,6.09,"void at::native::vectorized_elementwise_kernel<8, at::native::sigmoid_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}"
+304,elementwise,5.89,"void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native"
+305,elementwise,3.73,"void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c"
+306,moe_gemm,22.88,fused_moe_kernel
+307,moe_other,4.77,"void vllm::silu_and_mul_per_block_quant_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, 128>(c10::Float8_e4m3fnuz*, f"
+308,moe_gemm,8.25,fused_moe_kernel
+309,moe_other,4.65,"void vllm::moe::moe_sum_vec_kernel<c10::BFloat16, int, 8, false>(c10::BFloat16*, c10::BFloat16 const*, long, int, long, "
+310,elementwise,3.85,__amd_rocclr_copyBuffer
+311,hc,2.04,triton_poi_fused_add_qwen4_exp_hc_combine_norm_split_with_sizes_1
+312,hc,4.45,_hc_combine_norm_kernel
+313,dense_gemm,4.61,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+314,hc,4.97,_hc_silu_kernel
+315,dense_gemm,4.53,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+316,hc,4.25,_hc_gate_mix_kernel
+317,dense_gemm,14.26,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+318,dense_gemm,4.65,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+319,gdn,4.89,_causal_conv1d_update_kernel
+320,gdn,6.61,fused_recurrent_gated_delta_rule_packed_decode_kernel
+321,dense_gemm,4.21,triton_per_fused__to_copy_add_mean_mul_pow_rocm_unquantized_gemm_rsqrt_sigmoid_view_0
+322,dense_gemm,6.53,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+323,hc,4.41,_hc_combine_norm_kernel
+324,dense_gemm,4.49,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+325,hc,4.13,_hc_silu_kernel
+326,dense_gemm,4.49,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+327,hc,3.73,_hc_gate_mix_kernel
+328,dense_gemm,3.08,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+329,dense_gemm,3.73,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+330,elementwise,5.81,triton_poi_fused_mul_silu_slice_0
+331,moe_other,10.5,"void vllm::moe::topkGating<8, 256, 4, 16, 64, int, __hip_bfloat16, (vllm::moe::ScoringFunc)0, false>(__hip_bfloat16 cons"
+332,dense_gemm,4.29,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+333,dense_gemm,5.01,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+334,moe_other,5.05,"void per_token_group_quant_8bit_register_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, false, 128>(c10::BFloat16 co"
+335,elementwise,5.17,"void at::native::vectorized_elementwise_kernel<8, at::native::sigmoid_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}"
+336,elementwise,5.81,"void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native"
+337,elementwise,4.61,"void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c"
+338,moe_gemm,23.88,fused_moe_kernel
+339,moe_other,4.57,"void vllm::silu_and_mul_per_block_quant_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, 128>(c10::Float8_e4m3fnuz*, f"
+340,moe_gemm,8.09,fused_moe_kernel
+341,moe_other,4.89,"void vllm::moe::moe_sum_vec_kernel<c10::BFloat16, int, 8, false>(c10::BFloat16*, c10::BFloat16 const*, long, int, long, "
+342,elementwise,3.81,__amd_rocclr_copyBuffer
+343,hc,2.12,triton_poi_fused_add_qwen4_exp_hc_combine_norm_split_with_sizes_1
+344,hc,4.41,_hc_combine_norm_kernel
+345,dense_gemm,4.53,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+346,hc,4.61,_hc_silu_kernel
+347,dense_gemm,4.57,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+348,hc,4.25,_hc_gate_mix_kernel
+349,dense_gemm,14.1,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+350,dense_gemm,4.65,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+351,gdn,4.85,_causal_conv1d_update_kernel
+352,gdn,6.45,fused_recurrent_gated_delta_rule_packed_decode_kernel
+353,dense_gemm,4.33,triton_per_fused__to_copy_add_mean_mul_pow_rocm_unquantized_gemm_rsqrt_sigmoid_view_0
+354,dense_gemm,7.01,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+355,hc,5.01,_hc_combine_norm_kernel
+356,dense_gemm,4.77,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+357,hc,4.61,_hc_silu_kernel
+358,dense_gemm,5.25,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+359,hc,3.81,_hc_gate_mix_kernel
+360,dense_gemm,3.0,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+361,dense_gemm,3.85,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+362,elementwise,6.21,triton_poi_fused_mul_silu_slice_0
+363,moe_other,10.42,"void vllm::moe::topkGating<8, 256, 4, 16, 64, int, __hip_bfloat16, (vllm::moe::ScoringFunc)0, false>(__hip_bfloat16 cons"
+364,dense_gemm,4.29,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+365,dense_gemm,6.05,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+366,moe_other,5.85,"void per_token_group_quant_8bit_register_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, false, 128>(c10::BFloat16 co"
+367,elementwise,5.89,"void at::native::vectorized_elementwise_kernel<8, at::native::sigmoid_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}"
+368,elementwise,6.61,"void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native"
+369,elementwise,4.49,"void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c"
+370,moe_gemm,22.43,fused_moe_kernel
+371,moe_other,4.65,"void vllm::silu_and_mul_per_block_quant_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, 128>(c10::Float8_e4m3fnuz*, f"
+372,moe_gemm,8.17,fused_moe_kernel
+373,moe_other,4.57,"void vllm::moe::moe_sum_vec_kernel<c10::BFloat16, int, 8, false>(c10::BFloat16*, c10::BFloat16 const*, long, int, long, "
+374,elementwise,3.81,__amd_rocclr_copyBuffer
+375,hc,2.16,triton_poi_fused_add_qwen4_exp_hc_combine_norm_split_with_sizes_1
+376,hc,4.33,_hc_combine_norm_kernel
+377,dense_gemm,4.49,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+378,hc,4.05,_hc_silu_kernel
+379,dense_gemm,4.53,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+380,hc,4.09,_hc_gate_mix_kernel
+381,dense_gemm,14.26,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+382,dense_gemm,5.01,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+383,gdn,4.65,_causal_conv1d_update_kernel
+384,gdn,6.65,fused_recurrent_gated_delta_rule_packed_decode_kernel
+385,dense_gemm,4.29,triton_per_fused__to_copy_add_mean_mul_pow_rocm_unquantized_gemm_rsqrt_sigmoid_view_0
+386,dense_gemm,6.69,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+387,hc,4.33,_hc_combine_norm_kernel
+388,dense_gemm,4.53,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+389,hc,4.13,_hc_silu_kernel
+390,dense_gemm,4.49,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+391,hc,3.73,_hc_gate_mix_kernel
+392,dense_gemm,3.33,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+393,dense_gemm,3.97,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+394,elementwise,5.85,triton_poi_fused_mul_silu_slice_0
+395,moe_other,11.46,"void vllm::moe::topkGating<8, 256, 4, 16, 64, int, __hip_bfloat16, (vllm::moe::ScoringFunc)0, false>(__hip_bfloat16 cons"
+396,dense_gemm,4.69,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+397,dense_gemm,6.65,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+398,moe_other,5.77,"void per_token_group_quant_8bit_register_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, false, 128>(c10::BFloat16 co"
+399,elementwise,6.29,"void at::native::vectorized_elementwise_kernel<8, at::native::sigmoid_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}"
+400,elementwise,6.29,"void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native"
+401,elementwise,3.73,"void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c"
+402,moe_gemm,22.87,fused_moe_kernel
+403,moe_other,4.61,"void vllm::silu_and_mul_per_block_quant_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, 128>(c10::Float8_e4m3fnuz*, f"
+404,moe_gemm,8.21,fused_moe_kernel
+405,moe_other,5.13,"void vllm::moe::moe_sum_vec_kernel<c10::BFloat16, int, 8, false>(c10::BFloat16*, c10::BFloat16 const*, long, int, long, "
+406,elementwise,4.05,__amd_rocclr_copyBuffer
+407,hc,2.12,triton_poi_fused_add_qwen4_exp_hc_combine_norm_split_with_sizes_1
+408,hc,4.41,_hc_combine_norm_kernel
+409,dense_gemm,4.45,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+410,hc,4.13,_hc_silu_kernel
+411,dense_gemm,4.41,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+412,hc,4.25,_hc_gate_mix_kernel
+413,dense_gemm,13.94,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+414,dense_gemm,4.61,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+415,qsa,4.85,_qsa_prepare_kernel
+416,qsa,5.17,_qsa_paged_mqa_logits_stacked_NUM_HEADS_4_HEAD_DIM_128_COMPRESS_RATIO_4_BMT_4_BN_32_KEY_FMT_0
+417,other,4.49,"void vllm::topKPerRowDecode<512, false, false, false>(float const*, int const*, int*, int, int, int, int, int, float*, i"
+418,qsa,4.33,_expand_qsa_indices_kernel
+419,elementwise,4.41,"void at::native::vectorized_elementwise_kernel<8, at::native::FillFunctor<c10::BFloat16>, std::array<char*, 1ul> >(int, "
+420,qsa,7.69,_qsa_sparse_paged_gqa_splitk_kernel
+421,qsa,4.41,_qsa_merge_splitk_kernel
+422,dense_gemm,4.37,triton_poi_fused_mul_rocm_unquantized_gemm_sigmoid_view_0
+423,dense_gemm,6.57,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+424,hc,4.89,_hc_combine_norm_kernel
+425,dense_gemm,4.81,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+426,hc,4.49,_hc_silu_kernel
+427,dense_gemm,4.49,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+428,hc,3.73,_hc_gate_mix_kernel
+429,dense_gemm,3.08,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+430,dense_gemm,3.56,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+431,elementwise,5.73,triton_poi_fused_mul_silu_slice_0
+432,moe_other,10.18,"void vllm::moe::topkGating<8, 256, 4, 16, 64, int, __hip_bfloat16, (vllm::moe::ScoringFunc)0, false>(__hip_bfloat16 cons"
+433,dense_gemm,4.41,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+434,dense_gemm,5.77,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+435,moe_other,6.77,"void per_token_group_quant_8bit_register_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, false, 128>(c10::BFloat16 co"
+436,elementwise,6.73,"void at::native::vectorized_elementwise_kernel<8, at::native::sigmoid_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}"
+437,elementwise,5.77,"void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native"
+438,elementwise,3.69,"void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c"
+439,moe_gemm,23.55,fused_moe_kernel
+440,moe_other,4.53,"void vllm::silu_and_mul_per_block_quant_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, 128>(c10::Float8_e4m3fnuz*, f"
+441,moe_gemm,8.29,fused_moe_kernel
+442,moe_other,4.85,"void vllm::moe::moe_sum_vec_kernel<c10::BFloat16, int, 8, false>(c10::BFloat16*, c10::BFloat16 const*, long, int, long, "
+443,elementwise,3.69,__amd_rocclr_copyBuffer
+444,hc,2.12,triton_poi_fused_add_qwen4_exp_hc_combine_norm_split_with_sizes_1
+445,hc,4.25,_hc_combine_norm_kernel
+446,dense_gemm,4.65,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+447,hc,4.13,_hc_silu_kernel
+448,dense_gemm,4.41,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+449,hc,4.29,_hc_gate_mix_kernel
+450,dense_gemm,14.22,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+451,dense_gemm,5.49,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+452,gdn,5.13,_causal_conv1d_update_kernel
+453,gdn,6.85,fused_recurrent_gated_delta_rule_packed_decode_kernel
+454,dense_gemm,4.25,triton_per_fused__to_copy_add_mean_mul_pow_rocm_unquantized_gemm_rsqrt_sigmoid_view_0
+455,dense_gemm,6.77,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+456,hc,4.33,_hc_combine_norm_kernel
+457,dense_gemm,4.97,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+458,hc,4.25,_hc_silu_kernel
+459,dense_gemm,4.97,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+460,hc,4.09,_hc_gate_mix_kernel
+461,dense_gemm,3.0,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+462,dense_gemm,3.65,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+463,elementwise,5.81,triton_poi_fused_mul_silu_slice_0
+464,moe_other,10.3,"void vllm::moe::topkGating<8, 256, 4, 16, 64, int, __hip_bfloat16, (vllm::moe::ScoringFunc)0, false>(__hip_bfloat16 cons"
+465,dense_gemm,4.45,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+466,dense_gemm,6.33,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+467,moe_other,6.29,"void per_token_group_quant_8bit_register_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, false, 128>(c10::BFloat16 co"
+468,elementwise,5.81,"void at::native::vectorized_elementwise_kernel<8, at::native::sigmoid_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}"
+469,elementwise,5.77,"void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native"
+470,elementwise,3.65,"void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c"
+471,moe_gemm,22.87,fused_moe_kernel
+472,moe_other,4.53,"void vllm::silu_and_mul_per_block_quant_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, 128>(c10::Float8_e4m3fnuz*, f"
+473,moe_gemm,7.89,fused_moe_kernel
+474,moe_other,4.61,"void vllm::moe::moe_sum_vec_kernel<c10::BFloat16, int, 8, false>(c10::BFloat16*, c10::BFloat16 const*, long, int, long, "
+475,elementwise,3.77,__amd_rocclr_copyBuffer
+476,hc,2.12,triton_poi_fused_add_qwen4_exp_hc_combine_norm_split_with_sizes_1
+477,hc,4.33,_hc_combine_norm_kernel
+478,dense_gemm,4.61,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+479,hc,4.21,_hc_silu_kernel
+480,dense_gemm,4.61,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+481,hc,4.37,_hc_gate_mix_kernel
+482,dense_gemm,14.34,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+483,dense_gemm,5.21,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+484,gdn,4.97,_causal_conv1d_update_kernel
+485,gdn,6.57,fused_recurrent_gated_delta_rule_packed_decode_kernel
+486,dense_gemm,4.49,triton_per_fused__to_copy_add_mean_mul_pow_rocm_unquantized_gemm_rsqrt_sigmoid_view_0
+487,dense_gemm,6.37,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+488,hc,4.49,_hc_combine_norm_kernel
+489,dense_gemm,4.61,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+490,hc,4.93,_hc_silu_kernel
+491,dense_gemm,5.37,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+492,hc,3.69,_hc_gate_mix_kernel
+493,dense_gemm,3.04,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+494,dense_gemm,3.45,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+495,elementwise,5.93,triton_poi_fused_mul_silu_slice_0
+496,moe_other,10.94,"void vllm::moe::topkGating<8, 256, 4, 16, 64, int, __hip_bfloat16, (vllm::moe::ScoringFunc)0, false>(__hip_bfloat16 cons"
+497,dense_gemm,4.25,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+498,dense_gemm,5.29,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+499,moe_other,5.17,"void per_token_group_quant_8bit_register_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, false, 128>(c10::BFloat16 co"
+500,elementwise,5.13,"void at::native::vectorized_elementwise_kernel<8, at::native::sigmoid_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}"
+501,elementwise,4.77,"void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native"
+502,elementwise,3.77,"void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c"
+503,moe_gemm,23.64,fused_moe_kernel
+504,moe_other,4.53,"void vllm::silu_and_mul_per_block_quant_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, 128>(c10::Float8_e4m3fnuz*, f"
+505,moe_gemm,8.09,fused_moe_kernel
+506,moe_other,4.57,"void vllm::moe::moe_sum_vec_kernel<c10::BFloat16, int, 8, false>(c10::BFloat16*, c10::BFloat16 const*, long, int, long, "
+507,elementwise,4.33,__amd_rocclr_copyBuffer
+508,hc,2.16,triton_poi_fused_add_qwen4_exp_hc_combine_norm_split_with_sizes_1
+509,hc,4.65,_hc_combine_norm_kernel
+510,dense_gemm,4.69,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+511,hc,4.09,_hc_silu_kernel
+512,dense_gemm,4.53,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+513,hc,4.29,_hc_gate_mix_kernel
+514,dense_gemm,14.02,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+515,dense_gemm,4.61,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+516,gdn,4.81,_causal_conv1d_update_kernel
+517,gdn,7.01,fused_recurrent_gated_delta_rule_packed_decode_kernel
+518,dense_gemm,4.37,triton_per_fused__to_copy_add_mean_mul_pow_rocm_unquantized_gemm_rsqrt_sigmoid_view_0
+519,dense_gemm,6.37,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+520,hc,4.41,_hc_combine_norm_kernel
+521,dense_gemm,4.73,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+522,hc,4.13,_hc_silu_kernel
+523,dense_gemm,4.57,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+524,hc,3.93,_hc_gate_mix_kernel
+525,dense_gemm,3.04,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+526,dense_gemm,3.48,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+527,elementwise,5.73,triton_poi_fused_mul_silu_slice_0
+528,moe_other,10.7,"void vllm::moe::topkGating<8, 256, 4, 16, 64, int, __hip_bfloat16, (vllm::moe::ScoringFunc)0, false>(__hip_bfloat16 cons"
+529,dense_gemm,4.41,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+530,dense_gemm,5.09,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+531,moe_other,4.93,"void per_token_group_quant_8bit_register_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, false, 128>(c10::BFloat16 co"
+532,elementwise,6.85,"void at::native::vectorized_elementwise_kernel<8, at::native::sigmoid_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}"
+533,elementwise,6.57,"void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native"
+534,elementwise,3.73,"void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c"
+535,moe_gemm,23.04,fused_moe_kernel
+536,moe_other,4.45,"void vllm::silu_and_mul_per_block_quant_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, 128>(c10::Float8_e4m3fnuz*, f"
+537,moe_gemm,8.13,fused_moe_kernel
+538,moe_other,4.65,"void vllm::moe::moe_sum_vec_kernel<c10::BFloat16, int, 8, false>(c10::BFloat16*, c10::BFloat16 const*, long, int, long, "
+539,elementwise,3.69,__amd_rocclr_copyBuffer
+540,hc,2.12,triton_poi_fused_add_qwen4_exp_hc_combine_norm_split_with_sizes_1
+541,hc,4.33,_hc_combine_norm_kernel
+542,dense_gemm,4.53,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+543,hc,4.17,_hc_silu_kernel
+544,dense_gemm,4.49,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+545,hc,4.41,_hc_gate_mix_kernel
+546,dense_gemm,13.82,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+547,dense_gemm,5.45,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+548,qsa,5.29,_qsa_prepare_kernel
+549,qsa,4.81,_qsa_paged_mqa_logits_stacked_NUM_HEADS_4_HEAD_DIM_128_COMPRESS_RATIO_4_BMT_4_BN_32_KEY_FMT_0
+550,other,4.45,"void vllm::topKPerRowDecode<512, false, false, false>(float const*, int const*, int*, int, int, int, int, int, float*, i"
+551,qsa,4.29,_expand_qsa_indices_kernel
+552,elementwise,4.85,"void at::native::vectorized_elementwise_kernel<8, at::native::FillFunctor<c10::BFloat16>, std::array<char*, 1ul> >(int, "
+553,qsa,7.77,_qsa_sparse_paged_gqa_splitk_kernel
+554,qsa,4.49,_qsa_merge_splitk_kernel
+555,dense_gemm,4.45,triton_poi_fused_mul_rocm_unquantized_gemm_sigmoid_view_0
+556,dense_gemm,6.61,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+557,hc,4.73,_hc_combine_norm_kernel
+558,dense_gemm,4.65,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+559,hc,4.13,_hc_silu_kernel
+560,dense_gemm,4.45,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+561,hc,4.21,_hc_gate_mix_kernel
+562,dense_gemm,2.96,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+563,dense_gemm,3.04,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+564,elementwise,5.65,triton_poi_fused_mul_silu_slice_0
+565,moe_other,10.5,"void vllm::moe::topkGating<8, 256, 4, 16, 64, int, __hip_bfloat16, (vllm::moe::ScoringFunc)0, false>(__hip_bfloat16 cons"
+566,dense_gemm,4.49,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+567,dense_gemm,4.85,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+568,moe_other,4.85,"void per_token_group_quant_8bit_register_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, false, 128>(c10::BFloat16 co"
+569,elementwise,6.01,"void at::native::vectorized_elementwise_kernel<8, at::native::sigmoid_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}"
+570,elementwise,5.69,"void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native"
+571,elementwise,3.69,"void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c"
+572,moe_gemm,22.8,fused_moe_kernel
+573,moe_other,4.57,"void vllm::silu_and_mul_per_block_quant_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, 128>(c10::Float8_e4m3fnuz*, f"
+574,moe_gemm,8.13,fused_moe_kernel
+575,moe_other,5.17,"void vllm::moe::moe_sum_vec_kernel<c10::BFloat16, int, 8, false>(c10::BFloat16*, c10::BFloat16 const*, long, int, long, "
+576,elementwise,4.17,__amd_rocclr_copyBuffer
+577,hc,2.0,triton_poi_fused_add_qwen4_exp_hc_combine_norm_split_with_sizes_1
+578,hc,4.41,_hc_combine_norm_kernel
+579,dense_gemm,4.53,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+580,hc,4.25,_hc_silu_kernel
+581,dense_gemm,4.93,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+582,hc,4.33,_hc_gate_mix_kernel
+583,dense_gemm,14.14,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+584,dense_gemm,4.65,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+585,gdn,4.93,_causal_conv1d_update_kernel
+586,gdn,6.73,fused_recurrent_gated_delta_rule_packed_decode_kernel
+587,dense_gemm,4.13,triton_per_fused__to_copy_add_mean_mul_pow_rocm_unquantized_gemm_rsqrt_sigmoid_view_0
+588,dense_gemm,6.93,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+589,hc,4.29,_hc_combine_norm_kernel
+590,dense_gemm,4.45,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+591,hc,4.09,_hc_silu_kernel
+592,dense_gemm,5.13,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+593,hc,4.09,_hc_gate_mix_kernel
+594,dense_gemm,3.08,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+595,dense_gemm,3.65,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+596,elementwise,5.69,triton_poi_fused_mul_silu_slice_0
+597,moe_other,10.66,"void vllm::moe::topkGating<8, 256, 4, 16, 64, int, __hip_bfloat16, (vllm::moe::ScoringFunc)0, false>(__hip_bfloat16 cons"
+598,dense_gemm,4.69,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+599,dense_gemm,4.85,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+600,moe_other,5.49,"void per_token_group_quant_8bit_register_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, false, 128>(c10::BFloat16 co"
+601,elementwise,5.41,"void at::native::vectorized_elementwise_kernel<8, at::native::sigmoid_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}"
+602,elementwise,4.81,"void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native"
+603,elementwise,3.85,"void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c"
+604,moe_gemm,23.56,fused_moe_kernel
+605,moe_other,4.61,"void vllm::silu_and_mul_per_block_quant_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, 128>(c10::Float8_e4m3fnuz*, f"
+606,moe_gemm,7.97,fused_moe_kernel
+607,moe_other,4.81,"void vllm::moe::moe_sum_vec_kernel<c10::BFloat16, int, 8, false>(c10::BFloat16*, c10::BFloat16 const*, long, int, long, "
+608,elementwise,4.37,__amd_rocclr_copyBuffer
+609,hc,2.08,triton_poi_fused_add_qwen4_exp_hc_combine_norm_split_with_sizes_1
+610,hc,4.41,_hc_combine_norm_kernel
+611,dense_gemm,4.61,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+612,hc,4.13,_hc_silu_kernel
+613,dense_gemm,4.45,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+614,hc,5.01,_hc_gate_mix_kernel
+615,dense_gemm,14.3,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+616,dense_gemm,4.65,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+617,gdn,4.69,_causal_conv1d_update_kernel
+618,gdn,6.69,fused_recurrent_gated_delta_rule_packed_decode_kernel
+619,dense_gemm,4.37,triton_per_fused__to_copy_add_mean_mul_pow_rocm_unquantized_gemm_rsqrt_sigmoid_view_0
+620,dense_gemm,6.97,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+621,hc,4.41,_hc_combine_norm_kernel
+622,dense_gemm,4.57,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+623,hc,4.17,_hc_silu_kernel
+624,dense_gemm,4.53,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+625,hc,3.89,_hc_gate_mix_kernel
+626,dense_gemm,2.96,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+627,dense_gemm,3.57,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+628,elementwise,5.81,triton_poi_fused_mul_silu_slice_0
+629,moe_other,10.58,"void vllm::moe::topkGating<8, 256, 4, 16, 64, int, __hip_bfloat16, (vllm::moe::ScoringFunc)0, false>(__hip_bfloat16 cons"
+630,dense_gemm,4.29,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+631,dense_gemm,5.01,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+632,moe_other,5.65,"void per_token_group_quant_8bit_register_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, false, 128>(c10::BFloat16 co"
+633,elementwise,6.85,"void at::native::vectorized_elementwise_kernel<8, at::native::sigmoid_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}"
+634,elementwise,5.69,"void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native"
+635,elementwise,3.69,"void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c"
+636,moe_gemm,22.59,fused_moe_kernel
+637,moe_other,4.49,"void vllm::silu_and_mul_per_block_quant_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, 128>(c10::Float8_e4m3fnuz*, f"
+638,moe_gemm,8.05,fused_moe_kernel
+639,moe_other,4.57,"void vllm::moe::moe_sum_vec_kernel<c10::BFloat16, int, 8, false>(c10::BFloat16*, c10::BFloat16 const*, long, int, long, "
+640,elementwise,3.69,__amd_rocclr_copyBuffer
+641,hc,2.08,triton_poi_fused_add_qwen4_exp_hc_combine_norm_split_with_sizes_1
+642,hc,4.81,_hc_combine_norm_kernel
+643,dense_gemm,4.65,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+644,hc,4.53,_hc_silu_kernel
+645,dense_gemm,4.45,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+646,hc,4.41,_hc_gate_mix_kernel
+647,dense_gemm,14.34,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+648,dense_gemm,5.37,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+649,gdn,5.01,_causal_conv1d_update_kernel
+650,gdn,6.81,fused_recurrent_gated_delta_rule_packed_decode_kernel
+651,dense_gemm,4.29,triton_per_fused__to_copy_add_mean_mul_pow_rocm_unquantized_gemm_rsqrt_sigmoid_view_0
+652,dense_gemm,6.85,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+653,hc,4.85,_hc_combine_norm_kernel
+654,dense_gemm,5.05,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+655,hc,4.13,_hc_silu_kernel
+656,dense_gemm,4.53,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+657,hc,3.88,_hc_gate_mix_kernel
+658,dense_gemm,3.08,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+659,dense_gemm,4.17,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+660,elementwise,6.41,triton_poi_fused_mul_silu_slice_0
+661,moe_other,10.3,"void vllm::moe::topkGating<8, 256, 4, 16, 64, int, __hip_bfloat16, (vllm::moe::ScoringFunc)0, false>(__hip_bfloat16 cons"
+662,dense_gemm,4.29,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+663,dense_gemm,6.85,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+664,moe_other,6.61,"void per_token_group_quant_8bit_register_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, false, 128>(c10::BFloat16 co"
+665,elementwise,5.85,"void at::native::vectorized_elementwise_kernel<8, at::native::sigmoid_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}"
+666,elementwise,5.85,"void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native"
+667,elementwise,3.69,"void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c"
+668,moe_gemm,22.71,fused_moe_kernel
+669,moe_other,4.61,"void vllm::silu_and_mul_per_block_quant_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, 128>(c10::Float8_e4m3fnuz*, f"
+670,moe_gemm,8.17,fused_moe_kernel
+671,moe_other,4.57,"void vllm::moe::moe_sum_vec_kernel<c10::BFloat16, int, 8, false>(c10::BFloat16*, c10::BFloat16 const*, long, int, long, "
+672,elementwise,3.88,__amd_rocclr_copyBuffer
+673,hc,2.12,triton_poi_fused_add_qwen4_exp_hc_combine_norm_split_with_sizes_1
+674,hc,4.25,_hc_combine_norm_kernel
+675,dense_gemm,4.53,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+676,hc,5.05,_hc_silu_kernel
+677,dense_gemm,5.17,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+678,hc,4.57,_hc_gate_mix_kernel
+679,dense_gemm,14.18,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+680,dense_gemm,5.21,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+681,qsa,4.73,_qsa_prepare_kernel
+682,qsa,4.81,_qsa_paged_mqa_logits_stacked_NUM_HEADS_4_HEAD_DIM_128_COMPRESS_RATIO_4_BMT_4_BN_32_KEY_FMT_0
+683,other,4.45,"void vllm::topKPerRowDecode<512, false, false, false>(float const*, int const*, int*, int, int, int, int, int, float*, i"
+684,qsa,4.41,_expand_qsa_indices_kernel
+685,elementwise,4.53,"void at::native::vectorized_elementwise_kernel<8, at::native::FillFunctor<c10::BFloat16>, std::array<char*, 1ul> >(int, "
+686,qsa,7.81,_qsa_sparse_paged_gqa_splitk_kernel
+687,qsa,4.61,_qsa_merge_splitk_kernel
+688,dense_gemm,4.37,triton_poi_fused_mul_rocm_unquantized_gemm_sigmoid_view_0
+689,dense_gemm,7.05,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+690,hc,4.13,_hc_combine_norm_kernel
+691,dense_gemm,4.53,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+692,hc,4.13,_hc_silu_kernel
+693,dense_gemm,4.81,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+694,hc,3.69,_hc_gate_mix_kernel
+695,dense_gemm,2.92,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+696,dense_gemm,3.77,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+697,elementwise,6.13,triton_poi_fused_mul_silu_slice_0
+698,moe_other,10.3,"void vllm::moe::topkGating<8, 256, 4, 16, 64, int, __hip_bfloat16, (vllm::moe::ScoringFunc)0, false>(__hip_bfloat16 cons"
+699,dense_gemm,4.17,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+700,dense_gemm,6.09,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+701,moe_other,5.77,"void per_token_group_quant_8bit_register_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, false, 128>(c10::BFloat16 co"
+702,elementwise,6.29,"void at::native::vectorized_elementwise_kernel<8, at::native::sigmoid_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}"
+703,elementwise,6.33,"void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native"
+704,elementwise,3.69,"void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c"
+705,moe_gemm,22.51,fused_moe_kernel
+706,moe_other,5.37,"void vllm::silu_and_mul_per_block_quant_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, 128>(c10::Float8_e4m3fnuz*, f"
+707,moe_gemm,8.17,fused_moe_kernel
+708,moe_other,4.57,"void vllm::moe::moe_sum_vec_kernel<c10::BFloat16, int, 8, false>(c10::BFloat16*, c10::BFloat16 const*, long, int, long, "
+709,elementwise,3.97,__amd_rocclr_copyBuffer
+710,hc,2.2,triton_poi_fused_add_qwen4_exp_hc_combine_norm_split_with_sizes_1
+711,hc,4.49,_hc_combine_norm_kernel
+712,dense_gemm,4.49,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+713,hc,5.01,_hc_silu_kernel
+714,dense_gemm,5.01,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+715,hc,4.37,_hc_gate_mix_kernel
+716,dense_gemm,14.02,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+717,dense_gemm,4.53,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+718,gdn,4.85,_causal_conv1d_update_kernel
+719,gdn,6.45,fused_recurrent_gated_delta_rule_packed_decode_kernel
+720,dense_gemm,4.21,triton_per_fused__to_copy_add_mean_mul_pow_rocm_unquantized_gemm_rsqrt_sigmoid_view_0
+721,dense_gemm,6.73,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+722,hc,4.29,_hc_combine_norm_kernel
+723,dense_gemm,4.65,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+724,hc,4.77,_hc_silu_kernel
+725,dense_gemm,4.45,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+726,hc,3.81,_hc_gate_mix_kernel
+727,dense_gemm,3.25,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+728,dense_gemm,3.37,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+729,elementwise,5.97,triton_poi_fused_mul_silu_slice_0
+730,moe_other,10.42,"void vllm::moe::topkGating<8, 256, 4, 16, 64, int, __hip_bfloat16, (vllm::moe::ScoringFunc)0, false>(__hip_bfloat16 cons"
+731,dense_gemm,4.33,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+732,dense_gemm,5.81,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+733,moe_other,5.73,"void per_token_group_quant_8bit_register_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, false, 128>(c10::BFloat16 co"
+734,elementwise,5.81,"void at::native::vectorized_elementwise_kernel<8, at::native::sigmoid_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}"
+735,elementwise,5.81,"void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native"
+736,elementwise,3.65,"void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c"
+737,moe_gemm,22.99,fused_moe_kernel
+738,moe_other,4.41,"void vllm::silu_and_mul_per_block_quant_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, 128>(c10::Float8_e4m3fnuz*, f"
+739,moe_gemm,8.21,fused_moe_kernel
+740,moe_other,4.53,"void vllm::moe::moe_sum_vec_kernel<c10::BFloat16, int, 8, false>(c10::BFloat16*, c10::BFloat16 const*, long, int, long, "
+741,elementwise,3.77,__amd_rocclr_copyBuffer
+742,hc,2.08,triton_poi_fused_add_qwen4_exp_hc_combine_norm_split_with_sizes_1
+743,hc,4.41,_hc_combine_norm_kernel
+744,dense_gemm,4.41,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+745,hc,4.09,_hc_silu_kernel
+746,dense_gemm,4.61,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+747,hc,4.29,_hc_gate_mix_kernel
+748,dense_gemm,14.38,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+749,dense_gemm,4.53,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+750,gdn,4.69,_causal_conv1d_update_kernel
+751,gdn,7.05,fused_recurrent_gated_delta_rule_packed_decode_kernel
+752,dense_gemm,4.25,triton_per_fused__to_copy_add_mean_mul_pow_rocm_unquantized_gemm_rsqrt_sigmoid_view_0
+753,dense_gemm,6.37,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+754,hc,4.33,_hc_combine_norm_kernel
+755,dense_gemm,4.41,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+756,hc,4.17,_hc_silu_kernel
+757,dense_gemm,4.61,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+758,hc,3.81,_hc_gate_mix_kernel
+759,dense_gemm,3.25,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+760,dense_gemm,3.69,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+761,elementwise,6.05,triton_poi_fused_mul_silu_slice_0
+762,moe_other,10.26,"void vllm::moe::topkGating<8, 256, 4, 16, 64, int, __hip_bfloat16, (vllm::moe::ScoringFunc)0, false>(__hip_bfloat16 cons"
+763,dense_gemm,4.21,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+764,dense_gemm,6.57,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+765,moe_other,6.29,"void per_token_group_quant_8bit_register_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, false, 128>(c10::BFloat16 co"
+766,elementwise,5.73,"void at::native::vectorized_elementwise_kernel<8, at::native::sigmoid_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}"
+767,elementwise,5.69,"void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native"
+768,elementwise,3.65,"void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c"
+769,moe_gemm,22.67,fused_moe_kernel
+770,moe_other,4.53,"void vllm::silu_and_mul_per_block_quant_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, 128>(c10::Float8_e4m3fnuz*, f"
+771,moe_gemm,8.25,fused_moe_kernel
+772,moe_other,4.41,"void vllm::moe::moe_sum_vec_kernel<c10::BFloat16, int, 8, false>(c10::BFloat16*, c10::BFloat16 const*, long, int, long, "
+773,elementwise,4.05,__amd_rocclr_copyBuffer
+774,hc,2.2,triton_poi_fused_add_qwen4_exp_hc_combine_norm_split_with_sizes_1
+775,hc,4.33,_hc_combine_norm_kernel
+776,dense_gemm,4.49,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+777,hc,4.17,_hc_silu_kernel
+778,dense_gemm,5.17,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+779,hc,4.33,_hc_gate_mix_kernel
+780,dense_gemm,14.54,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+781,dense_gemm,4.57,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+782,gdn,4.89,_causal_conv1d_update_kernel
+783,gdn,6.81,fused_recurrent_gated_delta_rule_packed_decode_kernel
+784,dense_gemm,4.21,triton_per_fused__to_copy_add_mean_mul_pow_rocm_unquantized_gemm_rsqrt_sigmoid_view_0
+785,dense_gemm,6.57,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+786,hc,4.41,_hc_combine_norm_kernel
+787,dense_gemm,4.57,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+788,hc,4.13,_hc_silu_kernel
+789,dense_gemm,4.53,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+790,hc,3.88,_hc_gate_mix_kernel
+791,dense_gemm,3.24,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+792,dense_gemm,3.85,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+793,elementwise,5.73,triton_poi_fused_mul_silu_slice_0
+794,moe_other,10.34,"void vllm::moe::topkGating<8, 256, 4, 16, 64, int, __hip_bfloat16, (vllm::moe::ScoringFunc)0, false>(__hip_bfloat16 cons"
+795,dense_gemm,4.29,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+796,dense_gemm,6.01,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+797,moe_other,5.69,"void per_token_group_quant_8bit_register_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, false, 128>(c10::BFloat16 co"
+798,elementwise,5.73,"void at::native::vectorized_elementwise_kernel<8, at::native::sigmoid_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}"
+799,elementwise,5.81,"void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native"
+800,elementwise,3.73,"void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c"
+801,moe_gemm,22.47,fused_moe_kernel
+802,moe_other,4.45,"void vllm::silu_and_mul_per_block_quant_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, 128>(c10::Float8_e4m3fnuz*, f"
+803,moe_gemm,8.05,fused_moe_kernel
+804,moe_other,4.57,"void vllm::moe::moe_sum_vec_kernel<c10::BFloat16, int, 8, false>(c10::BFloat16*, c10::BFloat16 const*, long, int, long, "
+805,elementwise,4.13,__amd_rocclr_copyBuffer
+806,hc,2.16,triton_poi_fused_add_qwen4_exp_hc_combine_norm_split_with_sizes_1
+807,hc,4.41,_hc_combine_norm_kernel
+808,dense_gemm,4.49,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+809,hc,4.17,_hc_silu_kernel
+810,dense_gemm,4.69,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+811,hc,4.29,_hc_gate_mix_kernel
+812,dense_gemm,13.78,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+813,dense_gemm,4.65,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+814,qsa,5.25,_qsa_prepare_kernel
+815,qsa,4.93,_qsa_paged_mqa_logits_stacked_NUM_HEADS_4_HEAD_DIM_128_COMPRESS_RATIO_4_BMT_4_BN_32_KEY_FMT_0
+816,other,4.53,"void vllm::topKPerRowDecode<512, false, false, false>(float const*, int const*, int*, int, int, int, int, int, float*, i"
+817,qsa,4.41,_expand_qsa_indices_kernel
+818,elementwise,4.45,"void at::native::vectorized_elementwise_kernel<8, at::native::FillFunctor<c10::BFloat16>, std::array<char*, 1ul> >(int, "
+819,qsa,7.73,_qsa_sparse_paged_gqa_splitk_kernel
+820,qsa,4.57,_qsa_merge_splitk_kernel
+821,dense_gemm,4.17,triton_poi_fused_mul_rocm_unquantized_gemm_sigmoid_view_0
+822,dense_gemm,6.73,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+823,hc,4.89,_hc_combine_norm_kernel
+824,dense_gemm,4.85,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+825,hc,4.13,_hc_silu_kernel
+826,dense_gemm,4.45,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+827,hc,3.85,_hc_gate_mix_kernel
+828,dense_gemm,3.25,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+829,dense_gemm,3.6,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+830,elementwise,5.69,triton_poi_fused_mul_silu_slice_0
+831,moe_other,10.98,"void vllm::moe::topkGating<8, 256, 4, 16, 64, int, __hip_bfloat16, (vllm::moe::ScoringFunc)0, false>(__hip_bfloat16 cons"
+832,dense_gemm,5.17,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+833,dense_gemm,5.73,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+834,moe_other,6.09,"void per_token_group_quant_8bit_register_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, false, 128>(c10::BFloat16 co"
+835,elementwise,6.17,"void at::native::vectorized_elementwise_kernel<8, at::native::sigmoid_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}"
+836,elementwise,6.93,"void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native"
+837,elementwise,4.69,"void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c"
+838,moe_gemm,23.68,fused_moe_kernel
+839,moe_other,4.49,"void vllm::silu_and_mul_per_block_quant_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, 128>(c10::Float8_e4m3fnuz*, f"
+840,moe_gemm,8.25,fused_moe_kernel
+841,moe_other,4.65,"void vllm::moe::moe_sum_vec_kernel<c10::BFloat16, int, 8, false>(c10::BFloat16*, c10::BFloat16 const*, long, int, long, "
+842,elementwise,3.81,__amd_rocclr_copyBuffer
+843,hc,2.12,triton_poi_fused_add_qwen4_exp_hc_combine_norm_split_with_sizes_1
+844,hc,4.57,_hc_combine_norm_kernel
+845,dense_gemm,4.57,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+846,hc,4.21,_hc_silu_kernel
+847,dense_gemm,4.93,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+848,hc,4.61,_hc_gate_mix_kernel
+849,dense_gemm,14.38,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+850,dense_gemm,4.53,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+851,gdn,4.77,_causal_conv1d_update_kernel
+852,gdn,6.45,fused_recurrent_gated_delta_rule_packed_decode_kernel
+853,dense_gemm,4.65,triton_per_fused__to_copy_add_mean_mul_pow_rocm_unquantized_gemm_rsqrt_sigmoid_view_0
+854,dense_gemm,6.37,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+855,hc,4.65,_hc_combine_norm_kernel
+856,dense_gemm,4.77,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+857,hc,4.45,_hc_silu_kernel
+858,dense_gemm,4.37,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+859,hc,3.73,_hc_gate_mix_kernel
+860,dense_gemm,2.96,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+861,dense_gemm,3.4,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+862,elementwise,5.89,triton_poi_fused_mul_silu_slice_0
+863,moe_other,10.62,"void vllm::moe::topkGating<8, 256, 4, 16, 64, int, __hip_bfloat16, (vllm::moe::ScoringFunc)0, false>(__hip_bfloat16 cons"
+864,dense_gemm,4.37,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+865,dense_gemm,4.89,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+866,moe_other,5.09,"void per_token_group_quant_8bit_register_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, false, 128>(c10::BFloat16 co"
+867,elementwise,6.29,"void at::native::vectorized_elementwise_kernel<8, at::native::sigmoid_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}"
+868,elementwise,5.81,"void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native"
+869,elementwise,3.69,"void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c"
+870,moe_gemm,22.79,fused_moe_kernel
+871,moe_other,4.61,"void vllm::silu_and_mul_per_block_quant_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, 128>(c10::Float8_e4m3fnuz*, f"
+872,moe_gemm,7.89,fused_moe_kernel
+873,moe_other,4.69,"void vllm::moe::moe_sum_vec_kernel<c10::BFloat16, int, 8, false>(c10::BFloat16*, c10::BFloat16 const*, long, int, long, "
+874,elementwise,3.89,__amd_rocclr_copyBuffer
+875,hc,2.0,triton_poi_fused_add_qwen4_exp_hc_combine_norm_split_with_sizes_1
+876,hc,4.37,_hc_combine_norm_kernel
+877,dense_gemm,4.61,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+878,hc,4.21,_hc_silu_kernel
+879,dense_gemm,4.41,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+880,hc,4.25,_hc_gate_mix_kernel
+881,dense_gemm,14.26,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+882,dense_gemm,4.77,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+883,gdn,4.81,_causal_conv1d_update_kernel
+884,gdn,6.85,fused_recurrent_gated_delta_rule_packed_decode_kernel
+885,dense_gemm,4.13,triton_per_fused__to_copy_add_mean_mul_pow_rocm_unquantized_gemm_rsqrt_sigmoid_view_0
+886,dense_gemm,7.01,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+887,hc,4.29,_hc_combine_norm_kernel
+888,dense_gemm,4.73,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+889,hc,4.05,_hc_silu_kernel
+890,dense_gemm,4.45,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+891,hc,3.69,_hc_gate_mix_kernel
+892,dense_gemm,2.96,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+893,dense_gemm,3.04,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+894,elementwise,5.93,triton_poi_fused_mul_silu_slice_0
+895,moe_other,10.34,"void vllm::moe::topkGating<8, 256, 4, 16, 64, int, __hip_bfloat16, (vllm::moe::ScoringFunc)0, false>(__hip_bfloat16 cons"
+896,dense_gemm,4.25,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+897,dense_gemm,5.85,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+898,moe_other,5.77,"void per_token_group_quant_8bit_register_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, false, 128>(c10::BFloat16 co"
+899,elementwise,5.81,"void at::native::vectorized_elementwise_kernel<8, at::native::sigmoid_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}"
+900,elementwise,5.81,"void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native"
+901,elementwise,3.73,"void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c"
+902,moe_gemm,22.43,fused_moe_kernel
+903,moe_other,4.69,"void vllm::silu_and_mul_per_block_quant_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, 128>(c10::Float8_e4m3fnuz*, f"
+904,moe_gemm,8.21,fused_moe_kernel
+905,moe_other,4.69,"void vllm::moe::moe_sum_vec_kernel<c10::BFloat16, int, 8, false>(c10::BFloat16*, c10::BFloat16 const*, long, int, long, "
+906,elementwise,4.09,__amd_rocclr_copyBuffer
+907,hc,2.08,triton_poi_fused_add_qwen4_exp_hc_combine_norm_split_with_sizes_1
+908,hc,4.45,_hc_combine_norm_kernel
+909,dense_gemm,4.53,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+910,hc,4.05,_hc_silu_kernel
+911,dense_gemm,4.49,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+912,hc,4.29,_hc_gate_mix_kernel
+913,dense_gemm,14.3,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+914,dense_gemm,4.57,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+915,gdn,5.29,_causal_conv1d_update_kernel
+916,gdn,6.41,fused_recurrent_gated_delta_rule_packed_decode_kernel
+917,dense_gemm,4.25,triton_per_fused__to_copy_add_mean_mul_pow_rocm_unquantized_gemm_rsqrt_sigmoid_view_0
+918,dense_gemm,6.49,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+919,hc,4.33,_hc_combine_norm_kernel
+920,dense_gemm,4.69,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+921,hc,4.13,_hc_silu_kernel
+922,dense_gemm,4.49,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+923,hc,3.85,_hc_gate_mix_kernel
+924,dense_gemm,3.29,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+925,dense_gemm,4.69,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+926,elementwise,6.49,triton_poi_fused_mul_silu_slice_0
+927,moe_other,10.34,"void vllm::moe::topkGating<8, 256, 4, 16, 64, int, __hip_bfloat16, (vllm::moe::ScoringFunc)0, false>(__hip_bfloat16 cons"
+928,dense_gemm,4.29,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+929,dense_gemm,6.09,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+930,moe_other,5.81,"void per_token_group_quant_8bit_register_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, false, 128>(c10::BFloat16 co"
+931,elementwise,6.57,"void at::native::vectorized_elementwise_kernel<8, at::native::sigmoid_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}"
+932,elementwise,6.49,"void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native"
+933,elementwise,3.69,"void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c"
+934,moe_gemm,23.03,fused_moe_kernel
+935,moe_other,4.45,"void vllm::silu_and_mul_per_block_quant_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, 128>(c10::Float8_e4m3fnuz*, f"
+936,moe_gemm,8.09,fused_moe_kernel
+937,moe_other,5.41,"void vllm::moe::moe_sum_vec_kernel<c10::BFloat16, int, 8, false>(c10::BFloat16*, c10::BFloat16 const*, long, int, long, "
+938,elementwise,3.97,__amd_rocclr_copyBuffer
+939,hc,2.24,triton_poi_fused_add_qwen4_exp_hc_combine_norm_split_with_sizes_1
+940,hc,4.45,_hc_combine_norm_kernel
+941,dense_gemm,4.45,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+942,hc,4.17,_hc_silu_kernel
+943,dense_gemm,4.93,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+944,hc,4.33,_hc_gate_mix_kernel
+945,dense_gemm,14.06,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+946,dense_gemm,4.61,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+947,qsa,4.89,_qsa_prepare_kernel
+948,qsa,4.85,_qsa_paged_mqa_logits_stacked_NUM_HEADS_4_HEAD_DIM_128_COMPRESS_RATIO_4_BMT_4_BN_32_KEY_FMT_0
+949,other,4.57,"void vllm::topKPerRowDecode<512, false, false, false>(float const*, int const*, int*, int, int, int, int, int, float*, i"
+950,qsa,4.49,_expand_qsa_indices_kernel
+951,elementwise,5.01,"void at::native::vectorized_elementwise_kernel<8, at::native::FillFunctor<c10::BFloat16>, std::array<char*, 1ul> >(int, "
+952,qsa,7.97,_qsa_sparse_paged_gqa_splitk_kernel
+953,qsa,4.73,_qsa_merge_splitk_kernel
+954,dense_gemm,4.33,triton_poi_fused_mul_rocm_unquantized_gemm_sigmoid_view_0
+955,dense_gemm,6.49,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+956,hc,5.01,_hc_combine_norm_kernel
+957,dense_gemm,4.65,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+958,hc,4.09,_hc_silu_kernel
+959,dense_gemm,5.37,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+960,hc,3.85,_hc_gate_mix_kernel
+961,dense_gemm,2.96,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+962,dense_gemm,3.44,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+963,elementwise,5.81,triton_poi_fused_mul_silu_slice_0
+964,moe_other,10.1,"void vllm::moe::topkGating<8, 256, 4, 16, 64, int, __hip_bfloat16, (vllm::moe::ScoringFunc)0, false>(__hip_bfloat16 cons"
+965,dense_gemm,4.25,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+966,dense_gemm,5.81,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+967,moe_other,6.21,"void per_token_group_quant_8bit_register_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, false, 128>(c10::BFloat16 co"
+968,elementwise,6.21,"void at::native::vectorized_elementwise_kernel<8, at::native::sigmoid_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}"
+969,elementwise,6.85,"void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native"
+970,elementwise,4.73,"void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c"
+971,moe_gemm,22.67,fused_moe_kernel
+972,moe_other,5.25,"void vllm::silu_and_mul_per_block_quant_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, 128>(c10::Float8_e4m3fnuz*, f"
+973,moe_gemm,8.29,fused_moe_kernel
+974,moe_other,4.57,"void vllm::moe::moe_sum_vec_kernel<c10::BFloat16, int, 8, false>(c10::BFloat16*, c10::BFloat16 const*, long, int, long, "
+975,elementwise,3.89,__amd_rocclr_copyBuffer
+976,hc,2.08,triton_poi_fused_add_qwen4_exp_hc_combine_norm_split_with_sizes_1
+977,hc,4.41,_hc_combine_norm_kernel
+978,dense_gemm,4.49,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+979,hc,4.09,_hc_silu_kernel
+980,dense_gemm,4.61,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+981,hc,4.29,_hc_gate_mix_kernel
+982,dense_gemm,14.18,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+983,dense_gemm,5.09,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+984,gdn,4.85,_causal_conv1d_update_kernel
+985,gdn,7.05,fused_recurrent_gated_delta_rule_packed_decode_kernel
+986,dense_gemm,4.25,triton_per_fused__to_copy_add_mean_mul_pow_rocm_unquantized_gemm_rsqrt_sigmoid_view_0
+987,dense_gemm,6.85,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+988,hc,4.37,_hc_combine_norm_kernel
+989,dense_gemm,4.45,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+990,hc,4.69,_hc_silu_kernel
+991,dense_gemm,5.17,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+992,hc,4.21,_hc_gate_mix_kernel
+993,dense_gemm,3.08,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+994,dense_gemm,3.57,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+995,elementwise,5.81,triton_poi_fused_mul_silu_slice_0
+996,moe_other,10.34,"void vllm::moe::topkGating<8, 256, 4, 16, 64, int, __hip_bfloat16, (vllm::moe::ScoringFunc)0, false>(__hip_bfloat16 cons"
+997,dense_gemm,4.17,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+998,dense_gemm,5.01,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+999,moe_other,5.13,"void per_token_group_quant_8bit_register_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, false, 128>(c10::BFloat16 co"
+1000,elementwise,6.57,"void at::native::vectorized_elementwise_kernel<8, at::native::sigmoid_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}"
+1001,elementwise,6.25,"void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native"
+1002,elementwise,3.85,"void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c"
+1003,moe_gemm,22.43,fused_moe_kernel
+1004,moe_other,4.61,"void vllm::silu_and_mul_per_block_quant_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, 128>(c10::Float8_e4m3fnuz*, f"
+1005,moe_gemm,8.61,fused_moe_kernel
+1006,moe_other,4.57,"void vllm::moe::moe_sum_vec_kernel<c10::BFloat16, int, 8, false>(c10::BFloat16*, c10::BFloat16 const*, long, int, long, "
+1007,elementwise,3.97,__amd_rocclr_copyBuffer
+1008,hc,2.08,triton_poi_fused_add_qwen4_exp_hc_combine_norm_split_with_sizes_1
+1009,hc,4.45,_hc_combine_norm_kernel
+1010,dense_gemm,4.33,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1011,hc,4.25,_hc_silu_kernel
+1012,dense_gemm,5.17,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1013,hc,4.49,_hc_gate_mix_kernel
+1014,dense_gemm,14.38,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1015,dense_gemm,4.49,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1016,gdn,4.65,_causal_conv1d_update_kernel
+1017,gdn,6.65,fused_recurrent_gated_delta_rule_packed_decode_kernel
+1018,dense_gemm,4.25,triton_per_fused__to_copy_add_mean_mul_pow_rocm_unquantized_gemm_rsqrt_sigmoid_view_0
+1019,dense_gemm,6.77,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1020,hc,5.09,_hc_combine_norm_kernel
+1021,dense_gemm,4.65,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1022,hc,4.17,_hc_silu_kernel
+1023,dense_gemm,4.41,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1024,hc,3.69,_hc_gate_mix_kernel
+1025,dense_gemm,2.96,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1026,dense_gemm,3.52,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1027,elementwise,5.81,triton_poi_fused_mul_silu_slice_0
+1028,moe_other,10.3,"void vllm::moe::topkGating<8, 256, 4, 16, 64, int, __hip_bfloat16, (vllm::moe::ScoringFunc)0, false>(__hip_bfloat16 cons"
+1029,dense_gemm,4.25,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1030,dense_gemm,4.93,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1031,moe_other,5.17,"void per_token_group_quant_8bit_register_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, false, 128>(c10::BFloat16 co"
+1032,elementwise,5.09,"void at::native::vectorized_elementwise_kernel<8, at::native::sigmoid_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}"
+1033,elementwise,5.01,"void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native"
+1034,elementwise,3.85,"void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c"
+1035,moe_gemm,23.6,fused_moe_kernel
+1036,moe_other,5.33,"void vllm::silu_and_mul_per_block_quant_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, 128>(c10::Float8_e4m3fnuz*, f"
+1037,moe_gemm,8.05,fused_moe_kernel
+1038,moe_other,4.53,"void vllm::moe::moe_sum_vec_kernel<c10::BFloat16, int, 8, false>(c10::BFloat16*, c10::BFloat16 const*, long, int, long, "
+1039,elementwise,3.85,__amd_rocclr_copyBuffer
+1040,hc,2.12,triton_poi_fused_add_qwen4_exp_hc_combine_norm_split_with_sizes_1
+1041,hc,5.01,_hc_combine_norm_kernel
+1042,dense_gemm,4.49,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1043,hc,4.17,_hc_silu_kernel
+1044,dense_gemm,4.49,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1045,hc,4.25,_hc_gate_mix_kernel
+1046,dense_gemm,14.06,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1047,dense_gemm,4.57,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1048,gdn,4.81,_causal_conv1d_update_kernel
+1049,gdn,6.73,fused_recurrent_gated_delta_rule_packed_decode_kernel
+1050,dense_gemm,4.09,triton_per_fused__to_copy_add_mean_mul_pow_rocm_unquantized_gemm_rsqrt_sigmoid_view_0
+1051,dense_gemm,6.85,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1052,hc,4.85,_hc_combine_norm_kernel
+1053,dense_gemm,4.93,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1054,hc,4.13,_hc_silu_kernel
+1055,dense_gemm,4.49,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1056,hc,3.89,_hc_gate_mix_kernel
+1057,dense_gemm,3.0,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1058,dense_gemm,3.48,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1059,elementwise,6.61,triton_poi_fused_mul_silu_slice_0
+1060,moe_other,11.02,"void vllm::moe::topkGating<8, 256, 4, 16, 64, int, __hip_bfloat16, (vllm::moe::ScoringFunc)0, false>(__hip_bfloat16 cons"
+1061,dense_gemm,4.37,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1062,dense_gemm,6.57,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1063,moe_other,6.89,"void per_token_group_quant_8bit_register_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, false, 128>(c10::BFloat16 co"
+1064,elementwise,6.29,"void at::native::vectorized_elementwise_kernel<8, at::native::sigmoid_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}"
+1065,elementwise,6.13,"void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native"
+1066,elementwise,3.85,"void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c"
+1067,moe_gemm,22.75,fused_moe_kernel
+1068,moe_other,4.57,"void vllm::silu_and_mul_per_block_quant_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, 128>(c10::Float8_e4m3fnuz*, f"
+1069,moe_gemm,8.29,fused_moe_kernel
+1070,moe_other,4.57,"void vllm::moe::moe_sum_vec_kernel<c10::BFloat16, int, 8, false>(c10::BFloat16*, c10::BFloat16 const*, long, int, long, "
+1071,elementwise,3.89,__amd_rocclr_copyBuffer
+1072,hc,2.32,triton_poi_fused_add_qwen4_exp_hc_combine_norm_split_with_sizes_1
+1073,hc,4.53,_hc_combine_norm_kernel
+1074,dense_gemm,4.57,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1075,hc,4.25,_hc_silu_kernel
+1076,dense_gemm,5.25,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1077,hc,4.33,_hc_gate_mix_kernel
+1078,dense_gemm,13.86,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1079,dense_gemm,4.65,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1080,qsa,4.97,_qsa_prepare_kernel
+1081,qsa,4.65,_qsa_paged_mqa_logits_stacked_NUM_HEADS_4_HEAD_DIM_128_COMPRESS_RATIO_4_BMT_4_BN_32_KEY_FMT_0
+1082,other,5.37,"void vllm::topKPerRowDecode<512, false, false, false>(float const*, int const*, int*, int, int, int, int, int, float*, i"
+1083,qsa,4.93,_expand_qsa_indices_kernel
+1084,elementwise,4.49,"void at::native::vectorized_elementwise_kernel<8, at::native::FillFunctor<c10::BFloat16>, std::array<char*, 1ul> >(int, "
+1085,qsa,7.69,_qsa_sparse_paged_gqa_splitk_kernel
+1086,qsa,4.69,_qsa_merge_splitk_kernel
+1087,dense_gemm,4.33,triton_poi_fused_mul_rocm_unquantized_gemm_sigmoid_view_0
+1088,dense_gemm,6.97,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1089,hc,5.25,_hc_combine_norm_kernel
+1090,dense_gemm,5.13,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1091,hc,4.05,_hc_silu_kernel
+1092,dense_gemm,4.65,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1093,hc,3.77,_hc_gate_mix_kernel
+1094,dense_gemm,3.04,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1095,dense_gemm,3.44,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1096,elementwise,5.77,triton_poi_fused_mul_silu_slice_0
+1097,moe_other,10.54,"void vllm::moe::topkGating<8, 256, 4, 16, 64, int, __hip_bfloat16, (vllm::moe::ScoringFunc)0, false>(__hip_bfloat16 cons"
+1098,dense_gemm,4.41,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1099,dense_gemm,6.17,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1100,moe_other,6.33,"void per_token_group_quant_8bit_register_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, false, 128>(c10::BFloat16 co"
+1101,elementwise,6.25,"void at::native::vectorized_elementwise_kernel<8, at::native::sigmoid_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}"
+1102,elementwise,6.65,"void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native"
+1103,elementwise,4.57,"void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c"
+1104,moe_gemm,22.15,fused_moe_kernel
+1105,moe_other,4.73,"void vllm::silu_and_mul_per_block_quant_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, 128>(c10::Float8_e4m3fnuz*, f"
+1106,moe_gemm,8.13,fused_moe_kernel
+1107,moe_other,4.57,"void vllm::moe::moe_sum_vec_kernel<c10::BFloat16, int, 8, false>(c10::BFloat16*, c10::BFloat16 const*, long, int, long, "
+1108,elementwise,4.33,__amd_rocclr_copyBuffer
+1109,hc,2.12,triton_poi_fused_add_qwen4_exp_hc_combine_norm_split_with_sizes_1
+1110,hc,4.33,_hc_combine_norm_kernel
+1111,dense_gemm,4.45,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1112,hc,4.05,_hc_silu_kernel
+1113,dense_gemm,4.49,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1114,hc,4.37,_hc_gate_mix_kernel
+1115,dense_gemm,14.1,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1116,dense_gemm,4.81,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1117,gdn,5.25,_causal_conv1d_update_kernel
+1118,gdn,6.61,fused_recurrent_gated_delta_rule_packed_decode_kernel
+1119,dense_gemm,4.25,triton_per_fused__to_copy_add_mean_mul_pow_rocm_unquantized_gemm_rsqrt_sigmoid_view_0
+1120,dense_gemm,6.53,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1121,hc,4.29,_hc_combine_norm_kernel
+1122,dense_gemm,4.57,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1123,hc,4.13,_hc_silu_kernel
+1124,dense_gemm,4.45,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1125,hc,3.69,_hc_gate_mix_kernel
+1126,dense_gemm,3.0,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1127,dense_gemm,3.52,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1128,elementwise,5.89,triton_poi_fused_mul_silu_slice_0
+1129,moe_other,10.62,"void vllm::moe::topkGating<8, 256, 4, 16, 64, int, __hip_bfloat16, (vllm::moe::ScoringFunc)0, false>(__hip_bfloat16 cons"
+1130,dense_gemm,4.45,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1131,dense_gemm,6.09,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1132,moe_other,5.81,"void per_token_group_quant_8bit_register_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, false, 128>(c10::BFloat16 co"
+1133,elementwise,5.81,"void at::native::vectorized_elementwise_kernel<8, at::native::sigmoid_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}"
+1134,elementwise,6.21,"void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native"
+1135,elementwise,4.17,"void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c"
+1136,moe_gemm,22.52,fused_moe_kernel
+1137,moe_other,4.57,"void vllm::silu_and_mul_per_block_quant_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, 128>(c10::Float8_e4m3fnuz*, f"
+1138,moe_gemm,7.89,fused_moe_kernel
+1139,moe_other,4.65,"void vllm::moe::moe_sum_vec_kernel<c10::BFloat16, int, 8, false>(c10::BFloat16*, c10::BFloat16 const*, long, int, long, "
+1140,elementwise,3.89,__amd_rocclr_copyBuffer
+1141,hc,2.0,triton_poi_fused_add_qwen4_exp_hc_combine_norm_split_with_sizes_1
+1142,hc,4.29,_hc_combine_norm_kernel
+1143,dense_gemm,4.33,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1144,hc,4.29,_hc_silu_kernel
+1145,dense_gemm,4.45,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1146,hc,4.17,_hc_gate_mix_kernel
+1147,dense_gemm,14.34,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1148,dense_gemm,4.49,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1149,gdn,4.85,_causal_conv1d_update_kernel
+1150,gdn,6.73,fused_recurrent_gated_delta_rule_packed_decode_kernel
+1151,dense_gemm,4.25,triton_per_fused__to_copy_add_mean_mul_pow_rocm_unquantized_gemm_rsqrt_sigmoid_view_0
+1152,dense_gemm,6.53,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1153,hc,4.37,_hc_combine_norm_kernel
+1154,dense_gemm,4.45,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1155,hc,4.77,_hc_silu_kernel
+1156,dense_gemm,4.41,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1157,hc,3.81,_hc_gate_mix_kernel
+1158,dense_gemm,2.92,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1159,dense_gemm,3.12,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1160,elementwise,5.85,triton_poi_fused_mul_silu_slice_0
+1161,moe_other,10.66,"void vllm::moe::topkGating<8, 256, 4, 16, 64, int, __hip_bfloat16, (vllm::moe::ScoringFunc)0, false>(__hip_bfloat16 cons"
+1162,dense_gemm,4.29,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1163,dense_gemm,5.09,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1164,moe_other,5.01,"void per_token_group_quant_8bit_register_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, false, 128>(c10::BFloat16 co"
+1165,elementwise,6.45,"void at::native::vectorized_elementwise_kernel<8, at::native::sigmoid_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}"
+1166,elementwise,6.01,"void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native"
+1167,elementwise,3.73,"void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c"
+1168,moe_gemm,22.43,fused_moe_kernel
+1169,moe_other,4.61,"void vllm::silu_and_mul_per_block_quant_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, 128>(c10::Float8_e4m3fnuz*, f"
+1170,moe_gemm,8.13,fused_moe_kernel
+1171,moe_other,4.57,"void vllm::moe::moe_sum_vec_kernel<c10::BFloat16, int, 8, false>(c10::BFloat16*, c10::BFloat16 const*, long, int, long, "
+1172,elementwise,3.97,__amd_rocclr_copyBuffer
+1173,hc,2.08,triton_poi_fused_add_qwen4_exp_hc_combine_norm_split_with_sizes_1
+1174,hc,4.41,_hc_combine_norm_kernel
+1175,dense_gemm,4.45,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1176,hc,4.05,_hc_silu_kernel
+1177,dense_gemm,4.49,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1178,hc,4.37,_hc_gate_mix_kernel
+1179,dense_gemm,14.38,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1180,dense_gemm,4.65,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1181,gdn,4.85,_causal_conv1d_update_kernel
+1182,gdn,6.97,fused_recurrent_gated_delta_rule_packed_decode_kernel
+1183,dense_gemm,4.41,triton_per_fused__to_copy_add_mean_mul_pow_rocm_unquantized_gemm_rsqrt_sigmoid_view_0
+1184,dense_gemm,6.73,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1185,hc,4.21,_hc_combine_norm_kernel
+1186,dense_gemm,4.61,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1187,hc,4.09,_hc_silu_kernel
+1188,dense_gemm,4.53,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1189,hc,3.69,_hc_gate_mix_kernel
+1190,dense_gemm,2.96,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1191,dense_gemm,2.96,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1192,elementwise,5.81,triton_poi_fused_mul_silu_slice_0
+1193,moe_other,10.5,"void vllm::moe::topkGating<8, 256, 4, 16, 64, int, __hip_bfloat16, (vllm::moe::ScoringFunc)0, false>(__hip_bfloat16 cons"
+1194,dense_gemm,4.33,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1195,dense_gemm,5.01,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1196,moe_other,5.01,"void per_token_group_quant_8bit_register_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, false, 128>(c10::BFloat16 co"
+1197,elementwise,6.33,"void at::native::vectorized_elementwise_kernel<8, at::native::sigmoid_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}"
+1198,elementwise,6.05,"void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native"
+1199,elementwise,3.77,"void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c"
+1200,moe_gemm,22.91,fused_moe_kernel
+1201,moe_other,4.37,"void vllm::silu_and_mul_per_block_quant_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, 128>(c10::Float8_e4m3fnuz*, f"
+1202,moe_gemm,8.09,fused_moe_kernel
+1203,moe_other,4.61,"void vllm::moe::moe_sum_vec_kernel<c10::BFloat16, int, 8, false>(c10::BFloat16*, c10::BFloat16 const*, long, int, long, "
+1204,elementwise,3.93,__amd_rocclr_copyBuffer
+1205,hc,2.12,triton_poi_fused_add_qwen4_exp_hc_combine_norm_split_with_sizes_1
+1206,hc,4.25,_hc_combine_norm_kernel
+1207,dense_gemm,4.45,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1208,hc,4.09,_hc_silu_kernel
+1209,dense_gemm,5.17,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1210,hc,4.73,_hc_gate_mix_kernel
+1211,dense_gemm,13.82,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1212,dense_gemm,4.65,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1213,qsa,4.89,_qsa_prepare_kernel
+1214,qsa,4.77,_qsa_paged_mqa_logits_stacked_NUM_HEADS_4_HEAD_DIM_128_COMPRESS_RATIO_4_BMT_4_BN_32_KEY_FMT_0
+1215,other,4.53,"void vllm::topKPerRowDecode<512, false, false, false>(float const*, int const*, int*, int, int, int, int, int, float*, i"
+1216,qsa,4.41,_expand_qsa_indices_kernel
+1217,elementwise,4.53,"void at::native::vectorized_elementwise_kernel<8, at::native::FillFunctor<c10::BFloat16>, std::array<char*, 1ul> >(int, "
+1218,qsa,7.77,_qsa_sparse_paged_gqa_splitk_kernel
+1219,qsa,4.69,_qsa_merge_splitk_kernel
+1220,dense_gemm,4.29,triton_poi_fused_mul_rocm_unquantized_gemm_sigmoid_view_0
+1221,dense_gemm,6.97,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1222,hc,4.37,_hc_combine_norm_kernel
+1223,dense_gemm,4.57,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1224,hc,4.33,_hc_silu_kernel
+1225,dense_gemm,4.57,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1226,hc,3.77,_hc_gate_mix_kernel
+1227,dense_gemm,3.0,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1228,dense_gemm,3.48,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1229,elementwise,5.81,triton_poi_fused_mul_silu_slice_0
+1230,moe_other,10.46,"void vllm::moe::topkGating<8, 256, 4, 16, 64, int, __hip_bfloat16, (vllm::moe::ScoringFunc)0, false>(__hip_bfloat16 cons"
+1231,dense_gemm,4.33,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1232,dense_gemm,4.97,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1233,moe_other,5.09,"void per_token_group_quant_8bit_register_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, false, 128>(c10::BFloat16 co"
+1234,elementwise,5.01,"void at::native::vectorized_elementwise_kernel<8, at::native::sigmoid_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}"
+1235,elementwise,4.89,"void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native"
+1236,elementwise,3.89,"void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c"
+1237,moe_gemm,23.28,fused_moe_kernel
+1238,moe_other,4.53,"void vllm::silu_and_mul_per_block_quant_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, 128>(c10::Float8_e4m3fnuz*, f"
+1239,moe_gemm,8.13,fused_moe_kernel
+1240,moe_other,4.49,"void vllm::moe::moe_sum_vec_kernel<c10::BFloat16, int, 8, false>(c10::BFloat16*, c10::BFloat16 const*, long, int, long, "
+1241,elementwise,3.97,__amd_rocclr_copyBuffer
+1242,hc,2.08,triton_poi_fused_add_qwen4_exp_hc_combine_norm_split_with_sizes_1
+1243,hc,4.41,_hc_combine_norm_kernel
+1244,dense_gemm,4.45,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1245,hc,4.25,_hc_silu_kernel
+1246,dense_gemm,4.69,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1247,hc,4.21,_hc_gate_mix_kernel
+1248,dense_gemm,14.02,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1249,dense_gemm,5.45,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1250,gdn,4.85,_causal_conv1d_update_kernel
+1251,gdn,6.61,fused_recurrent_gated_delta_rule_packed_decode_kernel
+1252,dense_gemm,4.29,triton_per_fused__to_copy_add_mean_mul_pow_rocm_unquantized_gemm_rsqrt_sigmoid_view_0
+1253,dense_gemm,6.45,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1254,hc,4.33,_hc_combine_norm_kernel
+1255,dense_gemm,4.45,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1256,hc,4.17,_hc_silu_kernel
+1257,dense_gemm,4.61,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1258,hc,3.85,_hc_gate_mix_kernel
+1259,dense_gemm,3.0,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1260,dense_gemm,3.49,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1261,elementwise,5.73,triton_poi_fused_mul_silu_slice_0
+1262,moe_other,10.66,"void vllm::moe::topkGating<8, 256, 4, 16, 64, int, __hip_bfloat16, (vllm::moe::ScoringFunc)0, false>(__hip_bfloat16 cons"
+1263,dense_gemm,4.29,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1264,dense_gemm,5.13,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1265,moe_other,4.89,"void per_token_group_quant_8bit_register_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, false, 128>(c10::BFloat16 co"
+1266,elementwise,6.09,"void at::native::vectorized_elementwise_kernel<8, at::native::sigmoid_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}"
+1267,elementwise,5.73,"void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native"
+1268,elementwise,3.73,"void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c"
+1269,moe_gemm,22.59,fused_moe_kernel
+1270,moe_other,4.49,"void vllm::silu_and_mul_per_block_quant_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, 128>(c10::Float8_e4m3fnuz*, f"
+1271,moe_gemm,8.29,fused_moe_kernel
+1272,moe_other,4.49,"void vllm::moe::moe_sum_vec_kernel<c10::BFloat16, int, 8, false>(c10::BFloat16*, c10::BFloat16 const*, long, int, long, "
+1273,elementwise,3.73,__amd_rocclr_copyBuffer
+1274,hc,2.08,triton_poi_fused_add_qwen4_exp_hc_combine_norm_split_with_sizes_1
+1275,hc,4.33,_hc_combine_norm_kernel
+1276,dense_gemm,4.49,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1277,hc,4.09,_hc_silu_kernel
+1278,dense_gemm,4.53,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1279,hc,4.33,_hc_gate_mix_kernel
+1280,dense_gemm,14.14,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1281,dense_gemm,4.45,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1282,gdn,4.77,_causal_conv1d_update_kernel
+1283,gdn,6.21,fused_recurrent_gated_delta_rule_packed_decode_kernel
+1284,dense_gemm,5.05,triton_per_fused__to_copy_add_mean_mul_pow_rocm_unquantized_gemm_rsqrt_sigmoid_view_0
+1285,dense_gemm,6.41,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1286,hc,4.53,_hc_combine_norm_kernel
+1287,dense_gemm,4.49,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1288,hc,4.17,_hc_silu_kernel
+1289,dense_gemm,4.53,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1290,hc,3.93,_hc_gate_mix_kernel
+1291,dense_gemm,3.04,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1292,dense_gemm,3.48,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1293,elementwise,5.65,triton_poi_fused_mul_silu_slice_0
+1294,moe_other,10.3,"void vllm::moe::topkGating<8, 256, 4, 16, 64, int, __hip_bfloat16, (vllm::moe::ScoringFunc)0, false>(__hip_bfloat16 cons"
+1295,dense_gemm,4.25,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1296,dense_gemm,6.09,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1297,moe_other,5.85,"void per_token_group_quant_8bit_register_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, false, 128>(c10::BFloat16 co"
+1298,elementwise,5.89,"void at::native::vectorized_elementwise_kernel<8, at::native::sigmoid_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}"
+1299,elementwise,5.81,"void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native"
+1300,elementwise,3.69,"void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c"
+1301,moe_gemm,22.55,fused_moe_kernel
+1302,moe_other,4.45,"void vllm::silu_and_mul_per_block_quant_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, 128>(c10::Float8_e4m3fnuz*, f"
+1303,moe_gemm,7.93,fused_moe_kernel
+1304,moe_other,4.45,"void vllm::moe::moe_sum_vec_kernel<c10::BFloat16, int, 8, false>(c10::BFloat16*, c10::BFloat16 const*, long, int, long, "
+1305,elementwise,3.73,__amd_rocclr_copyBuffer
+1306,hc,2.04,triton_poi_fused_add_qwen4_exp_hc_combine_norm_split_with_sizes_1
+1307,hc,4.45,_hc_combine_norm_kernel
+1308,dense_gemm,4.57,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1309,hc,4.17,_hc_silu_kernel
+1310,dense_gemm,4.45,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1311,hc,4.29,_hc_gate_mix_kernel
+1312,dense_gemm,14.18,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1313,dense_gemm,4.45,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1314,gdn,4.77,_causal_conv1d_update_kernel
+1315,gdn,6.57,fused_recurrent_gated_delta_rule_packed_decode_kernel
+1316,dense_gemm,4.33,triton_per_fused__to_copy_add_mean_mul_pow_rocm_unquantized_gemm_rsqrt_sigmoid_view_0
+1317,dense_gemm,6.41,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1318,hc,4.53,_hc_combine_norm_kernel
+1319,dense_gemm,4.45,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1320,hc,4.21,_hc_silu_kernel
+1321,dense_gemm,4.57,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1322,hc,3.77,_hc_gate_mix_kernel
+1323,dense_gemm,3.44,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1324,dense_gemm,2.85,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1325,elementwise,5.17,triton_poi_fused_mul_silu_slice_0
+1326,moe_other,10.66,"void vllm::moe::topkGating<8, 256, 4, 16, 64, int, __hip_bfloat16, (vllm::moe::ScoringFunc)0, false>(__hip_bfloat16 cons"
+1327,dense_gemm,4.33,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1328,dense_gemm,5.77,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1329,moe_other,6.49,"void per_token_group_quant_8bit_register_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, false, 128>(c10::BFloat16 co"
+1330,elementwise,6.53,"void at::native::vectorized_elementwise_kernel<8, at::native::sigmoid_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}"
+1331,elementwise,5.73,"void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native"
+1332,elementwise,3.69,"void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c"
+1333,moe_gemm,23.0,fused_moe_kernel
+1334,moe_other,4.57,"void vllm::silu_and_mul_per_block_quant_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, 128>(c10::Float8_e4m3fnuz*, f"
+1335,moe_gemm,7.85,fused_moe_kernel
+1336,moe_other,4.61,"void vllm::moe::moe_sum_vec_kernel<c10::BFloat16, int, 8, false>(c10::BFloat16*, c10::BFloat16 const*, long, int, long, "
+1337,elementwise,3.81,__amd_rocclr_copyBuffer
+1338,hc,2.08,triton_poi_fused_add_qwen4_exp_hc_combine_norm_split_with_sizes_1
+1339,hc,4.37,_hc_combine_norm_kernel
+1340,dense_gemm,4.65,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1341,hc,4.09,_hc_silu_kernel
+1342,dense_gemm,4.57,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1343,hc,4.37,_hc_gate_mix_kernel
+1344,dense_gemm,13.86,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1345,dense_gemm,4.53,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1346,qsa,4.85,_qsa_prepare_kernel
+1347,qsa,4.73,_qsa_paged_mqa_logits_stacked_NUM_HEADS_4_HEAD_DIM_128_COMPRESS_RATIO_4_BMT_4_BN_32_KEY_FMT_0
+1348,other,4.49,"void vllm::topKPerRowDecode<512, false, false, false>(float const*, int const*, int*, int, int, int, int, int, float*, i"
+1349,qsa,4.45,_expand_qsa_indices_kernel
+1350,elementwise,4.65,"void at::native::vectorized_elementwise_kernel<8, at::native::FillFunctor<c10::BFloat16>, std::array<char*, 1ul> >(int, "
+1351,qsa,7.69,_qsa_sparse_paged_gqa_splitk_kernel
+1352,qsa,4.69,_qsa_merge_splitk_kernel
+1353,dense_gemm,4.29,triton_poi_fused_mul_rocm_unquantized_gemm_sigmoid_view_0
+1354,dense_gemm,6.65,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1355,hc,4.29,_hc_combine_norm_kernel
+1356,dense_gemm,4.61,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1357,hc,4.21,_hc_silu_kernel
+1358,dense_gemm,4.57,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1359,hc,3.73,_hc_gate_mix_kernel
+1360,dense_gemm,3.53,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1361,dense_gemm,3.44,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1362,elementwise,5.77,triton_poi_fused_mul_silu_slice_0
+1363,moe_other,10.74,"void vllm::moe::topkGating<8, 256, 4, 16, 64, int, __hip_bfloat16, (vllm::moe::ScoringFunc)0, false>(__hip_bfloat16 cons"
+1364,dense_gemm,4.41,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1365,dense_gemm,5.09,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1366,moe_other,4.85,"void per_token_group_quant_8bit_register_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, false, 128>(c10::BFloat16 co"
+1367,elementwise,6.09,"void at::native::vectorized_elementwise_kernel<8, at::native::sigmoid_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}"
+1368,elementwise,5.81,"void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native"
+1369,elementwise,3.69,"void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c"
+1370,moe_gemm,22.55,fused_moe_kernel
+1371,moe_other,4.57,"void vllm::silu_and_mul_per_block_quant_kernel<c10::BFloat16, c10::Float8_e4m3fnuz, false, 128>(c10::Float8_e4m3fnuz*, f"
+1372,moe_gemm,8.05,fused_moe_kernel
+1373,moe_other,4.57,"void vllm::moe::moe_sum_vec_kernel<c10::BFloat16, int, 8, false>(c10::BFloat16*, c10::BFloat16 const*, long, int, long, "
+1374,elementwise,3.93,__amd_rocclr_copyBuffer
+1375,hc,2.12,triton_poi_fused_add_qwen4_exp_hc_combine_norm_split_with_sizes_1
+1376,hc,4.37,_hc_combine_norm_kernel
+1377,dense_gemm,4.61,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 1, 16, 8, 4, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1378,hc,4.21,_hc_silu_kernel
+1379,dense_gemm,4.61,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1380,hc,4.65,_hc_gate_mix_kernel
+1381,elementwise,3.81,__amd_rocclr_copyBuffer
+1382,elementwise,5.33,"void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native:"
+1383,dense_gemm,216.37,"void wvSplitK_hf_sml_<__hip_bfloat16, 64, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfl"
+1384,elementwise,4.25,"void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native:"
+1385,elementwise,4.61,"void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native:"
+1386,ple_embed,28.12,_gumbel_sample_kernel
+1387,sampler,4.21,_gumbel_combine_kernel
+1388,elementwise,4.53,"void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native"
+1389,ple_embed,3.65,_get_num_sampled_and_rejected_kernel
+1390,other,4.09,_post_update_kernel
+1391,elementwise,5.53,__amd_rocclr_copyBuffer
+1392,other,4.37,_scatter_num_accepted_kernel
+1393,elementwise,3.65,__amd_rocclr_copyBuffer

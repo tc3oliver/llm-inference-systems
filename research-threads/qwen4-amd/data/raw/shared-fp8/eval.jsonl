@@ -1,0 +1,4 @@
+{"task": "gsm8k", "arm": "A", "fusion_flag": "off", "n": 400, "score": 0.975, "ci_low": 0.9545979351700657, "ci_high": 0.9863650562602375, "seed": 0, "max_tokens": 1024, "no_thinking": true}
+{"task": "gsm8k", "arm": "B", "fusion_flag": "on", "n": 400, "score": 0.9725, "ci_low": 0.951434030711826, "ci_high": 0.984576523921476, "seed": 0, "max_tokens": 1024, "no_thinking": true}
+{"task": "tools", "arm": "A", "fusion_flag": "off", "n": 200, "score": 0.865, "ci_low": 0.8107074954488287, "ci_high": 0.9055349202307972, "seed": 0, "max_tokens": 1024, "no_thinking": true}
+{"task": "tools", "arm": "B", "fusion_flag": "on", "n": 200, "score": 0.85, "ci_low": 0.7939430617334484, "ci_high": 0.892864734123727, "seed": 0, "max_tokens": 1024, "no_thinking": true}

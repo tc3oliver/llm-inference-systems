@@ -1,0 +1,27 @@
+{"gate": "vllm", "m": 1, "variant": "floor", "kernels_per_layer": 1, "us_per_layer": 1.79, "us_min": 1.789, "us_max": 1.794}
+{"gate": "vllm", "m": 1, "variant": "default", "kernels_per_layer": 4, "us_per_layer": 8.226, "us_min": 8.225, "us_max": 8.229}
+{"gate": "vllm", "m": 1, "variant": "default_gate_only", "kernels_per_layer": 3, "us_per_layer": 6.636, "us_min": 6.634, "us_max": 6.638}
+{"gate": "vllm", "m": 1, "variant": "fused_gate", "kernels_per_layer": 2, "us_per_layer": 3.695, "us_min": 3.695, "us_max": 3.696}
+{"gate": "vllm", "m": 1, "variant": "fused_gate_only", "kernels_per_layer": 1, "us_per_layer": 1.91, "us_min": 1.909, "us_max": 1.911}
+{"gate": "vllm", "m": 1, "variant": "fold", "kernels_per_layer": 1, "us_per_layer": 1.783, "us_min": 1.782, "us_max": 1.785}
+{"gate": "vllm", "m": 1, "variant": "pr43190", "kernels_per_layer": 2, "us_per_layer": 3.439, "us_min": 3.437, "us_max": 3.44}
+{"gate": "vllm", "m": 1, "variant": "pr43190_only", "kernels_per_layer": 1, "us_per_layer": 1.772, "us_min": 1.769, "us_max": 1.774}
+{"gate": "vllm", "m": 4, "variant": "floor", "kernels_per_layer": 1, "us_per_layer": 1.792, "us_min": 1.791, "us_max": 1.793}
+{"gate": "vllm", "m": 4, "variant": "default", "kernels_per_layer": 4, "us_per_layer": 9.542, "us_min": 9.54, "us_max": 9.544}
+{"gate": "vllm", "m": 4, "variant": "default_gate_only", "kernels_per_layer": 3, "us_per_layer": 7.796, "us_min": 7.793, "us_max": 7.797}
+{"gate": "vllm", "m": 4, "variant": "fused_gate", "kernels_per_layer": 2, "us_per_layer": 3.863, "us_min": 3.861, "us_max": 3.865}
+{"gate": "vllm", "m": 4, "variant": "fused_gate_only", "kernels_per_layer": 1, "us_per_layer": 2.045, "us_min": 2.043, "us_max": 2.047}
+{"gate": "vllm", "m": 4, "variant": "fold", "kernels_per_layer": 1, "us_per_layer": 1.883, "us_min": 1.882, "us_max": 1.885}
+{"gate": "vllm", "m": 4, "variant": "pr43190", "kernels_per_layer": 2, "us_per_layer": 3.685, "us_min": 3.683, "us_max": 3.688}
+{"gate": "vllm", "m": 4, "variant": "pr43190_only", "kernels_per_layer": 1, "us_per_layer": 1.823, "us_min": 1.822, "us_max": 1.825}
+{"gate": "vllm", "m": 8, "variant": "floor", "kernels_per_layer": 1, "us_per_layer": 1.802, "us_min": 1.8, "us_max": 1.939}
+{"gate": "vllm", "m": 8, "variant": "default", "kernels_per_layer": 4, "us_per_layer": 13.69, "us_min": 13.687, "us_max": 13.692}
+{"gate": "vllm", "m": 8, "variant": "default_gate_only", "kernels_per_layer": 3, "us_per_layer": 11.754, "us_min": 11.752, "us_max": 11.756}
+{"gate": "vllm", "m": 8, "variant": "fused_gate", "kernels_per_layer": 2, "us_per_layer": 3.923, "us_min": 3.92, "us_max": 3.925}
+{"gate": "vllm", "m": 8, "variant": "fused_gate_only", "kernels_per_layer": 1, "us_per_layer": 2.092, "us_min": 2.09, "us_max": 2.092}
+{"gate": "vllm", "m": 8, "variant": "fold", "kernels_per_layer": 1, "us_per_layer": 1.877, "us_min": 1.874, "us_max": 1.877}
+{"gate": "vllm", "m": 8, "variant": "pr43190", "kernels_per_layer": 2, "us_per_layer": 3.622, "us_min": 3.619, "us_max": 3.624}
+{"gate": "vllm", "m": 8, "variant": "pr43190_only", "kernels_per_layer": 1, "us_per_layer": 1.888, "us_min": 1.886, "us_max": 1.89}
+{"check": "rel_l2_vs_fp32", "variant": "default", "value": 0.004634}
+{"check": "rel_l2_vs_fp32", "variant": "fused_gate", "value": 0.004314}
+{"check": "rel_l2_vs_fp32", "variant": "fold", "value": 0.003982}

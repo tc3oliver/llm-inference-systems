@@ -1,0 +1,5 @@
+[aiter] [pid=1 pname=MainProcess] start build [module_aiter_core] under /aiter/aiter/jit/build/module_aiter_core
+[aiter] Current hipcc not support: -mllvm -amdgpu-coerce-illegal-types=1, skip it.
+[aiter] [pid=1 pname=MainProcess] [32mfinish build [module_aiter_core], cost 9.6s [0m
+[aiter] import [module_aiter_core] under /aiter/aiter/jit/module_aiter_core.so
+{"arm": "main", "device_count": 1, "product_name": "AMD Instinct MI325X", "gcn_arch": "gfx942:sramecc+:xnack-", "torch_cu_count": 304, "aiter_get_cu_num": 304, "aiter_gfx_runtime": "gfx942", "aiter_file": "/aiter/aiter/__init__.py", "torch": "2.14.0+rocm10.1.0", "hip": "7.16.26385", "flydsl": "0.5.5", "AITER_KSPLIT": null, "get_ksplit_per_1x128": {"1": 8, "2": 4, "3": 4, "4": 2, "8": 2, "9": 2, "16": 0}}

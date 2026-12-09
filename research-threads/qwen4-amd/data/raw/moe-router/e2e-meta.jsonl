@@ -1,0 +1,2 @@
+{"name":"sort","env_A":"-e VLLM_ROCM_USE_AITER=1","env_B":"-e VLLM_ROCM_USE_AITER=1 -v <overlay fused_moe.py>:<site-packages>/aiter/fused_moe.py:ro","extra":"--max-num-seqs 64","start":"2026-12-07T10:50:20+00:00"}
+{"name":"sort","end":"2026-12-07T11:23:42+00:00"}

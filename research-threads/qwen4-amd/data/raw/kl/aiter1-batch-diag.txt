@@ -1,0 +1,3 @@
+# diag6 run again with a __main__ guard and VLLM_ROCM_USE_AITER=1 (MoE backend AiterFp8BlockExperts), official FP8, max_num_seqs 64, sequences 0-7 as one call vs each alone. Same fields as batch-threshold-diag.txt.
+# The first attempt failed at engine start only because the diagnostic script had no __main__ guard (AITER import makes vLLM use spawn).
+RESULT {"aiter": "1", "frac_rows_diff_gt_0.01": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "kl": [0.004778555968314024, 0.007388499969506026, 0.004073904741595483, 0.005498699700588256, 0.010603495161469424, 0.005216052888450311, 0.0049432071055355445, 0.00351557126719939], "batch_repeat_identical": false, "frac_rows_diff_gt_0.01_reversed_order_vs_batch": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]}

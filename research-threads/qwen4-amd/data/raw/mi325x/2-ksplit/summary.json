@@ -1,0 +1,152 @@
+{
+ "rounds": 3,
+ "ms": [
+  1,
+  2,
+  4,
+  8,
+  16
+ ],
+ "rule_fires": true,
+ "aiter_get_cu_num": 304,
+ "aiter_gfx_runtime": "gfx942",
+ "product_name": "AMD Instinct MI325X",
+ "probe_ksplit": {
+  "main": {
+   "1": 8,
+   "2": 4,
+   "3": 4,
+   "4": 2,
+   "8": 2,
+   "9": 2,
+   "16": 0
+  },
+  "branch": {
+   "1": 8,
+   "2": 0,
+   "3": 0,
+   "4": 0,
+   "8": 0,
+   "9": 0,
+   "16": 0
+  }
+ },
+ "table": [
+  {
+   "m": 1,
+   "main_us": 25.67,
+   "branch_us": 25.52,
+   "change_pct": -0.59,
+   "main_rounds_us": [
+    25.667,
+    25.676,
+    25.503
+   ],
+   "branch_rounds_us": [
+    25.769,
+    25.447,
+    25.515
+   ],
+   "main_ksplit": [
+    8
+   ],
+   "branch_ksplit": [
+    8
+   ],
+   "out_sha_equal_across_arms": false
+  },
+  {
+   "m": 2,
+   "main_us": 31.39,
+   "branch_us": 30.68,
+   "change_pct": -2.27,
+   "main_rounds_us": [
+    31.219,
+    31.486,
+    31.391
+   ],
+   "branch_rounds_us": [
+    30.861,
+    30.496,
+    30.679
+   ],
+   "main_ksplit": [
+    4
+   ],
+   "branch_ksplit": [
+    0
+   ],
+   "out_sha_equal_across_arms": false
+  },
+  {
+   "m": 4,
+   "main_us": 42.53,
+   "branch_us": 39.81,
+   "change_pct": -6.4,
+   "main_rounds_us": [
+    42.528,
+    42.335,
+    42.648
+   ],
+   "branch_rounds_us": [
+    39.86,
+    39.732,
+    39.807
+   ],
+   "main_ksplit": [
+    2
+   ],
+   "branch_ksplit": [
+    0
+   ],
+   "out_sha_equal_across_arms": false
+  },
+  {
+   "m": 8,
+   "main_us": 63.51,
+   "branch_us": 57.02,
+   "change_pct": -10.21,
+   "main_rounds_us": [
+    63.506,
+    63.011,
+    63.617
+   ],
+   "branch_rounds_us": [
+    57.012,
+    57.031,
+    57.024
+   ],
+   "main_ksplit": [
+    2
+   ],
+   "branch_ksplit": [
+    0
+   ],
+   "out_sha_equal_across_arms": false
+  },
+  {
+   "m": 16,
+   "main_us": 89.15,
+   "branch_us": 89.4,
+   "change_pct": 0.28,
+   "main_rounds_us": [
+    89.256,
+    89.117,
+    89.146
+   ],
+   "branch_rounds_us": [
+    89.396,
+    89.551,
+    89.363
+   ],
+   "main_ksplit": [
+    0
+   ],
+   "branch_ksplit": [
+    0
+   ],
+   "out_sha_equal_across_arms": false
+  }
+ ],
+ "problems": []
+}

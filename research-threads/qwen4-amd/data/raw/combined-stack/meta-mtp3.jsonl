@@ -1,0 +1,15 @@
+{"tree":"SRC_MAIN","commit":"6e6d799e0a93","dirty_sha256":"e3b0c44298fc1c14","rocm_C_sha256":"44dc4c7ec84b2bb5"}
+{"tree":"SRC_PR","commit":"b679d14d9112","dirty_sha256":"e3b0c44298fc1c14","rocm_C_sha256":"b887aef43b708bca"}
+{"mode":"mtp3","rep":0,"arm":0,"model":"Qwen4-35B-A3B-FP8","env":"-e VLLM_ROCM_USE_AITER=0","tree":"6e6d799e0a93","start":"2026-12-07T08:32:20+00:00"}
+{"mode":"mtp3","rep":0,"arm":1,"model":"Qwen4-35B-A3B-FP8","env":"-e VLLM_ROCM_USE_AITER=1","tree":"6e6d799e0a93","start":"2026-12-07T08:36:48+00:00"}
+{"mode":"mtp3","rep":0,"arm":2,"model":"Qwen4-35B-A3B-FP8","env":"-e VLLM_ROCM_USE_AITER=1","tree":"b679d14d9112","start":"2026-12-07T08:41:13+00:00"}
+{"mode":"mtp3","rep":0,"arm":3,"model":"Qwen4-35B-A3B-FP8-sharedS","env":"-e VLLM_ROCM_USE_AITER=1 -e VLLM_ROCM_USE_AITER_FUSION_SHARED_EXPERTS=1","tree":"b679d14d9112","start":"2026-12-07T08:45:22+00:00"}
+{"mode":"mtp3","rep":1,"arm":3,"model":"Qwen4-35B-A3B-FP8-sharedS","env":"-e VLLM_ROCM_USE_AITER=1 -e VLLM_ROCM_USE_AITER_FUSION_SHARED_EXPERTS=1","tree":"b679d14d9112","start":"2026-12-07T08:49:32+00:00"}
+{"mode":"mtp3","rep":1,"arm":2,"model":"Qwen4-35B-A3B-FP8","env":"-e VLLM_ROCM_USE_AITER=1","tree":"b679d14d9112","start":"2026-12-07T08:53:50+00:00"}
+{"mode":"mtp3","rep":1,"arm":1,"model":"Qwen4-35B-A3B-FP8","env":"-e VLLM_ROCM_USE_AITER=1","tree":"6e6d799e0a93","start":"2026-12-07T08:58:11+00:00"}
+{"mode":"mtp3","rep":1,"arm":0,"model":"Qwen4-35B-A3B-FP8","env":"-e VLLM_ROCM_USE_AITER=0","tree":"6e6d799e0a93","start":"2026-12-07T09:02:31+00:00"}
+{"mode":"mtp3","rep":2,"arm":0,"model":"Qwen4-35B-A3B-FP8","env":"-e VLLM_ROCM_USE_AITER=0","tree":"6e6d799e0a93","start":"2026-12-07T09:07:01+00:00"}
+{"mode":"mtp3","rep":2,"arm":1,"model":"Qwen4-35B-A3B-FP8","env":"-e VLLM_ROCM_USE_AITER=1","tree":"6e6d799e0a93","start":"2026-12-07T09:11:38+00:00"}
+{"mode":"mtp3","rep":2,"arm":2,"model":"Qwen4-35B-A3B-FP8","env":"-e VLLM_ROCM_USE_AITER=1","tree":"b679d14d9112","start":"2026-12-07T09:16:03+00:00"}
+{"mode":"mtp3","rep":2,"arm":3,"model":"Qwen4-35B-A3B-FP8-sharedS","env":"-e VLLM_ROCM_USE_AITER=1 -e VLLM_ROCM_USE_AITER_FUSION_SHARED_EXPERTS=1","tree":"b679d14d9112","start":"2026-12-07T09:20:16+00:00"}
+{"end":"2026-12-07T09:21:26+00:00"}

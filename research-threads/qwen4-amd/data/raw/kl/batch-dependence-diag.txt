@@ -1,0 +1,11 @@
+# Diagnostic summary lines (printed by throwaway scripts, not kept): one leased MI300X, FP8 checkpoint, engine max_num_seqs 256, max_num_batched_tokens 16384, 64 sequences x 512 tokens (corpus seed 0).
+# KL T1 vs T2 = 0.0: two identical prompt_logprob_token_ids calls in one engine, 64 sequences submitted together, same ids (KL_k over 64 x 511 rows).
+# Next lines: P1 = prompt_logprobs=64 batch call; T = prompt_logprob_token_ids call on P1's own ids; 'frac' = share of rows whose max |logp difference| over the 64 ids exceeds 0.01.
+frac rows max|diff|>0.01: 0.0 >0.5: 0.0
+by position bucket: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+by seq (first 16): [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+by cat: {np.str_('code'): 0.0, np.str_('wikitext'): 0.0, np.str_('prose'): 0.0, np.str_('tool_json'): 0.0}
+single vs batch (token-id path) frac>0.01 [0.0, 1.0, 1.0, 1.0]
+# Row order of 'single' lists: sequences 0-3 of the corpus, each submitted alone vs inside the 64-sequence call. Sequence 0 is first in the batch.
+KL T1 vs T2 0.0
+single vs batch (prompt_logprobs path) frac>0.01 [0.0, 1.0, 1.0, 1.0]

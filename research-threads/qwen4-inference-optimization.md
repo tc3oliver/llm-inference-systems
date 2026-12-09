@@ -70,7 +70,7 @@ Both tracks can start independently using the shared playbook. These are propose
 | AMD / ROCm | Verify gfx942 build and operator coverage, establish BF16/FP8 or feasible reference with effective precision recorded; profile QSA, GDN, fused MoE, AITER, MTP, PLE host transfers, KV/state cache and TP/EP where applicable. | vLLM, AITER or relevant ROCm component |
 
 The Mac track was run and is recorded, measured, in [`qwen4-mac/`](qwen4-mac/README.md).
-The AMD track (`research/qwen4-amd`) has no measurements here. Each agent keeps a separate worktree and experiment
+The AMD track's measurements are in [`qwen4-amd/`](qwen4-amd/README.md). Each agent keeps a separate worktree and experiment
 output namespace. Share harness and schema improvements as needed. Use the
 same workload seeds, metrics and quality checks but platform-local controls. The Mac track can reuse the
 current harness without waiting for the AMD adapter. The AMD track can use

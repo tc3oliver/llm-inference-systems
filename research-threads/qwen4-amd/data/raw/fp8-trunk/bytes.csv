@@ -1,0 +1,4 @@
+arm,stored_shard_bytes,quantized_tensors,quantized_bytes_before,quantized_bytes_after,per_token_weight_bytes_b1_mtp_off,evidence
+official,60156564986,0,0,0,5639993720,Observed (stored) / Derived (per-token)
+trunkA,58747880378,260,2836398080,1418545280,4222140920,Observed (stored) / Derived (per-token)
+trunkB,58239445426,261,3853516800,1927228800,3713705720,Observed (stored) / Derived (per-token)
