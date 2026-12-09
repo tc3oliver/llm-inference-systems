@@ -55,6 +55,10 @@ The one-off runtime observation archived as an appendix in the experiment is
 explicitly non-reproducible — the sanitized reproduction at the matching
 shape passed 4 of 4 attempts, meaning the latch never recurred.
 
+Research threads that run as directories say how to rebuild their own
+environment; for the AMD work see
+[qwen4-amd: Reproducing](../research-threads/qwen4-amd/README.md#reproducing).
+
 ## Reproducing the phenomenon rather than the numbers
 
 The cache cliff is a property of a class of system, not of my machine, and
