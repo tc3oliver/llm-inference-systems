@@ -1,8 +1,8 @@
 # Research thread — Qwen4 inference optimization
 
 **Status: proposed as written; the plan below was drafted before any local measurement. The Mac
-track has since been measured in [`qwen4-mac/`](qwen4-mac/README.md); the AMD track has no
-measurements here.**
+track has since been measured in [`qwen4-mac/`](qwen4-mac/README.md), and the AMD track in
+[`qwen4-amd/`](qwen4-amd/README.md), closed on 2026-12-08.**
 This is the first intake under the
 [new-model playbook](../docs/new-model-optimization-playbook.md).
 It is a vehicle for extending existing research, not a claim of acceleration.
@@ -97,4 +97,4 @@ independently, using available compute and parallelizing independent tasks.
 Historical EXP-001 through EXP-003 remain scoped to their original runtime
 and platform. This intake establishes no cross-runtime comparison and no Qwen4 speedup by
 itself; the Mac track's measured speedups are in [`qwen4-mac/`](qwen4-mac/README.md),
-and the AMD track has none.
+and the AMD track's in [`qwen4-amd/`](qwen4-amd/README.md).

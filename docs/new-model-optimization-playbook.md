@@ -176,3 +176,45 @@ and negative results. Update the research index. Preserve existing paths,
 historical results and evidence boundaries; do not retroactively promote claims.
 
 The first application is [Qwen4](../research-threads/qwen4-inference-optimization.md).
+
+## 8. Keeping the record cumulative
+
+A thread outlives the session that started it, and usually the agent too. The
+rules below are what let the next one pick it up without reading the history.
+
+**Thread layout.** A thread starts as one page from the
+[intake template](new-model-intake-template.md). When it has data of its own it
+becomes a directory under `research-threads/`:
+
+| file | role |
+| --- | --- |
+| `README.md` | index: one row per topic page with its status, and a status line at the top |
+| `FINDINGS.md` | numbered results log, newest first; each entry carries its evidence label and what it feeds |
+| `<topic>.md` | one page per question: predeclaration, method, result |
+| `data/README.md` | provenance and row count for every file under `data/` |
+| `config/` | run configs, when the harness drives the runs |
+| `article-notes.md` | the article outline, pointing at the findings that carry each number |
+
+Thread data stays beside the thread rather than in the top-level `data/`, and
+[`data/README.md`](../data/README.md) links to it. An existing path is never
+moved to fit this layout.
+
+**Finding numbers.** Numbers restart in each results log and are never reused
+or renumbered. A correction is a new entry that names the one it corrects;
+the old entry stays. Outside its own thread a finding is cited with the thread
+name, as in "qwen4-amd F53".
+
+**Registration.** A new thread gets a row in
+[`research-threads/README.md`](../research-threads/README.md) in the commit
+that creates it. A pull request gets a row in [`UPSTREAM.md`](../UPSTREAM.md)
+in the commit that first mentions it, and a state change updates that row,
+the "last checked" date and every page that states the old state.
+
+**Closing a thread.** Write a close-out finding that says which directions
+were tried, which gate each one missed and what state each pull request is
+in. Then, in the same change: put the status line and close date at the top
+of the thread README, update its row in the thread index and the pull request
+ledger, and replace any "no measurements" or "in progress" wording about the
+thread in `README.md`, `RESEARCH.md` and the intake page. Scratch directories
+and leased resources are released outside the repository; nothing about
+them is recorded here.
