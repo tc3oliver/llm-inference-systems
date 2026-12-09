@@ -5,9 +5,10 @@ inference optimization is judged on the one request it speeds up, the part
 that matters most to an agent goes unmeasured: what that request leaves behind
 for the ones after it.
 
-This repository is where I study that. It holds three experiments, with their
-data, their figures, the runtime work behind them, and the upstream pull
-requests that came out of them.
+This repository is where I study that. It holds three experiments, the
+research threads that followed them, including a study of Qwen4-35B-A3B on
+Apple Silicon and on AMD MI300X, with their data, their figures, the runtime
+work behind them, and the upstream pull requests that came out of them.
 
 Three principles run through it.
 
@@ -30,6 +31,19 @@ defect on its own terms, whatever it does for latency.
 
 **The cost of an optimization includes the reusable state it creates, or fails
 to create.** This is the claim EXP-001 exists to support.
+
+## Where things are
+
+| what | where |
+|---|---|
+| Three completed experiments | [`experiments/`](experiments/), described below |
+| Every research thread and its status | [`research-threads/README.md`](research-threads/README.md) |
+| Qwen4-35B-A3B on one M4 Max (oMLX) | [`research-threads/qwen4-mac/`](research-threads/qwen4-mac/README.md), [`qwen4-compression/`](research-threads/qwen4-compression/README.md) |
+| Qwen4-35B-A3B on MI300X (vLLM, AITER), closed | [`research-threads/qwen4-amd/`](research-threads/qwen4-amd/README.md) |
+| Every upstream pull request and its state | [`UPSTREAM.md`](UPSTREAM.md) |
+| What is finished, open, or only a candidate | [`RESEARCH.md`](RESEARCH.md) |
+| How a claim is graded | [`EVIDENCE.md`](EVIDENCE.md) |
+| How to start the next model | [the playbook](docs/new-model-optimization-playbook.md) |
 
 ## The experiments
 
@@ -322,6 +336,8 @@ from every PCSR claim to its dataset and its regression test.
 
 Each thread ends with the specific thing that would promote it to an
 experiment. None of those things was run in order to write these pages.
+Every thread, the Qwen4 ones included, is listed with its status in
+[`research-threads/README.md`](research-threads/README.md).
 
 ## New-model research
 
