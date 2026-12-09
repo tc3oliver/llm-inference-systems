@@ -1,5 +1,7 @@
 # Qwen4-35B-A3B on a Mac: thread index
 
+**Status: closed 2026-12-09 (F32), together with [`../qwen4-compression/`](../qwen4-compression/README.md).** jundot/omlx#5998 is open; states in [`UPSTREAM.md`](../../UPSTREAM.md).
+
 This thread asked two things about Qwen4-35B-A3B on Apple Silicon, served by oMLX on one M4 Max
 (64 GB):
 
@@ -29,7 +31,7 @@ with its evidence label and what it could feed (article, OSS model, upstream).
 
 | file | what | status |
 |---|---|---|
-| [`FINDINGS.md`](FINDINGS.md) | findings log, newest first, Mac and compression threads | running log (F1 to F31) |
+| [`FINDINGS.md`](FINDINGS.md) | findings log, newest first, Mac and compression threads | closed log (F1 to F32) |
 | [`article-notes.md`](article-notes.md) | outline for the study article, pointing at the findings that carry each number | notes, article not written |
 | [`decode-path-map.md`](decode-path-map.md) | per-token decode path and unfused ops, from code | source read |
 | [`decode-fusion-control.md`](decode-fusion-control.md) | is the oQh gap the skipped routed-decode fusion? | measured (F2) |
@@ -45,7 +47,7 @@ with its evidence label and what it could feed (article, OSS model, upstream).
 | [`ple-table-precision.md`](ple-table-precision.md) | n-gram table precision and KL | measured, negative |
 | [`ple-memory-pressure.md`](ple-memory-pressure.md) | SSD n-gram offload under memory pressure | no answer (F7) |
 | [`prefill-vs-dense.md`](prefill-vs-dense.md) | Qwen4 prefill against the dense 27B | measured |
-| [`prefill-screen.md`](prefill-screen.md) | model settings that might speed up prefill | pending, no valid run (F6) |
+| [`prefill-screen.md`](prefill-screen.md) | model settings that might speed up prefill | no answer, closed (F6, F32) |
 | [`release/`](release/) | release decisions, card sources, card-claims audit | two checkpoints published |
 
 Data provenance and row counts: [`data/README.md`](data/README.md). The verdict tables by topic follow below.
@@ -119,7 +121,7 @@ It was read from code, with launch counts estimated, and carries no verdict.
 
 | topic | state | file | config |
 |---|---|---|---|
-| Does any model setting speed up prefill? | pending: no valid run. oMLX refused expert offload on oQ4h-hc8, so the screen moved to oQ4e | [`prefill-screen.md`](prefill-screen.md) | `config/09-prefill-screen.yaml` |
+| Does any model setting speed up prefill? | no answer, closed 2026-12-09 (F32): no valid run. oMLX refused expert offload on oQ4h-hc8, so the screen moved to oQ4e | [`prefill-screen.md`](prefill-screen.md) | `config/09-prefill-screen.yaml` |
 
 ## Related
 

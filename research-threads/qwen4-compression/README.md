@@ -1,5 +1,7 @@
 # Qwen4-35B-A3B compression on a Mac: thread index
 
+**Status: closed 2026-12-09 ([qwen4-mac F32](../qwen4-mac/FINDINGS.md)), together with the Mac thread.**
+
 Phase 2 of the Mac track, started 2026-12-05: can any compression technique beyond plain quantization beat the
 same-size lower-bit oQ quantization of Qwen4-35B-A3B on one M4 Max (64 GB)? The desk survey and its ranked shortlist
 are in [`survey.md`](survey.md); the speed and quality work this thread builds on is in

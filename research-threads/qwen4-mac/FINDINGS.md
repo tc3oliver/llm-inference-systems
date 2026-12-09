@@ -14,10 +14,31 @@ entry that names the one it corrects. Where an entry and its source file disagre
 Labels: **Observed** (runtime, binary or upstream page reported it), **Measured** (matched pair), **Derived**
 (arithmetic), **Inferred** (consistent mechanism, not isolated), **Not established**.
 
-Entries F1 to F29 were collected on 2026-12-09 from results graded 2026-12-05 to 2026-12-08; each sits under the date
+Entries F1 to F29 were collected on 2026-12-09, after the fact, from results graded 2026-12-05 to 2026-12-08; each sits under the date
 it was graded.
 
 ## 2026-12-09
+
+### F32. Close-out of the Mac and compression threads: what was tried, which gate each direction missed, PR states
+- Decode speed on oQh: the gap to oQ4e was diagnosed (F2) and mostly closed by the fused one-token and verify-window
+  paths (F3, F4, F10; jundot/omlx#5998). The HC width pin sped up MTP-on decode (F1; #6000). What remained after
+  #5998 missed the 3% rule: shared-expert fold (F5), top-k fold (F27), three fusions estimated from code (F26). The QSA
+  block-budget step is real and small (F8). **Derived** from those entries.
+- Serving choice: on the staged production source, oQ4e decodes faster than oQ4h-hc8 except under the 3% bar at 1K
+  with MTP depth 1 (F28), and is not worse on four quality gates run with MTP off (F29); quality with MTP or thinking
+  on, or beyond about 57K tokens, is not established. **Measured** (F28, F29). Deployment is outside this repository.
+- Compression: only the 2-bit n-gram table won against the same-size quantization, on KL at a smaller size with a
+  tool_json cost (F9), and shipped (F11); every structural technique lost, tied or produced no candidate (F31). KV
+  quantization's memory saving is not resolved (F20); image calibration is parked (F23). **Derived** from those
+  entries.
+- No answer, closed as such: the SSD n-gram offload pressure test (F7), and the prefill settings screen (F6), whose
+  oQ4e screen was never run; F6's "stays pending" is superseded by this entry.
+- Pull requests, checked 2026-12-09 with `gh pr view`: #5998 open, mergeable, CI passing, head `e731d91e`; oMLX main
+  (`8afab1cf`) has moved 70 commits past its base without touching its four files. #4461 and #3756 open, CI passing.
+  #6000 and #5930 merged 2026-12-06 (F30). **Observed**. States are kept in [`UPSTREAM.md`](../../UPSTREAM.md).
+- Not established: anything the threads did not run (F31's list). Left open: #5998's review, and the article
+  ([`article-notes.md`](article-notes.md)).
+- Feeds: article.
 
 ### F31. Against same-size pure quantization, only the n-gram table's own precision won; every structural technique lost, tied or produced no candidate (compression thread)
 - The same-size control throughout is the lower-bit pure quantization oQ3.5h-hc8 (31.82 GB, mean KL 0.0630).
