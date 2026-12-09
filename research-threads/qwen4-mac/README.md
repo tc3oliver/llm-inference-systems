@@ -21,6 +21,35 @@ The optimization program stopped on the owner's decision of 2026-12-05.
 *Note, 2026-12-05:* the same day, the research program restarted as phase 2, with a new thread,
 `research-threads/qwen4-compression/`. Nothing in this thread was re-opened: its verdicts stand as graded.
 
+## Index
+
+**[`FINDINGS.md`](FINDINGS.md) is the running log of results** for this thread and the compression thread, each
+with its evidence label and what it could feed (article, OSS model, upstream).
+[`article-notes.md`](article-notes.md) outlines the study article from those entries.
+
+| file | what | status |
+|---|---|---|
+| [`FINDINGS.md`](FINDINGS.md) | findings log, newest first, Mac and compression threads | running log (F1 to F31) |
+| [`article-notes.md`](article-notes.md) | outline for the study article, pointing at the findings that carry each number | notes, article not written |
+| [`decode-path-map.md`](decode-path-map.md) | per-token decode path and unfused ops, from code | source read |
+| [`decode-fusion-control.md`](decode-fusion-control.md) | is the oQh gap the skipped routed-decode fusion? | measured (F2) |
+| [`oqh-fusion-fix.md`](oqh-fusion-fix.md) | fused one-token and verify-window routed experts for oQh; jundot/omlx#5998 | measured (F3, F4, F10), PR open |
+| [`oqh-residual-gap.md`](oqh-residual-gap.md) | what is left after #5998; shared-expert fold; E2 block timing | measured (F5; E2 no answer) |
+| [`oqh-topk-fold.md`](oqh-topk-fold.md) | oQh top-k and activation folds | measured, negative (F27) |
+| [`fusion-estimate-qsa-ple.md`](fusion-estimate-qsa-ple.md) | gathered-QSA projections, PLE epilogue, QSA dense leftovers | estimate from code, no-go (F26) |
+| [`qsa-long-decode.md`](qsa-long-decode.md) | decode step at the QSA block budget | measured (F8) |
+| [`hc-floor-mtp.md`](hc-floor-mtp.md) | HC precision floor and MTP-on decode; jundot/omlx#6000 | measured (F1), PR merged |
+| [`oqh-vs-oqe-staged-build.md`](oqh-vs-oqe-staged-build.md) | oQ4e against oQ4h-hc8 decode on the staged production build | measured (F28) |
+| [`oqh-vs-oqe-quality.md`](oqh-vs-oqe-quality.md) | oQ4e against oQ4h-hc8 quality gates, same build | measured (F29) |
+| [`mtp-offload.md`](mtp-offload.md), [`mtp-tuning.md`](mtp-tuning.md), [`concurrency.md`](concurrency.md) | MTP with SSD offload, MTP settings, MTP under concurrency | measured (see Topics) |
+| [`ple-table-precision.md`](ple-table-precision.md) | n-gram table precision and KL | measured, negative |
+| [`ple-memory-pressure.md`](ple-memory-pressure.md) | SSD n-gram offload under memory pressure | no answer (F7) |
+| [`prefill-vs-dense.md`](prefill-vs-dense.md) | Qwen4 prefill against the dense 27B | measured |
+| [`prefill-screen.md`](prefill-screen.md) | model settings that might speed up prefill | pending, no valid run (F6) |
+| [`release/`](release/) | release decisions, card sources, card-claims audit | two checkpoints published |
+
+Data provenance and row counts: [`data/README.md`](data/README.md). The verdict tables by topic follow below.
+
 ## Published checkpoints
 
 - [tc3oliver/Qwen4-35B-A3B-oQ3.5h-hc8-mtp](https://huggingface.co/tc3oliver/Qwen4-35B-A3B-oQ3.5h-hc8-mtp):
@@ -32,7 +61,7 @@ The optimization program stopped on the owner's decision of 2026-12-05.
 
 ## Upstream pull requests
 
-All open at the time of writing (2026-12-05).
+State on 2026-12-09 (FINDINGS F30): #5998 open at the time of writing; #6000 and #5930 merged on 2026-12-06.
 
 - [jundot/omlx#5998](https://github.com/jundot/omlx/pull/5998): fused one-token and verify-window
   routed experts for grouped oQh ([`oqh-fusion-fix.md`](oqh-fusion-fix.md)).
@@ -67,7 +96,7 @@ reported in the two `release/notes-*.md` files. Their data are `data/raw/mtp-*.j
 | A fused verify window for oQh (MTP on) | positive: 8% faster at MTP depth 1 | [`oqh-fusion-fix.md`](oqh-fusion-fix.md), follow-up 2 | `data/raw/oqh-fusion-fix-window/`, `data/raw/oqh-fusion-fix-head/`, `data/raw/oqh-fusion-fix-rebase/` |
 | Does folding the shared expert into the oQh launches close what is left? | negative with MTP off (0.6% and 0.0% at 1K and 8K); no answer with MTP on (the oQ4e control failed in one cell) | [`oqh-residual-gap.md`](oqh-residual-gap.md) | `data/raw/oqh-shared-fold/` |
 | E2: chained-graph timing of one oQh block | no answer: the method failed its validity check (it did not reproduce the served fold gain, chains were unstable, the oQ4e fused plan did not engage) | [`oqh-residual-gap.md`](oqh-residual-gap.md) | `data/raw/oqh-block-chain/` |
-| Do the oQh top-k fold and activation fold close the gap? | not run, no verdict: the bit-identity test step failed on a missing test dependency, and the program stopped before a rerun | [`oqh-topk-fold.md`](oqh-topk-fold.md) | — |
+| Do the oQh top-k fold and activation fold close the gap? | negative (rerun 2026-12-08): the top-k fold gains 1.5% and 1.1% at 1K and 8K, under the 3% bar; the activation fold failed bit-identity and was dropped | [`oqh-topk-fold.md`](oqh-topk-fold.md) | `data/raw/oqh-topk-fold/` |
 | Does the HC precision floor change decode? | positive: with MTP on, oQ3.5e-hc8 decodes 12.5% faster at 1K and 8.1% at 8K | [`hc-floor-mtp.md`](hc-floor-mtp.md) | `data/raw/hc-floor-pair/`, `data/raw/hc-floor-mtp1/` |
 | Does MTP depth 1 keep its gain with the PLE table on SSD? | no harm: offload does not erode the MTP gain (R 1.034 to 1.055); offload costs 6.4% to 7.7% with MTP off and 2.5% to 3.4% with MTP on | [`mtp-offload.md`](mtp-offload.md) | `data/raw/mtp-offload-oq4h-hc8.jsonl` |
 | Can MTP settings recover the prose speed-up? | negative: no gain, fixed depth 1 stays best on prose (adaptive ceilings 2 and 3 are 1.9% and 6.3% below it) | [`mtp-tuning.md`](mtp-tuning.md) | `data/raw/mtp-tuning-oq4h-hc8.jsonl` |
