@@ -28,3 +28,25 @@ a tail bucket, so it is a lower bound on full-vocabulary KL. The `prose` categor
 
 Measured, one run per arm, no interval computed. The gaps are small (about 0.0005 to 0.002 KL, 0.1 to 0.5 point top-1) and one 64-sequence
 reference does not show they exceed the sampling noise; no ranking claim follows from this table alone.
+
+## perseq-*.npz and bootstrap-*.json
+
+`perseq-<model>.npz`: per-sequence mean KL, top-1 agreement and category for the 64 reference sequences (arrays `kl`, `top1`, `cats`), written by
+`tools.quant_kl score --per-seq` (a new optional flag; without it the output is unchanged). Rescoring reproduced the `all` rows above to the printed
+digits. `bootstrap-ours-vs-oQ4h-mtp.json` and `bootstrap-ours-vs-oQ4e-mtp.json`: `scripts/paired_bootstrap.py`, 10,000 draws, seed 0, resampling
+sequences with the same indices for both arms; 95% percentile interval on (ours minus comparator).
+
+Mean-KL difference (negative = ours closer to BF16), top-1 difference, 95% interval:
+
+| category (n seq) | ours - oQ4h KL | top-1 | ours - oQ4e KL | top-1 |
+|---|---|---|---|---|
+| all (64) | -0.0005 [-0.0014, +0.0004] | +0.0007 [-0.0060, +0.0072] | -0.0020 [-0.0033, -0.0008] | +0.0050 [-0.0023, +0.0127] |
+| code (16) | +0.0004 [-0.0001, +0.0011] | -0.0017 [-0.0048, +0.0016] | -0.0002 [-0.0008, +0.0005] | -0.0021 [-0.0061, +0.0022] |
+| prose (16) | -0.0013 [-0.0031, +0.0006] | +0.0039 [-0.0215, +0.0289] | -0.0011 [-0.0031, +0.0009] | +0.0080 [-0.0198, +0.0362] |
+| tool_json (16) | +0.0000 [-0.0007, +0.0007] | +0.0045 [+0.0006, +0.0082] | -0.0012 [-0.0021, -0.0005] | +0.0070 [+0.0002, +0.0141] |
+| wikitext (16) | -0.0009 [-0.0039, +0.0019] | -0.0039 [-0.0094, +0.0015] | -0.0056 [-0.0097, -0.0012] | +0.0071 [-0.0005, +0.0142] |
+
+Measured, on this one 64-sequence reference (sequences are the resampling unit; the per-category rows have 16 and are wide). Ours has lower KL
+than oQ4e (the interval excludes zero overall, on tool_json and on wikitext); against oQ4h it is not distinguishable. Top-1 differences are inside
+their intervals overall. Seven intervals are quoted per arm pair with no multiplicity correction, so the category-level exclusions are the weaker
+claims. Not established: that this ordering holds on another reference text set or in task quality.

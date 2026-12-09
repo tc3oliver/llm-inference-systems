@@ -172,6 +172,9 @@ def score(a):
     rows = [{"model": model_dir.name, "category": "all", **row(range(len(tokens)))}]
     rows += [{"model": model_dir.name, "category": c, **row(np.flatnonzero(cats == c))}
              for c in sorted(set(cats))]
+    if a.per_seq:  # optional: per-sequence means for paired bootstrap; cats lets a reader group them
+        np.savez(a.per_seq, kl=np.array([c.mean() for c in cols["kl"]]), top1=np.array([c.mean() for c in cols["match"]]),
+                 cats=cats)
     with open(a.out, "a") as f:
         for r in rows:
             r.update(k=int(ref["ref_logp"].shape[-1]), peak_gb=peak, seconds=time.time() - t0)
@@ -199,6 +202,7 @@ def main():
     s.add_argument("--model", required=True)
     s.add_argument("--out", required=True)
     s.add_argument("--ple-mode", default="mmap")
+    s.add_argument("--per-seq", default=None, help="also write per-sequence mean KL and top-1 to this .npz")
     s.set_defaults(fn=score)
     for name, fn_name in (("vllm-reference", "reference"), ("vllm-score", "score")):
         v = sub.add_parser(name, help="vLLM backend (see vllm_backend.py); no MLX needed")
