@@ -102,5 +102,6 @@ identifiers.
 - One draft topology, one block size, one machine. The block-size replay that
   argues 2048 would behave the same is arithmetic over these rows rather than a
   second run, it is **Derived**, and it lives in the pull request, not here.
-- Both pull requests are open at the time of writing. An open pull request is a
-  proposal.
+- Both pull requests were open when this was written; both were merged on
+  2026-09-24 ([UPSTREAM.md](../../UPSTREAM.md)). A merge records that the change
+  was accepted, not that the effect measured here holds elsewhere.
