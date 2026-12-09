@@ -1,6 +1,6 @@
 # What is left of the oQ4h-hc8 decode gap after the fused routed path?
 
-**Status (2026-12-09): closed without an explanation of the gap. The shared-expert fold gained 0.6% and 0.0%, E2 was invalid by its own check, and the top-k fold (candidate 1) gained 1.1% to 1.5% on oQ4h-hc8 ([`oqh-topk-fold.md`](oqh-topk-fold.md)), all under the bar. The 'next step' wordings below are as written when each section was recorded. On the staged build oQ4e decodes 3.9% to 7.0% faster than oQ4h-hc8 and is the checkpoint carried forward ([`oqh-vs-oqe-staged-build.md`](oqh-vs-oqe-staged-build.md)); no fold is queued.**
+**Status (2026-12-09): closed without an explanation of the gap. The shared-expert fold gained 0.6% and 0.0%, E2 was invalid by its own check, and the top-k fold (candidate 1) gained 1.1% to 1.5% on oQ4h-hc8 ([`oqh-topk-fold.md`](oqh-topk-fold.md)), all under the bar. The 'next step' wordings below are as written when each section was recorded. On the staged build oQ4e decodes faster than oQ4h-hc8 (4.3% and 3.9% at 1K and 8K with MTP off, 6.9% at 8K with MTP depth 1; 2.9% at 1K with depth 1, no difference at 3%, six-round rerun) and is the checkpoint carried forward ([`oqh-vs-oqe-staged-build.md`](oqh-vs-oqe-staged-build.md)); no fold is queued.**
 
 Design, no runs yet. Written 2026-12-05 from the code of the oMLX fork (upstream main
 `020e17c5` plus the pull request commit `ffee47d2`, [#5998](https://github.com/jundot/omlx/pull/5998))

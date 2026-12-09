@@ -1,6 +1,6 @@
 # Qwen4-35B-A3B decode path in oMLX: what is fused and what is not
 
-**Status (2026-12-09): a code map, not a measurement, and written at `020e17c5`. Since then: item 1 (fused routed experts for oQh) was measured in [`oqh-fusion-fix.md`](oqh-fusion-fix.md); items 3 to 5 were estimated at no-go in [`fusion-estimate-qsa-ple.md`](fusion-estimate-qsa-ple.md) (at most 1.5% of an MTP-off token, 0.6% of a depth-1 cycle); item 2 saves nothing on hc8 checkpoints. On the staged build oQ4e decodes faster than oQ4h-hc8 ([`oqh-vs-oqe-staged-build.md`](oqh-vs-oqe-staged-build.md)). No fusion item here is pending.**
+**Status (2026-12-09): a code map, not a measurement, and written at `020e17c5`. Since then: item 1 (fused routed experts for oQh) was measured in [`oqh-fusion-fix.md`](oqh-fusion-fix.md); items 3 to 5 were estimated at no-go in [`fusion-estimate-qsa-ple.md`](fusion-estimate-qsa-ple.md) (no-go against the 3% bar); item 2 saves nothing on hc8 checkpoints. On the staged build oQ4e decodes faster than oQ4h-hc8 ([`oqh-vs-oqe-staged-build.md`](oqh-vs-oqe-staged-build.md)). No fusion item here is pending.**
 
 Written 2026-12-05. Read from code at oMLX 020e17c5 (upstream main); launch counts are
 estimated, not traced. Nothing here was run, so none of it is a measurement. It is a map
