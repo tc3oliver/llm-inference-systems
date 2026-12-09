@@ -1,13 +1,14 @@
 # Matched benchmark matrix. Same runtime build, same research server (loopback port 8011, own base path,
 # generated key), same sampling, same MTP depth for every servable arm. Model dirs live under one parent
-# (OMLX_MODEL_DIR); the dir names below are what the server lists as model ids. Fill `dir` for the three
-# arms not yet on disk before running; nothing else changes.
+# (OMLX_MODEL_DIR); the dir names below are what the server lists as model ids. `source` is the Hub repo and `revision` the verified commit.
+# The three downloads sit under different parent directories: link the servable ones into the single
+# OMLX_MODEL_DIR (symlinks) before serving. Only `ours` is still a placeholder (the stand-in checkpoint).
 runtime: {memory_guard_gb: 50, port: 8011, mtp_depth: 2, thinking: "off except the reasoning item"}
 sampling: {temperature: 0, seed: 7, max_tokens: 256}
 arms:
-  - {id: bf16, dir: null, role: "KL reference only (about 70 GB, does not fit serving on 64 GB; streamed layer by layer by tools.quant_kl reference)", servable: false}
-  - {id: oq4e, dir: null, role: "published oQ4e comparator", servable: true}
-  - {id: oq4h, dir: null, role: "published oQ4h comparator", servable: true}
+  - {id: bf16, dir: Qwen4-35B-A3B-Uncensored, source: OpenUncensored/Qwen4-35B-A3B-Uncensored, revision: 0b86787a3396095bc19ab2746ac58040ee53cc01, role: "KL reference only (about 70 GB, does not fit serving on 64 GB; streamed layer by layer by tools.quant_kl reference)", servable: false}
+  - {id: oq4e, dir: Qwen4-35B-A3B-Uncensored-oQ4e-mtp, source: dsif2012/Qwen4-35B-A3B-Uncensored-oQ4e-mtp, revision: 2c74665d3081bfaff5ffab148e6cc79c4fde6376, role: "published oQ4e comparator", servable: true}
+  - {id: oq4h, dir: Qwen4-35B-A3B-Uncensored-oQ4h-mtp, source: zviratko/Qwen4-35B-A3B-Uncensored-oQ4h-mtp, revision: 9db9ee077e472f95bed56e1a85ca562605976e9c, role: "published oQ4h comparator", servable: true}
   - {id: ours, dir: Qwen4-35B-A3B-oQ4h-hc8-mtp, role: "our build (placeholder: the dry-run model; replace with the uncensored build)", servable: true}
 # Ablations run on the `ours` checkpoint only.
 ablations:

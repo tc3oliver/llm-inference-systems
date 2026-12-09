@@ -4,7 +4,7 @@ Status: prepared and dry-run on a stand-in checkpoint (the existing oQ4h-hc8 bui
 result in `scripts/dryrun/` is a finding: it shows that each command runs and writes a file.
 
 Arms are listed in [`config/matrix.yaml`](config/matrix.yaml): the BF16 source, two published
-comparators and our build. Three of the four `dir` entries are still unset.
+comparators and our build. The BF16, oQ4e and oQ4h entries carry their Hub repo and verified revision; the `ours` entry is still the stand-in.
 
 ## Matching rules
 
