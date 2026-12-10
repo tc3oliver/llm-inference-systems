@@ -249,3 +249,22 @@ cycles, accepted and drafted counts and the server's cumulative timing fields fr
 | `dflash-check-rc1-official-oQ4e.jsonl` | 45 | the official `mlx-community/Qwen4-35B-A3B-oQ4e-mtp` at `1818a053e7a73515b84be7661dd628c4db7e375f`: 22 prompts, AR vs AR and AR vs DFlash |
 
 The `dsif2012` oQ4e named in the task was removed from the machine on 2026-12-11 (see Deleted checkpoints); the oQ4e here is the thread's own build.
+
+### DFlash2 speed screen (2026-12-11, `dflash-plan.md`)
+
+`scripts/dflash_run.py speed`: 16 generated prompts (code, prose, Traditional Chinese, tool JSON, 4 each, about 760 to 1,100 prompt tokens), 256 output tokens
+(every request reached the cap), greedy, thinking off, in three blocks of 6, 6 and 4 prompts; within a block each arm is one visit (unload, reload, one
+uncounted warm-up) and the visiting order is rotated between blocks. Arms: autoregressive, MTP depth 1, 2, 3 and DFlash2 (block 4). Screening only: n is
+16 prompts per cell, the interval in the summary is a bootstrap over those prompts. Rows with `peak_rss_gb` are process RSS sampled every 0.25 s (a lower
+bound, and not a memory difference between arms: see the note above on RSS). `ttft_s` is not a prefill measurement: the paged SSD cache persisted across
+reloads, so most requests report 99% of the prompt as cached (`usage.prompt_tokens_details.cached_tokens`). `timing_ms` is the server's cumulative per-sequence
+timing; `backbone` is the verify forward, `mtp` the draft. The drafter is not quantized on v0.8.6rc1 (no quantization line in the log) and is 4-bit group 64 by
+default on the main sha.
+
+| file | rows | what |
+|---|---|---|
+| `dflash-speed-rc1-oQ4e.jsonl`, `dflash-speed-rc1-oQ4h-hc8.jsonl` | 95 each | oMLX v0.8.6rc1, our oQ4e and our oQ4h-hc8; 80 request rows and 15 peak rows each |
+| `dflash-speed-main-oQ4e.jsonl` | 95 | upstream main `a0d4cc78`, our oQ4e |
+| `dflash-speed-summary-rc1.json`, `dflash-speed-summary-main.json` | 90 and 45 | `scripts/dflash_summarize.py`: per model, arm and kind, geometric-mean ratio against autoregressive on the same prompt with a 95% bootstrap interval, DFlash against each MTP depth, tokens per step, accepted over drafted, verify and draft milliseconds per step |
+| `dflash-check-main-oQ4e.jsonl` | 51 | the correctness check of the previous section on the main sha, our oQ4e, 25 prompts |
+| `dflash-memory.jsonl` | 9 | `scripts/dflash_run.py memory`: `footprint` (printed in whole GB) and RSS after load and three requests, autoregressive, MTP depth 2 and DFlash; first three rows are main, the rest rc1 |

@@ -1,0 +1,9 @@
+{"model": "Qwen4-35B-A3B-Uncensored-oQ4e-mtp", "arm": "ar", "footprint_gb": 34.0, "rss_gb": 2.0435333251953125, "t": 1796930127.4443572}
+{"model": "Qwen4-35B-A3B-Uncensored-oQ4e-mtp", "arm": "d2", "footprint_gb": 35.0, "rss_gb": 21.158340454101562, "t": 1796930137.934921}
+{"model": "Qwen4-35B-A3B-Uncensored-oQ4e-mtp", "arm": "dflash", "footprint_gb": 35.0, "rss_gb": 21.651901245117188, "t": 1796930148.66004}
+{"model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-mtp", "arm": "ar", "footprint_gb": 34.0, "rss_gb": 32.20068359375, "t": 1796930194.518794}
+{"model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-mtp", "arm": "d2", "footprint_gb": 34.0, "rss_gb": 32.28147888183594, "t": 1796930240.384598}
+{"model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-mtp", "arm": "dflash", "footprint_gb": 35.0, "rss_gb": 32.81687927246094, "t": 1796930285.866505}
+{"model": "Qwen4-35B-A3B-Uncensored-oQ4e-mtp", "arm": "ar", "footprint_gb": 34.0, "rss_gb": 1.9485015869140625, "t": 1796930877.8871858}
+{"model": "Qwen4-35B-A3B-Uncensored-oQ4e-mtp", "arm": "d2", "footprint_gb": 35.0, "rss_gb": 20.28265380859375, "t": 1796930888.8943}
+{"model": "Qwen4-35B-A3B-Uncensored-oQ4e-mtp", "arm": "dflash", "footprint_gb": 34.0, "rss_gb": 20.891128540039062, "t": 1796930899.903726}

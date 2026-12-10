@@ -208,8 +208,29 @@ def speed(a, cfg, out, proc_pid):
             out.write(json.dumps({"model": model, "arm": name, "block": b, "peak_rss_gb": peak.peak, "t": time.time()}) + "\n"); out.flush()
 
 
+def footprint(pid):
+    """Physical footprint of the server process in GB from macOS `footprint`, or None."""
+    import re, subprocess
+    try:
+        text = subprocess.run(["footprint", "-p", str(pid)], capture_output=True, text=True, timeout=60).stdout
+    except (OSError, subprocess.SubprocessError):
+        return None
+    m = re.search(r"Footprint:\s*([\d.]+)\s*(KB|MB|GB)", text)
+    return float(m[1]) * {"KB": 1 / 1024 ** 2, "MB": 1 / 1024, "GB": 1.0}[m[2]] if m else None
+
+
+def memory(a, cfg, out, pid):
+    """Footprint after load and three 1K-prompt requests, per model and arm; the draft's cost is the DFlash arm minus the autoregressive arm."""
+    for model in a.models:
+        for name, mode, draft in [("ar", AR, None), ("d2", DEPTH(2), None), ("dflash", {"mtp_enabled": False, "dflash_enabled": True}, a.draft)]:
+            set_mode(cfg, model, mode, draft=draft)
+            for j in range(3):
+                chat(cfg, model, [{"role": "user", "content": prompt("code", a.seed + j)}], 64)
+            out.write(json.dumps({"model": model, "arm": name, "footprint_gb": footprint(pid), "rss_gb": server_mod.process_rss_gb(pid), "t": time.time()}) + "\n"); out.flush()
+
+
 def main():
-    p = argparse.ArgumentParser(); p.add_argument("stage", choices=["check", "speed"]); p.add_argument("--model"); p.add_argument("--models", nargs="+")
+    p = argparse.ArgumentParser(); p.add_argument("stage", choices=["check", "speed", "memory"]); p.add_argument("--model"); p.add_argument("--models", nargs="+")
     p.add_argument("--draft"); p.add_argument("--out", required=True); p.add_argument("--subset", default="basic")
     p.add_argument("--per-kind", type=int, default=4); p.add_argument("--blocks", type=int, default=3); p.add_argument("--only-block", type=int)
     p.add_argument("--seed", type=int, default=1200); p.add_argument("--vs", default="dflash")
@@ -220,6 +241,8 @@ def main():
         with open(a.out, "a") as out:
             if a.stage == "check":
                 check(a, cfg, out)
+            elif a.stage == "memory":
+                memory(a, cfg, out, inst.get("pid"))
             else:
                 speed(a, cfg, out, inst.get("pid"))
     finally:
