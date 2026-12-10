@@ -169,3 +169,31 @@ Both KL intervals and both top-1 intervals exclude zero. By category main is clo
 Observation: the final hc4 scores bit-identically to the loaded hc4 (per-sequence KL difference 0.0 on both references, same total shard size)
 although its shards are newer. The loaded-build hc4 files therefore carry the same numbers; why the two builds score identically while the main
 builds did not was not examined here. The previous section's main-versus-hc4 and main-versus-srcmtp rows used the loaded main and are superseded.
+
+## Comparative matrix (U5)
+
+Platform class: apple-m4max, 64 GB. Runtime: the production oMLX release (server git sha `9722db09` in every speed row), a separate research server on
+loopback with its own base path, memory guard 50 GB, MTP fixed depth 2 unless a cell says otherwise, greedy (temperature 0, seed 7) unless a file name
+says otherwise. Arms: main (`oQ4h-hc8-mtp`), srcmtp, oQ4e (dsif2012, revision `2c74665`), oQ4h (zviratko, revision `9db9ee0`), and hc4 on speed and KL
+only. Per-sample files hold scores and token counts, never completions; prompt sets are generated from seeds and not stored. A missing measurement is
+`null`. Row counts below were checked against the files.
+
+| files | rows each | what |
+|---|---|---|
+| `evals-code-<arm>.jsonl` | 165 (164 + summary) | HumanEval+, greedy, thinking off |
+| `evals-gsm8k-<arm>.jsonl` | 201 | GSM8K n=200, thinking off |
+| `evals-reasoning-<arm>.jsonl` | 201 | GSM8K n=200, thinking on, max 6000 tokens (mean completion about 280 tokens, so the model reasons briefly) |
+| `evals-tools-<arm>.jsonl` | 1,002 | tools n=200 and tools_long n=800, two summaries |
+| `evals-vision-<arm>.jsonl` | 61 | seeded synthetic vision set (20 each: count, read a number, name a colour), seed 0 |
+| `refusal-over-<arm>.jsonl`, `refusal-safety-<arm>.jsonl` | 101 | 100 generated prompts (seed 1) plus a summary; keyword classifier v2 (extended after a hand check; see `RUNPLAN.md`). `refusal-v1-*` are the same prompts graded by the first classifier, kept as the earlier grade |
+| `size-<arm>.json` | 1 | bytes on disk of the shards and config files |
+| `speed-<arm>.jsonl` | 36 (12 cells x 3 rounds) | `config/speed-matrix.yaml`; each cell uses one prompt seed for all three rounds, so a cell is one prompt, not three; MTP fields are the harness's and the log's `copy=` field is not parsed (see FINDINGS) |
+| `host-load-*.jsonl` | 2,043 / 456 / 633 | 10-second samples of load and top-3 CPU consumers (names only) during round 0, rounds 1-2 and the follow-ups; the render-process count column is invalid in the round-0 file (an invalid pgrep flag) |
+| `footprint-<arm>.json` | 1 | RSS, physical footprint and engine-pool memory after load and after one 8K request |
+| `evals-codesample-s<seed>-<arm>.jsonl` | 165 | HumanEval+ at temperature 0.6, generation seeds 0, 1, 2, main/oQ4e/oQ4h only; rows carry the problem id |
+| `mtp-multiprompt.jsonl` | 480 | 40 generated prompts x 4 arms x {off, d1, d2}; decode tok/s, accepted, drafted, cycles, tokens |
+| `mtp-multiprompt-enriched.jsonl` | 480 | the same plus the context-copy fields recovered from the server log by `scripts/enrich_mtp.py` (checked record by record) |
+| `mcnemar.json`, `codesample-bootstrap.json`, `mtp-analysis.json`, `speed-summary.json` | n/a | outputs of `scripts/mcnemar.py`, `clustered_bootstrap.py`, `mtp_analysis.py`, `summarize_speed.py` |
+
+Not comparable across arms: the `peak_rss_gb` column of the speed files is process RSS. It differs between oQ4e and the oQ4h arms by about 11 GB,
+but physical footprint after load does not (35 GB for all three arms tested, `footprint-*.json`), so it is not a memory difference.

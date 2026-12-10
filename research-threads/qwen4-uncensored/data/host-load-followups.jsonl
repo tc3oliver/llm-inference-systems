@@ -1,0 +1,633 @@
+{"t":1796895837,"load1":5.74,"render_procs":24,"top":"node:100.0,omlx-server:99.8,OrbStack Helper:41.6"}
+{"t":1796895847,"load1":5.24,"render_procs":24,"top":"node:98.7,WindowServer:52.2,OrbStack Helper:33.4"}
+{"t":1796895857,"load1":4.98,"render_procs":24,"top":"node:99.3,WindowServer:73.0,OrbStack Helper:43.7"}
+{"t":1796895867,"load1":4.91,"render_procs":24,"top":"OrbStack Helper:115.3,node:100.0,WindowServer:73.8"}
+{"t":1796895877,"load1":4.55,"render_procs":24,"top":"node:99.3,WindowServer:84.4,OrbStack Helper:30.5"}
+{"t":1796895887,"load1":4.40,"render_procs":24,"top":"node:100.0,omlx-server:92.1,WindowServer:62.2"}
+{"t":1796895897,"load1":4.26,"render_procs":24,"top":"node:100.0,WindowServer:35.8,OrbStack Helper:33.6"}
+{"t":1796895908,"load1":4.22,"render_procs":24,"top":"node:98.7,OrbStack Helper:55.8,WindowServer:24.5"}
+{"t":1796895918,"load1":4.02,"render_procs":24,"top":"node:98.7,OrbStack Helper:46.9,WindowServer:14.7"}
+{"t":1796895928,"load1":3.94,"render_procs":24,"top":"node:99.9,OrbStack Helper:40.5,omlx-server:12.2"}
+{"t":1796895938,"load1":3.79,"render_procs":24,"top":"node:100.0,OrbStack Helper:30.9,fseventsd:14.5"}
+{"t":1796895948,"load1":3.66,"render_procs":24,"top":"node:100.0,OrbStack Helper:42.2,WindowServer:7.1"}
+{"t":1796895958,"load1":3.55,"render_procs":24,"top":"node:98.2,OrbStack Helper:33.0,omlx-server:23.9"}
+{"t":1796895968,"load1":3.39,"render_procs":24,"top":"node:99.3,OrbStack Helper:31.3,omlx-server:10.6"}
+{"t":1796895978,"load1":3.47,"render_procs":24,"top":"node:100.0,OrbStack Helper:40.3,omlx-server:11.5"}
+{"t":1796895989,"load1":3.33,"render_procs":24,"top":"node:99.4,OrbStack Helper:35.0,omlx-server:12.2"}
+{"t":1796895999,"load1":3.35,"render_procs":24,"top":"node:100.0,OrbStack Helper:22.8,omlx-server:12.9"}
+{"t":1796896009,"load1":3.53,"render_procs":24,"top":"node:98.8,omlx-server:84.1,OrbStack Helper:11.9"}
+{"t":1796896019,"load1":3.30,"render_procs":24,"top":"node:100.0,WindowServer:43.3,omlx-server:11.3"}
+{"t":1796896029,"load1":3.33,"render_procs":24,"top":"node:99.2,WindowServer:66.1,OrbStack Helper:12.5"}
+{"t":1796896039,"load1":3.13,"render_procs":24,"top":"node:99.7,WindowServer:79.8,omlx-server:10.0"}
+{"t":1796896049,"load1":3.43,"render_procs":24,"top":"node:100.0,WindowServer:77.2,fseventsd:27.7"}
+{"t":1796896059,"load1":3.52,"render_procs":24,"top":"node:99.6,OrbStack Helper:54.0,WindowServer:46.2"}
+{"t":1796896069,"load1":3.21,"render_procs":24,"top":"node:98.5,WindowServer:39.7,OrbStack Helper:9.7"}
+{"t":1796896080,"load1":3.02,"render_procs":24,"top":"node:99.1,WindowServer:24.7,OrbStack Helper:12.8"}
+{"t":1796896090,"load1":3.01,"render_procs":24,"top":"node:98.1,OrbStack Helper:22.6,WindowServer:16.0"}
+{"t":1796896100,"load1":3.15,"render_procs":24,"top":"node:98.9,OrbStack Helper:43.0,node:12.9"}
+{"t":1796896110,"load1":2.98,"render_procs":24,"top":"node:100.0,omlx-server:13.0,WindowServer:10.0"}
+{"t":1796896120,"load1":3.06,"render_procs":24,"top":"node:99.7,fseventsd:39.2,node:12.4"}
+{"t":1796896130,"load1":3.45,"render_procs":24,"top":"node:99.3,omlx-server:10.9,WindowServer:4.9"}
+{"t":1796896140,"load1":3.53,"render_procs":24,"top":"node:100.0,fseventsd:65.1,launchd:17.6"}
+{"t":1796896150,"load1":3.46,"render_procs":24,"top":"node:99.0,omlx-server:12.2,claude:7.8"}
+{"t":1796896161,"load1":3.31,"render_procs":24,"top":"OrbStack Helper:103.0,node:100.0,omlx-server:15.6"}
+{"t":1796896171,"load1":3.59,"render_procs":24,"top":"node:99.6,omlx-server:37.3,OrbStack Helper:33.0"}
+{"t":1796896181,"load1":3.58,"render_procs":24,"top":"node:100.0,Google Chrome Helper (Aperitif Renderer):38.9,fseventsd:21.0"}
+{"t":1796896191,"load1":8.04,"render_procs":24,"top":"node:99.0,OrbStack Helper:45.5,WindowServer:38.2"}
+{"t":1796896201,"load1":7.56,"render_procs":24,"top":"node:98.7,WindowServer:62.9,OrbStack Helper:27.7"}
+{"t":1796896211,"load1":7.01,"render_procs":24,"top":"node:99.1,WindowServer:78.1,omlx-server:11.0"}
+{"t":1796896221,"load1":6.47,"render_procs":24,"top":"node:100.0,WindowServer:78.7,omlx-server:11.0"}
+{"t":1796896231,"load1":6.17,"render_procs":24,"top":"node:99.9,WindowServer:77.3,OrbStack Helper:21.6"}
+{"t":1796896241,"load1":5.54,"render_procs":24,"top":"node:99.8,WindowServer:48.9,sysmond:9.7"}
+{"t":1796896252,"load1":5.22,"render_procs":24,"top":"node:99.2,WindowServer:30.1,fseventsd:17.0"}
+{"t":1796896262,"load1":5.55,"render_procs":24,"top":"OrbStack Helper:228.7,node:99.1,WindowServer:20.2"}
+{"t":1796896272,"load1":5.38,"render_procs":24,"top":"node:100.0,omlx-server:13.5,WindowServer:12.5"}
+{"t":1796896282,"load1":6.70,"render_procs":24,"top":"node:100.0,OrbStack Helper:99.2,omlx-server:21.6"}
+{"t":1796896292,"load1":6.23,"render_procs":24,"top":"node:100.0,OrbStack Helper:17.1,WindowServer:8.4"}
+{"t":1796896302,"load1":6.49,"render_procs":24,"top":"node:99.5,OrbStack Helper:6.9,omlx-server:6.4"}
+{"t":1796896312,"load1":6.11,"render_procs":24,"top":"node:98.1,OrbStack Helper:12.5,WindowServer:4.6"}
+{"t":1796896322,"load1":5.55,"render_procs":24,"top":"OrbStack Helper:133.4,node:99.4,WindowServer:3.5"}
+{"t":1796896332,"load1":4.92,"render_procs":24,"top":"node:99.6,OrbStack Helper:11.1,omlx-server:6.4"}
+{"t":1796896343,"load1":4.39,"render_procs":24,"top":"node:98.8,OrbStack Helper:6.6,fseventsd:6.0"}
+{"t":1796896353,"load1":4.10,"render_procs":24,"top":"node:100.0,OrbStack Helper:19.0,bash:4.0"}
+{"t":1796896363,"load1":3.70,"render_procs":24,"top":"node:100.0,sysmond:43.1,OrbStack Helper:16.3"}
+{"t":1796896373,"load1":3.59,"render_procs":24,"top":"node:100.0,WindowServer:46.4,OrbStack Helper:26.0"}
+{"t":1796896383,"load1":3.50,"render_procs":24,"top":"OrbStack Helper:118.0,node:98.7,WindowServer:69.5"}
+{"t":1796896393,"load1":3.43,"render_procs":24,"top":"node:100.0,WindowServer:73.6,omlx-server:5.8"}
+{"t":1796896403,"load1":3.21,"render_procs":24,"top":"node:98.7,WindowServer:82.6,bash:3.9"}
+{"t":1796896413,"load1":3.57,"render_procs":24,"top":"OrbStack Helper:296.5,node:99.7,WindowServer:53.0"}
+{"t":1796896423,"load1":3.25,"render_procs":24,"top":"node:100.0,WindowServer:48.7,OrbStack Helper:26.1"}
+{"t":1796896434,"load1":3.13,"render_procs":24,"top":"node:99.6,OrbStack Helper:36.2,WindowServer:28.3"}
+{"t":1796896444,"load1":3.11,"render_procs":24,"top":"node:100.0,OrbStack Helper:23.0,WindowServer:17.4"}
+{"t":1796896454,"load1":4.54,"render_procs":24,"top":"node:99.3,OrbStack Helper:23.4,WindowServer:16.3"}
+{"t":1796896464,"load1":4.31,"render_procs":24,"top":"node:100.0,OrbStack Helper:49.7,WindowServer:10.6"}
+{"t":1796896474,"load1":4.50,"render_procs":24,"top":"node:99.9,OrbStack Helper:11.8,WindowServer:7.4"}
+{"t":1796896484,"load1":4.27,"render_procs":24,"top":"node:100.0,OrbStack Helper:12.2,WindowServer:5.4"}
+{"t":1796896494,"load1":3.76,"render_procs":24,"top":"node:99.5,OrbStack Helper:20.1,launchd:18.1"}
+{"t":1796896504,"load1":3.50,"render_procs":24,"top":"node:98.8,OrbStack Helper:8.8,WindowServer:4.0"}
+{"t":1796896514,"load1":3.11,"render_procs":24,"top":"node:99.1,OrbStack Helper:7.5,WindowServer:4.0"}
+{"t":1796896525,"load1":3.10,"render_procs":24,"top":"node:100.0,OrbStack Helper:29.2,omlx-server:7.8"}
+{"t":1796896535,"load1":2.77,"render_procs":24,"top":"node:98.4,OrbStack Helper:16.1,ego lite:3.3"}
+{"t":1796896545,"load1":3.12,"render_procs":24,"top":"node:98.7,OrbStack Helper:46.7,WindowServer:23.3"}
+{"t":1796896555,"load1":2.95,"render_procs":24,"top":"node:99.2,WindowServer:32.4,OrbStack Helper:18.7"}
+{"t":1796896565,"load1":2.88,"render_procs":24,"top":"node:100.0,WindowServer:61.9,OrbStack Helper:15.2"}
+{"t":1796896575,"load1":2.82,"render_procs":24,"top":"node:99.5,PerfPowerServices:98.7,WindowServer:76.3"}
+{"t":1796896585,"load1":2.85,"render_procs":24,"top":"node:100.0,WindowServer:82.1,OrbStack Helper:44.8"}
+{"t":1796896595,"load1":2.88,"render_procs":24,"top":"node:98.7,OrbStack Helper:61.1,WindowServer:52.2"}
+{"t":1796896605,"load1":2.98,"render_procs":24,"top":"omlx-server:126.2,OrbStack Helper:124.0,node:98.8"}
+{"t":1796896616,"load1":3.21,"render_procs":24,"top":"node:100.0,omlx-server:98.7,WindowServer:32.5"}
+{"t":1796896626,"load1":3.25,"render_procs":24,"top":"node:100.0,OrbStack Helper:35.6,omlx-server:30.3"}
+{"t":1796896636,"load1":3.05,"render_procs":24,"top":"node:100.0,OrbStack Helper:48.1,WindowServer:13.5"}
+{"t":1796896646,"load1":3.18,"render_procs":24,"top":"node:100.0,OrbStack Helper:19.4,omlx-server:10.8"}
+{"t":1796896656,"load1":3.70,"render_procs":24,"top":"node:100.0,OrbStack Helper:16.2,omlx-server:12.6"}
+{"t":1796896666,"load1":3.68,"render_procs":24,"top":"node:98.7,OrbStack Helper:45.8,omlx-server:15.4"}
+{"t":1796896676,"load1":3.34,"render_procs":24,"top":"OrbStack Helper:123.8,omlx-server:100.0,node:100.0"}
+{"t":1796896686,"load1":3.75,"render_procs":24,"top":"node:97.5,omlx-server:66.6,WindowServer:3.8"}
+{"t":1796896697,"load1":3.56,"render_procs":24,"top":"node:100.0,OrbStack Helper:19.6,omlx-server:9.9"}
+{"t":1796896707,"load1":3.24,"render_procs":24,"top":"node:99.2,omlx-server:12.8,OrbStack Helper:9.1"}
+{"t":1796896717,"load1":3.20,"render_procs":24,"top":"node:100.0,OrbStack Helper:29.0,omlx-server:13.6"}
+{"t":1796896727,"load1":3.32,"render_procs":24,"top":"node:100.0,OrbStack Helper:54.6,WindowServer:40.2"}
+{"t":1796896737,"load1":4.15,"render_procs":24,"top":"node:98.7,omlx-server:89.2,WindowServer:63.2"}
+{"t":1796896747,"load1":4.18,"render_procs":24,"top":"node:100.0,WindowServer:77.2,omlx-server:10.5"}
+{"t":1796896757,"load1":3.92,"render_procs":24,"top":"node:98.8,WindowServer:79.1,omlx-server:11.5"}
+{"t":1796896767,"load1":3.86,"render_procs":24,"top":"OrbStack Helper:101.7,node:99.7,WindowServer:47.5"}
+{"t":1796896777,"load1":3.81,"render_procs":24,"top":"node:98.9,WindowServer:47.8,omlx-server:12.2"}
+{"t":1796896788,"load1":5.44,"render_procs":24,"top":"omlx-server:117.4,node:100.0,WindowServer:30.2"}
+{"t":1796896798,"load1":5.23,"render_procs":24,"top":"OrbStack Helper:144.0,omlx-server:124.5,node:98.3"}
+{"t":1796896808,"load1":5.56,"render_procs":24,"top":"omlx-server:118.0,node:99.5,OrbStack Helper:19.5"}
+{"t":1796896818,"load1":5.10,"render_procs":24,"top":"node:100.0,omlx-server:10.3,WindowServer:8.7"}
+{"t":1796896828,"load1":4.85,"render_procs":24,"top":"node:98.8,omlx-server:11.1,WindowServer:6.1"}
+{"t":1796896838,"load1":4.56,"render_procs":24,"top":"node:99.0,omlx-server:13.3,OrbStack Helper:5.1"}
+{"t":1796896848,"load1":7.20,"render_procs":24,"top":"node:100.0,OrbStack Helper:16.1,omlx-server:13.2"}
+{"t":1796896859,"load1":6.63,"render_procs":24,"top":"node:100.0,omlx-server:94.5,claude:81.2"}
+{"t":1796896869,"load1":5.99,"render_procs":24,"top":"node:100.0,omlx-server:88.4,fseventsd:24.4"}
+{"t":1796896879,"load1":5.37,"render_procs":24,"top":"node:99.6,omlx-server:11.4,WindowServer:5.5"}
+{"t":1796896889,"load1":5.00,"render_procs":24,"top":"node:99.6,WindowServer:42.4,omlx-server:11.5"}
+{"t":1796896899,"load1":4.76,"render_procs":24,"top":"node:100.0,OrbStack Helper:97.7,WindowServer:64.5"}
+{"t":1796896909,"load1":4.41,"render_procs":24,"top":"node:99.3,WindowServer:76.0,omlx-server:11.2"}
+{"t":1796896919,"load1":4.27,"render_procs":24,"top":"node:100.0,omlx-server:88.9,WindowServer:79.0"}
+{"t":1796896929,"load1":7.10,"render_procs":24,"top":"node:98.0,omlx-server:94.1,WindowServer:75.4"}
+{"t":1796896939,"load1":6.55,"render_procs":24,"top":"node:100.0,WindowServer:45.9,OrbStack Helper:19.6"}
+{"t":1796896950,"load1":6.16,"render_procs":24,"top":"OrbStack Helper:125.7,node:99.2,WindowServer:27.7"}
+{"t":1796896960,"load1":5.74,"render_procs":24,"top":"node:99.9,OrbStack Helper:44.7,fseventsd:38.8"}
+{"t":1796896970,"load1":5.88,"render_procs":24,"top":"node:100.0,omlx-server:13.9,WindowServer:11.6"}
+{"t":1796896980,"load1":5.37,"render_procs":24,"top":"OrbStack Helper:211.8,omlx-server:120.9,node:100.0"}
+{"t":1796896990,"load1":6.24,"render_procs":24,"top":"omlx-server:114.8,node:99.7,OrbStack Helper:44.1"}
+{"t":1796897000,"load1":7.90,"render_procs":24,"top":"node:100.0,omlx-server:47.6,OrbStack Helper:6.9"}
+{"t":1796897010,"load1":7.13,"render_procs":24,"top":"node:99.7,OrbStack Helper:13.7,omlx-server:10.2"}
+{"t":1796897020,"load1":6.89,"render_procs":24,"top":"node:99.0,omlx-server:13.2,OrbStack Helper:7.0"}
+{"t":1796897031,"load1":6.13,"render_procs":24,"top":"node:100.0,replicatord:84.1,duetexpertd:74.8"}
+{"t":1796897041,"load1":5.72,"render_procs":24,"top":"node:99.3,OrbStack Helper:18.8,omlx-server:17.4"}
+{"t":1796897051,"load1":5.82,"render_procs":24,"top":"node:98.8,fseventsd:97.3,omlx-server:89.5"}
+{"t":1796897061,"load1":5.90,"render_procs":24,"top":"node:99.1,WindowServer:67.2,OrbStack Helper:31.8"}
+{"t":1796897071,"load1":5.53,"render_procs":24,"top":"node:100.0,WindowServer:78.7,OrbStack Helper:36.1"}
+{"t":1796897081,"load1":6.82,"render_procs":24,"top":"node:100.0,WindowServer:79.3,OrbStack Helper:16.8"}
+{"t":1796897091,"load1":6.31,"render_procs":24,"top":"node:99.1,WindowServer:70.6,OrbStack Helper:22.5"}
+{"t":1796897102,"load1":5.87,"render_procs":24,"top":"node:98.1,WindowServer:45.3,OrbStack Helper:40.8"}
+{"t":1796897112,"load1":5.59,"render_procs":24,"top":"node:99.1,omlx-server:84.8,OrbStack Helper:24.6"}
+{"t":1796897122,"load1":5.25,"render_procs":24,"top":"node:98.8,OrbStack Helper:47.7,WindowServer:17.8"}
+{"t":1796897132,"load1":4.83,"render_procs":24,"top":"node:100.0,OrbStack Helper:18.9,WindowServer:12.2"}
+{"t":1796897142,"load1":4.63,"render_procs":24,"top":"node:100.0,omlx-server:11.3,OrbStack Helper:9.6"}
+{"t":1796897152,"load1":4.30,"render_procs":24,"top":"node:99.0,fseventsd:35.6,omlx-server:13.6"}
+{"t":1796897162,"load1":4.10,"render_procs":24,"top":"omlx-server:126.5,node:99.4,OrbStack Helper:16.4"}
+{"t":1796897172,"load1":4.85,"render_procs":24,"top":"OrbStack Helper:205.4,node:98.7,omlx-server:46.8"}
+{"t":1796897183,"load1":5.35,"render_procs":24,"top":"node:100.0,OrbStack Helper:84.9,omlx-server:71.8"}
+{"t":1796897193,"load1":5.37,"render_procs":24,"top":"node:100.0,OrbStack Helper:18.8,omlx-server:10.8"}
+{"t":1796897203,"load1":5.16,"render_procs":24,"top":"node:99.0,OrbStack Helper:24.5,WindowServer:18.5"}
+{"t":1796897213,"load1":4.91,"render_procs":24,"top":"node:99.4,OrbStack Helper:27.7,WindowServer:19.6"}
+{"t":1796897223,"load1":4.83,"render_procs":24,"top":"node:100.0,WindowServer:50.7,OrbStack Helper:44.5"}
+{"t":1796897233,"load1":4.63,"render_procs":24,"top":"omlx-server:101.0,node:99.2,OrbStack Helper:75.3"}
+{"t":1796897243,"load1":4.78,"render_procs":24,"top":"omlx-server:101.8,node:100.0,WindowServer:83.5"}
+{"t":1796897253,"load1":4.81,"render_procs":24,"top":"node:98.9,OrbStack Helper:77.6,WindowServer:67.6"}
+{"t":1796897263,"load1":4.77,"render_procs":24,"top":"node:99.7,WindowServer:40.1,OrbStack Helper:36.8"}
+{"t":1796897274,"load1":4.64,"render_procs":24,"top":"node:100.0,WindowServer:25.0,omlx-server:10.9"}
+{"t":1796897284,"load1":4.54,"render_procs":24,"top":"node:98.7,WindowServer:16.1,omlx-server:12.6"}
+{"t":1796897294,"load1":4.61,"render_procs":24,"top":"node:99.0,omlx-server:79.1,OrbStack Helper:16.8"}
+{"t":1796897304,"load1":4.69,"render_procs":24,"top":"node:99.2,omlx-server:91.1,launchd:41.4"}
+{"t":1796897314,"load1":4.50,"render_procs":24,"top":"node:98.5,omlx-server:10.6,WindowServer:5.4"}
+{"t":1796897324,"load1":4.35,"render_procs":24,"top":"node:99.4,omlx-server:9.7,OrbStack Helper:7.4"}
+{"t":1796897334,"load1":4.15,"render_procs":24,"top":"node:100.0,OrbStack Helper:15.1,omlx-server:11.3"}
+{"t":1796897344,"load1":3.82,"render_procs":24,"top":"node:100.0,omlx-server:12.7,OrbStack Helper:6.1"}
+{"t":1796897355,"load1":3.69,"render_procs":24,"top":"node:99.3,omlx-server:93.8,fseventsd:24.9"}
+{"t":1796897365,"load1":4.10,"render_procs":24,"top":"node:99.1,omlx-server:96.5,fseventsd:46.6"}
+{"t":1796897375,"load1":4.24,"render_procs":24,"top":"node:98.4,omlx-server:62.0,WindowServer:24.8"}
+{"t":1796897385,"load1":4.12,"render_procs":24,"top":"node:98.9,WindowServer:54.3,OrbStack Helper:29.9"}
+{"t":1796897395,"load1":3.87,"render_procs":24,"top":"node:100.0,WindowServer:74.1,omlx-server:10.2"}
+{"t":1796897405,"load1":3.97,"render_procs":24,"top":"OrbStack Helper:104.8,node:100.0,WindowServer:82.2"}
+{"t":1796897415,"load1":4.03,"render_procs":24,"top":"OrbStack Helper:100.9,node:99.0,WindowServer:58.4"}
+{"t":1796897425,"load1":4.11,"render_procs":24,"top":"OrbStack Helper:109.6,node:99.7,omlx-server:86.5"}
+{"t":1796897436,"load1":4.17,"render_procs":24,"top":"node:100.0,WindowServer:23.1,omlx-server:18.3"}
+{"t":1796897446,"load1":3.83,"render_procs":24,"top":"node:100.0,WindowServer:15.0,omlx-server:11.6"}
+{"t":1796897456,"load1":3.63,"render_procs":24,"top":"node:99.4,OrbStack Helper:21.0,omlx-server:14.3"}
+{"t":1796897466,"load1":3.30,"render_procs":24,"top":"node:100.0,OrbStack Helper:27.8,omlx-server:16.6"}
+{"t":1796897476,"load1":3.25,"render_procs":24,"top":"node:98.7,omlx-server:54.1,OrbStack Helper:31.9"}
+{"t":1796897486,"load1":3.88,"render_procs":24,"top":"OrbStack Helper:184.2,omlx-server:124.1,node:99.2"}
+{"t":1796897496,"load1":3.89,"render_procs":24,"top":"node:97.9,omlx-server:66.7,OrbStack Helper:35.0"}
+{"t":1796897506,"load1":3.90,"render_procs":24,"top":"corespotlightd:105.3,node:100.0,OrbStack Helper:48.4"}
+{"t":1796897517,"load1":3.68,"render_procs":24,"top":"node:100.0,OrbStack Helper:30.6,omlx-server:11.3"}
+{"t":1796897527,"load1":3.66,"render_procs":24,"top":"OrbStack Helper:113.5,node:100.0,omlx-server:10.6"}
+{"t":1796897537,"load1":3.47,"render_procs":24,"top":"node:99.3,WindowServer:29.5,OrbStack Helper:17.1"}
+{"t":1796897547,"load1":3.33,"render_procs":24,"top":"node:99.7,omlx-server:85.4,WindowServer:61.0"}
+{"t":1796897557,"load1":3.59,"render_procs":24,"top":"corespotlightd:124.3,node:98.4,omlx-server:98.1"}
+{"t":1796897567,"load1":4.48,"render_procs":24,"top":"node:98.7,WindowServer:85.0,OrbStack Helper:12.8"}
+{"t":1796897577,"load1":4.32,"render_procs":24,"top":"node:99.7,WindowServer:57.7,omlx-server:10.6"}
+{"t":1796897587,"load1":4.11,"render_procs":24,"top":"node:99.0,WindowServer:52.6,omlx-server:12.1"}
+{"t":1796897598,"load1":4.01,"render_procs":24,"top":"node:99.4,WindowServer:33.4,omlx-server:11.4"}
+{"t":1796897608,"load1":4.10,"render_procs":24,"top":"node:100.0,omlx-server:91.6,OrbStack Helper:50.3"}
+{"t":1796897618,"load1":4.39,"render_procs":24,"top":"node:98.5,omlx-server:93.5,WindowServer:15.1"}
+{"t":1796897628,"load1":4.25,"render_procs":24,"top":"node:100.0,omlx-server:10.5,WindowServer:9.2"}
+{"t":1796897638,"load1":4.13,"render_procs":24,"top":"node:100.0,OrbStack Helper:30.4,omlx-server:10.1"}
+{"t":1796897648,"load1":3.96,"render_procs":24,"top":"node:100.0,OrbStack Helper:39.9,omlx-server:10.5"}
+{"t":1796897658,"load1":3.74,"render_procs":24,"top":"node:100.0,OrbStack Helper:32.6,omlx-server:14.4"}
+{"t":1796897668,"load1":3.71,"render_procs":24,"top":"omlx-server:111.6,node:99.2,OrbStack Helper:23.2"}
+{"t":1796897679,"load1":3.60,"render_procs":24,"top":"node:99.5,omlx-server:42.1,OrbStack Helper:14.6"}
+{"t":1796897689,"load1":3.45,"render_procs":24,"top":"node:100.0,omlx-server:63.9,OrbStack Helper:16.6"}
+{"t":1796897699,"load1":3.31,"render_procs":24,"top":"node:99.9,omlx-server:10.2,OrbStack Helper:9.5"}
+{"t":1796897709,"load1":3.66,"render_procs":24,"top":"OrbStack Helper:103.6,node:99.0,WindowServer:37.9"}
+{"t":1796897719,"load1":3.64,"render_procs":24,"top":"node:98.7,WindowServer:63.6,omlx-server:11.9"}
+{"t":1796897729,"load1":4.18,"render_procs":24,"top":"node:100.0,WindowServer:78.7,omlx-server:13.8"}
+{"t":1796897739,"load1":3.84,"render_procs":24,"top":"node:98.9,omlx-server:87.4,WindowServer:83.0"}
+{"t":1796897749,"load1":4.02,"render_procs":24,"top":"node:100.0,omlx-server:92.4,OrbStack Helper:61.3"}
+{"t":1796897760,"load1":4.10,"render_procs":24,"top":"OrbStack Helper:109.0,node:100.0,WindowServer:32.0"}
+{"t":1796897770,"load1":4.01,"render_procs":24,"top":"node:100.0,duetexpertd:96.9,OrbStack Helper:27.0"}
+{"t":1796897780,"load1":3.85,"render_procs":24,"top":"node:98.4,Google Chrome Helper (Aperitif Renderer):96.9,fseventsd:87.4"}
+{"t":1796897790,"load1":3.64,"render_procs":24,"top":"node:100.0,OrbStack Helper:83.7,omlx-server:13.9"}
+{"t":1796897800,"load1":3.78,"render_procs":24,"top":"node:98.8,omlx-server:83.9,fseventsd:82.5"}
+{"t":1796897810,"load1":3.89,"render_procs":24,"top":"node:100.0,omlx-server:79.0,OrbStack Helper:9.4"}
+{"t":1796897820,"load1":3.60,"render_procs":24,"top":"node:99.9,OrbStack Helper:24.6,loginwindow:13.9"}
+{"t":1796897830,"load1":3.50,"render_procs":24,"top":"node:100.0,OrbStack Helper:16.1,omlx-server:11.5"}
+{"t":1796897841,"load1":3.11,"render_procs":24,"top":"node:100.0,OrbStack Helper:15.7,omlx-server:13.9"}
+{"t":1796897851,"load1":3.02,"render_procs":24,"top":"node:99.3,OrbStack Helper:44.2,omlx-server:15.9"}
+{"t":1796897861,"load1":3.42,"render_procs":24,"top":"omlx-server:123.6,node:99.6,WindowServer:40.6"}
+{"t":1796897871,"load1":3.35,"render_procs":24,"top":"OrbStack Helper:205.1,omlx-server:127.1,node:99.5"}
+{"t":1796897881,"load1":3.52,"render_procs":24,"top":"node:98.5,WindowServer:77.3,omlx-server:73.0"}
+{"t":1796897891,"load1":3.44,"render_procs":24,"top":"node:99.4,WindowServer:82.2,OrbStack Helper:21.2"}
+{"t":1796897901,"load1":3.30,"render_procs":24,"top":"node:99.8,WindowServer:48.0,omlx-server:12.4"}
+{"t":1796897911,"load1":3.18,"render_procs":24,"top":"node:100.0,WindowServer:45.9,OrbStack Helper:27.4"}
+{"t":1796897922,"load1":3.24,"render_procs":24,"top":"node:99.1,OrbStack Helper:51.6,WindowServer:29.2"}
+{"t":1796897932,"load1":3.53,"render_procs":24,"top":"OrbStack Helper:102.1,node:100.0,omlx-server:96.2"}
+{"t":1796897942,"load1":4.12,"render_procs":24,"top":"node:99.7,omlx-server:59.3,OrbStack Helper:25.0"}
+{"t":1796897952,"load1":3.72,"render_procs":24,"top":"node:99.0,omlx-server:11.7,node:9.4"}
+{"t":1796897962,"load1":3.54,"render_procs":24,"top":"node:99.2,OrbStack Helper:13.7,omlx-server:9.7"}
+{"t":1796897972,"load1":3.69,"render_procs":24,"top":"OrbStack Helper:103.3,node:98.8,omlx-server:12.4"}
+{"t":1796897982,"load1":3.66,"render_procs":24,"top":"node:99.7,OrbStack Helper:25.8,omlx-server:13.9"}
+{"t":1796897993,"load1":3.71,"render_procs":24,"top":"node:99.4,omlx-server:88.4,ospredictiond:29.5"}
+{"t":1796898003,"load1":4.15,"render_procs":24,"top":"node:99.9,OrbStack Helper:33.5,omlx-server:16.0"}
+{"t":1796898013,"load1":4.05,"render_procs":24,"top":"node:100.0,omlx-server:10.4,OrbStack Helper:8.1"}
+{"t":1796898023,"load1":4.19,"render_procs":24,"top":"node:98.9,WindowServer:44.2,omlx-server:12.5"}
+{"t":1796898033,"load1":4.08,"render_procs":24,"top":"OrbStack Helper:117.8,node:99.0,WindowServer:64.9"}
+{"t":1796898043,"load1":3.90,"render_procs":24,"top":"node:100.0,OrbStack Helper:96.1,WindowServer:67.6"}
+{"t":1796898053,"load1":3.84,"render_procs":24,"top":"omlx-server:116.5,node:99.1,WindowServer:78.7"}
+{"t":1796898063,"load1":4.33,"render_procs":24,"top":"omlx-server:124.3,node:99.6,WindowServer:78.4"}
+{"t":1796898073,"load1":4.73,"render_procs":24,"top":"node:99.3,storagekitd:77.9,deleted:57.5"}
+{"t":1796898084,"load1":4.99,"render_procs":24,"top":"node:98.4,fseventsd:98.2,mds:39.3"}
+{"t":1796898094,"load1":5.90,"render_procs":24,"top":"node:99.5,mds:44.1,WindowServer:19.6"}
+{"t":1796898104,"load1":6.31,"render_procs":24,"top":"node:100.0,mds:37.0,fseventsd:19.2"}
+{"t":1796898114,"load1":5.95,"render_procs":24,"top":"node:100.0,mds:50.1,OrbStack Helper:37.8"}
+{"t":1796898124,"load1":9.42,"render_procs":24,"top":"node:100.0,omlx-server:80.9,OrbStack Helper:65.6"}
+{"t":1796898134,"load1":8.35,"render_procs":24,"top":"node:99.1,mds:39.1,omlx-server:11.0"}
+{"t":1796898144,"load1":7.83,"render_procs":24,"top":"node:99.6,OrbStack Helper:61.4,mds:49.6"}
+{"t":1796898154,"load1":7.40,"render_procs":24,"top":"node:100.0,OrbStack Helper:16.7,omlx-server:10.1"}
+{"t":1796898165,"load1":6.88,"render_procs":24,"top":"node:100.0,OrbStack Helper:14.6,omlx-server:11.5"}
+{"t":1796898175,"load1":9.23,"render_procs":24,"top":"node:100.0,OrbStack Helper:62.5,omlx-server:15.0"}
+{"t":1796898185,"load1":8.19,"render_procs":24,"top":"omlx-server:105.1,node:100.0,WindowServer:38.6"}
+{"t":1796898195,"load1":9.91,"render_procs":24,"top":"omlx-server:124.0,node:100.0,WindowServer:62.8"}
+{"t":1796898205,"load1":9.21,"render_procs":24,"top":"node:100.0,WindowServer:76.2,OrbStack Helper:42.5"}
+{"t":1796898215,"load1":8.33,"render_procs":24,"top":"node:98.4,WindowServer:78.9,OrbStack Helper:28.4"}
+{"t":1796898225,"load1":7.51,"render_procs":24,"top":"node:100.0,WindowServer:81.1,OrbStack Helper:19.6"}
+{"t":1796898235,"load1":6.80,"render_procs":24,"top":"node:100.0,WindowServer:48.3,OrbStack Helper:18.8"}
+{"t":1796898246,"load1":10.04,"render_procs":24,"top":"node:100.0,WindowServer:31.0,OrbStack Helper:29.2"}
+{"t":1796898256,"load1":9.27,"render_procs":24,"top":"OrbStack Helper:109.6,node:100.0,omlx-server:98.9"}
+{"t":1796898266,"load1":8.84,"render_procs":24,"top":"OrbStack Helper:160.5,node:100.0,omlx-server:95.4"}
+{"t":1796898276,"load1":8.49,"render_procs":24,"top":"node:100.0,OrbStack Helper:15.7,omlx-server:12.1"}
+{"t":1796898286,"load1":9.42,"render_procs":24,"top":"node:98.4,OrbStack Helper:15.1,omlx-server:12.0"}
+{"t":1796898296,"load1":8.42,"render_procs":24,"top":"node:100.0,OrbStack Helper:20.3,omlx-server:11.6"}
+{"t":1796898306,"load1":7.65,"render_procs":24,"top":"node:100.0,OrbStack Helper:38.8,omlx-server:12.8"}
+{"t":1796898316,"load1":7.61,"render_procs":24,"top":"node:99.3,omlx-server:85.6,OrbStack Helper:41.3"}
+{"t":1796898327,"load1":7.66,"render_procs":24,"top":"node:98.7,omlx-server:91.2,OrbStack Helper:55.7"}
+{"t":1796898337,"load1":6.94,"render_procs":24,"top":"node:100.0,OrbStack Helper:40.5,omlx-server:11.4"}
+{"t":1796898347,"load1":6.49,"render_procs":24,"top":"node:100.0,OrbStack Helper:93.5,fseventsd:20.1"}
+{"t":1796898357,"load1":5.94,"render_procs":24,"top":"node:98.7,WindowServer:44.4,OrbStack Helper:15.8"}
+{"t":1796898367,"load1":6.29,"render_procs":24,"top":"node:99.6,WindowServer:65.9,OrbStack Helper:15.6"}
+{"t":1796898377,"load1":6.26,"render_procs":24,"top":"omlx-server:116.1,OrbStack Helper:114.5,node:100.0"}
+{"t":1796898387,"load1":5.82,"render_procs":24,"top":"node:100.0,WindowServer:77.4,OrbStack Helper:24.0"}
+{"t":1796898397,"load1":5.68,"render_procs":24,"top":"OrbStack Helper:111.0,omlx-server:109.0,node:98.8"}
+{"t":1796898408,"load1":5.66,"render_procs":24,"top":"node:99.4,WindowServer:30.3,OrbStack Helper:16.8"}
+{"t":1796898418,"load1":5.32,"render_procs":24,"top":"node:99.6,OrbStack Helper:24.4,WindowServer:18.9"}
+{"t":1796898428,"load1":5.04,"render_procs":24,"top":"node:99.1,OrbStack Helper:33.5,WindowServer:19.5"}
+{"t":1796898438,"load1":6.81,"render_procs":24,"top":"node:100.0,OrbStack Helper:87.8,omlx-server:14.6"}
+{"t":1796898448,"load1":6.38,"render_procs":24,"top":"node:100.0,omlx-server:90.6,OrbStack Helper:44.0"}
+{"t":1796898458,"load1":5.92,"render_procs":24,"top":"node:99.4,omlx-server:91.1,OrbStack Helper:12.0"}
+{"t":1796898468,"load1":5.47,"render_procs":24,"top":"node:99.6,OrbStack Helper:13.8,omlx-server:11.6"}
+{"t":1796898478,"load1":5.09,"render_procs":24,"top":"node:98.8,opencode:10.7,omlx-server:10.1"}
+{"t":1796898488,"load1":4.77,"render_procs":24,"top":"node:99.0,OrbStack Helper:14.8,omlx-server:12.0"}
+{"t":1796898499,"load1":4.50,"render_procs":24,"top":"node:99.1,omlx-server:15.4,OrbStack Helper:14.7"}
+{"t":1796898509,"load1":4.19,"render_procs":24,"top":"OrbStack Helper:169.8,node:99.9,omlx-server:86.1"}
+{"t":1796898519,"load1":6.55,"render_procs":24,"top":"node:99.5,omlx-server:81.8,WindowServer:45.8"}
+{"t":1796898529,"load1":6.08,"render_procs":24,"top":"OrbStack Helper:104.9,node:100.0,WindowServer:45.1"}
+{"t":1796898539,"load1":5.67,"render_procs":24,"top":"node:100.0,WindowServer:65.7,fseventsd:49.9"}
+{"t":1796898549,"load1":5.18,"render_procs":24,"top":"node:99.6,WindowServer:78.8,OrbStack Helper:23.1"}
+{"t":1796898559,"load1":4.80,"render_procs":24,"top":"node:99.3,WindowServer:73.9,OrbStack Helper:21.2"}
+{"t":1796898569,"load1":4.75,"render_procs":24,"top":"node:99.2,omlx-server:84.8,OrbStack Helper:46.3"}
+{"t":1796898580,"load1":4.64,"render_procs":24,"top":"omlx-server:124.8,node:99.3,OrbStack Helper:35.3"}
+{"t":1796898590,"load1":4.83,"render_procs":24,"top":"node:99.7,omlx-server:71.4,OrbStack Helper:41.1"}
+{"t":1796898600,"load1":5.00,"render_procs":24,"top":"node:100.0,omlx-server:68.6,OrbStack Helper:35.0"}
+{"t":1796898610,"load1":4.69,"render_procs":24,"top":"node:99.7,fseventsd:42.8,OrbStack Helper:17.8"}
+{"t":1796898620,"load1":4.43,"render_procs":24,"top":"node:100.0,omlx-server:12.4,OrbStack Helper:12.3"}
+{"t":1796898630,"load1":4.61,"render_procs":24,"top":"node:98.6,OrbStack Helper:14.8,omlx-server:13.2"}
+{"t":1796898640,"load1":4.14,"render_procs":24,"top":"node:100.0,fseventsd:93.3,searchpartyuseragent:34.1"}
+{"t":1796898650,"load1":4.64,"render_procs":24,"top":"node:99.4,omlx-server:93.0,OrbStack Helper:20.1"}
+{"t":1796898661,"load1":4.68,"render_procs":24,"top":"omlx-server:107.1,node:99.3,fseventsd:65.9"}
+{"t":1796898671,"load1":4.91,"render_procs":24,"top":"node:100.0,fseventsd:20.0,OrbStack Helper:16.1"}
+{"t":1796898681,"load1":4.47,"render_procs":24,"top":"node:99.7,WindowServer:42.6,OrbStack Helper:12.4"}
+{"t":1796898691,"load1":4.16,"render_procs":24,"top":"node:100.0,WindowServer:66.3,OrbStack Helper:26.6"}
+{"t":1796898701,"load1":4.22,"render_procs":24,"top":"node:100.0,OrbStack Helper:87.9,WindowServer:79.9"}
+{"t":1796898711,"load1":4.72,"render_procs":24,"top":"node:98.7,omlx-server:95.0,WindowServer:77.7"}
+{"t":1796898721,"load1":4.53,"render_procs":24,"top":"node:99.6,omlx-server:92.8,WindowServer:49.7"}
+{"t":1796898732,"load1":4.30,"render_procs":24,"top":"node:98.6,WindowServer:29.8,OrbStack Helper:18.8"}
+{"t":1796898742,"load1":3.87,"render_procs":24,"top":"node:99.7,WindowServer:18.7,omlx-server:9.7"}
+{"t":1796898752,"load1":3.74,"render_procs":24,"top":"node:100.0,omlx-server:13.7,WindowServer:12.4"}
+{"t":1796898762,"load1":3.56,"render_procs":24,"top":"node:99.6,omlx-server:14.3,OrbStack Helper:13.8"}
+{"t":1796898772,"load1":3.79,"render_procs":24,"top":"omlx-server:128.8,node:98.5,fseventsd:54.8"}
+{"t":1796898782,"load1":3.89,"render_procs":24,"top":"OrbStack Helper:177.5,omlx-server:127.9,node:99.4"}
+{"t":1796898792,"load1":8.02,"render_procs":24,"top":"node:98.3,omlx-server:70.4,OrbStack Helper:24.9"}
+{"t":1796898802,"load1":7.24,"render_procs":24,"top":"node:100.0,OrbStack Helper:17.9,omlx-server:11.6"}
+{"t":1796898813,"load1":6.51,"render_procs":24,"top":"node:98.7,OrbStack Helper:32.8,omlx-server:10.2"}
+{"t":1796898823,"load1":6.93,"render_procs":24,"top":"node:98.5,OrbStack Helper:46.4,omlx-server:12.2"}
+{"t":1796898833,"load1":6.25,"render_procs":24,"top":"node:100.0,OrbStack Helper:58.5,mdworker_shared:17.9"}
+{"t":1796898843,"load1":5.91,"render_procs":24,"top":"node:99.9,omlx-server:97.0,OrbStack Helper:49.2"}
+{"t":1796898853,"load1":5.94,"render_procs":24,"top":"omlx-server:101.1,node:100.0,fseventsd:77.8"}
+{"t":1796898863,"load1":5.64,"render_procs":24,"top":"node:100.0,WindowServer:81.9,OrbStack Helper:34.0"}
+{"t":1796898873,"load1":5.01,"render_procs":24,"top":"node:99.8,WindowServer:72.0,OrbStack Helper:61.2"}
+{"t":1796898883,"load1":4.84,"render_procs":24,"top":"node:99.5,WindowServer:70.7,OrbStack Helper:11.1"}
+{"t":1796898893,"load1":4.72,"render_procs":24,"top":"node:99.2,WindowServer:42.0,omlx-server:14.4"}
+{"t":1796898904,"load1":4.85,"render_procs":24,"top":"omlx-server:124.2,node:99.0,WindowServer:28.7"}
+{"t":1796898914,"load1":4.72,"render_procs":24,"top":"node:100.0,omlx-server:86.8,WindowServer:17.6"}
+{"t":1796898924,"load1":4.37,"render_procs":24,"top":"omlx-server:122.3,node:98.3,WindowServer:13.0"}
+{"t":1796898934,"load1":6.46,"render_procs":24,"top":"node:100.0,OrbStack Helper:15.9,omlx-server:9.7"}
+{"t":1796898944,"load1":5.85,"render_procs":24,"top":"node:100.0,omlx-server:9.9,OrbStack Helper:6.4"}
+{"t":1796898954,"load1":5.34,"render_procs":24,"top":"node:98.9,launchd:15.0,OrbStack Helper:14.9"}
+{"t":1796898964,"load1":5.37,"render_procs":24,"top":"node:98.2,OrbStack Helper:61.5,omlx-server:14.4"}
+{"t":1796898974,"load1":4.93,"render_procs":24,"top":"omlx-server:104.0,node:100.0,WindowServer:80.2"}
+{"t":1796898985,"load1":4.87,"render_procs":24,"top":"node:100.0,OrbStack Helper:33.1,omlx-server:18.7"}
+{"t":1796898995,"load1":5.10,"render_procs":24,"top":"OrbStack Helper:113.2,node:99.3,mobileassetd:63.7"}
+{"t":1796899005,"load1":5.00,"render_procs":24,"top":"node:100.0,OrbStack Helper:21.1,WindowServer:14.0"}
+{"t":1796899015,"load1":4.69,"render_procs":24,"top":"node:99.5,WindowServer:48.7,OrbStack Helper:33.6"}
+{"t":1796899025,"load1":4.59,"render_procs":24,"top":"node:100.0,WindowServer:69.3,OrbStack Helper:34.5"}
+{"t":1796899035,"load1":5.16,"render_procs":24,"top":"node:99.9,omlx-server:95.5,WindowServer:82.2"}
+{"t":1796899045,"load1":4.68,"render_procs":24,"top":"node:100.0,WindowServer:72.3,omlx-server:64.8"}
+{"t":1796899055,"load1":4.49,"render_procs":24,"top":"node:99.6,WindowServer:43.3,omlx-server:9.9"}
+{"t":1796899066,"load1":4.18,"render_procs":24,"top":"node:98.7,WindowServer:26.6,omlx-server:10.9"}
+{"t":1796899076,"load1":3.85,"render_procs":24,"top":"node:99.1,WindowServer:16.9,omlx-server:13.3"}
+{"t":1796899086,"load1":3.96,"render_procs":24,"top":"node:99.9,OrbStack Helper:54.9,WindowServer:16.7"}
+{"t":1796899096,"load1":4.18,"render_procs":24,"top":"node:99.6,omlx-server:47.1,OrbStack Helper:44.8"}
+{"t":1796899106,"load1":4.30,"render_procs":24,"top":"node:100.0,omlx-server:37.4,OrbStack Helper:13.0"}
+{"t":1796899116,"load1":5.93,"render_procs":24,"top":"omlx-server:100.1,node:99.6,OrbStack Helper:16.3"}
+{"t":1796899126,"load1":5.63,"render_procs":24,"top":"node:100.0,OrbStack Helper:21.0,omlx-server:10.3"}
+{"t":1796899136,"load1":5.64,"render_procs":24,"top":"node:99.5,OrbStack Helper:43.1,omlx-server:10.4"}
+{"t":1796899147,"load1":5.24,"render_procs":24,"top":"node:100.0,omlx-server:11.3,OrbStack Helper:9.2"}
+{"t":1796899157,"load1":5.05,"render_procs":24,"top":"node:99.6,omlx-server:12.3,claude:4.6"}
+{"t":1796899167,"load1":4.82,"render_procs":24,"top":"node:100.0,omlx-server:85.4,replayd:46.5"}
+{"t":1796899177,"load1":4.62,"render_procs":24,"top":"node:100.0,omlx-server:88.5,WindowServer:52.6"}
+{"t":1796899187,"load1":4.66,"render_procs":24,"top":"node:99.3,WindowServer:69.4,omlx-server:10.8"}
+{"t":1796899197,"load1":4.41,"render_procs":24,"top":"node:99.5,WindowServer:83.1,omlx-server:10.4"}
+{"t":1796899207,"load1":4.64,"render_procs":24,"top":"node:100.0,WindowServer:81.8,OrbStack Helper:79.0"}
+{"t":1796899217,"load1":4.32,"render_procs":24,"top":"node:99.7,WindowServer:60.5,OrbStack Helper:34.8"}
+{"t":1796899228,"load1":4.49,"render_procs":24,"top":"node:100.0,omlx-server:94.0,OrbStack Helper:41.7"}
+{"t":1796899238,"load1":4.49,"render_procs":24,"top":"node:99.0,omlx-server:82.5,WindowServer:25.7"}
+{"t":1796899248,"load1":4.93,"render_procs":24,"top":"OrbStack Helper:112.0,node:99.4,omlx-server:18.2"}
+{"t":1796899258,"load1":4.96,"render_procs":24,"top":"node:99.3,OrbStack Helper:12.4,WindowServer:10.9"}
+{"t":1796899268,"load1":4.58,"render_procs":24,"top":"node:99.7,Google Chrome Helper (Aperitif Renderer):92.3,fseventsd:60.9"}
+{"t":1796899278,"load1":4.66,"render_procs":24,"top":"node:100.0,OrbStack Helper:17.1,omlx-server:13.6"}
+{"t":1796899288,"load1":8.24,"render_procs":24,"top":"node:99.3,omlx-server:11.0,fseventsd:8.4"}
+{"t":1796899298,"load1":7.90,"render_procs":24,"top":"OrbStack Helper:142.7,omlx-server:125.2,node:100.0"}
+{"t":1796899308,"load1":7.37,"render_procs":24,"top":"node:100.0,omlx-server:37.6,OrbStack Helper:8.4"}
+{"t":1796899319,"load1":6.92,"render_procs":24,"top":"node:99.7,OrbStack Helper:60.7,omlx-server:9.8"}
+{"t":1796899329,"load1":7.72,"render_procs":24,"top":"node:100.0,OrbStack Helper:29.0,node:13.3"}
+{"t":1796899339,"load1":6.92,"render_procs":24,"top":"node:100.0,OrbStack Helper:32.1,WindowServer:25.3"}
+{"t":1796899349,"load1":6.40,"render_procs":24,"top":"node:100.0,OrbStack Helper:57.5,WindowServer:55.0"}
+{"t":1796899359,"load1":6.34,"render_procs":24,"top":"node:100.0,WindowServer:73.0,omlx-server:68.9"}
+{"t":1796899369,"load1":6.85,"render_procs":24,"top":"OrbStack Helper:177.6,node:99.1,WindowServer:82.1"}
+{"t":1796899379,"load1":6.41,"render_procs":24,"top":"node:100.0,WindowServer:83.1,OrbStack Helper:41.4"}
+{"t":1796899389,"load1":5.82,"render_procs":24,"top":"node:99.3,WindowServer:55.5,OrbStack Helper:24.3"}
+{"t":1796899400,"load1":5.76,"render_procs":24,"top":"OrbStack Helper:126.3,node:98.5,WindowServer:35.6"}
+{"t":1796899410,"load1":5.48,"render_procs":24,"top":"node:100.0,OrbStack Helper:47.7,WindowServer:21.8"}
+{"t":1796899420,"load1":5.25,"render_procs":24,"top":"node:99.3,OrbStack Helper:17.0,WindowServer:13.9"}
+{"t":1796899430,"load1":5.15,"render_procs":24,"top":"node:99.5,omlx-server:81.0,fseventsd:61.3"}
+{"t":1796899440,"load1":5.56,"render_procs":24,"top":"fseventsd:100.1,node:100.0,omlx-server:98.4"}
+{"t":1796899450,"load1":5.47,"render_procs":24,"top":"node:100.0,OrbStack Helper:32.2,mobileassetd:30.7"}
+{"t":1796899460,"load1":5.17,"render_procs":24,"top":"node:99.5,OrbStack Helper:17.8,omlx-server:11.0"}
+{"t":1796899470,"load1":5.06,"render_procs":24,"top":"node:100.0,OrbStack Helper:34.2,omlx-server:13.0"}
+{"t":1796899481,"load1":4.82,"render_procs":24,"top":"node:100.0,OrbStack Helper:27.9,omlx-server:15.6"}
+{"t":1796899491,"load1":5.31,"render_procs":24,"top":"omlx-server:124.1,node:99.1,OrbStack Helper:64.1"}
+{"t":1796899501,"load1":5.02,"render_procs":24,"top":"omlx-server:122.4,node:99.1,OrbStack Helper:35.0"}
+{"t":1796899511,"load1":5.08,"render_procs":24,"top":"omlx-server:100.7,node:100.0,WindowServer:55.9"}
+{"t":1796899521,"load1":5.07,"render_procs":24,"top":"node:99.7,OrbStack Helper:91.8,WindowServer:72.9"}
+{"t":1796899531,"load1":4.75,"render_procs":24,"top":"node:98.8,WindowServer:82.2,OrbStack Helper:16.6"}
+{"t":1796899541,"load1":4.56,"render_procs":24,"top":"node:100.0,WindowServer:84.6,OrbStack Helper:19.9"}
+{"t":1796899551,"load1":4.56,"render_procs":24,"top":"node:99.7,WindowServer:55.3,omlx-server:13.5"}
+{"t":1796899562,"load1":4.55,"render_procs":24,"top":"node:98.8,omlx-server:96.2,WindowServer:24.6"}
+{"t":1796899572,"load1":4.54,"render_procs":24,"top":"node:99.5,omlx-server:98.1,WindowServer:16.1"}
+{"t":1796899582,"load1":4.45,"render_procs":24,"top":"node:100.0,spotlightknowledged.updater:49.5,cloudd:48.7"}
+{"t":1796899592,"load1":4.90,"render_procs":24,"top":"node:99.4,OrbStack Helper:12.5,omlx-server:11.6"}
+{"t":1796899602,"load1":4.76,"render_procs":24,"top":"node:99.4,OrbStack Helper:15.3,omlx-server:13.0"}
+{"t":1796899612,"load1":4.96,"render_procs":24,"top":"node:100.0,OrbStack Helper:24.2,omlx-server:17.9"}
+{"t":1796899622,"load1":4.67,"render_procs":24,"top":"node:99.1,omlx-server:94.7,OrbStack Helper:58.7"}
+{"t":1796899632,"load1":4.56,"render_procs":24,"top":"node:99.1,OrbStack Helper:52.1,omlx-server:34.8"}
+{"t":1796899643,"load1":4.62,"render_procs":24,"top":"node:100.0,OrbStack Helper:33.1,omlx-server:10.1"}
+{"t":1796899653,"load1":5.37,"render_procs":24,"top":"OrbStack Helper:197.6,node:100.0,omlx-server:9.8"}
+{"t":1796899663,"load1":5.08,"render_procs":24,"top":"node:100.0,WindowServer:32.2,OrbStack Helper:17.7"}
+{"t":1796899673,"load1":4.76,"render_procs":24,"top":"node:100.0,WindowServer:60.9,OrbStack Helper:21.5"}
+{"t":1796899683,"load1":4.48,"render_procs":24,"top":"node:99.3,WindowServer:75.3,omlx-server:65.5"}
+{"t":1796899693,"load1":4.71,"render_procs":24,"top":"node:99.2,WindowServer:76.9,OrbStack Helper:23.2"}
+{"t":1796899703,"load1":4.61,"render_procs":24,"top":"node:100.0,WindowServer:79.3,omlx-server:65.0"}
+{"t":1796899713,"load1":4.52,"render_procs":24,"top":"node:99.4,omlx-server:57.5,WindowServer:50.1"}
+{"t":1796899724,"load1":4.28,"render_procs":24,"top":"node:99.9,omlx-server:48.9,WindowServer:31.1"}
+{"t":1796899734,"load1":5.35,"render_procs":24,"top":"node:99.3,omlx-server:72.4,WindowServer:21.4"}
+{"t":1796899744,"load1":4.92,"render_procs":24,"top":"node:96.6,omlx-server:83.4,WindowServer:13.9"}
+{"t":1796899754,"load1":4.63,"render_procs":24,"top":"node:99.0,omlx-server:69.3,OrbStack Helper:49.1"}
+{"t":1796899764,"load1":4.54,"render_procs":24,"top":"node:99.7,OrbStack Helper:94.4,omlx-server:77.7"}
+{"t":1796899774,"load1":4.69,"render_procs":24,"top":"node:98.9,omlx-server:95.0,OrbStack Helper:9.0"}
+{"t":1796899784,"load1":4.74,"render_procs":24,"top":"OrbStack Helper:99.6,node:99.4,omlx-server:56.6"}
+{"t":1796899794,"load1":4.62,"render_procs":24,"top":"node:100.0,omlx-server:62.6,fseventsd:21.5"}
+{"t":1796899805,"load1":4.30,"render_procs":24,"top":"node:99.3,OrbStack Helper:94.7,omlx-server:79.6"}
+{"t":1796899815,"load1":4.71,"render_procs":24,"top":"node:99.1,omlx-server:72.5,fseventsd:9.0"}
+{"t":1796899825,"load1":5.13,"render_procs":24,"top":"node:100.0,omlx-server:77.1,OrbStack Helper:69.5"}
+{"t":1796899835,"load1":5.37,"render_procs":24,"top":"node:98.7,OrbStack Helper:81.6,omlx-server:79.1"}
+{"t":1796899845,"load1":4.99,"render_procs":24,"top":"OrbStack Helper:102.2,node:100.0,omlx-server:79.3"}
+{"t":1796899855,"load1":5.01,"render_procs":24,"top":"node:100.0,omlx-server:93.6,WindowServer:80.5"}
+{"t":1796899865,"load1":5.02,"render_procs":24,"top":"node:100.0,WindowServer:73.3,omlx-server:49.8"}
+{"t":1796899875,"load1":5.01,"render_procs":24,"top":"node:99.5,omlx-server:94.8,WindowServer:45.9"}
+{"t":1796899886,"load1":5.09,"render_procs":24,"top":"python:100.0,node:99.1,OrbStack Helper:32.4"}
+{"t":1796899896,"load1":4.92,"render_procs":24,"top":"node:100.0,python:98.5,OrbStack Helper:48.0"}
+{"t":1796899906,"load1":5.57,"render_procs":24,"top":"node:99.9,python:99.4,OrbStack Helper:25.5"}
+{"t":1796899916,"load1":6.28,"render_procs":24,"top":"OrbStack Helper:109.1,node:100.0,omlx-server:62.9"}
+{"t":1796899926,"load1":6.01,"render_procs":24,"top":"node:100.0,omlx-server:95.4,fseventsd:24.0"}
+{"t":1796899936,"load1":6.42,"render_procs":24,"top":"node:99.1,omlx-server:63.0,OrbStack Helper:8.3"}
+{"t":1796899946,"load1":6.21,"render_procs":24,"top":"OrbStack Helper:106.5,node:98.3,omlx-server:79.0"}
+{"t":1796899956,"load1":5.64,"render_procs":24,"top":"node:100.0,omlx-server:88.1,OrbStack Helper:20.0"}
+{"t":1796899967,"load1":5.23,"render_procs":24,"top":"node:98.8,OrbStack Helper:89.1,omlx-server:40.3"}
+{"t":1796899977,"load1":5.20,"render_procs":24,"top":"OrbStack Helper:143.0,node:100.0,omlx-server:45.8"}
+{"t":1796899987,"load1":4.78,"render_procs":24,"top":"node:100.0,omlx-server:68.4,WindowServer:26.3"}
+{"t":1796899997,"load1":4.42,"render_procs":24,"top":"node:98.8,omlx-server:68.9,WindowServer:57.7"}
+{"t":1796900007,"load1":4.06,"render_procs":24,"top":"node:99.0,WindowServer:70.2,omlx-server:45.3"}
+{"t":1796900017,"load1":6.55,"render_procs":24,"top":"node:99.1,python:98.8,WindowServer:75.4"}
+{"t":1796900027,"load1":6.09,"render_procs":24,"top":"node:100.0,WindowServer:84.1,omlx-server:70.5"}
+{"t":1796900037,"load1":5.61,"render_procs":24,"top":"node:99.1,omlx-server:89.1,WindowServer:54.6"}
+{"t":1796900048,"load1":5.44,"render_procs":24,"top":"node:98.5,omlx-server:93.0,OrbStack Helper:38.7"}
+{"t":1796900058,"load1":5.20,"render_procs":24,"top":"node:98.5,omlx-server:66.2,OrbStack Helper:33.5"}
+{"t":1796900068,"load1":4.86,"render_procs":24,"top":"node:98.6,omlx-server:74.2,OrbStack Helper:21.6"}
+{"t":1796900078,"load1":4.72,"render_procs":24,"top":"node:98.9,omlx-server:85.4,OrbStack Helper:19.4"}
+{"t":1796900088,"load1":4.31,"render_procs":24,"top":"node:99.6,omlx-server:46.2,OrbStack Helper:42.4"}
+{"t":1796900098,"load1":4.26,"render_procs":24,"top":"node:100.0,omlx-server:84.5,OrbStack Helper:18.2"}
+{"t":1796900108,"load1":5.90,"render_procs":24,"top":"node:100.0,python:99.0,OrbStack Helper:12.2"}
+{"t":1796900118,"load1":5.45,"render_procs":24,"top":"node:100.0,python:99.8,OrbStack Helper:17.0"}
+{"t":1796900128,"load1":4.99,"render_procs":24,"top":"node:100.0,python:99.7,OrbStack Helper:9.2"}
+{"t":1796900139,"load1":6.04,"render_procs":24,"top":"node:98.8,omlx-server:50.7,OrbStack Helper:13.4"}
+{"t":1796900149,"load1":5.72,"render_procs":24,"top":"node:100.0,omlx-server:45.5,OrbStack Helper:26.7"}
+{"t":1796900159,"load1":5.36,"render_procs":24,"top":"node:99.4,OrbStack Helper:86.6,omlx-server:61.0"}
+{"t":1796900169,"load1":5.08,"render_procs":24,"top":"node:99.4,WindowServer:52.3,omlx-server:52.2"}
+{"t":1796900179,"load1":4.92,"render_procs":24,"top":"node:98.8,WindowServer:83.4,omlx-server:68.4"}
+{"t":1796900189,"load1":4.63,"render_procs":24,"top":"node:98.5,WindowServer:82.9,omlx-server:44.3"}
+{"t":1796900199,"load1":4.46,"render_procs":24,"top":"node:100.0,omlx-server:90.4,WindowServer:61.9"}
+{"t":1796900210,"load1":4.46,"render_procs":24,"top":"node:98.4,omlx-server:90.1,WindowServer:38.5"}
+{"t":1796900220,"load1":4.87,"render_procs":24,"top":"node:98.4,omlx-server:68.0,fseventsd:22.2"}
+{"t":1796900230,"load1":5.05,"render_procs":24,"top":"node:98.8,omlx-server:75.8,fseventsd:65.3"}
+{"t":1796900240,"load1":4.90,"render_procs":24,"top":"node:100.0,OrbStack Helper:39.5,omlx-server:10.5"}
+{"t":1796900250,"load1":4.82,"render_procs":24,"top":"OrbStack Helper:150.4,omlx-server:99.8,node:98.5"}
+{"t":1796900260,"load1":4.85,"render_procs":24,"top":"node:100.0,omlx-server:96.1,fseventsd:89.2"}
+{"t":1796900270,"load1":4.78,"render_procs":24,"top":"node:99.4,omlx-server:67.4,OrbStack Helper:64.6"}
+{"t":1796900281,"load1":4.72,"render_procs":24,"top":"node:99.6,OrbStack Helper:49.1,omlx-server:15.3"}
+{"t":1796900291,"load1":4.45,"render_procs":24,"top":"node:99.3,omlx-server:72.7,OrbStack Helper:43.8"}
+{"t":1796900301,"load1":4.22,"render_procs":24,"top":"node:100.0,omlx-server:81.7,WindowServer:57.9"}
+{"t":1796900311,"load1":4.23,"render_procs":24,"top":"node:100.0,omlx-server:93.3,WindowServer:74.6"}
+{"t":1796900321,"load1":4.19,"render_procs":24,"top":"OrbStack Helper:103.3,node:100.0,WindowServer:83.1"}
+{"t":1796900331,"load1":4.08,"render_procs":24,"top":"node:100.0,omlx-server:93.6,WindowServer:60.2"}
+{"t":1796900341,"load1":4.70,"render_procs":24,"top":"node:100.0,omlx-server:89.4,mds:46.7"}
+{"t":1796900352,"load1":5.04,"render_procs":24,"top":"fseventsd:123.7,node:99.3,omlx-server:65.5"}
+{"t":1796900362,"load1":5.19,"render_procs":24,"top":"node:100.0,fseventsd:98.2,omlx-server:80.6"}
+{"t":1796900372,"load1":5.30,"render_procs":24,"top":"node:99.5,omlx-server:86.8,mds:48.1"}
+{"t":1796900382,"load1":5.33,"render_procs":24,"top":"node:98.8,fseventsd:96.0,omlx-server:90.6"}
+{"t":1796900392,"load1":4.98,"render_procs":24,"top":"node:100.0,omlx-server:63.9,OrbStack Helper:54.4"}
+{"t":1796900402,"load1":5.23,"render_procs":24,"top":"python:100.0,node:100.0,OrbStack Helper:54.3"}
+{"t":1796900412,"load1":5.36,"render_procs":24,"top":"node:98.7,python:98.6,mds:49.8"}
+{"t":1796900423,"load1":5.39,"render_procs":24,"top":"node:100.0,python:99.4,OrbStack Helper:26.1"}
+{"t":1796900433,"load1":5.19,"render_procs":24,"top":"node:100.0,omlx-server:95.8,OrbStack Helper:61.9"}
+{"t":1796900443,"load1":4.92,"render_procs":24,"top":"node:100.0,omlx-server:94.2,OrbStack Helper:33.7"}
+{"t":1796900453,"load1":4.85,"render_procs":24,"top":"python:100.0,node:98.9,WindowServer:55.5"}
+{"t":1796900463,"load1":4.49,"render_procs":24,"top":"python:100.0,node:99.7,WindowServer:71.7"}
+{"t":1796900473,"load1":5.40,"render_procs":24,"top":"node:100.0,python:99.0,WindowServer:77.2"}
+{"t":1796900483,"load1":5.12,"render_procs":24,"top":"node:98.7,WindowServer:85.5,omlx-server:73.5"}
+{"t":1796900493,"load1":5.26,"render_procs":24,"top":"node:100.0,omlx-server:56.0,WindowServer:51.3"}
+{"t":1796900504,"load1":5.52,"render_procs":24,"top":"OrbStack Helper:108.4,node:99.4,omlx-server:67.8"}
+{"t":1796900514,"load1":5.88,"render_procs":24,"top":"node:98.2,omlx-server:48.7,OrbStack Helper:22.6"}
+{"t":1796900524,"load1":5.43,"render_procs":24,"top":"node:100.0,omlx-server:95.4,OrbStack Helper:44.1"}
+{"t":1796900534,"load1":6.53,"render_procs":24,"top":"node:99.0,OrbStack Helper:43.9,omlx-server:10.1"}
+{"t":1796900544,"load1":5.92,"render_procs":24,"top":"OrbStack Helper:104.4,node:99.1,launchd:28.6"}
+{"t":1796900554,"load1":5.47,"render_procs":24,"top":"node:98.5,OrbStack Helper:19.9,omlx-server:12.4"}
+{"t":1796900564,"load1":5.10,"render_procs":24,"top":"node:98.7,OrbStack Helper:45.4,omlx-server:12.5"}
+{"t":1796900574,"load1":4.94,"render_procs":24,"top":"node:98.9,launchd:10.3,OrbStack Helper:5.3"}
+{"t":1796900585,"load1":5.24,"render_procs":24,"top":"node:99.7,OrbStack Helper:6.3,loginwindow:5.9"}
+{"t":1796900595,"load1":5.63,"render_procs":24,"top":"node:100.0,sirittsd:60.7,omlx-server:51.9"}
+{"t":1796900605,"load1":5.46,"render_procs":24,"top":"node:100.0,omlx-server:72.5,fseventsd:42.7"}
+{"t":1796900615,"load1":5.46,"render_procs":24,"top":"node:98.4,omlx-server:77.3,WindowServer:45.8"}
+{"t":1796900625,"load1":5.47,"render_procs":24,"top":"node:99.4,WindowServer:77.6,omlx-server:62.5"}
+{"t":1796900635,"load1":5.56,"render_procs":24,"top":"node:100.0,python:92.6,WindowServer:76.5"}
+{"t":1796900645,"load1":5.25,"render_procs":24,"top":"node:100.0,omlx-server:58.1,WindowServer:48.3"}
+{"t":1796900656,"load1":5.14,"render_procs":24,"top":"node:100.0,omlx-server:88.6,Google Chrome:64.1"}
+{"t":1796900666,"load1":4.75,"render_procs":24,"top":"node:98.9,omlx-server:61.7,fseventsd:22.5"}
+{"t":1796900676,"load1":4.88,"render_procs":24,"top":"node:99.8,omlx-server:75.5,mobileassetd:66.0"}
+{"t":1796900686,"load1":4.67,"render_procs":24,"top":"OrbStack Helper:156.3,node:98.1,omlx-server:58.3"}
+{"t":1796900696,"load1":4.63,"render_procs":24,"top":"node:99.3,WindowServer:88.0,OrbStack Helper:44.5"}
+{"t":1796900706,"load1":6.18,"render_procs":24,"top":"node:99.1,omlx-server:60.1,fseventsd:27.6"}
+{"t":1796900717,"load1":5.85,"render_procs":24,"top":"OrbStack Helper:123.4,node:98.7,omlx-server:75.5"}
+{"t":1796900727,"load1":5.34,"render_procs":24,"top":"OrbStack Helper:153.4,node:99.8,fseventsd:93.3"}
+{"t":1796900737,"load1":5.66,"render_procs":24,"top":"node:98.9,omlx-server:68.6,WindowServer:63.1"}
+{"t":1796900747,"load1":5.86,"render_procs":24,"top":"node:100.0,WindowServer:79.3,omlx-server:42.8"}
+{"t":1796900757,"load1":6.04,"render_procs":24,"top":"node:99.1,WindowServer:82.1,omlx-server:58.6"}
+{"t":1796900767,"load1":5.66,"render_procs":24,"top":"node:100.0,omlx-server:76.8,WindowServer:51.8"}
+{"t":1796900778,"load1":5.77,"render_procs":24,"top":"python:100.0,node:100.0,OrbStack Helper:46.4"}
+{"t":1796900788,"load1":5.50,"render_procs":24,"top":"python:100.0,node:98.8,OrbStack Helper:53.8"}
+{"t":1796900798,"load1":5.52,"render_procs":24,"top":"node:100.0,fseventsd:99.4,modelcatalogd:86.6"}
+{"t":1796900808,"load1":5.44,"render_procs":24,"top":"node:99.3,omlx-server:72.9,WindowServer:14.7"}
+{"t":1796900818,"load1":5.31,"render_procs":24,"top":"node:100.0,omlx-server:56.6,fseventsd:26.4"}
+{"t":1796900828,"load1":7.26,"render_procs":24,"top":"node:99.1,WindowServer:98.3,omlx-server:59.5"}
+{"t":1796900838,"load1":6.77,"render_procs":24,"top":"node:98.1,omlx-server:67.7,fseventsd:34.9"}
+{"t":1796900848,"load1":6.49,"render_procs":24,"top":"node:98.7,omlx-server:70.1,fseventsd:22.6"}
+{"t":1796900859,"load1":5.88,"render_procs":24,"top":"node:100.0,omlx-server:45.4,OrbStack Helper:10.9"}
+{"t":1796900869,"load1":5.72,"render_procs":24,"top":"node:99.3,omlx-server:52.7,OrbStack Helper:17.7"}
+{"t":1796900879,"load1":5.31,"render_procs":24,"top":"node:98.6,omlx-server:82.6,WindowServer:10.1"}
+{"t":1796900889,"load1":5.41,"render_procs":24,"top":"node:98.8,omlx-server:70.0,WindowServer:45.1"}
+{"t":1796900899,"load1":5.04,"render_procs":24,"top":"node:100.0,WindowServer:67.1,omlx-server:66.1"}
+{"t":1796900909,"load1":4.97,"render_procs":24,"top":"OrbStack Helper:118.8,node:100.0,WindowServer:79.6"}
+{"t":1796900919,"load1":4.58,"render_procs":24,"top":"node:99.8,WindowServer:74.2,omlx-server:65.8"}
+{"t":1796900929,"load1":4.49,"render_procs":24,"top":"node:100.0,WindowServer:68.8,omlx-server:51.6"}
+{"t":1796900940,"load1":4.81,"render_procs":24,"top":"node:98.9,fseventsd:86.1,omlx-server:53.3"}
+{"t":1796900950,"load1":5.12,"render_procs":24,"top":"node:100.0,omlx-server:56.4,WindowServer:13.4"}
+{"t":1796900960,"load1":5.04,"render_procs":24,"top":"node:100.0,omlx-server:62.6,fseventsd:22.3"}
+{"t":1796900970,"load1":5.02,"render_procs":24,"top":"node:98.1,omlx-server:59.0,fseventsd:25.4"}
+{"t":1796900980,"load1":4.70,"render_procs":24,"top":"node:100.0,omlx-server:55.6,OrbStack Helper:10.5"}
+{"t":1796900990,"load1":8.52,"render_procs":24,"top":"node:100.0,python:49.2,omlx-server:43.3"}
+{"t":1796901000,"load1":8.11,"render_procs":24,"top":"node:100.0,omlx-server:69.4,OrbStack Helper:42.6"}
+{"t":1796901011,"load1":7.56,"render_procs":24,"top":"node:100.0,omlx-server:63.2,fseventsd:28.5"}
+{"t":1796901021,"load1":7.17,"render_procs":24,"top":"node:99.0,omlx-server:63.3,OrbStack Helper:15.3"}
+{"t":1796901031,"load1":6.69,"render_procs":24,"top":"node:99.3,omlx-server:88.4,WindowServer:47.7"}
+{"t":1796901041,"load1":6.12,"render_procs":24,"top":"node:100.0,fseventsd:92.5,WindowServer:70.8"}
+{"t":1796901051,"load1":5.66,"render_procs":24,"top":"node:99.0,WindowServer:83.1,OrbStack Helper:57.5"}
+{"t":1796901061,"load1":5.09,"render_procs":24,"top":"node:99.9,WindowServer:69.7,omlx-server:53.0"}
+{"t":1796901072,"load1":4.77,"render_procs":24,"top":"node:99.7,fseventsd:92.4,omlx-server:61.0"}
+{"t":1796901082,"load1":4.64,"render_procs":24,"top":"node:99.0,omlx-server:70.6,WindowServer:26.7"}
+{"t":1796901092,"load1":4.50,"render_procs":24,"top":"node:99.5,omlx-server:86.8,WindowServer:18.5"}
+{"t":1796901102,"load1":4.12,"render_procs":24,"top":"python:100.0,node:99.1,OrbStack Helper:13.9"}
+{"t":1796901112,"load1":4.47,"render_procs":24,"top":"node:100.0,omlx-server:62.2,OrbStack Helper:11.6"}
+{"t":1796901122,"load1":6.07,"render_procs":24,"top":"node:100.0,omlx-server:60.3,CommCenter:59.4"}
+{"t":1796901132,"load1":5.98,"render_procs":24,"top":"node:98.6,omlx-server:55.9,OrbStack Helper:40.3"}
+{"t":1796901142,"load1":5.92,"render_procs":24,"top":"node:100.0,omlx-server:83.2,OrbStack Helper:46.2"}
+{"t":1796901153,"load1":5.85,"render_procs":24,"top":"node:99.6,omlx-server:60.6,OrbStack Helper:31.7"}
+{"t":1796901163,"load1":5.63,"render_procs":24,"top":"OrbStack Helper:131.9,node:98.5,omlx-server:54.1"}
+{"t":1796901173,"load1":5.29,"render_procs":24,"top":"python:100.0,node:99.6,OrbStack Helper:67.8"}
+{"t":1796901183,"load1":5.25,"render_procs":24,"top":"OrbStack Helper:138.6,node:100.0,python:78.4"}
+{"t":1796901193,"load1":5.76,"render_procs":24,"top":"node:100.0,omlx-server:73.5,OrbStack Helper:72.7"}
+{"t":1796901203,"load1":5.89,"render_procs":24,"top":"node:100.0,omlx-server:88.9,WindowServer:83.7"}
+{"t":1796901213,"load1":5.75,"render_procs":24,"top":"node:99.7,WindowServer:41.0,omlx-server:32.8"}
+{"t":1796901224,"load1":5.71,"render_procs":24,"top":"node:100.0,omlx-server:70.2,WindowServer:26.5"}
+{"t":1796901234,"load1":5.14,"render_procs":24,"top":"node:100.0,omlx-server:78.1,WindowServer:17.6"}
+{"t":1796901244,"load1":5.35,"render_procs":24,"top":"node:98.5,omlx-server:80.1,OrbStack Helper:26.8"}
+{"t":1796901254,"load1":5.31,"render_procs":24,"top":"node:99.4,omlx-server:60.2,WindowServer:11.6"}
+{"t":1796901264,"load1":4.87,"render_procs":24,"top":"node:99.1,omlx-server:44.3,launchd:34.5"}
+{"t":1796901274,"load1":4.59,"render_procs":24,"top":"node:99.3,OrbStack Helper:12.1,omlx-server:10.7"}
+{"t":1796901284,"load1":4.40,"render_procs":24,"top":"node:99.1,omlx-server:10.6,OrbStack Helper:9.3"}
+{"t":1796901294,"load1":4.26,"render_procs":24,"top":"node:99.2,OrbStack Helper:17.5,omlx-server:13.6"}
+{"t":1796901305,"load1":4.28,"render_procs":24,"top":"node:99.3,OrbStack Helper:72.5,omlx-server:13.1"}
+{"t":1796901315,"load1":4.46,"render_procs":24,"top":"node:100.0,OrbStack Helper:24.1,bash:3.9"}
+{"t":1796901325,"load1":4.08,"render_procs":24,"top":"node:100.0,omlx-server:63.5,OrbStack Helper:56.6"}
+{"t":1796901335,"load1":4.22,"render_procs":24,"top":"node:98.3,omlx-server:66.3,WindowServer:62.2"}
+{"t":1796901345,"load1":4.33,"render_procs":24,"top":"node:99.0,omlx-server:88.9,WindowServer:76.7"}
+{"t":1796901355,"load1":4.27,"render_procs":24,"top":"node:99.0,WindowServer:82.6,omlx-server:56.8"}
+{"t":1796901365,"load1":4.97,"render_procs":24,"top":"node:100.0,WindowServer:50.0,omlx-server:48.5"}
+{"t":1796901376,"load1":5.28,"render_procs":24,"top":"node:99.1,OrbStack Helper:90.6,omlx-server:56.5"}
+{"t":1796901386,"load1":4.99,"render_procs":24,"top":"node:99.4,omlx-server:88.7,WindowServer:21.2"}
+{"t":1796901396,"load1":4.75,"render_procs":24,"top":"node:99.3,omlx-server:61.0,OrbStack Helper:41.7"}
+{"t":1796901406,"load1":4.87,"render_procs":24,"top":"node:98.9,omlx-server:81.7,OrbStack Helper:12.1"}
+{"t":1796901416,"load1":4.58,"render_procs":24,"top":"node:98.3,omlx-server:84.5,OrbStack Helper:34.7"}
+{"t":1796901426,"load1":5.27,"render_procs":24,"top":"node:98.8,omlx-server:88.5,OrbStack Helper:56.6"}
+{"t":1796901436,"load1":5.46,"render_procs":24,"top":"node:99.1,OrbStack Helper:71.1,python:57.1"}
+{"t":1796901446,"load1":5.15,"render_procs":24,"top":"python:100.0,node:99.7,OrbStack Helper:48.3"}
+{"t":1796901457,"load1":4.98,"render_procs":24,"top":"python:100.0,node:99.7,OrbStack Helper:38.3"}
+{"t":1796901467,"load1":5.55,"render_procs":24,"top":"node:99.4,omlx-server:59.1,OrbStack Helper:28.8"}
+{"t":1796901477,"load1":5.23,"render_procs":24,"top":"node:99.7,python:99.4,OrbStack Helper:26.0"}
+{"t":1796901487,"load1":4.89,"render_procs":24,"top":"python:100.0,node:100.0,WindowServer:50.7"}
+{"t":1796901497,"load1":4.83,"render_procs":24,"top":"python:100.0,node:100.0,WindowServer:56.2"}
+{"t":1796901507,"load1":4.71,"render_procs":24,"top":"node:98.4,omlx-server:77.8,WindowServer:73.4"}
+{"t":1796901517,"load1":4.88,"render_procs":24,"top":"node:99.4,omlx-server:93.9,WindowServer:83.1"}
+{"t":1796901527,"load1":4.68,"render_procs":24,"top":"node:100.0,omlx-server:98.3,WindowServer:61.0"}
+{"t":1796901538,"load1":4.58,"render_procs":24,"top":"node:100.0,omlx-server:94.2,WindowServer:36.5"}
+{"t":1796901548,"load1":4.35,"render_procs":24,"top":"node:100.0,omlx-server:77.0,OrbStack Helper:33.3"}
+{"t":1796901558,"load1":5.86,"render_procs":24,"top":"node:100.0,python:94.4,OrbStack Helper:32.9"}
+{"t":1796901568,"load1":5.80,"render_procs":24,"top":"node:99.0,omlx-server:72.3,OrbStack Helper:50.7"}
+{"t":1796901578,"load1":5.37,"render_procs":24,"top":"node:98.8,omlx-server:95.2,OrbStack Helper:36.3"}
+{"t":1796901588,"load1":5.47,"render_procs":24,"top":"node:98.8,omlx-server:89.2,OrbStack Helper:49.0"}
+{"t":1796901598,"load1":5.31,"render_procs":24,"top":"node:99.4,omlx-server:77.5,OrbStack Helper:36.7"}
+{"t":1796901608,"load1":4.96,"render_procs":24,"top":"node:99.7,omlx-server:90.1,OrbStack Helper:15.4"}
+{"t":1796901619,"load1":5.29,"render_procs":24,"top":"OrbStack Helper:118.0,node:99.6,omlx-server:75.1"}
+{"t":1796901629,"load1":5.16,"render_procs":24,"top":"node:99.6,omlx-server:93.0,OrbStack Helper:24.2"}
+{"t":1796901639,"load1":4.75,"render_procs":24,"top":"node:99.0,omlx-server:50.6,WindowServer:36.4"}
+{"t":1796901649,"load1":4.32,"render_procs":24,"top":"node:98.4,omlx-server:73.3,WindowServer:62.0"}
+{"t":1796901659,"load1":4.41,"render_procs":24,"top":"node:100.0,omlx-server:94.4,WindowServer:76.5"}
+{"t":1796901669,"load1":4.26,"render_procs":24,"top":"node:99.7,WindowServer:84.4,omlx-server:70.9"}
+{"t":1796901679,"load1":4.55,"render_procs":24,"top":"node:99.8,OrbStack Helper:91.6,omlx-server:61.4"}
+{"t":1796901689,"load1":5.09,"render_procs":24,"top":"node:99.4,omlx-server:70.8,WindowServer:49.0"}
+{"t":1796901700,"load1":5.00,"render_procs":24,"top":"node:99.0,omlx-server:71.7,WindowServer:30.7"}
+{"t":1796901710,"load1":4.99,"render_procs":24,"top":"node:99.5,omlx-server:63.6,OrbStack Helper:58.7"}
+{"t":1796901720,"load1":5.23,"render_procs":24,"top":"node:98.7,omlx-server:84.6,OrbStack Helper:66.3"}
+{"t":1796901730,"load1":5.11,"render_procs":24,"top":"node:100.0,omlx-server:69.4,OrbStack Helper:17.3"}
+{"t":1796901740,"load1":5.15,"render_procs":24,"top":"python:99.5,node:98.9,WindowServer:6.5"}
+{"t":1796901750,"load1":4.89,"render_procs":24,"top":"python:100.0,node:100.0,OrbStack Helper:15.1"}
+{"t":1796901760,"load1":4.92,"render_procs":24,"top":"node:98.7,airportd:87.9,python:45.2"}
+{"t":1796901770,"load1":4.71,"render_procs":24,"top":"python:100.0,node:99.3,OrbStack Helper:5.4"}
+{"t":1796901781,"load1":4.29,"render_procs":24,"top":"node:99.1,python:99.0,OrbStack Helper:27.7"}
+{"t":1796901791,"load1":4.41,"render_procs":24,"top":"node:98.8,omlx-server:71.2,fseventsd:8.3"}
+{"t":1796901801,"load1":4.11,"render_procs":24,"top":"node:100.0,omlx-server:65.8,WindowServer:31.1"}
+{"t":1796901811,"load1":3.86,"render_procs":24,"top":"node:99.9,omlx-server:69.2,WindowServer:59.4"}
+{"t":1796901821,"load1":4.29,"render_procs":24,"top":"node:100.0,omlx-server:92.3,OrbStack Helper:76.5"}
+{"t":1796901831,"load1":4.23,"render_procs":24,"top":"node:99.3,WindowServer:83.4,omlx-server:68.7"}
+{"t":1796901841,"load1":3.96,"render_procs":24,"top":"node:98.9,omlx-server:58.3,WindowServer:54.3"}
+{"t":1796901851,"load1":5.25,"render_procs":24,"top":"node:99.4,omlx-server:96.3,fseventsd:87.6"}
+{"t":1796901862,"load1":4.91,"render_procs":24,"top":"node:99.5,OrbStack Helper:49.2,omlx-server:39.4"}
+{"t":1796901872,"load1":4.45,"render_procs":24,"top":"node:98.8,omlx-server:48.6,WindowServer:15.1"}
+{"t":1796901882,"load1":4.38,"render_procs":24,"top":"node:99.7,OrbStack Helper:98.1,omlx-server:62.4"}
+{"t":1796901892,"load1":4.32,"render_procs":24,"top":"node:99.6,omlx-server:84.4,WindowServer:10.4"}
+{"t":1796901902,"load1":4.51,"render_procs":24,"top":"python:100.0,node:100.0,mds_stores:91.3"}
+{"t":1796901912,"load1":5.31,"render_procs":24,"top":"node:98.7,omlx-server:72.8,fseventsd:25.7"}
+{"t":1796901922,"load1":4.81,"render_procs":24,"top":"node:98.6,omlx-server:84.0,loginwindow:6.8"}
+{"t":1796901933,"load1":4.69,"render_procs":24,"top":"node:100.0,omlx-server:86.2,OrbStack Helper:7.5"}
+{"t":1796901943,"load1":4.82,"render_procs":24,"top":"node:99.3,omlx-server:75.5,fseventsd:17.8"}
+{"t":1796901953,"load1":4.70,"render_procs":24,"top":"node:99.9,omlx-server:62.8,OrbStack Helper:48.4"}
+{"t":1796901963,"load1":6.26,"render_procs":24,"top":"node:99.6,omlx-server:65.1,WindowServer:41.8"}
+{"t":1796901973,"load1":5.84,"render_procs":24,"top":"node:99.2,omlx-server:81.3,WindowServer:65.2"}
+{"t":1796901983,"load1":6.10,"render_procs":24,"top":"node:99.0,WindowServer:79.0,omlx-server:67.9"}
+{"t":1796901993,"load1":5.71,"render_procs":24,"top":"node:98.9,WindowServer:85.6,PerfPowerServices:48.7"}
+{"t":1796902003,"load1":5.52,"render_procs":24,"top":"node:100.0,PerfPowerServices:64.6,omlx-server:61.1"}
+{"t":1796902014,"load1":5.29,"render_procs":24,"top":"node:98.7,omlx-server:69.9,PerfPowerServices:43.3"}
+{"t":1796902024,"load1":5.33,"render_procs":24,"top":"node:100.0,omlx-server:57.4,OrbStack Helper:40.9"}
+{"t":1796902034,"load1":5.13,"render_procs":24,"top":"node:98.3,omlx-server:69.1,PerfPowerServices:66.6"}
+{"t":1796902044,"load1":5.03,"render_procs":24,"top":"node:98.8,python:98.5,PerfPowerServices:39.3"}
+{"t":1796902054,"load1":5.02,"render_procs":24,"top":"python:100.0,node:99.3,PerfPowerServices:67.4"}
+{"t":1796902064,"load1":5.02,"render_procs":24,"top":"python:100.0,node:99.0,PerfPowerServices:53.2"}
+{"t":1796902074,"load1":4.94,"render_procs":24,"top":"node:98.8,omlx-server:96.3,PerfPowerServices:64.4"}
+{"t":1796902085,"load1":5.10,"render_procs":24,"top":"node:99.9,omlx-server:83.2,PerfPowerServices:44.4"}
+{"t":1796902095,"load1":6.98,"render_procs":24,"top":"node:100.0,omlx-server:86.7,eligibilityd:72.1"}
+{"t":1796902105,"load1":7.62,"render_procs":24,"top":"node:99.9,omlx-server:97.3,PerfPowerServices:64.4"}
+{"t":1796902115,"load1":7.38,"render_procs":24,"top":"node:99.3,omlx-server:56.7,OrbStack Helper:55.8"}
+{"t":1796902125,"load1":7.18,"render_procs":24,"top":"OrbStack Helper:156.5,node:98.9,WindowServer:81.3"}
+{"t":1796902135,"load1":6.77,"render_procs":24,"top":"node:97.8,WindowServer:80.4,omlx-server:51.0"}
+{"t":1796902145,"load1":6.57,"render_procs":24,"top":"node:99.7,PerfPowerServices:50.7,WindowServer:47.8"}
+{"t":1796902156,"load1":6.25,"render_procs":24,"top":"node:99.6,WindowServer:29.6,PerfPowerServices:26.2"}
+{"t":1796902166,"load1":5.75,"render_procs":24,"top":"node:99.3,PerfPowerServices:51.9,WindowServer:19.6"}
+{"t":1796902176,"load1":5.41,"render_procs":24,"top":"node:100.0,PerfPowerServices:47.4,WindowServer:13.7"}
+{"t":1796902186,"load1":5.12,"render_procs":24,"top":"node:99.3,PerfPowerServices:42.7,OrbStack Helper:15.7"}
+{"t":1796902196,"load1":4.94,"render_procs":24,"top":"OrbStack Helper:241.1,node:100.0,PerfPowerServices:50.9"}
+{"t":1796902206,"load1":4.87,"render_procs":24,"top":"node:100.0,PerfPowerServices:29.7,OrbStack Helper:16.0"}
+{"t":1796902216,"load1":5.21,"render_procs":24,"top":"node:98.8,PerfPowerServices:53.5,OrbStack Helper:16.7"}
+{"t":1796902226,"load1":4.95,"render_procs":24,"top":"node:100.0,PerfPowerServices:83.4,OrbStack Helper:18.4"}
+{"t":1796902236,"load1":4.96,"render_procs":24,"top":"node:100.0,OrbStack Helper:21.4,loginwindow:5.9"}
