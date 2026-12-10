@@ -124,3 +124,27 @@ and the arms are compared on that ratio and on acceptance).
 Reading rule: an MTP speed claim, for or against, needs the 95% interval of the paired decode tok/s difference to exclude zero; an acceptance
 or tokens-per-cycle claim needs its own interval to exclude zero; otherwise the statement is "no difference detected at 40 prompts". The three-round
 cells of the speed matrix carry no MTP claim.
+
+## Confirmation run for MTP speed (written before its first request)
+
+Why it exists, stated plainly: the 40-prompt test above was run first. Its output lengths were not controlled (10 of 40 prompts, all reasoning,
+stopped before 256 tokens in at least one arm, and by different amounts in different arms), and some prompts are copy-friendly in one arm only
+(code prompt 1: main, srcmtp and oQ4h answer almost entirely by context copy at 269 tok/s, oQ4e writes different text at 153 tok/s), so its decode
+intervals are wide. This second run was added after seeing that result. The two runs are reported side by side and never pooled, and there is no third
+run if this one fails.
+
+Design. Arms main, srcmtp, oQ4e, oQ4h; settings MTP off and fixed depth 2; 120 fresh prompts (30 each of code, prose, tool JSON, reasoning; base seed
+5000, not used by any earlier run), about 1K tokens, greedy, thinking off, 256 output tokens, six blocks of twenty prompts, every arm and setting visited
+once per block in a rotated order. The server has no ignore-EOS or minimum-token option (searched the release source), so lengths are controlled by
+construction and by a validity rule: the reasoning prompts ask for a long worked solution and a long written verification; a prompt is valid only if
+every arm and setting reached exactly 256 output tokens on it; invalid prompts are dropped from every statistic, and the number dropped, by kind, is
+reported. Records hold numbers only, including the log's `copy=` fields (read by `harness/mtp_log.py`).
+
+Statistics (`scripts/mtp_confirm.py`). Primary: the geometric mean over valid prompts of the paired decode tok/s ratio main / other at depth 2, with a
+percentile bootstrap over prompts (10,000 draws, seed 0), for other = oQ4h, oQ4e, srcmtp. Secondary: the same ratio with MTP off; the paired
+differences of acceptance, tokens per cycle and copy share at depth 2; and the ratio of depth-2 to MTP-off decode within each arm.
+
+Reading. "Faster than X" needs the 95% interval of the primary ratio to lie above 1. "Not slower than oQ4e" needs its lower bound above 0.97. The
+release gate on performance passes if main is faster than oQ4h and not slower than oQ4e at depth 2; against oQ4e the advantage is then the KL result
+on both references, and nothing is written as "faster than oQ4e" unless that interval is also above 1. Anything else is reported as no difference
+detected at this size.
