@@ -101,7 +101,7 @@ established; the seed-0 main files above are of the earlier checkpoint and canno
 
 ## Build-to-build spread on the held-out reference
 
-The earlier main build is the checkpoint called `main-imat2` (kept in staging; the `perseq-...-oQ4h-hc8-mtp.npz` and `kl-...` files from the
+The earlier main build is the checkpoint called `main-imat2` (deleted 2026-12-11, hashes in `deleted-builds-sha256.txt`; the `perseq-...-oQ4h-hc8-mtp.npz` and `kl-...` files from the
 first reference were scored from it, as identified by the build owner; this was not re-checked by hash here). Its backbone differs from the srcmtp
 build only through imatrix nondeterminism (build owner's measurement: median backbone relative L1 8.8e-6). Scored on seed 1 as
 `s1-kl-main-imat2.jsonl`, `s1-perseq-main-imat2.npz`; `all` KL 0.02586, top-1 0.8934 (srcmtp: 0.02590, 0.8944).
@@ -205,3 +205,11 @@ only. Per-sample files hold scores and token counts, never completions; prompt s
 
 Not comparable across arms: the `peak_rss_gb` column of the speed files is process RSS. It differs between oQ4e and the oQ4h arms by about 11 GB,
 but physical footprint after load does not (35 GB for all three arms tested, `footprint-*.json`), so it is not a memory difference.
+
+## Deleted checkpoints
+
+`deleted-builds-sha256.txt` (129 rows): sha256 and relative path of every file in six checkpoint directories, taken right before they were deleted on
+2026-12-11 to free disk space. Five are superseded builds of this thread (`main-imat2`, `main-loaded-0927`, `hc4-loaded-1027`, `noop-floor-removed-arm`, and the
+unfinished `hc4-partial-imat-newmtp`); their scores stay in this directory, and the checkpoints themselves cannot be rescored. Builds made under load are
+not byte-reproducible (`../build.md`). The sixth is a download of `mlx-community/Qwen4-35B-A3B-oQ4e-mtp` at revision
+`b2ba2a33a33b9885ec2795ad418bcf54735499d1`, which can be fetched again. Observed.
