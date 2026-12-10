@@ -59,7 +59,7 @@ tested exactly that was void for that reason). The real ablation forces them to 
 layers (`build.md`): hc4 is "hyper-connection at 4 bit plus those two expert tensors", not the hyper-connection change alone.
 
 KL rows: section 1 (main minus hc4 in the third row). Size: hc4's shards are 177,504,432 bytes smaller than main's (0.50%); `data/size-*.json`.
-Speed: hc4 decodes 3 to 5% faster than main with MTP off in the one-prompt cells (section 6). Not established: any task-quality effect of hc4; none was
+Speed: hc4 decodes 3 to 5.5% faster than main with MTP off in the one-prompt cells (section 6). Not established: any task-quality effect of hc4; none was
 run on it. Conclusion on this evidence: the fidelity cost is real and the size gain is small; keep hc8.
 
 ## 3. Task quality
@@ -132,8 +132,8 @@ times in alternating arm order, not three prompts. Medians of three, one server,
 | 128K | 70.8 | 72.1 | 70.9 | 79.1 | 76.4 |
 | prefill tok/s, 1K / 8K / 32K / 128K | 1625 / 1700 / 1665 / 1579 | 1579 / 1697 / 1651 / 1561 | 1625 / 1707 / 1673 / 1576 | 1625 / 1700 / 1666 / 1579 | 1625 / 1700 / 1669 / 1587 |
 
-What this supports: with MTP off, main and srcmtp (same weights in use) agree to about 1 to 3% (3.6% at 32K, range 85 to 93 across rounds), which is the
-noise scale; oQ4e decodes about 4 to 5% faster than main with MTP off at every length, and hc4 about 3 to 5% faster; prefill is the same across arms
+What this supports: with MTP off, main and srcmtp (same weights in use) agree to within 0.4 to 3.6% (the largest at 32K, where srcmtp ranged 85 to 93 across rounds), which is the
+noise scale; oQ4e decodes 3.5 to 6% faster than main with MTP off at every length, and hc4 3 to 5.5% faster; prefill is the same across arms
 within a few percent. What it does not support: any MTP gain or MTP comparison from the code cells. The code cells draw a large share of their tokens
 from a second draft source, context copy, not from MTP (below), and with one prompt per cell the differences at depth 2 (for example 128K: oQ4h 79.1 against
 main 70.8) are single-prompt differences. Host load: the machine was not idle. An always-on node process at 100% of one core was constant across all
