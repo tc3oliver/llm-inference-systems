@@ -50,3 +50,26 @@ Measured, on this one 64-sequence reference (sequences are the resampling unit; 
 than oQ4e (the interval excludes zero overall, on tool_json and on wikitext); against oQ4h it is not distinguishable. Top-1 differences are inside
 their intervals overall. Seven intervals are quoted per arm pair with no multiplicity correction, so the category-level exclusions are the weaker
 claims. Not established: that this ordering holds on another reference text set or in task quality.
+
+## Main build, no-hc8 build and the graft check
+
+Same reference cache, scored with `--per-seq` (all 5-row KL files are produced by the same command as above; the main and no-hc8 files carry `all`
+KL 0.02624 / top-1 0.8838 and 0.02623 / top-1 0.8845). Files: `perseq-Qwen4-35B-A3B-Uncensored-oQ4h-hc8-mtp.npz` (main, new MTP head),
+`perseq-Qwen4-35B-A3B-Uncensored-oQ4h-nohc8-mtp.npz` (arm without hc8), and the bootstrap files `bootstrap-main-vs-srcmtp.json`,
+`bootstrap-main-vs-nohc8.json` (same method as above, main minus the other arm).
+
+| pair (main minus) | KL, all (95% CI) | top-1, all (95% CI) |
+|---|---|---|
+| srcmtp build | +0.0004 [-0.0005, +0.0015] | -0.0078 [-0.0148, -0.0013] |
+| no-hc8 build | +0.0000 [-0.0005, +0.0006] | -0.0007 [-0.0050, +0.0032] |
+
+Graft check, expected to pass and did not: KL scores only the backbone, so a build that differs from the srcmtp build in the MTP head alone should
+score identically. It does not. No per-sequence KL is identical (largest difference 0.0175), and a tensor-by-tensor comparison of the two
+checkpoints (names and equality only) found the backbone differs too: 966 of the 2,344 non-expert, non-MTP tensors and 247 of the 960 expert
+tensors are not byte-equal, besides all 76 MTP tensors. So the main build is a separate quantisation run, not the srcmtp backbone with a new head.
+The cause (calibration, run-to-run nondeterminism, a different build step) is not established here. Consequence: the main-minus-srcmtp row measures
+the spread between two builds of the same recipe plus the head, and it shows build-to-build top-1 movement of about 0.8 points (interval excludes
+zero) with KL unchanged within its interval. Differences of that size between arms of different recipes should be read against it.
+
+The HC8 ablation on quality (main minus no-hc8): KL and top-1 differences are indistinguishable from zero overall and in every category, on this
+reference. Not established: any quality effect of hc8 below what 64 sequences can resolve, or on tasks.
