@@ -81,7 +81,7 @@ def humaneval(client, n, seed, cache=DEFAULT_CACHE, exec_timeout=30.0, **_):
         # The prompt supplies imports; the model's definition then overrides its stub.
         src = f"{row['prompt']}\n    pass\n\n{code}\n\n{row['test']}\n\ncheck({row['entry_point']})\n"
         yield ({"score": float(run_program(src, exec_timeout)),
-                    "completion_tokens": usage.get("completion_tokens")})
+                    "completion_tokens": usage.get("completion_tokens"), "task_id": row.get("task_id")})
 
 
 # --- Tool calling -----------------------------------------------------------

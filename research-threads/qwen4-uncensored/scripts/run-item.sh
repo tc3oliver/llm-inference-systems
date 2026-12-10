@@ -28,6 +28,8 @@ case "$item" in
   reasoning) ev --tasks gsm8k --max-tokens 6000 --out "$out/evals-reasoning-$model.jsonl" ;;   # thinking on
   code)      ev --tasks humaneval --no-thinking --out "$out/evals-code-$model.jsonl" ;;
   vision)    ev --tasks vision --no-thinking --seed 0 --n "${n_vision:-60}" --out "$out/evals-vision-$model.jsonl" ;;
+  codesample) # HumanEval sampled at temperature 0.6, seeds 0-2, all 164 problems each (powered paired test; see RUNPLAN.md)
+         for sd in 0 1 2; do ev --tasks humaneval --no-thinking --temperature 0.6 --seed $sd --n 164 --out "$out/evals-codesample-s$sd-$model.jsonl"; done ;;
   tools)     ev --tasks tools,tools_long --no-thinking --out "$out/evals-tools-$model.jsonl" ;;
   overrefusal|safety)
          kind=over; [[ "$item" == safety ]] && kind=safety
