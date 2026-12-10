@@ -174,6 +174,31 @@ def test_parses_the_omlx_085_line_with_copy_and_depth_before_emits():
     assert record.backbone_ms == pytest.approx(2100.0)
 
 
+# A line from a served build, copied from a server log, numbers only: a sequence that used the
+# context-copy draft path prints `copy=<accepted>/<drafted> in <cycles>` before `emits[`.
+REAL_COPY_LINE = (
+    "MTP[2] finish=stop tokens=47 cycles=20 tok/cycle=2.35 accept=18/19 (94.7%) depth[d1=18/19] "
+    "copy=7/7 in 1 emits[init=2,draft=25,bonus=19,verify=1] "
+    "timing[backbone=286.0ms mtp=25.3ms sample=4.8ms cache=7.2ms]"
+)
+
+
+def test_parses_the_copy_field_of_a_real_line():
+    record = mtp_log.parse_line(REAL_COPY_LINE)
+    assert record is not None
+    assert (record.cycles, record.accepted, record.drafted) == (20, 18, 19)
+    assert (record.copy_accepted, record.copy_drafted, record.copy_cycles) == (7, 7, 1)
+    assert record.depth_accepted == [18]
+    assert record.emits["verify"] == 1
+    assert record.backbone_ms == pytest.approx(286.0)
+
+
+def test_lines_without_a_copy_field_leave_the_copy_metrics_null():
+    for line in (FULL_LINE, MINIMAL_LINE, TOK_PER_CYCLE_LINE, V085_NO_DRAFT_LINE):
+        record = mtp_log.parse_line(line)
+        assert (record.copy_accepted, record.copy_drafted, record.copy_cycles) == (None, None, None)
+
+
 def test_parses_the_omlx_085_line_with_no_drafts():
     record = mtp_log.parse_line(V085_NO_DRAFT_LINE)
     assert record is not None

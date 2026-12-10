@@ -8,7 +8,9 @@ writes one line per finished sequence to logs/server.log:
       timing[backbone=<X>ms mtp=<Y>ms sample=<S>ms cache=<C>ms]
       depth[d1=<a>/<d>,d2=<a>/<d>,...]
 
-The emits, timing and depth sections may be missing. This parser is tolerant of
+A sequence that used the context-copy draft path also prints `copy=<a>/<d> in <c>`
+(accepted and drafted tokens of that second draft source, and its cycles) before
+`emits[`. The emits, timing, depth and copy sections may be missing. This parser is tolerant of
 that and of extra whitespace. It reads token counts and timings only; no prompt
 or completion text appears on these lines.
 """
@@ -38,6 +40,7 @@ TIMING_RE = re.compile(r"timing\[(?P<body>[^\]]*)\]")
 DEPTH_RE = re.compile(r"depth\[(?P<body>[^\]]*)\]")
 KV_RE = re.compile(r"(\w+)=([\d.]+)")
 DEPTH_ENTRY_RE = re.compile(r"d(\d+)=(\d+)/(\d+)")
+COPY_RE = re.compile(r"\bcopy=(?P<accepted>\d+)/(?P<drafted>\d+) in (?P<cycles>\d+)")
 
 
 @dataclass
@@ -55,6 +58,9 @@ class MTPRecord:
     timing_ms: dict[str, float] = field(default_factory=dict)
     depth_accepted: list[int] | None = None
     depth_drafted: list[int] | None = None
+    copy_accepted: int | None = None
+    copy_drafted: int | None = None
+    copy_cycles: int | None = None
     observed_at: float | None = None
     raw: str | None = None
 
@@ -129,6 +135,11 @@ def parse_line(line: str, observed_at: float | None = None) -> MTPRecord | None:
         if entries:
             record.depth_accepted = [a for _, a, _ in entries]
             record.depth_drafted = [t for _, _, t in entries]
+    copy = COPY_RE.search(line)
+    if copy:
+        record.copy_accepted = int(copy["accepted"])
+        record.copy_drafted = int(copy["drafted"])
+        record.copy_cycles = int(copy["cycles"])
     return record
 
 
