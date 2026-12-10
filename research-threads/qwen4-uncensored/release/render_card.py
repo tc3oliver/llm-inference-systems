@@ -142,7 +142,9 @@ def build(model_dir, stock_jsonl, stock_analysis):
     for lab, a, med, ratios, n in runs:
         speed += (f"### On {lab}\n\n{n} generated prompts (code, prose, tool JSON, reasoning; about 1K tokens in, 256 out, greedy), every arm and setting "
                   f"on every prompt, one request at a time on an Apple M4 Max with 64 GB.\n\n{med}\n\n"
-                  f"Paired ratios over prompts, geometric mean with a 95% interval:\n\n{ratios}\n\n")
+                  f"Paired ratios over prompts, geometric mean with a 95% interval:\n\n{ratios}\n\n"
+                  f"Against oQ4e: with MTP off, {rel(a['off_ratio_main_over']['oq4e'])}, {verdict(a['off_ratio_main_over']['oq4e'], 'oQ4e')}; "
+                  f"at MTP depth 2, {rel(a['primary_d2_ratio_main_over']['oq4e'])}, {verdict(a['primary_d2_ratio_main_over']['oq4e'], 'oQ4e')}.\n\n")
     sections = {
         "name": ARMS["main"], "repo_id": "tc3oliver/" + ARMS["main"], "hero": hero,
         "wins": "\n".join(f"- {w}" for w in wins), "limits": "\n".join(f"- {w}" for w in limits),
