@@ -69,7 +69,15 @@ Single-factor arms, stage 1 (global within the factor):
 | exp-g32 | all expert tensors 4-bit g32 | +2.01 GB | +63 MB |
 | exp-g128 | all expert tensors 4-bit g128 (take-away) | -1.01 GB | -32 MB |
 
-Expert donor tensors come from donor builds of the quantizer with a per-tensor plan override (so they carry the same imatrix weighting as the base);
+**First pass without refinement.** A full-recipe donor build is about an hour of GPU time, so the first sensitivity pass (stages 1 and 2) quantizes every changed group from BF16 with plain
+round-to-nearest, and every raised arm is compared with a matching control in which the same tensors are requantized the same way at the oQ4e precision (for the experts: all
+120 expert tensors, 4-bit g64, round-to-nearest, "ctrl-E"). Each comparison then differs in precision alone, not in refinement; the control sits above the refined oQ4e in KL and the
+gap is reported once. The ranking assumes that refinement (imatrix weighting and the Hessian code refinement) does not reorder the groups; this is checked once, on a finalist, by rebuilding it with the
+full recipe and comparing its gain over the full-recipe oQ4e with the pass 1 prediction. Full-recipe builds are only for one or two finalists. If the imatrix weighting can be applied per tensor without
+refinement (`_weighted_affine_quantize`), it is used for both arm and control and reported; otherwise plain rounding. The PLE table and `lm_head` are round-to-nearest in the quantizer itself
+(reproduction check below), so their control is oQ4e unchanged.
+
+Earlier text, kept for the finalists: expert donor tensors come from donor builds of the quantizer with a per-tensor plan override (so they carry the same imatrix weighting as the base);
 PLE and `lm_head` are plain round-to-nearest in the quantizer, and the assembly script's reproduction check (requantize the base bit width from BF16, compare with the
 base tensor) must pass before any such arm is read. If it does not pass, that arm is void.
 
