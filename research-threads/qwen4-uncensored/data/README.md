@@ -122,8 +122,8 @@ temporary shard, no index, or an incomplete output; the earlier loop printed onl
 
 ## Rebuilt main and the hc4 arm
 
-Naming note: in the sections above, "main" files named `*-main-imat2.*` (and the `bootstrap-main-imat2-vs-srcmtp.json` files) are the earlier main
-build. Files named `*-oQ4h-hc8-mtp.*`, `s1-*-oQ4h-hc8-mtp.*` and `*-hc4-mtp.*` in this section are the rebuilt main and the hc4 rebuild, scored on
+Superseded: these files score the loaded builds of main and hc4 (built under concurrent load; build output varies with load), kept for the record. The final idle builds are scored in the section after this one. Naming note: in the sections above, "main" files named `*-main-imat2.*` (and the `bootstrap-main-imat2-vs-srcmtp.json` files) are the earlier main
+build. Files named `*-loaded-hc8.*`, `*-loaded-hc4.*` (and `bootstrap-loaded-hc8-vs-*`) in this section are the rebuilt main and the hc4 rebuild, scored on
 seed 0 (no prefix) and seed 1 (`s1-`). `kl-main-imat2.jsonl` is the earlier main on seed 0 (renamed from a rerun file); `*-nohc8-*` files are void.
 
 `all` KL / top-1: main 0.02619 / 0.8914 (seed 0), 0.02644 / 0.8915 (seed 1); hc4 0.03176 / 0.8698 (seed 0), 0.03053 / 0.8850 (seed 1).
