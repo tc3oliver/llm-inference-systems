@@ -76,3 +76,25 @@ zero) with KL unchanged within its interval. Differences of that size between ar
 
 Void, see the heading (main minus the no-op no-hc8 build; it only shows two near-identical builds score alike): KL and top-1 differences are indistinguishable from zero overall and in every category, on this
 reference. Not established: any quality effect of hc8 below what 64 sequences can resolve, or on tasks.
+
+## Held-out reference (seed 1)
+
+A second BF16 reference from the same source and settings (`--n-seq 64 --seq-len 512 --k 64 --seed 1`, 209 s, peak 5.9 GB). The synthetic categories
+are regenerated from the new seed; the wikitext lines are drawn from the same 300-line pool with a different shuffle, so lines (not whole
+sequences) can recur. No sequence is identical to one in the first reference. Files: `s1-kl-*.jsonl`, `s1-perseq-*.npz`, `s1-bootstrap-ours-vs-*.json`
+(same method as above). Scored: srcmtp build, oQ4h (`9db9ee0`), oQ4e (`2c74665`); `all` KL / top-1: 0.02590 / 0.8944, 0.02530 / 0.8913,
+0.02845 / 0.8859.
+
+| srcmtp build minus | KL, all (95% CI), seed 1 | seed 0 (above) | top-1, all (95% CI), seed 1 | seed 0 |
+|---|---|---|---|---|
+| oQ4h | +0.0006 [-0.0001, +0.0013] | -0.0005 [-0.0014, +0.0004] | +0.0032 [-0.0014, +0.0082] | +0.0007 [-0.0060, +0.0072] |
+| oQ4e | -0.0026 [-0.0042, -0.0011] | -0.0020 [-0.0033, -0.0008] | +0.0085 [+0.0015, +0.0173] | +0.0050 [-0.0023, +0.0127] |
+
+Held out, the lower KL than oQ4e reproduces (interval excludes zero on both references, driven by wikitext on seed 1: -0.0094 [-0.0122, -0.0067]), and
+top-1 is higher with the interval excluding zero on seed 1 only. Against oQ4h the sign of the KL difference flips between references and every interval
+includes zero: indistinguishable, which is the reading from seed 0 as well. Measured on two 64-sequence references with partly shared wikitext lines;
+not task quality.
+
+Not done: the main build (new MTP head) was not scored on this reference, because its directory was being rebuilt when scoring reached it (the
+scoring script prints only the `all` row and hid the failure). So whether the main-versus-srcmtp top-1 gap of 0.8 points reproduces is not
+established; the seed-0 main files above are of the earlier checkpoint and cannot be rescored.
