@@ -39,7 +39,7 @@ def diff(m, a, b):
     def val(r):
         if m == "acc": return r["accepted"] / r["drafted"] if r.get("drafted") else None
         if m == "tpc": return r["mtp_tokens"] / r["cycles"] if r.get("cycles") else None
-        return r["copy_accepted"] / r["mtp_tokens"] if r.get("copy_accepted") is not None else None
+        return (r.get("copy_accepted") or 0) / r["mtp_tokens"] if r.get("mtp_tokens") else None  # no copy= field means no copy cycles
     v = [(val(D[a][p]), val(D[b][p])) for p in valid]
     return boot([x - y for x, y in v], False) if all(None not in t for t in v) else None
 
