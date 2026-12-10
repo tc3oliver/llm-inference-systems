@@ -30,6 +30,18 @@ def bf16_key(prefix):
     raise ValueError(f"no BF16 name rule for {prefix}")
 
 
+def expert_key(prefix):
+    """(BF16 tensor name, row slice) of a routed-expert projection, or None. gate_up_proj is [gate; up] along rows."""
+    m = re.fullmatch(r"language_model\.model\.layers\.(\d+)\.mlp\.switch_mlp\.(gate|up|down)_proj", prefix)
+    if not m:
+        return None
+    layer, proj = m.groups()
+    base = f"model.language_model.layers.{layer}.mlp.experts."
+    if proj == "down":
+        return base + "down_proj", None
+    return base + "gate_up_proj", (0, 512) if proj == "gate" else (512, 1024)
+
+
 def targets_of(wm, rx):
     return sorted(k[: -len(".scales")] for k in wm if k.endswith(".scales") and rx.search(k[: -len(".scales")]))
 
@@ -50,8 +62,15 @@ def main():
     bwm = json.loads((a.bf16 / "model.safetensors.index.json").read_text())["weight_map"]
 
     def fresh(t, bits, group):
-        k = bf16_key(t)
-        return mx.quantize(mx.load(str(a.bf16 / bwm[k]))[k], group_size=group, bits=bits, mode="affine")
+        ek = expert_key(t)
+        if ek:
+            k, rows = ek
+            w = mx.load(str(a.bf16 / bwm[k]))[k]
+            w = w if rows is None else w[:, rows[0]:rows[1]]
+        else:
+            k = bf16_key(t)
+            w = mx.load(str(a.bf16 / bwm[k]))[k]
+        return mx.quantize(w, group_size=group, bits=bits, mode="affine")
 
     if a.check:
         for t in targets_of(wm, re.compile(a.check)):

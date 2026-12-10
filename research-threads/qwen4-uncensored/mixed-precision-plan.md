@@ -12,6 +12,14 @@ bits and which can give some back.
 
 ## What the runtime allows (Observed, v0.8.5 source, desk reading; no model was loaded for it)
 
+Paths are relative to `omlx/patches/` at tag v0.8.5 (`318f6c65`). Routed experts: `qwen35_moe_gate_up.py` lines 65-110 (gate/up must match, regroup) and
+335 (`apply_qwen35_moe_gate_up_fusion`); `qwen35_moe_routed_decode.py` lines 109 (`_BITS`), 578-600 (`_quantized_ok`, affine only, bf16/fp16 scales), 647-685
+(shared-expert fold), 685-720 (`_build_plan`, `gu_fmt.fast`, down format separate), 912 (verify window, `WINDOW_MAX_ROWS = 16` at 122); `moe_verify_gather.py` lines
+24-26, 259 (`qmv_fast_layout`), 392 (`supported`). GDN: `qwen35_gdn_prework.py` lines 1314 (allowed bits and groups), 1377 (`_canonical_projection`), 1427
+(`_one_row_fused_projections`, all four share bits, group, mode). Hyper-connection: `mlx_vlm_qwen4_exp_compat/vendor/mlx_vlm/models/qwen4_exp/hc_fused.py` lines 47-48 and 663,
+`hc_projection.py` lines 45-46 and 263. Verify-window dense routing: `qwen35_verify_qmm.py` lines 99 (`_MIN_ROUTE_N`), 107 (`_SG8_MIN_ROWS = 4`), 808 (`sg8_eligible`), 959
+(`mma_eligible`), 1054 (`vk_eligible`, bits 4 or 8, 3 to 6 rows), 1579 (`_verify_route`).
+
 Hidden 2048, expert intermediate 512, 256 experts, top-8, bf16 activations.
 
 | group | stays on the fused path when | free choices |
@@ -68,8 +76,50 @@ Stage 2 (only for a stage 1 factor that passes the keep rule): the same change r
 then, where a block separates from the others, to single layers inside it. A cheap weighted-error proxy from BF16, the imatrix and the donor tensors
 may rank layers, and is accepted as a ranking only if its order agrees with the measured block order; it never replaces a KL measurement.
 
-Stage 3: compose the passing factors under a size cap of +3% of oQ4e (about +1.05 GB) and fill it greedily by measured KL gain per stored MB, with take-away arms
-(g128 or 3-bit in the lowest-gain layers, where measured) used to buy back size. At most two composites go forward.
+Stage 3: compose the passing factors per track: for the matched-size track keep the sum inside +1% by buying back size with the measured take-away arms (g128 or 3-bit in the lowest-gain layers, fewer PLE bits where a shard
+measures cheap); for the larger track fill the +8% budget greedily by measured KL gain per stored MB. At most one composite per track goes forward.
+
+## Two size tracks, named before any score
+
+Size decides what a result can claim, so there are two tracks and every result carries its track.
+
+- **Matched size** (the "better quantization" claim): stored bytes within 1% of oQ4e's 35.22 GB (35.2 to 35.6 GB at most, +0.35 GB). Added bits are paid for by
+  take-away arms inside the same plan: group 128 on insensitive expert tensors, 3-bit or group 128 in the least sensitive layers, and fewer bits on a part of the PLE table, within what
+  [`ple-precision`](../qwen4-compression/ple-precision.md) found (a uniform 4 to 3 bit table costs +0.0043 KL for -2.56 GB; whether some shards cost less is measured here, not assumed).
+  Peak physical memory must not exceed oQ4e's by more than the stored increase.
+- **Larger** (reported as larger, never as "same class"): a fixed budget of +8% stored, at most 38.0 GB, chosen now. It also has to complete the 128K cell of the
+  context sweep on a 64 GB machine with the memory guard unchanged, so that it fits at long context; a plan that does not is not a candidate in this track.
+
+A result in the larger track is compared with oQ4e and oQ4h and also with the best matched-size plan; "lower KL than oQ4e" alone is not a finding there.
+
+## Stage 0: speed probes, before any KL search
+
+"Little bandwidth" is a derivation. 5- and 6-bit unpacking may cost more than the bytes it saves, and `down_proj` at 5 bit is one suspect in the oQh gap
+([`decode-gap.md`](decode-gap.md)). So before the KL search, on unmodified v0.8.5, same machine, arms alternated in time (the multiprompt harness
+of [`RUNPLAN.md`](RUNPLAN.md): 40 generated prompts, greedy, 256 tokens, MTP off and fixed depth 2):
+
+| probe | arm | change from oQ4e (round-to-nearest from BF16, speed only; no quality claim) |
+|---|---|---|
+| P1 | down5 | `down_proj` 5-bit g64 in all 40 layers |
+| P2 | head8 | `lm_head` 8-bit g64 |
+| P3 | head4 | `lm_head` 4-bit g64 |
+
+The control is oQ4e itself. Round-to-nearest is used because only speed is read; a different MTP acceptance rate could move depth 2, so acceptance is reported next to
+tokens per second. Engagement is proven from the server log (the lines "fused routed-expert decode engaged" and "fused verify-window experts engaged"
+of `qwen35_moe_routed_decode.py`) for every arm that is read; an arm without them is void.
+
+Decision rules, fixed now: if P1 costs more than 2% decode speed at either setting (median paired ratio below 0.98), `down_proj` raising leaves the search space and
+only gate/up and group-size steps remain. P2 and P3 are a speed trade (they move MTP-off and depth 2 in opposite directions, by hypothesis): the result is reported
+for both settings and neither is adopted for speed unless the depth 2 gain is at least 2% with the MTP-off loss stated next to it. P3 is a quality risk
+(a 4-bit `lm_head` lost KL beyond the line on the official model, [`gdn-bits`](../qwen4-compression/gdn-bits.md)) and is KL-scored before it can enter any plan. The P1 result also goes to the
+profiling work that tests the oQh `down_proj` hypothesis.
+
+## Calibration and scoring text do not overlap
+
+The quantizer calibrates on its shipped texts (`oqe_calibration_data.json`, the refine texts). The KL corpora are seeded synthetic text in four categories
+(code, tool JSON, prose, wikitext test split) at seed 0 and seed 1, generated by `tools/quant_kl` and never written to disk. They are disjoint by construction in provenance, and checked in content:
+`scripts/mixed_overlap.py` tokenizes every calibration text and reports how many 32-token windows of each scoring sequence occur in them; the result is in the findings. A nonzero
+count is reported with the affected sequences, and the arm numbers are read with and without them.
 
 ## Selection rule
 
@@ -78,15 +128,15 @@ Stage 3: compose the passing factors under a size cap of +3% of oQ4e (about +1.0
   (10,000 draws, 95% percentile intervals), the same procedure as [`FINDINGS.md`](FINDINGS.md) section 1.
 - A factor is kept when its seed 0 paired KL difference to oQ4e has an upper bound below -0.0005. A take-away arm is kept when its lower bound is below +0.0005
   per 1 GB saved. Anything between is reported as not separated and is not used.
-- The number of plans scored on seed 0 is capped at 16 arms including the oQ4e control, and is reported in the findings as the count tried. Selection among
+- The number of plans scored on seed 0 is capped at 16 KL-scored arms including the oQ4e control (the stage 0 speed probes are not KL arms, except head8 and head4 if they go forward), and is reported in the findings as the count tried. Selection among
   tried arms is on seed 0 and its optimism is the reason seed 1 exists.
 
 ## Kill criteria
 
-1. After stage 1: no raising factor has an upper bound below -0.0005 on seed 0, or the best combination within the +3% cap is not below oQ4h-hc8's existing seed 0 KL
+1. After stage 1: no raising factor has an upper bound below -0.0005 on seed 0, or the best combination within the larger track's budget is not below oQ4h-hc8's existing seed 0 KL
    (0.02582): stop, report the negative, no speed run.
 2. A candidate is released to the deciding speed run only if on seed 0 and then seed 1 its KL is below oQ4e's with an interval excluding zero and not above oQ4h-hc8's,
-   and its stored size is within +3% of oQ4e.
+   and its stored size is inside its track's budget.
 3. The deciding run (matched in time, same MTP head, unmodified v0.8.5, depth 2 and MTP off): the candidate is not slower than oQ4e by more than 3% (lower bound of the
    paired ratio at least 0.97, the threshold used in [`FINDINGS.md`](FINDINGS.md) section 8). A plan that is better on KL and slower than that is a quality-tier
    result, not a speed advantage, and is reported as such.
