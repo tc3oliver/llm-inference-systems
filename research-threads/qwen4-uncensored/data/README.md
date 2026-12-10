@@ -195,6 +195,9 @@ only. Per-sample files hold scores and token counts, never completions; prompt s
 | `mtp-multiprompt-enriched.jsonl` | 480 | the same plus the context-copy fields recovered from the server log by `scripts/enrich_mtp.py` (checked record by record) |
 | `decode-gap-bytes.json` | 5 checkpoints | bytes per tensor group, active bytes per decoded token (MTP off) and routed-expert formats, from safetensors headers and `config.json` only, by `scripts/tensor_bytes.py`; used by [`../decode-gap.md`](../decode-gap.md) |
 | `decode-gap-speed.json` | 1 | median MTP-off decode gap between oQ4e and our oQ4h-hc8 over the 40 prompts of `mtp-multiprompt.jsonl`, by `scripts/decode_gap_speed.py` |
+| `mtp-confirm.jsonl` | 960 | confirmation run: 120 generated prompts x 4 arms x {off, d2}, numbers only, including the log's `copy=` fields as parsed (null where the finish line had none; `scripts/mtp_confirm.py` reads null as zero copy tokens only where tokens and cycles are present, valid for this runtime build, whose `_log_mtp_stats` prints the field only when a copy cycle ran) |
+| `mtp-confirm-analysis.json` | n/a | output of `scripts/mtp_confirm.py` on `mtp-confirm.jsonl` (119 valid prompts, one reasoning prompt dropped) |
+| `host-load-confirm.jsonl` | 466 | host-load samples during the confirmation run; its render-process count is a constant 24 idle processes |
 | `mcnemar.json`, `codesample-bootstrap.json`, `mtp-analysis.json`, `speed-summary.json` | n/a | outputs of `scripts/mcnemar.py`, `clustered_bootstrap.py`, `mtp_analysis.py`, `summarize_speed.py` |
 
 Not comparable across arms: the `peak_rss_gb` column of the speed files is process RSS. It differs between oQ4e and the oQ4h arms by about 11 GB,

@@ -23,8 +23,10 @@ source is 113.6 GB (113,646,523,896 bytes by its safetensors index) and does not
   hand-checked sample.
 - Memory: no difference in physical footprint between oQ4e and the oQ4h builds. The process-RSS gap seen in the speed files is an accounting artifact.
   Measured.
-- Speed and MTP: the new MTP head beats the source head at depth 2 on 40 prompts (decode +7.1 tok/s, acceptance +0.069), and not at depth 1. Against the
-  published builds no decode-speed claim follows from the 40-prompt run. The confirmation run is below and is still empty.
+- Speed and MTP, on the research runtime (upstream plus the open #5998 oQh fusion, see section 8): at depth 2 main decodes faster than the published
+  oQ4h (geometric-mean ratio 1.038 [1.025, 1.054]) and faster than the source MTP head on the same backbone (1.040 [1.030, 1.050]), and is **not shown to
+  be slower than oQ4e**: 0.990 [0.972, 1.008], whose lower bound clears the predeclared 0.97 threshold only narrowly. Nothing here says main is faster
+  than oQ4e. With MTP off oQ4e is faster (main/oQ4e 0.953 [0.951, 0.954]). Measured on 119 valid prompts, one runtime build.
 
 ## 1. Fidelity to BF16 (KL and top-1)
 
@@ -138,8 +140,9 @@ within a few percent. What it does not support: any MTP gain or MTP comparison f
 from a second draft source, context copy, not from MTP (below), and with one prompt per cell the differences at depth 2 (for example 128K: oQ4h 79.1 against
 main 70.8) are single-prompt differences. Host load: the machine was not idle. An always-on node process at 100% of one core was constant across all
 arms; OrbStack Helper exceeded 100% CPU during 23 of 60 round-0 cells (oQ4e 8, hc4 7, main 6, oQ4h 2, srcmtp 0) and 44 of 120 cells in rounds 1 and 2
-(`scripts/flag_cells.py`). No Remotion render process appears among the top three consumers in any sample, but the render-count column of the round-0
-sampler was invalid, so a short overlap with a render cannot be excluded for round 0. Not established: the effect of the flagged cells on any
+(`scripts/flag_cells.py`). No Remotion render process appears among the top three consumers in any sample. The render-process count column of the sampler carries no information: it was invalid
+in round 0 (a pgrep flag that does not exist on macOS) and in later files it counts 24 idle Remotion/chrome-headless-shell processes (0% CPU, up for days) that
+are present throughout, so a short overlap with an active render in round 0 cannot be excluded. Not established: the effect of the flagged cells on any
 number above; cells were not re-run.
 
 ### Context-copy drafting in the MTP log (Observed)
@@ -173,11 +176,44 @@ Main minus oQ4h at depth 2: decode +6.07 [-0.49, +10.87], acceptance +0.066 [+0.
 **no decode-speed claim against either published build follows from this run.** Acceptance is higher for main's head than for the comparators' at
 depth 2 (a property of the heads and the prompts), and the gain of depth 2 over MTP off is larger for main than for oQ4e (+0.10 [+0.04, +0.17]) and oQ4h
 (+0.07 [+0.02, +0.10]) as a ratio difference, but that is a ratio of two noisy quantities on prompts whose lengths differed. Not established: an MTP speed
-advantage over the published builds. The confirmation run (section 8) exists to test it with controlled lengths.
+advantage over the published builds. The confirmation run (section 8) tested it with controlled lengths.
 
 ## 8. Confirmation run for MTP speed
 
-Not yet run. Rule and design: `RUNPLAN.md`, "Confirmation run for MTP speed". This section stays empty until its data exist.
+Measured. This run was added after the 40-prompt result of section 7 (its output lengths were uncontrolled and its decode intervals were wide); the two are
+reported side by side and not pooled, and there was no third run to be had if this one failed. The rule (arms, settings, validity rule, statistics, reading)
+is in `RUNPLAN.md`, "Confirmation run for MTP speed". It was committed (a435c9f) before the run's first request. Two later commits (f23bc6f and b7bcd1c, a
+missing-copy-field reading in the analysis script and its docstring) landed at the moment the run started, before its first row was written, and change
+only how the copy share is read, not any decode statistic.
+
+Design as run: arms main, srcmtp, oQ4e, oQ4h; MTP off and fixed depth 2; 120 generated prompts (30 each of code, prose, tool JSON, reasoning; base seed
+5000; instructions long enough to reach the cap), 256 output tokens, greedy, thinking off, six blocks of twenty with every arm and setting visited once per
+block in rotated order (48 reloads); started 19:37, exited 20:55, 960 records. The server has no minimum-token option, so a prompt counts only if every
+arm and setting reached exactly 256 tokens: 119 prompts are valid, one reasoning prompt was dropped. Runtime: the research build (upstream `546aa681`
+plus the open #5998 fused oQh experts); stock behaviour is the subject of the next run, not this one.
+
+Primary, depth 2, geometric mean over prompts of the paired decode tok/s ratio main / other, 95% bootstrap interval over prompts:
+
+| main / other | depth 2 (primary) | MTP off (secondary) |
+|---|---|---|
+| oQ4h | 1.038 [1.025, 1.054] | 1.002 [0.999, 1.005] |
+| oQ4e | 0.990 [0.972, 1.008] | 0.953 [0.951, 0.954] |
+| srcmtp (head ablation) | 1.040 [1.030, 1.050] | 1.001 [0.999, 1.003] |
+
+Reading, applied as written. "Faster than oQ4h": the interval is above 1, so yes. "Faster than oQ4e": the interval includes 1, so not shown; this must not be
+written as faster than oQ4e anywhere. "Not slower than oQ4e": the lower bound is 0.972, above the 0.97 threshold by 0.002, so the criterion is met, narrowly.
+The release gate on performance (faster than oQ4h and not slower than oQ4e at depth 2) passes on this runtime, and it is the KL result against oQ4e
+(section 1) that supplies the advantage over oQ4e, not speed. The margin is small enough that a different draw of prompts could fall either side of
+0.97; it is a pass of a rule, not a demonstration of parity.
+
+Secondary, main minus other at depth 2 (paired differences, 95% intervals): acceptance +0.055 [+0.046, +0.065] against oQ4h, +0.051 [+0.041, +0.061]
+against oQ4e, +0.063 [+0.052, +0.074] against srcmtp; tokens per cycle +0.132 [+0.063, +0.229], +0.003 [-0.150, +0.137] (not separable from oQ4e even though
+acceptance is higher) and +0.108 [+0.084, +0.133]; copy share of tokens +0.006, -0.006 and +0.0001, all intervals including zero. Decode at depth 2 over
+MTP off, within each arm: main 1.424 [1.386, 1.463], srcmtp 1.371 [1.342, 1.402], oQ4e 1.369 [1.339, 1.402], oQ4h 1.374 [1.348, 1.401]. Interpretation
+(Inferred): the new head's higher acceptance converts into a larger MTP gain than the other three heads, which offsets oQ4e's roughly 5% faster
+backbone decode (MTP-off ratio 0.953) down to a statistical tie at depth 2. Host load during the run: 47 of 466 ten-second samples had a process other than
+the server, window server and the always-on node process above 100% CPU, 41 of them OrbStack Helper; the interleaved design spreads this across arms but
+cells were not individually screened or re-run. Not established: that the same ratios hold on unpatched upstream; see the next section of the plan.
 
 ## Limits that apply to everything above
 
