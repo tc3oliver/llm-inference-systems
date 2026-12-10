@@ -7,7 +7,7 @@ comes from `data/` through that script:
       --variant oQ4h-hc8-mtp --model-dir <model dir> --base-model OpenUncensored/Qwen4-35B-A3B-Uncensored \
       --base-rev 0b86787a3396095bc19ab2746ac58040ee53cc01 --omlx-commit 546aa681 --omlx-tested "<commits>" --hadamard \
       --repo-id tc3oliver/Qwen4-35B-A3B-Uncensored-oQ4h-hc8-mtp --compare-name <comparison> --compare-dir <its dir> \
-      --audience <hero.md> --notes <refusals-and-mtp.md> --evals ... --kl ... --perf ... --out README.md
+      --audience <hero.md> --notes <refusals-and-mtp.md> --evals ... (tools and vision summaries included) --kl ... --perf ... --out README.md
 
 `--audience` is the short hero paragraph; `--notes` carries the refusal-rate and MTP-speed sections (written from the
 results files, not by hand). A missing number renders as "not measured", and `upload.py` refuses a card that contains it.
