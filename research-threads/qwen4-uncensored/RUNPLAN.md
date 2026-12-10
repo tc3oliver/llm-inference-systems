@@ -170,6 +170,11 @@ figures next to the research-runtime ones. Context from the earlier fusion study
 
 ## Matched-head controls on an official release (written before its first request)
 
+**Withdrawn by the owner on 2026-12-11, before any request was made against it.** No small run and no full run of this section was or will be
+made, and its control directories were never completed (the queued graft job was cancelled; no weights were written). The text below is kept as
+written. The speed and quality contrasts against published competitors in it are not run; `scripts/mtp_arms.py` and `scripts/verify_graft.py` stay in
+the repository, unused.
+
 Why it exists. The release condition is now a reproducible speed or quality advantage over same-class competitors on an unmodified official oMLX
 release, with no clear capability regression, and the official MTP update must not be mistaken for the effect of our quantization. The published
 competitors carry the older MTP head, ours carries the new one, so a speed difference between our build and a published one mixes the head and the
@@ -319,3 +324,30 @@ Tooling written before the first request: `scripts/screen_run.py` (modes kinds, 
 Traditional Chinese kind is generated from a seeded vocabulary of Traditional-character phrases, tested to contain no simplified-only characters,
 about 1K tokens; being drawn from a small vocabulary it is repetitive and may favour copy-based drafting, so it is reported as its own kind and never
 pooled with the others). Physical footprint is sampled with `footprint -p` once a second in the runner.
+
+
+## Reduced stage-1 plan: our two builds on v0.8.5 (written before its first request)
+
+Decision of the owner, 2026-12-11: benchmarking competitors' checkpoints this way is dropped. This section supersedes the arms, the block list and the
+estimates of the stage-1 plan and its amendments above; their design (base cell, one factor at a time, correctness baseline, admission attempts,
+detectable differences, record fields, runner) is unchanged. Results already recorded against dsif2012 and zviratko stand as written.
+
+Arms, in every block: `ours_e` our oQ4e with the new official MTP head (the baseline; its backbone bit plan is that of the published dsif2012 oQ4e)
+and `hc8` our hc8 build (the arm where the oQh format matters). No competitor checkpoint is an arm anywhere. A mixed-precision candidate from the
+mixer line replaces or joins `hc8` only when its directory is handed over, and a candidate that decides something gets its own predeclaration.
+
+Runtime: v0.8.5 (`318f6c65`, venv and kernels as built for #86, key and base of its own). Other runtimes come last and only for what a card needs to
+state, with their own predeclaration; none is built now.
+
+Blocks, in order, each holding the GPU lock only while it runs, arms and settings interleaved within each hold. Estimated GPU hours (from earlier
+runs: about 4 s per short request, 20 s per reload, about 3 min for a 128K prefill; estimates, not budgets):
+1. Correctness: autoregressive A, B (no reload), C (after reload), then depths 1, 2, 3, 20 prompts (5 per kind: code, English, Traditional Chinese,
+   tool calling), two arms: about 0.25 h.
+2. Decoding: autoregressive and depths 1, 2, 3, the same four kinds, 8 prompts per kind and cell, two arms: about 0.5 h.
+3. Context: autoregressive and depth 2, code and English, 1K, 8K, 32K at three prompts and 128K at two, with admission attempts: about 0.7 h.
+4. Concurrency: 1, 2, 4, 8 simultaneous requests at 1K and 8K, autoregressive and depth 2, three repeats: about 0.8 h.
+Total about 2.3 h. With two arms and 8 prompts per kind the smallest detectable speed ratio at depth 2 is about 10% in block 2, and with MTP off
+about 1.5% (amendment 5); blocks 3 and 4 show only large effects and are read for memory, admission and shape.
+
+The deciding speed test is not part of screening: it is the final candidate against `ours_e` on v0.8.5 with the same head, on fresh prompts, with its
+own predeclaration written when the candidate exists.
