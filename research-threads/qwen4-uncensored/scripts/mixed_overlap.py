@@ -19,7 +19,7 @@ p.add_argument("calib", nargs="+")
 p.add_argument("--ref", action="append", required=True)
 p.add_argument("--window", type=int, default=32)
 a = p.parse_args()
-tok = load_tok(a.model)
+tok = load_tok(a.model, {"trust_remote_code": True})
 W = a.window
 seen = set()
 n_tok = 0

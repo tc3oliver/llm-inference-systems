@@ -53,8 +53,9 @@ allocator-v2 cost model was killed, so speed is decided by a timed pair, never b
 
 ## Arms and search space
 
-Base: published oQ4e bytes for the sensitivity stage (backbone KL does not depend on the MTP head, and the in-house oQ4e rebuild with the new head
-replaces it for the final candidates). Every changed tensor is quantized from the BF16 source by the same quantizer as the base
+Base and baseline: our own oQ4e build with the official MTP head (built from the BF16 source by the same quantizer, same cached imatrix), the one baseline for KL, size and speed. No published
+checkpoint is scored or timed in this line, and no tensor of a published checkpoint enters an arm or a candidate (the earlier plan text that swapped into a published oQ4e is superseded; no arm was built from it).
+Numbers already recorded in this repository for other builds may be cited as they stand. Every changed tensor is quantized from the BF16 source by the same quantizer as the base
 (oMLX `546aa681`, same cached imatrix), and every other tensor is byte-identical to the base (asserted by the assembly script).
 
 Single-factor arms, stage 1 (global within the factor):
@@ -90,7 +91,7 @@ Size decides what a result can claim, so there are two tracks and every result c
 - **Larger** (reported as larger, never as "same class"): a fixed budget of +8% stored, at most 38.0 GB, chosen now. It also has to complete the 128K cell of the
   context sweep on a 64 GB machine with the memory guard unchanged, so that it fits at long context; a plan that does not is not a candidate in this track.
 
-A result in the larger track is compared with oQ4e and oQ4h and also with the best matched-size plan; "lower KL than oQ4e" alone is not a finding there.
+A result in the larger track is compared with our oQ4e and with the best matched-size plan; "lower KL than oQ4e" alone is not a finding there.
 
 ## Stage 0: speed probes, before any KL search
 
@@ -130,7 +131,7 @@ This plan feeds the release selection in [`PROGRAM.md`](PROGRAM.md); where the t
   bits, and gate/up may differ from down. Until the per-format latency table exists (measured on v0.8.5 by the profiling work), the stage 0 probes stand in for it;
   once it exists it replaces them, and no format outside the compatibility table is searched.
 - **Pareto, not nominal bits.** Plans are compared on the frontier of KL against stored bytes (and against bytes read per token and measured decode ratio where measured), at equal
-  storage budget, with the published builds (oQ4e, oQ4h, our oQ4h-hc8) plotted from the same data files. A "5-bit plan" and a "4-bit group-32 plan" of equal bytes are compared at that byte count.
+  storage budget, with our oQ4e as the baseline point (the published builds are not scored here and are not on this plot; earlier recorded rows may be cited in prose). A "5-bit plan" and a "4-bit group-32 plan" of equal bytes are compared at that byte count.
 - **Data roles.** Seed 0 is early screening only. Plans are chosen on the selection set defined by the evaluation line (disjoint from calibration and final), with full-vocabulary
   KL next to the top-64-plus-tail lower bound, each labelled. The final set is never used here. Seeds 0 and 1 have both been used to compare builds, so neither
   is untouched; seed 1 below is a replication check on the finalists, not a held-out final set.
@@ -155,9 +156,8 @@ This plan feeds the release selection in [`PROGRAM.md`](PROGRAM.md); where the t
 
 ## Kill criteria
 
-1. After stage 1: no raising factor has an upper bound below -0.0005 on seed 0, or the best combination within the larger track's budget is not below oQ4h-hc8's existing seed 0 KL
-   (0.02582): stop, report the negative, no speed run.
-2. A candidate is released to the deciding speed run only if on seed 0 and then seed 1 its KL is below oQ4e's with an interval excluding zero and not above oQ4h-hc8's,
+1. After stage 1: no raising factor has an upper bound below -0.0005 on seed 0, or the best combination within the larger track's budget is not below our oQ4e's KL by the 3% of the stopping rule: stop, report the negative, no speed run.
+2. A candidate is released to the deciding speed run only if on seed 0 and then seed 1 its KL is below our oQ4e's with an interval excluding zero,
    and its stored size is inside its track's budget.
 3. The deciding run (matched in time, same MTP head, unmodified v0.8.5, depth 2 and MTP off): the candidate is not slower than oQ4e by more than 3% (lower bound of the
    paired ratio at least 0.97, the threshold used in [`FINDINGS.md`](FINDINGS.md) section 8). A plan that is better on KL and slower than that is a quality-tier
