@@ -230,3 +230,22 @@ never benchmarked here).
 | `splits-v1-final-ledger.jsonl` | 0 now | one row per (checkpoint, shard) of the final set once scored; written by `tools.quant_kl score` after a successful run, read before. |
 | `quality-sel-kl-oQ4h-hc8-mtp.jsonl`, `quality-sel-perseq-oQ4h-hc8-mtp.npz` | 6 rows (`all` plus five categories), 400 per-sequence values | `tools.quant_kl score --full-kl` of our oQ4h-hc8 build (unpublished) against the BF16 reference for the 400-sequence selection set (`../quality-splits.md`; 204,400 positions, exact full-vocabulary KL, `kl_kind: full`; `kl_topk_mean` is the old top-64 plus tail bound on the same positions). 270 s including model load; peak 23.3 GB. `all` KL 0.0408 (top-64 bound 0.0366); by category code 0.0139, English 0.0357, reasoning 0.0241, tool calling 0.0366, Traditional Chinese 0.0938. The run printed 3 of 204,400 positions where the bound exceeded the full KL by more than 1e-4 (0.0015% of positions; every per-sequence and per-category mean obeys full >= bound). **Inferred**, not isolated: the bound's tail mass `1 - sum(top-64 probabilities)` is a difference of float32-derived numbers and loses precision when the candidate's tail is tiny, and the full-vocabulary value does not compute it. Later runs record the count and the largest shortfall (`n_below_bound`, `max_bound_shortfall`). Evidence: Measured, one run. |
 | `oqe-cal-mix-v1.json` | 1 | calibration mix for the calibration-content build: seed, replaced row positions and source rows of the calibration split (numbers only, no text); made by `scripts/make_cal_mix.py`. |
+
+## DFlash2 correctness check (2026-12-11, `dflash-plan.md`)
+
+One runtime (oMLX v0.8.6rc1, native Qwen4 DFlash2, block 4, default draft quantization), draft `RadixArk/Qwen4-35B-A3B-Dflash2` at
+`162f0a55c9d0649a91eaf7d4514df15f6c5c95c8`. Produced by `scripts/dflash_run.py check`. Every row is one request pair: token-sequence match length from the
+per-token logprobs, lengths, finish reasons, the autoregressive top-1 minus top-2 log-probability gap at the first divergence, and (DFlash and MTP arms)
+cycles, accepted and drafted counts and the server's cumulative timing fields from its per-sequence log line. No prompt or output text. Class column:
+`identical`, `tie` (gap at most 0.05 nats) and `defect_candidate` are the predeclared rule; a candidate is not a verdict. Prompts are generated from seeds
+(`--seed 1200`, 4 per kind). Measured, one pair per prompt.
+
+| file | rows | what |
+|---|---|---|
+| `dflash-check-rc1-oQ4e-seq.jsonl` | 67 | our oQ4e build (official MTP head): AR vs AR control and AR vs DFlash, 25 prompts (code, prose, zh-TW, tool JSON, tool call, stop string, image), then 4- and 8-wide concurrent runs of the first design (no same-width control; superseded by the next file for concurrency) |
+| `dflash-check-rc1-oQ4e-conc-long.jsonl` | 29 | the same build: solo AR, same-width AR repeated, and DFlash at width 2 and 4, plus 8K- and 32K-token prompts |
+| `dflash-check-rc1-oQ4h-hc8.jsonl` | 55 | our oQ4h-hc8 build: 25 prompts plus the 8K and 32K prompts |
+| `dflash-check-rc1-oQ4h-hc8-vs-mtp.jsonl` | 104 | the same build: 20 prompts against MTP depth 1, 2, 3 and DFlash, same server start |
+| `dflash-check-rc1-official-oQ4e.jsonl` | 45 | the official `mlx-community/Qwen4-35B-A3B-oQ4e-mtp` at `1818a053e7a73515b84be7661dd628c4db7e375f`: 22 prompts, AR vs AR and AR vs DFlash |
+
+The `dsif2012` oQ4e named in the task was removed from the machine on 2026-12-11 (see Deleted checkpoints); the oQ4e here is the thread's own build.
