@@ -29,7 +29,7 @@ $wins
 
 ## Quick start
 
-Needs oMLX with the oQh format version 1 loader, which has been in upstream since v0.8.0. Tested on upstream commit `546aa681`; v0.8.5 (older) and v0.8.6rc1 (that commit plus five later ones) were not tested.
+Needs oMLX with the oQh format version 1 loader, which has been in upstream since v0.8.0. All numbers on this card are from upstream commit `546aa681`. On v0.8.5, built from source with its native kernels, the model loads, answers a chat, a tool call and an image request, and MTP drafting runs (one short check, no speed measured). v0.8.6rc1 (`546aa681` plus five later commits) was not tested.
 
 ```bash
 hf download $repo_id --local-dir ~/.omlx/models/$name
