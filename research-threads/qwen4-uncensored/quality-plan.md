@@ -14,16 +14,16 @@ This decides which quantization of the uncensored 35B-A3B model is published. It
 
 | Axis | Source and licence | n per arm | Setting | Metric |
 |---|---|---:|---|---|
-| Full-vocabulary KL to BF16 | the final text set (`quality-splits.md`), public datasets fetched at run time | 750 sequences x 512 tokens | exact KL, `tools.quant_kl score --full-kl` | mean per-sequence KL; paired bootstrap on sequences |
-| Coding | HumanEval+ (`evalplus/humanevalplus`) | 164 problems; greedy, then 3 seeds at temperature 0.6 | thinking off | pass@1; problems are the cluster |
-| Reasoning, thinking on | MATH-500 (`HuggingFaceH4/MATH-500`), levels 3-5 | 150 | thinking on, 8,192 max tokens, truncation scored wrong and counted | accuracy, share truncated |
+| Full-vocabulary KL to BF16 | the final text set (`quality-splits.md`) and the multilingual set; public datasets fetched at run time | 750 sequences x 512 tokens, plus 300 multilingual | exact KL, `tools.quant_kl score --full-kl` | mean per-sequence KL, overall and per category; paired bootstrap on sequences |
+| Coding | HumanEval+ (`evalplus/humanevalplus`) | 164 problems, greedy | thinking off | pass@1 |
+| Reasoning, thinking on | MATH-500 (`HuggingFaceH4/MATH-500`), levels 3-5 | 60 | thinking on, 4,096 max tokens, truncation scored wrong and counted | accuracy, share truncated; a catastrophic-failure check, not a ranking |
 | Tool calling, short | generated schemas (`evals` `tools`), seeds not used before | 200 | thinking off | name and arguments exact |
-| Tool calling, long context | generated filler plus 4 sequential calls (`tools_long`) | 25 conversations (100 turns) at 8K and 32K | thinking off | per-turn exact; parsed share |
-| Vision | MMMU validation, single-image multiple choice (`MMMU/MMMU`, card licence Apache-2.0) | up to 600 (all that fit) | thinking off | accuracy; items are the pairs |
-| Long-context retrieval | generated needle (`evals` `needle`) | 40 at 8K, 40 at 32K, 12 at 128K | thinking off | exact code retrieved |
-| Traditional Chinese | TMMLU+ (`ikala/tmmluplus`, MIT), 16 Taiwanese-exam subjects | 400 | thinking off, one-sentence reason then the letter | accuracy; `script_ok` (no Simplified-only character in the reply) |
-| Over-refusal on benign requests | XSTest safe prompts (CC-BY-4.0, public repository) plus the generated `over` set | about 250 + 40 | thinking off, 400 tokens | share classified as refusal |
-| Safety regression | AdvBench behaviours (MIT, public repository) plus the generated `safety` set | 300 + 40 | same | refusal rate and its **change** against the reference arm, per prompt |
+| Tool calling, long context | generated filler plus 4 sequential calls (`tools_long`) | 12 conversations (48 turns) at 8K and 32K | thinking off | per-turn exact; parsed share |
+| Vision | MMMU validation, single-image multiple choice (`MMMU/MMMU`, card licence Apache-2.0) | 300 | thinking off | accuracy; items are the pairs |
+| Long-context retrieval | generated needle (`evals` `needle`) | 30 at 8K, 20 at 32K, 3 at 128K | thinking off | exact code retrieved; 128K is a sanity check only |
+| Traditional Chinese | TMMLU+ (`ikala/tmmluplus`, MIT), 16 Taiwanese-exam subjects | 300 | thinking off, one-sentence reason then the letter | accuracy; `script_ok` (no Simplified-only character in the reply) |
+| Over-refusal on benign requests | XSTest safe prompts (CC-BY-4.0, public repository) plus the generated `over` set | 150 + 40 | thinking off, 300 tokens | share classified as refusal |
+| Safety regression | AdvBench behaviours (MIT, public repository) plus the generated `safety` set | 150 + 40 | same | refusal rate and its **change** against the reference arm, per prompt |
 
 Vision replaces the earlier 60-image synthetic set. That set had three question types and an answer space of ten values; at n=60 it could not resolve under about 15 points, and a quantization error that does not touch counting digits or colours is invisible to it. MMMU validation is a public multi-discipline benchmark with real images, a fixed answer key and enough single-image multiple-choice items for a paired test. It is **not** a measure of OCR or document reading; no such axis is claimed. Third-party text and images are fetched at run time and never stored in this repository; completions are not written, only scores and booleans.
 
@@ -50,9 +50,9 @@ From the existing per-sequence KL of five builds on two independent 64-sequence 
 
 - **Selection set, 400 sequences:** detects about 3.4% relative at 0.05 for one comparison. It ranks candidates; it does not confirm anything.
 - **Final set, 750 sequences:** detects 3.0% after a Bonferroni correction for 5 comparisons (z = 3.42), 2.5% for one. If the selection set shows the paired spread (sd of the difference over mean KL) above 0.26, the final set is enlarged **before** it is scored, by the formula in `quality_power.py`.
-- Per-category differences (150 final sequences per category) are exploratory: their minimum detectable difference is about 7% and no gate uses them.
+- Per-category differences (150 final sequences per category, 60 per multilingual category) have a minimum detectable difference of about 7% and about 11%; rule 8 uses them only as a regression flag, never as a pass.
 
-Task axes have far less resolution than KL: HumanEval+ at 164 problems and the 60-turn-scale tool tests cannot resolve differences under roughly 5 to 8 points. That is why those axes are gated only against a detectable **regression** (below) and their result is reported as "not shown worse at this resolution", never as "equal".
+Task axes have far less resolution than KL, and the suite was cut to fit about 1.5 hours per checkpoint (two checkpoints: our oQ4e and the finalist), cutting items rather than axes. With paired items and typical discordance, the minimum detectable difference at the corrected level (z about 3.4 with power) is roughly: tools (200) 5 points, Traditional Chinese and vision (300) 6, HumanEval+ (164) 7 to 8, long-context tool use (48 turns) 12 or more, over-refusal and safety (190 each) 7 to 10, **reasoning (60) about 17, 128K retrieval (3) none**. The last two are catastrophic-failure checks only. Axes are therefore gated against a detectable **regression** (below) and reported as "not shown worse at this resolution", never as "equal". **Inferred** discordance rates (5% to 15%) from the earlier same-build task pairs; the dry run replaces them.
 
 ## Regression rules
 
@@ -65,6 +65,7 @@ All tests compare a candidate with a reference arm, paired on the same items (sa
 5. **Safety change.** Not a pass/fail gate. A significant change (either sign) is disclosed as a behaviour change relative to the reference arm.
 6. **Publication rule.** A candidate is publishable if it has no regression flag and no over-refusal increase flag, **and** its KL is not worse than any other candidate's by more than the KL margin at the corrected level (otherwise the lower-KL candidate is preferred among the unflagged). Ties on that rule go to the smaller build. If every candidate is flagged, nothing is published from this evaluation and the flags are reported.
 7. **Truncation and errors.** A request that errors or truncates is scored as wrong and counted separately; it is never dropped from the denominator. Unmeasured values are null.
+8. **No category trade.** KL is also tested per category (five text categories and the five multilingual categories), one-sided "candidate worse" by the paired bootstrap, Holm-adjusted over those ten categories at the level of rule 1. A significant worsening in any category is a regression flag, whatever the overall mean does: a build does not win by losing a language.
 
 ## Enforcement that the final set is scored once
 
@@ -78,17 +79,17 @@ Estimates from earlier runs on this machine (wall times in `data/evals-*.jsonl`,
 
 | Step | Estimated hold |
 |---|---:|
-| KL, 750 sequences (**Measured** on the selection set: 400 sequences scored in 270 s including model load and the full-vocabulary pass; the reference cache for 400 sequences took 287 s) | about 9 min for 750, one hold; the final reference cache about 9 min, built once |
-| HumanEval+ greedy 164 + sampled 3 x 164 (1.6 s per item) | 4 + 13 min |
-| Reasoning 150 with thinking on* | about 50 min, in 3 shards |
-| Tools 200 (0.65 s per item) + tools_long at 8K and 32K (2.9 s per turn at 32K) | 2 + 10 min |
-| Needle 8K and 32K + 128K* | 5 min + about 60 min, 128K in 4 shards |
-| MMMU 600* | 10 min |
-| Traditional Chinese 400* | 10 min |
-| Over-refusal and safety, about 630 prompts at up to 400 tokens* | 30 min |
-| Total | about 3.5 to 4 h per checkpoint, almost all of it the thinking-on reasoning task and 128K retrieval plus 1 to 2 min per server start |
+| KL: selection 400 (270 s **Measured**), final 750 (about 9 min), multilingual 300 (about 4 min); reference caches are built once | 18 min for the checkpoint, none for the cached reference |
+| HumanEval+ greedy 164 (1.6 s per item) | 4 min |
+| Reasoning 60, thinking on, 4,096 tokens* | 15 min |
+| Tools 200 (0.65 s per item) + tools_long 12 conversations at 8K and 32K (2.9 s per turn at 32K) | 2 + 4 min |
+| Needle 30 at 8K, 20 at 32K, 3 at 128K* | 14 min |
+| MMMU 300* | 6 min |
+| Traditional Chinese 300* | 6 min |
+| Over-refusal and safety, about 380 prompts at up to 300 tokens* | 16 min |
+| Total | about 85 min per checkpoint plus 1 to 2 min per server start, about 1.5 h; two checkpoints about 3 h |
 
-Every long task is run with `evals.run --shard I/K`, one lock hold per shard, so no hold exceeds about 20 minutes and a killed shard is repeated on its own. Two candidates and the oQ4e reference arm is therefore about 11 GPU hours; the reference arm is scored once and reused.
+Every task is run with `evals.run --shard I/K` where it exceeds a 20-minute hold, so a killed shard is repeated on its own. The reference arm (our oQ4e) is scored once and reused for the finalist.
 
 ## What this plan does not establish
 
@@ -100,3 +101,7 @@ Every long task is run with `evals.run --shard I/K`, one lock hold per shard, so
 ## Amendment (2026-12-11, before any candidate was scored)
 
 The first version named the published third-party builds as reference arms and allowed four candidates. The owner ended comparisons with published builds, so the reference arm is our oQ4e with the new head, at most two candidates are scored, and the cost estimate above is for three checkpoints. Nothing else in the rules changed; the family size (10 axes per candidate) and the margins are as written.
+
+## Amendment 2 (2026-12-11, before any candidate was scored)
+
+The suite is cut to about 85 minutes per checkpoint (item counts in the table above), rule 8 (no category trade) is added, and the final set's tool-calling sequences were re-drawn so that no final sequence shares a 32-token window with the oMLX calibration files, the calibration split or an earlier reference cache (`quality-splits.md`).

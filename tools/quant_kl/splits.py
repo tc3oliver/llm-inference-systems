@@ -98,10 +98,10 @@ def _pages(cat: str, n_rows: int, role: str) -> list[int]:
     return pages[ROLES.index(role) :: len(ROLES)]
 
 
-def _sequences(tok, cat: str, role: str, n_rows: int, fetch):
+def _sequences(tok, cat: str, role: str, n_rows: int, fetch, sources=None, pages=None):
     """Yield (token ids, page) candidate sequences of exactly SEQ_LEN tokens for one category and role."""
-    src = SOURCES[cat]
-    for page in _pages(cat, n_rows, role):
+    src = (sources or SOURCES)[cat]
+    for page in (pages if pages is not None else _pages(cat, n_rows, role)):
         rows = fetch(page)
         random.Random(f"{SEED}/{cat}/{page}").shuffle(rows)
         buf = []
@@ -218,6 +218,27 @@ def check(a):
                     "n_ge_threshold": int((c >= a.max_containment).sum()),
                     "n_ge_0.1_by_category": {k: int(((c >= 0.1) & (cat[x] == k)).sum()) for k in sorted(set(cat[x]))}}
                 ok &= bool((c < a.max_containment).all())
+    # shared 32-token windows: the strict rule. Enforced for the final set; reported for the others.
+    from mlx_lm.tokenizer_utils import load
+
+    tok = load(Path(a.tokenizer), {"trust_remote_code": True})
+    base = _window_set(tok, a.exclude_cache, a.omlx_calibration, [])
+    cal = _window_set(tok, [], [], [d / "calibration.npz"])
+    sets32 = dict(sets)
+    if a.multi:
+        sets32["multi"] = np.load(Path(a.multi) / "multi.npz", allow_pickle=False)["tokens"]
+        cat["multi"] = np.load(Path(a.multi) / "multi.npz", allow_pickle=False)["cats"]
+    w = {}
+    for r, ts in sets32.items():
+        for name, ex in (("oMLX calibration and earlier caches", base), ("calibration split", cal)):
+            if r == "calibration" and name == "calibration split":
+                continue
+            hit = [bool(grams(t, WINDOW) & ex) for t in ts]
+            w[f"{r} vs {name}"] = {"sequences_sharing_a_window": int(sum(hit)),
+                                   "by_category": {k: int(sum(h for h, c in zip(hit, cat[r]) if c == k)) for k in sorted(set(cat[r])) if any(h for h, c in zip(hit, cat[r]) if c == k)}}
+            if r in ("final", "multi"):
+                ok &= not any(hit)
+    rep["shared_32_token_windows"] = w
     rep["pass"] = bool(ok)
     print("{\n" + ",\n".join(f" {json.dumps(k)}: {json.dumps(v)}" for k, v in rep.items()) + "\n}")
     sys.exit(0 if ok else 1)
@@ -258,6 +279,166 @@ def calibration_json(a):
     json.dump(out, open(a.out, "w"), ensure_ascii=False)
 
 
+# --- multilingual scoring set and window repair -------------------------------------------------------------
+
+_TRAD = "這個們對說時點還沒麼來為發過從讓兩開長門問間東車見邊頭體氣實現經學應當關將進動種國與產處"
+_SIMP = "这个们对说时点还没么来为发过从让两开长门问间东车见边头体气实现经学应当关将进动种国与产处"
+WINDOW = 32  # a shared window of this many tokens counts as shared text, whatever the 13-gram containment says
+
+
+def _script_row(want: str):
+    """A render for Chinese rows that keeps only unambiguous ones: Traditional-only or Simplified-only characters."""
+    def render(r):
+        t = r["text"]
+        trad, simp = sum(c in _TRAD for c in t), sum(c in _SIMP for c in t)
+        return t if (trad >= 2 and simp == 0 if want == "trad" else simp >= 2 and trad == 0) else ""
+    return render
+
+
+def _fw2(cfg, lang_note=None, render=None):
+    return dict(dataset="HuggingFaceFW/fineweb-2", config=cfg, split="train", license="ODC-By",
+                render=render or (lambda r: r["text"]))
+
+
+MULTI = {
+    "zh_tw_web": dict(dataset="erhwenkuo/c4-chinese-zhtw", config="default", split="train", license="ODC-By (C4 derivative; card gives none)",
+                      render=_script_row("trad")),
+    "zh_cn": _fw2("cmn_Hani", render=_script_row("simp")),
+    "ja": _fw2("jpn_Jpan"),
+    "ko": _fw2("kor_Hang"),
+    "fr": _fw2("fra_Latn"),
+}
+MULTI_PER_CAT = 60
+# Used by `repair` when the primary source has no text left that is free of the quantizer's calibration windows.
+ALT = {"tool_calling": dict(dataset="glaiveai/glaive-function-calling-v2", config="default", split="train", license="Apache-2.0",
+                            render=lambda r: r["system"] + "\n\n" + r["chat"])}
+
+
+def _window_set(tok, caches, omlx_files, npz_files, n=WINDOW):
+    ex = set()
+    for c in caches:
+        for t in np.load(Path(c) / "reference.npz", allow_pickle=False)["tokens"]:
+            ex |= grams(t, n)
+    for f in omlx_files:
+        for texts in json.load(open(f)).values():
+            for t in texts:
+                ex |= grams(tok.encode(t), n)
+    for f in npz_files:
+        for t in np.load(f, allow_pickle=False)["tokens"]:
+            ex |= grams(t, n)
+    return ex
+
+
+def _fetcher(src):
+    def fetch(page):
+        return [x["row"] for x in _get(_ROWS.format(ds=src["dataset"], cfg=src["config"], split=src["split"],
+                                                    off=page * 100))["rows"]]
+    return fetch
+
+
+def build_multi(a):
+    """About 60 sequences each of a second Traditional Chinese source, Simplified Chinese, Japanese, Korean and French."""
+    from mlx_lm.tokenizer_utils import load
+
+    tok = load(Path(a.tokenizer), {"trust_remote_code": True})
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    seen, n_excl = _load_exclusions(tok, a.exclude_cache, a.exclude_omlx_calibration)
+    for f in a.exclude_npz:
+        for t in np.load(f, allow_pickle=False)["tokens"]:
+            seen |= grams(t)
+    w32 = _window_set(tok, a.exclude_cache, a.exclude_omlx_calibration, a.exclude_npz)
+    toks, cats, meta = [], [], {"seed": SEED, "seq_len": SEQ_LEN, "per_category": MULTI_PER_CAT, "window": WINDOW, "sources": {}}
+    for cat, src in MULTI.items():
+        info = _get(_ROWS.format(ds=src["dataset"], cfg=src["config"], split=src["split"], off=0))["num_rows_total"]
+        meta["sources"][cat] = {k: v for k, v in src.items() if k != "render"} | {
+            "revision": _revision(src["dataset"]), "num_rows": info, "fetched": time.strftime("%Y-%m-%d")}
+        got, used, dropped = 0, set(), 0
+        pages = list(range(min(info // 100, 200000)))
+        random.Random(f"{SEED}/multi/{cat}").shuffle(pages)
+        for ids, page in _sequences(tok, cat, "multi", info, _fetcher(src), MULTI, pages[:60]):
+            if containment(ids, seen) >= a.max_containment or grams(ids, WINDOW) & w32:
+                dropped += 1
+                continue
+            toks.append(ids), cats.append(cat), used.add(page)
+            got += 1
+            if got == MULTI_PER_CAT:
+                break
+        else:
+            sys.exit(f"multi/{cat}: only {got} sequences")
+        meta["sources"][cat] |= {"pages": sorted(used), "dropped_for_overlap": dropped}
+        print(f"multi {cat}: {got} sequences, {len(used)} pages, dropped {dropped}", flush=True)
+    np.savez(out / "multi.npz", tokens=np.stack(toks), cats=np.array(cats), role=np.array("selection"))
+    meta["sequence_sha256"] = [seq_hash(t) for t in toks]
+    json.dump(meta, open(out / "manifest-multi.json", "w"), indent=1)
+
+
+def repair(a):
+    """Replace final-set sequences that share any WINDOW-token window with the oMLX calibration, the calibration split or
+    an earlier reference cache, using further pages of the same source. Selection is left as built."""
+    from mlx_lm.tokenizer_utils import load
+
+    tok = load(Path(a.tokenizer), {"trust_remote_code": True})
+    d = Path(a.dir)
+    man = json.load(open(d / "manifest.json"))
+    z = np.load(d / "final.npz", allow_pickle=False)
+    toks, cats = list(z["tokens"]), list(z["cats"])
+    w32 = _window_set(tok, a.exclude_cache, a.exclude_omlx_calibration, [d / "calibration.npz"])
+    bad = [i for i, t in enumerate(toks) if grams(t, WINDOW) & w32]
+    print(f"{len(bad)} of {len(toks)} final sequences share a {WINDOW}-token window", flush=True)
+    keep = [i for i in range(len(toks)) if i not in set(bad)]
+    seen, _ = _load_exclusions(tok, a.exclude_cache, a.exclude_omlx_calibration)
+    for r in ("selection", "calibration"):
+        for t in np.load(d / f"{r}.npz", allow_pickle=False)["tokens"]:
+            seen |= grams(t)
+    for i in keep:
+        seen |= grams(toks[i])
+    new_t, new_c, repl, still = [toks[i] for i in keep], [cats[i] for i in keep], {}, {}
+    for cat in SOURCES:
+        need = PER_CAT["final"] - sum(1 for c in new_c if c == cat)
+        if need <= 0:
+            continue
+        src = SOURCES[cat]
+        used = set(man["roles"]["final"]["pages"][cat])
+        rest = [p for p in _pages(cat, man["sources"][cat]["num_rows"], "final") if p not in used]
+        got = 0
+        for ids, page in _sequences(tok, cat, "final", man["sources"][cat]["num_rows"], _fetcher(src), pages=rest):
+            if containment(ids, seen) >= a.max_containment or grams(ids, WINDOW) & w32:
+                continue
+            new_t.append(ids), new_c.append(cat), used.add(page)
+            seen |= grams(ids)
+            got += 1
+            if got == need:
+                break
+        if got < need and cat in ALT:  # the primary source is exhausted of text the quantizer's calibration does not share
+            alt = ALT[cat]
+            n_alt = _get(_ROWS.format(ds=alt["dataset"], cfg=alt["config"], split=alt["split"], off=0))["num_rows_total"]
+            pg = list(range(min(n_alt // 100, 100000)))
+            random.Random(f"{SEED}/final-alt/{cat}").shuffle(pg)
+            alt_pages = set()
+            for ids, page in _sequences(tok, cat, "final", n_alt, _fetcher(alt), {cat: alt}, pg[:400]):
+                if containment(ids, seen) >= a.max_containment or grams(ids, WINDOW) & w32:
+                    continue
+                new_t.append(ids), new_c.append(cat), alt_pages.add(page)
+                seen |= grams(ids)
+                got += 1
+                if got == need:
+                    break
+            man["sources"][cat + "_final_alt"] = {k: v for k, v in alt.items() if k != "render"} | {
+                "revision": _revision(alt["dataset"]), "num_rows": n_alt, "fetched": time.strftime("%Y-%m-%d"),
+                "pages": sorted(alt_pages)}
+        repl[cat], still[cat] = got, need - got
+        man["roles"]["final"]["pages"][cat] = sorted(used)
+        print(f"{cat}: replaced {got} of {need}", flush=True)
+    prev = man["roles"]["final"].get("window_repair", {})  # a second pass adds to the first
+    man["roles"]["final"].update(n_seq=len(new_t), sequence_sha256=[seq_hash(t) for t in new_t],
+                                 window_repair={"window": WINDOW, "replaced": {c: repl.get(c, 0) + prev.get("replaced", {}).get(c, 0) for c in SOURCES},
+                                                "short": still,
+                                                "removed_for_shared_window": len(bad) + prev.get("removed_for_shared_window", 0)})
+    np.savez(d / "final.npz", tokens=np.stack(new_t), cats=np.array(new_c), role=np.array("final"))
+    json.dump(man, open(d / "manifest.json", "w"), indent=1)
+
+
 def main():
     p = argparse.ArgumentParser(prog="splits")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -273,6 +454,22 @@ def main():
         else:
             s.add_argument("--dir", required=True)
             s.add_argument("--omlx-calibration", nargs="*", default=[])
+            s.add_argument("--multi", default=None, help="dir with multi.npz, checked against the same rules")
+    s = sub.add_parser("build-multi")
+    s.add_argument("--tokenizer", required=True)
+    s.add_argument("--out", required=True)
+    s.add_argument("--exclude-cache", nargs="*", default=[])
+    s.add_argument("--exclude-omlx-calibration", nargs="*", default=[])
+    s.add_argument("--exclude-npz", nargs="*", default=[], help="token files (the three splits) the new set must not overlap")
+    s.add_argument("--max-containment", type=float, default=0.5)
+    s.set_defaults(fn=build_multi)
+    s = sub.add_parser("repair")
+    s.add_argument("--tokenizer", required=True)
+    s.add_argument("--dir", required=True)
+    s.add_argument("--exclude-cache", nargs="*", default=[])
+    s.add_argument("--exclude-omlx-calibration", nargs="*", default=[])
+    s.add_argument("--max-containment", type=float, default=0.5)
+    s.set_defaults(fn=repair)
     s = sub.add_parser("calibration-json")
     s.add_argument("--tokenizer", required=True)
     s.add_argument("--dir", required=True)
