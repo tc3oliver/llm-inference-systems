@@ -22,7 +22,7 @@ SET = {"ar": mp.SETTINGS["off"], "d1": mp.SETTINGS["d1"], "d2": mp.SETTINGS["d2"
        "d3": {"mtp_enabled": True, "mtp_adaptive_max_depth": None, "mtp_fixed_depth": 3}}
 KINDS = ["code", "prose", "tool_json", "zh"]
 EXTRA = {"temperature": 0, "seed": 7, "chat_template_kwargs": {"enable_thinking": False}}
-TIE_NATS = 0.1  # RUNPLAN.md: a divergence whose reference top-two logit gap is below this is a near-tie
+TIE_NATS = 0.05  # RUNPLAN.md: a divergence whose reference top-two logit gap is below this is a near-tie
 
 ZH_A = ["港口", "山谷", "圖書館", "實驗室", "市場", "火車站", "學校", "工廠", "農場", "劇院", "橋梁", "溫室"]
 ZH_B = ["清晨", "午後", "深夜", "雨季", "冬天", "週末", "開幕前", "收成後", "停電時", "檢修期間"]

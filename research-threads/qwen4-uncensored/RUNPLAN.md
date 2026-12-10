@@ -303,7 +303,7 @@ that a factor is worth a stage-2 test.
    without a reload, run C after another reload. Only if A, B and C agree on every prompt (or the disagreements are themselves classified and counted)
    is a speculative mismatch read as an MTP matter. Every divergence stores the gap between the top two log-probabilities of the reference run
    at the first differing token (`top_logprobs`, 2, requested from the server; it is a log-probability difference, which equals the logit
-   difference); a divergence with a gap below 0.1 nats is called a near-tie, above is not, and a server that returns no log-probabilities in a
+   difference); a divergence with a gap below 0.05 nats is called a near-tie (changed from 0.1 on 2026-12-11, before any screening row existed, to match the rule of the DFlash screen so the two tables read side by side; a gap above 0.05 is a defect candidate), and a server that returns no log-probabilities in a
    mode gives class `no_logprobs`, which is reported as unexamined. The speculative modes are compared with the A-B-C baseline, not with zero.
 2. Arms. Blocks 1 and 2 keep all five arms. Runtime, context and concurrency blocks use two: dsif oQ4e and our hc8 (one oQ4e, one oQ4h; the other oQ4e and
    oQ4h arms share their bit plans and are near duplicates for these factors). An arm is added to a block only where a result surprises, and then
@@ -359,4 +359,4 @@ together) the ratio of each depth's decode tok/s to autoregressive on the same p
 prompts, with acceptance; a depth is called slower than autoregressive only if its interval lies below 1, faster only if above 1, otherwise not
 separable at that n. The card's recommended depth is read from these per-kind intervals, not from a pooled number, and a kind where the best depth
 differs from the others is reported as such. Identity: counts per class and the position and top-2 gap of every divergence; a divergence is a result,
-and a near-tie is one with a gap below 0.1 nats. Context and concurrency: medians per cell with admission outcomes, no ranking.
+and a near-tie is one with a gap below 0.05 nats; the raw gaps are kept in the output. Context and concurrency: medians per cell with admission outcomes, no ranking.
