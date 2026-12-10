@@ -268,3 +268,12 @@ default on the main sha.
 | `dflash-speed-summary-rc1.json`, `dflash-speed-summary-main.json` | per cell | `scripts/dflash_summarize.py`: per model, arm and kind, geometric-mean ratio against autoregressive on the same prompt with a 95% bootstrap interval, DFlash against each MTP depth, tokens per step, accepted over drafted, verify and draft milliseconds per step |
 | `dflash-check-main-oQ4e.jsonl` | 51 | the correctness check of the previous section on the main sha, our oQ4e, 25 prompts |
 | `dflash-memory.jsonl` | 9 | `scripts/dflash_run.py memory`: `footprint` (printed in whole GB) and RSS after load and three requests, autoregressive, MTP depth 2 and DFlash; first six rows are rc1 (oQ4e, then oQ4h-hc8), the last three main (oQ4e) |
+
+## Mixed-precision line (`mixed-*`)
+
+Plan: [`../mixed-precision-plan.md`](../mixed-precision-plan.md). Scored on the selection set (400 sequences of 512 tokens, five categories, `qwen4u-selection-v1`),
+full-vocabulary KL (`kl_kind` full), against the BF16 reference, by `tools/quant_kl score --full-kl`. Baseline for every arm is our own oQ4e with the official MTP head.
+
+| file | rows | what |
+|---|---|---|
+| `mixed-kl-oQ4e.jsonl`, `mixed-perseq-oQ4e.npz` | 6 rows (all and five categories); 400 sequences | our oQ4e on the selection set: all 0.04329 (top-64 lower bound 0.03878); per category code 0.01475, English 0.03728, reasoning 0.02695, tool calling 0.03700, zh-TW 0.10046. The 61 tool-calling sequences that share a 32-token window with the quantizer's calibration texts (`scripts/mixed_overlap.py`) are not removed from these rows; arms are read with and without them. |
