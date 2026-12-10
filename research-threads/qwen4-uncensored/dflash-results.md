@@ -7,7 +7,10 @@ Predeclaration: `dflash-plan.md`. Data: `data/dflash-*` (see `data/README.md`). 
 
 - **Measured** (our oQ4e, official oQ4e, v0.8.6rc1; our oQ4e again on main): single-request DFlash output is token-identical to autoregressive output on every
   pair tried: 25 prompts per run (code, prose, Traditional Chinese, tool JSON, tool calls with equal calls, stop string, image) and the 8K and 32K prompts, 74
-  pairs in total, with the autoregressive repeat also identical. One pair per prompt shows the divergence rate is not large; it does not bound it.
+  sequential pairs in total (our oQ4e on rc1: 25 + 2 long; official oQ4e on rc1: 22; our oQ4e on main: 25), with the autoregressive repeat also identical. One pair per prompt shows the divergence rate is not large; it does not bound it.
+- Reproducibility: the prompts are reproducible from the seed (`scripts/dflash_run.py check --subset basic --seed 1200`, code kind, 1024-token prompt, 256 new
+  tokens). The divergence does not recur on every run: per-run counts for DFlash on hc8 were 5 of 27 (`dflash-check-rc1-oQ4h-hc8.jsonl`) and 4 of 20
+  (`dflash-check-rc1-oQ4h-hc8-vs-mtp.jsonl`), code prompts 0, 1, 2 in both, tool JSON 3 and the 32K prompt only in the first, code 3 only in the second.
 - **Measured** (our oQ4h-hc8, v0.8.6rc1): DFlash diverged from autoregressive on 5 of 27 prompts in one run (including the 32K prompt) and on 4 of 20 in another
   (the sets differ). MTP depth 1, 2, 3 diverged on 2 of the same 20, at the same positions as DFlash on two code prompts. AR top-2 gaps at the divergences were 0.0 to 0.5
   nats. By the predeclared rule (gap above 0.05) three of them are defect candidates; **Inferred**: the multi-row verify path differs from one-row decode in
