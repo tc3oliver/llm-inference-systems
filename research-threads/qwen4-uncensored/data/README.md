@@ -57,8 +57,8 @@ VOID: the no-hc8 arm turned out to be a no-op (at quantisation level 4 the HC te
 files and rows below are kept for the record and must not be read as an HC ablation. The real ablation is the hc4 rebuild, scored further down.
 
 Same reference cache, scored with `--per-seq` (all 5-row KL files are produced by the same command as above; the main and no-hc8 files carry `all`
-KL 0.02624 / top-1 0.8838 and 0.02623 / top-1 0.8845). Files: `perseq-Qwen4-35B-A3B-Uncensored-oQ4h-hc8-mtp.npz` (main, new MTP head),
-`perseq-Qwen4-35B-A3B-Uncensored-oQ4h-nohc8-mtp.npz` (arm without hc8), and the bootstrap files `bootstrap-main-vs-srcmtp.json`,
+KL 0.02624 / top-1 0.8838 and 0.02623 / top-1 0.8845). Files: `perseq-main-imat2.npz` (main, new MTP head),
+`perseq-Qwen4-35B-A3B-Uncensored-oQ4h-nohc8-mtp.npz` (arm without hc8), and the bootstrap files `bootstrap-main-imat2-vs-srcmtp.json`,
 `bootstrap-main-vs-nohc8.json` (same method as above, main minus the other arm).
 
 | pair (main minus) | KL, all (95% CI) | top-1, all (95% CI) |
@@ -119,3 +119,31 @@ points on 16 sequences, carried most of it).
 
 `scripts/score-arms.sh` scores model dirs against a cache with `--per-seq` and exits non-zero, with a message, on a missing dir, a placeholder or
 temporary shard, no index, or an incomplete output; the earlier loop printed only the `all` row and hid such failures.
+
+## Rebuilt main and the hc4 arm
+
+Naming note: in the sections above, "main" files named `*-main-imat2.*` (and the `bootstrap-main-imat2-vs-srcmtp.json` files) are the earlier main
+build. Files named `*-oQ4h-hc8-mtp.*`, `s1-*-oQ4h-hc8-mtp.*` and `*-hc4-mtp.*` in this section are the rebuilt main and the hc4 rebuild, scored on
+seed 0 (no prefix) and seed 1 (`s1-`). `kl-main-imat2.jsonl` is the earlier main on seed 0 (renamed from a rerun file); `*-nohc8-*` files are void.
+
+`all` KL / top-1: main 0.02619 / 0.8914 (seed 0), 0.02644 / 0.8915 (seed 1); hc4 0.03176 / 0.8698 (seed 0), 0.03053 / 0.8850 (seed 1).
+
+| main minus | seed | KL, all (95% CI) | top-1, all (95% CI) |
+|---|---|---|---|
+| hc4 | 0 | -0.0056 [-0.0071, -0.0042] | +0.0216 [+0.0128, +0.0316] |
+| hc4 | 1 | -0.0041 [-0.0054, -0.0029] | +0.0065 [-0.0009, +0.0144] |
+| srcmtp build | 0 | +0.0004 [-0.0005, +0.0013] | -0.0002 [-0.0054, +0.0050] |
+| srcmtp build | 1 | +0.0005 [-0.0004, +0.0015] | -0.0029 [-0.0098, +0.0039] |
+
+HC ablation (main has 8-bit HC tensors, hc4 has 4-bit): hc4 is farther from BF16 on both references and the KL interval excludes zero on both;
+top-1 is lower with an interval that excludes zero on seed 0 only. Per category the KL difference favours main in all four categories on both
+references (wikitext largest, -0.013 and -0.010). Size of the safetensors shards: main 35,182,307,797 bytes, hc4 35,004,803,365 bytes, a difference
+of 177,504,432 bytes (0.50%) for the smaller hc4 arm. Measured, two 64-sequence references; not task quality.
+
+Expected to be exactly zero and is not: main minus srcmtp backbone KL. Per-sequence KL is not identical and the means differ (0.02619 against
+0.02582 on seed 0, 0.02644 against 0.02590 on seed 1; the difference is inside its interval on both). A tensor comparison (names and equality only)
+shows why: 943 of the 3,304 backbone tensors differ from the srcmtp build, in the dense parts (all hyper-connection mixes, shared experts, linear
+and full attention projections, per-layer-embedding projections), and all 76 MTP tensors differ. Against the earlier main (imat2) 1,749 backbone
+tensors differ and all MTP tensors are equal. So the rebuilt main shares its MTP head with the earlier main and a part of its backbone with neither
+checkpoint in full; the backbone is not byte-identical to the srcmtp build as intended. Either the by-design claim holds against some other
+checkpoint than the one on disk as srcmtp, or the merge is not what was meant; that is for the build owner to resolve, and it is not established here.
