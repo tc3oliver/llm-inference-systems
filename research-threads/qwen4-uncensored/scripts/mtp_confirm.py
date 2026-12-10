@@ -5,6 +5,9 @@
 A prompt (kind, j) is valid when every arm and setting produced exactly 256 output tokens. Primary: geometric mean over valid prompts of the paired
 decode tok/s ratio main/other at depth 2, percentile bootstrap over prompts (10,000 draws, seed 0). Secondary: the same ratio with MTP off, differences
 of acceptance, tokens per cycle and copy share, and each arm's depth-2 over MTP-off decode ratio.
+Copy fields: the records keep them as parsed (null when the finish line had no `copy=` field). This runtime prints the field only when
+`stats.copy_cycles` is nonzero (omlx/patches/mlx_lm_mtp/batch_generator.py, `_log_mtp_stats`), so for records with a matched MTP line (cycles not null)
+the analysis reads a missing copy field as zero copy tokens; records without a matched MTP line stay null. Valid only for this runtime build.
 """
 import collections, json, sys
 import numpy as np
