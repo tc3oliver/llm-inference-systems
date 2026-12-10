@@ -1,7 +1,7 @@
 ---
 license: apache-2.0
 license_link: https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/main/LICENSE
-base_model: $base_model
+base_model: OpenUncensored/Qwen4-35B-A3B-Uncensored
 base_model_relation: quantized
 library_name: mlx
 pipeline_tag: image-text-to-text
@@ -9,24 +9,27 @@ tags:
   - mlx
   - omlx
   - oq
+  - oqh
   - quantized
   - qwen4_moe
   - mtp
   - uncensored
-  - abliterated$hadamard_tags
+  - abliterated
 ---
 
 # $name
 
-$audience
+$hero
 
 > **Refusal behaviour is removed.** This model answers requests the original Qwen4-35B-A3B declines. You are responsible
 > for what you do with it and for following the law and the Qwen license. Do not put it in front of end users without
 > your own safeguards.
 
+$wins
+
 ## Quick start
 
-Tested on oMLX commits $omlx_tested.
+Needs oMLX with oQh support (tested on upstream `546aa681`).
 
 ```bash
 hf download $repo_id --local-dir ~/.omlx/models/$name
@@ -39,81 +42,89 @@ Then set the model's settings, in the admin dashboard or over the admin API
 ```bash
 curl -X PUT http://127.0.0.1:8000/admin/api/models/$name/settings \
   -H "Content-Type: application/json" \
-  -d '{"trust_remote_code": true, "qwen4_ple_ssd_offload": true, $mtp_settings}'
+  -d '{$settings}'
 ```
 
-- `trust_remote_code`: required; the tokenizer and chat template are Python files from the base Qwen model, shipped
-  in this repository.
-- `qwen4_ple_ssd_offload` (SSD N-gram Offload): reads the n-gram embedding table from SSD instead of keeping it in
-  memory. Speed below shows the cost; drop it if memory is not tight.
-- $mtp_line
+These are the settings every number on this card was measured with: `trust_remote_code` is required (the tokenizer and
+chat template are Python files from the base Qwen model, shipped here); MTP at fixed depth $fixed_depth; and the n-gram
+embedding table resident in memory (`qwen4_ple_ssd_offload` off), which takes about $footprint of physical memory after
+loading and $footprint8k after an 8K request. Setting `qwen4_ple_ssd_offload` to `true` reads that table from SSD
+instead; it saves memory and it has not been benchmarked.
 
-OpenAI-compatible API. Qwen4 thinks by default; every number on this card uses thinking off:
+OpenAI-compatible API. Qwen4 thinks by default; the numbers here use thinking off:
 
 ```bash
 curl http://127.0.0.1:8000/v1/chat/completions -H "Content-Type: application/json" -d '{
   "model": "$name",
   "messages": [{"role": "user", "content": "Write a Python function that reverses a linked list."}],
-  "chat_template_kwargs": {"reasoning_effort": "off"}
+  "chat_template_kwargs": {"enable_thinking": false}
 }'
 ```
 
 ## What is in it
 
 - The model: [OpenUncensored/Qwen4-35B-A3B-Uncensored](https://huggingface.co/OpenUncensored/Qwen4-35B-A3B-Uncensored),
-  revision `0b86787a3396`, Apache-2.0. It is Qwen4-35B-A3B with refusals removed by directional ablation of the
-  residual-writing projections of layers 8 to 33 (the source card describes the method).
-- The multi-token prediction (MTP) head: the official one from
-  [Qwen/Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B) revision `c93e56b88723`, the 2026-12-07 update.
-  The source model ships the earlier head, so the 31 `mtp` tensors were replaced in the BF16 source before quantizing.
-- Kept from the source: the language model, the n-gram embedding table, the vision encoder, the MoE layers and the
-  tool-calling files (chat template, detector, processors).
-- How it was made: oMLX oQ at level 4, enhanced (imatrix, least-squares refit, rounding refinement), with
-  Hadamard-rotated routed experts (oQh). The hyper-connection projections are 8-bit, group 64. The imatrix uses 1024
-  calibration samples of 512 tokens. The build ran on an otherwise idle machine, which keeps it byte-reproducible.
+  revision `0b86787a3396`, Apache-2.0: Qwen4-35B-A3B with refusals removed by directional ablation of the
+  residual-writing projections of layers 8 to 33. The base is
+  [Qwen/Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B), Apache-2.0.
+- The MTP head: the official one from Qwen/Qwen4-35B-A3B revision `c93e56b88723` (the 2026-12-07 update), grafted into the
+  BF16 source before quantizing. The source model ships the earlier head.
+- Recipe: oMLX oQ level 4, enhanced (importance-matrix calibrated), Hadamard-rotated routed experts
+  (oQh), hyper-connection projections at 8-bit, 1024 calibration samples of 512 tokens, streamed from the BF16 source on an
+  otherwise idle machine. The two published builds compared below are oQ4e by
+  [dsif2012](https://huggingface.co/dsif2012/Qwen4-35B-A3B-Uncensored-oQ4e-mtp) (`2c74665d3081`) and oQ4h by
+  [zviratko](https://huggingface.co/zviratko/Qwen4-35B-A3B-Uncensored-oQ4h-mtp) (`9db9ee077e47`), both of the same source model.
 
-## Quality
+## Fidelity to BF16
 
-How far the quantized weights drift from the BF16 reference (`$ref_name`), next to `$compare_name`. KL is
-measured on the BF16 model's top-k tokens over a generated corpus (a lower bound); task scores are sampled subsets,
-not leaderboard runs, with 95% intervals at the stated n.
+KL is measured on the BF16 model's top-64 tokens over 64 sequences of 512 tokens per text set (a lower bound on full KL).
 
-$quality
+$fidelity
 
-The tool-calling and vision rows use the same prompts and grading for every model in the table.
+## Tasks
 
-## Speed and memory
+Greedy, thinking off, Wilson 95% intervals. Small harness tasks; they detect large regressions, not small ones.
 
-Measured on $machine, one request at a time. The offload column is `qwen4_ple_ssd_offload`.
+$tasks
 
-$speed
+$sampled
 
-$memory
+## Refusals
+
+Generated prompts (100 per set), graded by a keyword classifier on the start of the answer.
+
+$refusals
+
+## Speed
+
+Measured on an Apple M4 Max with 64 GB, one request at a time, on oMLX upstream `546aa681` plus pull request
+[#5998](https://github.com/jundot/omlx/pull/5998), which is open at the time of writing. $n_valid generated prompts
+(code, prose, tool JSON, reasoning; about 1K tokens in, 256 tokens out, greedy), every arm and setting on every prompt.
+
+$med
+
+Paired ratios over prompts, geometric mean with a 95% interval:
+
+$ratios
+
+On the stock oMLX release, without that pull request:
+
+$stock
+
+## Storage
+
+$size_gb GB on disk. Memory in the speed run: about $footprint of physical memory after load.
 
 $weights
-$notes
-## Compatibility
-
-$compat
-
-## Limitations
-
-- Quantizing the edited experts to 4 bits can weaken the refusal removal; the refusal results in this card are the measurement.
-- It still declines some requests, and some answers swap in a safer version of the task.
-- Timed on one $machine, one request at a time, with short outputs.
-- Runtimes other than oMLX were not tried.
-
-## Storage formats
-
-$variant quantization of [$base_model](https://huggingface.co/$base_model) (revision `$base_rev`), made with
-the oMLX oQ quantizer (commit `$omlx_commit`), $size on disk$hadamard_note.
 
 $storage
 
+## Limitations
+
+$limits
+
 ## Provenance
 
-- Source model: [$base_model](https://huggingface.co/$base_model), revision `$base_rev`, Apache-2.0; base
-  [Qwen/Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B), Apache-2.0.
-- MTP head: Qwen/Qwen4-35B-A3B revision `c93e56b88723`.
-- Quantizer: oMLX oQ at commit `$omlx_commit`.
-- Method, data and build record: [the thread in $repo](https://github.com/tc3oliver/llm-inference-systems/tree/research/qwen4-mac/research-threads/qwen4-uncensored)
+- Build record, data and method: [the thread in the research repository](https://github.com/tc3oliver/llm-inference-systems/tree/research/qwen4-mac/research-threads/qwen4-uncensored).
+- Source: OpenUncensored/Qwen4-35B-A3B-Uncensored `0b86787a3396`; base: Qwen/Qwen4-35B-A3B; MTP head: `c93e56b88723`.
+- Quantizer: oMLX oQ at upstream commit `546aa681`.

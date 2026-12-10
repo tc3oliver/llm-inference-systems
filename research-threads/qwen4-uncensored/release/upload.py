@@ -1,6 +1,6 @@
 """Upload the uncensored oQ4h model directory and its README to Hugging Face, then check the remote bytes.
 
-Refuses unless --publish is given, the README's Quality section has no "not measured", and every file in the
+Refuses unless --publish is given, the README has no unfilled [[SLOT]] and no "not measured", and every file in the
 directory matches its line in SHA256SUMS. After the upload it compares the sha256 of every LFS file on the Hub (and
 the git blob id of every small file) with the local copy. The token is read by huggingface_hub (HF_TOKEN or the
 cached login) and never printed.
@@ -13,7 +13,6 @@ from __future__ import annotations
 
 import argparse
 import hashlib
-import re
 from pathlib import Path
 
 REPO = "tc3oliver/Qwen4-35B-A3B-Uncensored-oQ4h-hc8-mtp"
@@ -48,11 +47,11 @@ def check(folder: Path, readme: Path) -> list[str]:
         return ["SHA256SUMS missing"]
     if not readme.exists():
         return ["README missing"]
-    m = re.search(r"^###? Quality\n(.*?)(?=^###? |\Z)", readme.read_text(), flags=re.DOTALL | re.MULTILINE)
-    if m is None:
-        problems.append("README has no Quality section")
-    elif "not measured" in m.group(1).lower():
-        problems.append("Quality section contains 'not measured'")
+    text = readme.read_text()
+    if "[[SLOT" in text:
+        problems.append("README still has an unfilled [[SLOT]]")
+    if "not measured" in text.lower():
+        problems.append("README contains 'not measured'")
     sums = manifest(folder)
     files = {str(f.relative_to(folder)) for f in folder.rglob("*") if f.is_file() and f.name not in SKIP and f.name != "SHA256SUMS"}
     problems += [f"not in SHA256SUMS: {n}" for n in sorted(files - set(sums))]
