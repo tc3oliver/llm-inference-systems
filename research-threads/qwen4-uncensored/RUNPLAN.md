@@ -291,3 +291,31 @@ Total about 7.2 h plus DFlash2; the GPU lock is held only while a block runs and
 What screening may conclude: which levels of a factor change a recorded quantity by more than the spread across distinct prompts within the cell (a
 paired difference whose bootstrap interval over prompts excludes zero), and which levels are dropped. It may not conclude that an arm is faster, only
 that a factor is worth a stage-2 test.
+
+### Amendments to the stage-1 plan (written before its first request; they supersede the lines they contradict)
+
+1. Correctness baseline. Per arm and runtime, autoregressive output is first compared with itself: run A after a reload, run B on the same server
+   without a reload, run C after another reload. Only if A, B and C agree on every prompt (or the disagreements are themselves classified and counted)
+   is a speculative mismatch read as an MTP matter. Every divergence stores the gap between the top two log-probabilities of the reference run
+   at the first differing token (`top_logprobs`, 2, requested from the server; it is a log-probability difference, which equals the logit
+   difference); a divergence with a gap below 0.1 nats is called a near-tie, above is not, and a server that returns no log-probabilities in a
+   mode gives class `no_logprobs`, which is reported as unexamined. The speculative modes are compared with the A-B-C baseline, not with zero.
+2. Arms. Blocks 1 and 2 keep all five arms. Runtime, context and concurrency blocks use two: dsif oQ4e and our hc8 (one oQ4e, one oQ4h; the other oQ4e and
+   oQ4h arms share their bit plans and are near duplicates for these factors). An arm is added to a block only where a result surprises, and then
+   to that block only.
+3. Order: blocks 1, 2, 4, 5, then 3. mixer's speed probes run before any of them. The release is judged on v0.8.5, so context and concurrency there
+   precede other runtimes. Runtime environments: v0.8.6rc1 is dflash's (read-only); main `a0d4cc78` is built here; main plus #5998 is fetcher's
+   revised commit, its sha taken from fetcher at the time and recorded.
+4. Guard. A cell is "not run" only after an admission attempt: the request is sent, and the server's answer (HTTP status, error type) is recorded with
+   the footprint peak reached; nothing is excluded on an estimate. A refusal stops the longer contexts of that arm and setting only.
+5. Detectable difference. With n distinct prompts in a cell the paired speed ratio can show only a difference larger than about 2.8 sd/sqrt(n) (95%
+   interval, 80% power), where sd is the standard deviation of the log ratio across prompts. From the confirmation run (119 prompts, depth 2) sd is
+   about 0.10 across mixed kinds and about 0.015 with MTP off, so: n = 2 about 20%, n = 3 about 16%, n = 6 about 11%, n = 8 about 10%, n = 20 about 6%
+   at depth 2, and about 1.5% or better with MTP off at n = 3. Within a single kind sd may be smaller; that is not assumed. A "no difference" below
+   those sizes means not detected, and is written that way. The context block (2 or 3 prompts) and the concurrency block (3 repeats) therefore
+   detect only large effects; their purpose is memory, admission and shape, not a ranking.
+
+Tooling written before the first request: `scripts/screen_run.py` (modes kinds, identity, context, concurrency; settings ar, d1, d2, d3; the
+Traditional Chinese kind is generated from a seeded vocabulary of Traditional-character phrases, tested to contain no simplified-only characters,
+about 1K tokens; being drawn from a small vocabulary it is repetitive and may favour copy-based drafting, so it is reported as its own kind and never
+pooled with the others). Physical footprint is sampled with `footprint -p` once a second in the runner.
