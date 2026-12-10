@@ -51,7 +51,10 @@ than oQ4e (the interval excludes zero overall, on tool_json and on wikitext); ag
 their intervals overall. Seven intervals are quoted per arm pair with no multiplicity correction, so the category-level exclusions are the weaker
 claims. Not established: that this ordering holds on another reference text set or in task quality.
 
-## Main build, no-hc8 build and the graft check
+## Main build, no-hc8 build (VOID) and the graft check
+
+VOID: the no-hc8 arm turned out to be a no-op (at quantisation level 4 the HC tensors are already 8-bit, so that build is effectively main). Its
+files and rows below are kept for the record and must not be read as an HC ablation. The real ablation is the hc4 rebuild, scored further down.
 
 Same reference cache, scored with `--per-seq` (all 5-row KL files are produced by the same command as above; the main and no-hc8 files carry `all`
 KL 0.02624 / top-1 0.8838 and 0.02623 / top-1 0.8845). Files: `perseq-Qwen4-35B-A3B-Uncensored-oQ4h-hc8-mtp.npz` (main, new MTP head),
@@ -71,5 +74,5 @@ The cause (calibration, run-to-run nondeterminism, a different build step) is no
 the spread between two builds of the same recipe plus the head, and it shows build-to-build top-1 movement of about 0.8 points (interval excludes
 zero) with KL unchanged within its interval. Differences of that size between arms of different recipes should be read against it.
 
-The HC8 ablation on quality (main minus no-hc8): KL and top-1 differences are indistinguishable from zero overall and in every category, on this
+Void, see the heading (main minus the no-op no-hc8 build; it only shows two near-identical builds score alike): KL and top-1 differences are indistinguishable from zero overall and in every category, on this
 reference. Not established: any quality effect of hc8 below what 64 sequences can resolve, or on tasks.
