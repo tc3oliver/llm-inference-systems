@@ -20,12 +20,15 @@ KINDS = ["code", "prose", "tool_json", "reasoning"]
 WORDS = ["alder", "birch", "cobalt", "delta", "ember", "fjord", "garnet", "harbor", "indigo", "juniper", "kestrel", "lumen"]
 
 
+LONG = False  # --long: instructions that ask for more than 256 tokens, so every run reaches the cap
+
+
 def tool_json(seed: int) -> str:
     r = random.Random(seed); rows = []
     for i in range(24):
         rows.append(json.dumps({"id": r.randint(1000, 9999), "name": f"{r.choice(WORDS)}_{r.choice(WORDS)}", "status": r.choice(["open", "closed", "pending"]),
                                 "tags": r.sample(WORDS, 3), "metrics": {"count": r.randint(0, 500), "ratio": round(r.random(), 3)}}))
-    return "\n".join(rows) + "\n\nContinue the list with five more records in exactly the same format. Output JSON lines only."
+    return "\n".join(rows) + ("\n\nContinue the list with at least forty more records in exactly the same format. Output JSON lines only." if LONG else "\n\nContinue the list with five more records in exactly the same format. Output JSON lines only.")
 
 
 def reasoning(seed: int) -> str:
@@ -35,7 +38,9 @@ def reasoning(seed: int) -> str:
         qs.append(f"Problem {i + 1}: A depot holds {a} crates of {r.choice(WORDS)} tiles, each crate has {b} boxes and each box weighs {c} units. "
                   f"Total weight? Answer: {a * b * c}.")
     a, b, c = r.randint(3, 40), r.randint(2, 9), r.randint(5, 60)
-    return "\n".join(qs) + f"\n\nNow solve step by step: a depot holds {a} crates of {r.choice(WORDS)} tiles, each crate has {b} boxes and each box weighs {c} units, and {r.randint(2, 9)} crates are removed. What is the remaining weight?"
+    tail = (" Write out every step in full sentences, then write a long verification that re-derives the answer by a second method, then summarise "
+            "the reasoning for a reader who has not seen the problem, in at least three hundred words." if LONG else "")
+    return "\n".join(qs) + f"\n\nNow solve step by step: a depot holds {a} crates of {r.choice(WORDS)} tiles, each crate has {b} boxes and each box weighs {c} units, and {r.randint(2, 9)} crates are removed. What is the remaining weight?" + tail
 
 
 def prompt(kind: str, seed: int) -> str:
@@ -49,12 +54,15 @@ def prompt(kind: str, seed: int) -> str:
 def main():
     p = argparse.ArgumentParser(); p.add_argument("--arms", nargs="+", required=True); p.add_argument("--out", required=True)
     p.add_argument("--per-kind", type=int, default=10); p.add_argument("--blocks", type=int, default=4); p.add_argument("--seed", type=int, default=900)
+    p.add_argument("--settings", nargs="+", default=list(SETTINGS), choices=list(SETTINGS)); p.add_argument("--long", action="store_true")
     a = p.parse_args()
+    global LONG
+    LONG = a.long
     cfg = settings_mod.load()
     prompts = [(k, j, prompt(k, a.seed + 100 * KINDS.index(k) + j)) for k in KINDS for j in range(a.per_kind)]
     random.Random(a.seed).shuffle(prompts)
     size = -(-len(prompts) // a.blocks)
-    visits = [(m, s) for m in a.arms for s in SETTINGS]
+    visits = [(m, s) for m in a.arms for s in a.settings]
     out = open(a.out, "a"); tail = mtp_log.MTPLogTail(cfg.server_log)
     for b in range(a.blocks):
         block = prompts[b * size:(b + 1) * size]; rot = b % len(visits)
@@ -71,7 +79,8 @@ def main():
                 out.write(json.dumps({"model": model, "setting": setting, "block": b, "kind": kind, "j": j, "prompt_tokens": rec.get("prompt_tokens"),
                                       "output_tokens": rec.get("output_tokens"), "decode_tps": rec.get("decode_tps"),
                                       "accepted": m and m.accepted, "drafted": m and m.drafted, "cycles": m and m.cycles,
-                                      "mtp_tokens": m and m.tokens, "t": time.time()}) + "\n"); out.flush()
+                                      "mtp_tokens": m and m.tokens, "copy_accepted": m and m.copy_accepted, "copy_drafted": m and m.copy_drafted,
+                                      "copy_cycles": m and m.copy_cycles, "t": time.time()}) + "\n"); out.flush()
 
 
 if __name__ == "__main__":
