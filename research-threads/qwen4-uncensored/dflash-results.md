@@ -6,10 +6,10 @@ Predeclaration: `dflash-plan.md`. Data: `data/dflash-*` (see `data/README.md`). 
 ## Correctness
 
 - **Measured** (our oQ4e, official oQ4e, v0.8.6rc1; our oQ4e again on main): single-request DFlash output is token-identical to autoregressive output on every
-  pair tried: 25 prompts per run (code, prose, Traditional Chinese, tool JSON, tool calls with equal calls, stop string, image) and the 8K and 32K prompts, 97
+  pair tried: 25 prompts per run (code, prose, Traditional Chinese, tool JSON, tool calls with equal calls, stop string, image) and the 8K and 32K prompts, 74
   pairs in total, with the autoregressive repeat also identical. One pair per prompt shows the divergence rate is not large; it does not bound it.
-- **Measured** (our oQ4h-hc8, v0.8.6rc1): DFlash diverged from autoregressive on 4 of 20 prompts in one run and on 3 of 25 in another (different prompts), and on the
-  32K prompt. MTP depth 1, 2, 3 diverged on 2 of the same 20, at the same positions as DFlash on two code prompts. AR top-2 gaps at the divergences were 0.0 to 0.5
+- **Measured** (our oQ4h-hc8, v0.8.6rc1): DFlash diverged from autoregressive on 5 of 27 prompts in one run (including the 32K prompt) and on 4 of 20 in another
+  (the sets differ). MTP depth 1, 2, 3 diverged on 2 of the same 20, at the same positions as DFlash on two code prompts. AR top-2 gaps at the divergences were 0.0 to 0.5
   nats. By the predeclared rule (gap above 0.05) three of them are defect candidates; **Inferred**: the multi-row verify path differs from one-row decode in
   arithmetic on the oQh format, which MTP shares; no control isolated it. It was not seen on either e-format build.
 - **Measured** (our oQ4e): batching alone moves autoregressive output (solo against 2- and 4-wide runs, and two repeats of the same 4-wide run, diverge with gaps
