@@ -98,3 +98,24 @@ not task quality.
 Not done: the main build (new MTP head) was not scored on this reference, because its directory was being rebuilt when scoring reached it (the
 scoring script prints only the `all` row and hid the failure). So whether the main-versus-srcmtp top-1 gap of 0.8 points reproduces is not
 established; the seed-0 main files above are of the earlier checkpoint and cannot be rescored.
+
+## Build-to-build spread on the held-out reference
+
+The earlier main build is the checkpoint called `main-imat2` (kept in staging; the `perseq-...-oQ4h-hc8-mtp.npz` and `kl-...` files from the
+first reference were scored from it, as identified by the build owner; this was not re-checked by hash here). Its backbone differs from the srcmtp
+build only through imatrix nondeterminism (build owner's measurement: median backbone relative L1 8.8e-6). Scored on seed 1 as
+`s1-kl-main-imat2.jsonl`, `s1-perseq-main-imat2.npz`; `all` KL 0.02586, top-1 0.8934 (srcmtp: 0.02590, 0.8944).
+
+| main-imat2 minus srcmtp, 95% CI | KL, all | top-1, all |
+|---|---|---|
+| seed 0 (above) | +0.0004 [-0.0005, +0.0015] | -0.0078 [-0.0148, -0.0013] |
+| seed 1 (held-out) | -0.0000 [-0.0009, +0.0009] | -0.0011 [-0.0063, +0.0039] |
+
+The 0.8-point top-1 gap on seed 0 does not reproduce on new text: it is -0.1 point with an interval around zero, and the sign of the KL difference is
+unchanged-to-zero. Read it as noise of the kind two builds of one recipe produce on a 64-sequence reference, not as a property of either build. The
+seed-0 interval that excluded zero was one of several intervals quoted per arm pair without correction, which fits that reading. Not established: the
+size of the true build-to-build spread beyond what these two references bound, and why seed 0 showed a gap (a prose-category effect on seed 0, -2.9
+points on 16 sequences, carried most of it).
+
+`scripts/score-arms.sh` scores model dirs against a cache with `--per-seq` and exits non-zero, with a message, on a missing dir, a placeholder or
+temporary shard, no index, or an incomplete output; the earlier loop printed only the `all` row and hid such failures.
