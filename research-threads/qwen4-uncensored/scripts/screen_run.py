@@ -101,9 +101,22 @@ def numbers(rec, m=None):
     return d
 
 
+def die(msg, code=2):
+    print("FATAL:", msg, file=sys.stderr, flush=True); sys.exit(code)
+
+
 def setup(cfg, model, setting):
-    server_mod.apply_settings(cfg, {**mp.BASE, **SET[setting]}, model=model); server_mod.reload_model(cfg, model=model)
-    chat(cfg, model, make("prose", 1), 16)  # uncounted warm-up after the reload
+    server_mod.apply_settings(cfg, {**mp.BASE, **SET[setting]}, model=model)
+    r = server_mod.reload_model(cfg, model=model)
+    if r.get("load_status") != 200: die(f"load of {model} returned {r.get('load_status')}")
+    _, err = chat(cfg, model, make("prose", 1), 16)  # uncounted warm-up after the reload
+    if err: die(f"warm-up of {model} failed: {err}")
+
+
+def check(row):
+    """Exit nonzero after the row is written if the request failed (a refused context length is the one expected error)."""
+    if row.get("error") and not (row.get("mode") == "context" and row["error"].get("status") in (400, 413, 422, 503, 507)):
+        die(f"request failed: {row['error']}", 3)
 
 
 def run_kinds(a, cfg, out):
@@ -121,7 +134,7 @@ def run_kinds(a, cfg, out):
                     rec, err = chat(cfg, model, text, 256)
                 m = tail.collect_one() if rec and setting != "ar" else None
                 out.write(json.dumps({"mode": "kinds", "model": model, "setting": setting, "block": b, "kind": kind, "j": j, "error": err,
-                                      **(numbers(rec, m) if rec else {}), "footprint_peak_gb": fp.peak, "t": time.time()}) + "\n"); out.flush()
+                                      **(numbers(rec, m) if rec else {}), "footprint_peak_gb": fp.peak, "t": time.time()}) + "\n"); out.flush(); check({"error": err, "mode": "kinds"})
 
 
 def tokens_of(resp):
@@ -153,6 +166,7 @@ def run_identity(a, cfg, out):
                 else:
                     row["class"] = "no_logprobs" if resp else "error"
                 out.write(json.dumps(row) + "\n"); out.flush()
+                if row.get("class") == "error" or (row.get("class") == "no_logprobs" and label.startswith("ar")): die(f"no usable reference output: {row}", 3)
 
 
 def run_context(a, cfg, out):
@@ -167,7 +181,7 @@ def run_context(a, cfg, out):
                     with Footprint(server_pid(cfg)) as fp:
                         rec, err = chat(cfg, model, text, 256)
                     out.write(json.dumps({"mode": "context", "model": model, "setting": setting, "context": ctx, "kind": kind, "j": j, "error": err,
-                                          **(numbers(rec) if rec else {}), "footprint_peak_gb": fp.peak, "t": time.time()}) + "\n"); out.flush()
+                                          **(numbers(rec) if rec else {}), "footprint_peak_gb": fp.peak, "t": time.time()}) + "\n"); out.flush(); check({"error": err, "mode": "context"})
                     if err and err.get("status") in (400, 413, 422, 503, 507): break  # the server refused this length; longer ones are not forced
 
 
@@ -189,6 +203,7 @@ def run_concurrency(a, cfg, out):
                         out.write(json.dumps({"mode": "concurrency", "model": model, "setting": setting, "context": ctx, "concurrency": c, "rep": rep,
                                               "requests": recs, "wall_s": wall, "total_output_tokens": toks, "total_tps": toks / wall,
                                               "footprint_peak_gb": fp.peak, "t": time.time()}) + "\n"); out.flush()
+                        for x in recs: check({"error": x.get("error"), "mode": "concurrency"})
 
 
 def main():
