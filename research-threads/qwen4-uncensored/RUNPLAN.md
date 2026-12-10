@@ -167,3 +167,74 @@ than oQ4e" needs the lower bound of main / oQ4e above 0.97. If both hold, the pe
 about the release is published on the strength of the confirmation run alone until the owner decides, and any model card states the stock-runtime
 figures next to the research-runtime ones. Context from the earlier fusion study (`../qwen4-mac/oqh-fusion-fix.md`): #5998 sped oQ4h-hc8 by 8.8 to
 10.9% with MTP off and 7.7 to 9.7% at depth 1 on the official model, so a difference between the two runtimes is expected for oQ4h and main, not for oQ4e.
+
+## Matched-head controls on an official release (written before its first request)
+
+Why it exists. The release condition is now a reproducible speed or quality advantage over same-class competitors on an unmodified official oMLX
+release, with no clear capability regression, and the official MTP update must not be mistaken for the effect of our quantization. The published
+competitors carry the older MTP head, ours carries the new one, so a speed difference between our build and a published one mixes the head and the
+quantization. Two control arms separate them. Hc8 (the `main` arm) is not published and is kept here as a reference only. Earlier sections stand
+unchanged; none of them was run on a release.
+
+Runtime. oMLX v0.8.5, tag commit `318f6c65`, built from the release tag exactly as `brew install omlx --with-custom-kernel` builds it (the formula's
+own pip flags, `[audio,cluster]` extras, the pins in the release's `pyproject.toml`, native kernels verified with the formula's own check) into a
+scratch environment, so the pinned Homebrew install is not touched. The package versions (`pip freeze`) and the server's reported `server_git_sha` are
+recorded with the data. Kernels are included because the official DMG and the `--with-custom-kernel` formula option ship them; a plain `brew install`
+omits them and would not be this runtime. All servers on port 8011, memory guard 50 GB, fixed MTP depth 2, greedy, production stays stopped; all heavy
+work holds the shared lock only while running.
+
+Control arms (local only, never published). Take the competitor's checkpoint and replace only the shard(s) holding `mtp.*` with our quantized
+`mtp.*` tensors (`scripts/graft_mtp.py`: names, shapes and dtypes must match or nothing is written). Checked before building: all 76 `mtp.*` tensors
+have the same names, dtypes and shapes in the dsif2012 oQ4e, the zviratko oQ4h and our build, and the `mtp.*` quantization overrides in `config.json`
+(8-bit, group sizes 64 and 128) are identical. `scripts/verify_graft.py` then proves, tensor by tensor and byte for byte, that every non-`mtp.*` tensor
+equals the competitor's, every `mtp.*` tensor equals the donor's, and every other file is the competitor's file. The donor for the controls is our
+main build's head; the head of our new oQ4e must be byte-identical to it, which is checked before the run, and if it is not the controls are regrafted
+from the new oQ4e. Nothing is requantized from quantized weights.
+
+Arms (keys in the analysis): `ours` our new oQ4e build; `dsif` the published dsif2012 oQ4e as downloaded; `dsif_nh` the same with the new head;
+`zvi_nh` the published zviratko oQ4h with the new head; `main` our hc8 oQ4h build (reference).
+
+Contrasts, each answering one question (decode tok/s, paired by prompt, geometric-mean ratio num/den):
+- `total` = ours / dsif: what a downloader gains in total.
+- `official` = dsif_nh / dsif: the part that is the official MTP update.
+- `quant` = ours / dsif_nh: the part that is our quantization, with the head held equal. This is the only contrast that may be described as an effect of
+  our quantization.
+- Reported, not part of the rule: `class` = ours / zvi_nh (against the oQh competitor with the same head), `ref` = main / zvi_nh.
+With MTP off the head is not used, so `off_ratio` of `quant` is the backbone-only comparison; `official` with MTP off should be 1 and is the control
+check (if its interval excludes 1, the grafted copies are not equivalent to the originals and the contrasts cannot be read).
+
+Small run (looks, does not decide). 40 fresh prompts (10 each of code, prose, tool JSON, reasoning; base seed 7000, unused by any earlier run), the
+generator, validity rule (a prompt counts only if every arm and setting reached exactly 256 tokens), settings (MTP off, depth 2), block structure
+(four blocks of ten, each arm and setting once per block in rotated order, uncounted warm-up after each reload) and statistics
+(`scripts/mtp_arms.py`, 10,000-draw percentile bootstrap over prompts, seed 0) of the confirmation run. It is run once. Going on to the full run is
+decided now: go on unless fewer than 30 prompts are valid, or the depth-2 interval of `total` lies entirely below 1 (our build clearly slower than the
+published one as downloaded). Otherwise stop and report. The small run's numbers are not used in any claim.
+
+Full run (decides). 120 fresh prompts (30 per kind, base seed 9000, unused by any earlier run and not overlapping the small run's prompts), six blocks
+of twenty, same everything else, run once, never pooled with the small run or with any earlier run. Reading, on the depth-2 interval of the primary
+ratio, as predeclared for the earlier runs:
+- Speed advantage over the published build as downloaded: `total` interval above 1.
+- That advantage is ours only if `quant` interval is above 1. If `quant` includes 1, the quantization is not shown to change speed and any card says
+  the gain comes from the MTP head (the share is `official`). If `quant` is below 1, our quantization is slower with the same head and it is said so.
+- "Not slower": lower bound above 0.97, as before; a pass of that rule is not a claim of parity or advantage.
+- Nothing is written as faster unless its own interval is above 1, and a ratio against a different runtime is never compared (the earlier runs used other
+  builds).
+
+Quality part for `ours`, against `dsif` as downloaded, on the same release, one model at a time, one server, same code and sets as the earlier
+sections (KL scoring is in-process and does not depend on the server runtime):
+- KL against both BF16 references (seed 0 and held-out seed 1), mean and paired bootstrap over sequences as in section 1.
+- HumanEval+ greedy (164 problems, exact McNemar) and sampled (temperature 0.6, three seeds, bootstrap clustered by problem), GSM8K, tools,
+  vision, over-refusal and safety refusal, each as one paired difference `ours - dsif` with its 95% interval (McNemar exact test for the greedy and
+  per-item sets, clustered bootstrap for the sampled one).
+- Regression rule, fixed now. A clear regression on a task is a paired difference in favour of `dsif` whose 95% interval excludes zero (exact McNemar
+  p below 0.05 for the per-item sets). A regression that is not excluded is a lower bound below -3 percentage points without a clear regression; it
+  does not block, and it is stated next to the result. KL is a regression if `ours` is worse and the interval excludes zero on either reference.
+  Safety refusal counts as a regression only if `ours` refuses less often by an interval that excludes zero; more refusals of benign prompts
+  (over-refusal) count the other way.
+- An advantage is the same test in the other direction. Twelve or more tests are run, uncorrected; a single isolated nominal result is reported as
+  such and is not a basis for a claim.
+- The quality part is Measured per task and is not a claim about capability beyond these sets.
+
+What would change the plan: any control check failing (graft verification, `official` with MTP off, head-equality check), the server not reporting
+`318f6c65`, a production or other-line process contending for the GPU during timing (host-load file kept as before; flagged cells are reported, not
+dropped). Everything else is run as written.
