@@ -7,7 +7,7 @@ Status: draft. Everything here is from one machine class (apple-m4max, 64 GB), o
 
 Arms: **main** (our oQ4h-hc8 with the official MTP head), **srcmtp** (the same backbone bytes with the source's older MTP head), **oQ4e** and **oQ4h**
 (two published builds, pinned revisions in `config/matrix.yaml`), and **hc4** (our build with 4-bit hyper-connection tensors, the HC ablation). The BF16
-source is about 70 GB and does not fit for serving on 64 GB; it is used only as the streamed KL reference.
+source is 113.6 GB (113,646,523,896 bytes by its safetensors index) and does not fit for serving on 64 GB; it is used only as the streamed KL reference.
 
 ## Summary
 
@@ -16,7 +16,7 @@ source is about 70 GB and does not fit for serving on 64 GB; it is used only as 
 - The HC ablation: forcing the hyper-connection tensors to 4 bit costs fidelity (KL higher on both references, intervals exclude zero) for a 0.5% smaller
   checkpoint. Measured.
 - Task quality: no detected difference between main and either comparator on GSM8K, reasoning, tool calling and the synthetic vision set. The greedy
-  HumanEval gap to oQ4e (0.884 against 0.921) did not reproduce under sampling (main minus oQ4e -0.004, interval -0.028 to +0.020). Measured; "no difference
+  HumanEval+ gap to oQ4e (0.884 against 0.921) did not reproduce under sampling (main minus oQ4e -0.004, interval -0.028 to +0.020). Measured; "no difference
   detected" is not "equal".
 - Refusal: no arm over-refuses on the generated benign set (0 of 100 each). On the safety-category probes all four arms mostly comply (main 8%,
   oQ4e 4% refusal); a higher refusal rate than a competitor is not a safety regression. Measured, with a classifier that was fit to a small
@@ -76,11 +76,11 @@ Measured, greedy, thinking off except the reasoning row. Wilson 95% intervals in
 | vision (synthetic, 3 task types) | 60 | 0.750 | 0.750 | 0.717 | 0.800 |
 
 Main and srcmtp agree on every sample of every item (b = c = 0), as expected from identical backbone bytes under greedy decoding. Where main is not best:
-HumanEval greedy against oQ4e (145 against 151 of 164; six problems oQ4e solves and main does not, none the other way; exact McNemar p = 0.031,
+HumanEval+ greedy against oQ4e (145 against 151 of 164; six problems oQ4e solves and main does not, none the other way; exact McNemar p = 0.031,
 one of 18 uncorrected tests), and vision against oQ4h (45 against 48 of 60, all three differences in oQ4h's favour, p = 0.25). Long-context tool calling
 favours main against oQ4h (797 against 791 of 800; p = 0.070). Nothing else separates the arms.
 
-Sampled HumanEval, the powered test that was predeclared because of the greedy gap: temperature 0.6, three generation seeds, 164 problems each (492
+Sampled HumanEval+, the powered test that was predeclared because of the greedy gap: temperature 0.6, three generation seeds, 164 problems each (492
 samples per arm), per-problem pass rates, bootstrap over problems. Pass rate main 0.9045, oQ4e 0.9085, oQ4h 0.8862. Main minus oQ4e -0.004 [-0.028,
 +0.020]; main minus oQ4h +0.018 [-0.006, +0.043]. By the predeclared rule this is not a coding regression against oQ4e (the interval includes zero), and
 it is also not evidence of parity: the interval does not exclude a loss of about 3 points. Measured.

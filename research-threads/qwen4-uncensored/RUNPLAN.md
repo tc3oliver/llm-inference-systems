@@ -11,7 +11,7 @@ comparators and our build. The BF16, oQ4e and oQ4h entries carry their Hub repo 
 - One runtime build, one research server (loopback port 8011, its own base path, a generated key),
   memory guard 50 GB, the production port is never used. Same sampling (temperature 0, seed 7), same MTP
   depth (adaptive max 2) for every servable arm.
-- BF16 is about 70 GB and does not fit for serving on 64 GB. It is used only as the KL reference,
+- BF16 is 113.6 GB (113,646,523,896 bytes by its safetensors index; the first version of this plan said about 70 GB, corrected 2026-12-10) and does not fit for serving on 64 GB. It is used only as the KL reference,
   streamed one decoder layer at a time by `tools.quant_kl reference`; it never appears in a speed,
   quality or refusal row.
 - Speed arms alternate order across rounds so both stretches share machine time (a pair is matched in time
@@ -99,7 +99,7 @@ small cached reference that is not the planned BF16 corpus. The 32K cell was dry
 
 ## Predeclared rules for the U5 follow-ups (written before the runs)
 
-HumanEval at temperature 0.6 (written 2026-12-10, before any sampled run). Main, oQ4e and oQ4h each answer all 164 problems under three
+HumanEval+ at temperature 0.6 (written 2026-12-10, before any sampled run). Main, oQ4e and oQ4h each answer all 164 problems under three
 seeds (0, 1, 2), thinking off, 2048 max tokens, so 492 samples per arm. For each comparison (main against oQ4e, main against oQ4h) the unit is the
 problem: the per-problem pass rate is the mean over the three seeds, the statistic is the mean over problems of (main minus other), and the interval is
 a percentile bootstrap over the 164 problems, 10,000 draws, seed 0 (clustering by problem, so seeds do not count as independent problems).
