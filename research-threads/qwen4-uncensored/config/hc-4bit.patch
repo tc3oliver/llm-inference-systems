@@ -1,0 +1,13 @@
+diff --git a/omlx/oq.py b/omlx/oq.py
+index 3f795e6a..af538f20 100644
+--- a/omlx/oq.py
++++ b/omlx/oq.py
+@@ -849,7 +849,7 @@ def universal_quant_predicate(
+         return {"bits": 8, "group_size": 64, "mode": "affine"}
+ 
+     if _is_qwen4_exp_config(config) and "hyper_connection" in path:
+-        return {"bits": 8, "group_size": 64, "mode": "affine"}
++        return {"bits": 4, "group_size": 64, "mode": "affine"}
+ 
+     # Shared experts run for every token and must keep their precision floor
+     # even when the byte-budgeted plan is active. Keeping this before the
