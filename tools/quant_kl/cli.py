@@ -170,6 +170,16 @@ def reference(a):
     out = {k: np.stack(v) for k, v in res.items()}
     dest = Path(a.out)
     dest.mkdir(parents=True, exist_ok=True)
+    if a.save_hidden:  # a rebuilt reference must still reproduce its own top-k from the stored hidden states
+        worst = 0.0
+        for i, h in enumerate(hidden):
+            lg = (_hidden_from_np(mx, h, hidden_dtype[0]) @ head.T).astype(mx.float32)
+            lp = lg - mx.logsumexp(lg, axis=-1, keepdims=True)
+            got = np.array(mx.take_along_axis(lp, mx.array(out["ids"][i]), axis=-1))
+            worst = max(worst, float(np.abs(got - out["logp"][i]).max()))
+        print(f"hidden-state check: max abs log-prob difference {worst:.3g}")
+        if worst > 1e-5:
+            sys.exit(f"hidden-state check FAILED ({worst:.3g}): stored hidden states do not reproduce the reference; cache not written")
     extra = {"ref_hidden": np.stack(hidden), "ref_hidden_dtype": np.array(hidden_dtype[0])} if a.save_hidden else {}
     np.savez(dest / "reference.npz", tokens=tokens, cats=cats,
              ref_ids=out["ids"].astype(np.int32), ref_logp=out["logp"],
