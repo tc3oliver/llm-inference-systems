@@ -9,6 +9,7 @@ Reads texts and token ids only; writes nothing.
 import argparse
 import json
 from collections import Counter
+from pathlib import Path
 
 import numpy as np
 from mlx_lm.tokenizer_utils import load as load_tok
@@ -19,7 +20,7 @@ p.add_argument("calib", nargs="+")
 p.add_argument("--ref", action="append", required=True)
 p.add_argument("--window", type=int, default=32)
 a = p.parse_args()
-tok = load_tok(a.model, {"trust_remote_code": True})
+tok = load_tok(Path(a.model), {"trust_remote_code": True})
 W = a.window
 seen = set()
 n_tok = 0

@@ -155,12 +155,14 @@ This plan feeds the release selection in [`PROGRAM.md`](PROGRAM.md); where the t
 
 ## Selection rule
 
-- Seed 0 for screening in stages 1 and 2. Choices that decide a finalist use the selection set (see Alignment). Seed 1 is scored once, for the finalists, as a replication check; it does not choose or tune.
+- Screening and choice both use the selection set defined by the evaluation line (400 sequences of 512 tokens, five categories; full-vocabulary KL, a score takes about 270 s), which makes the old seed 0 screening
+  unnecessary; seed 0 is not scored in this line. Its resolution is about 3.4% relative (paired), so smaller differences are noise and are not selected on. Because every arm is scored on the one set, the number of arms
+  scored on it is reported and the finalists are re-scored on seed 1 as a replication check (top-64 lower bound, labelled); seed 1 does not choose or tune. The final set is never used.
 - KL is the top-64 plus tail-bucket KL of `tools/quant_kl` on 64 sequences of 512 tokens, per-sequence output, paired against the oQ4e arm by bootstrap over sequences
   (10,000 draws, 95% percentile intervals), the same procedure as [`FINDINGS.md`](FINDINGS.md) section 1.
 - A factor is kept when its seed 0 paired KL difference to oQ4e has an upper bound below -0.0005. A take-away arm is kept when its lower bound is below +0.0005
   per 1 GB saved. Anything between is reported as not separated and is not used.
-- The number of plans scored on seed 0 is capped at 16 KL-scored arms including the oQ4e control (the stage 0 speed probes are not KL arms, except head8 and head4 if they go forward), and is reported in the findings as the count tried. Selection among
+- The number of plans scored on seed 0 is capped at 16 KL-scored arms including the oQ4e control on the selection set (the stage 0 speed probes are not KL arms, except head8 and head4 if they go forward), and is reported in the findings as the count tried. Selection among
   tried arms is on seed 0 and its optimism is the reason seed 1 exists.
 
 ## Kill criteria
@@ -178,3 +180,12 @@ This plan feeds the release selection in [`PROGRAM.md`](PROGRAM.md); where the t
 Whether any of these steps moves KL by more than the sequence-to-sequence noise (the oQ4h-hc8 to oQ4e difference is 0.002 with an interval of about 0.0013 wide); whether the
 oQe code refinement makes expert tensors depend on other layers' bit widths (a donor tensor swapped into the base is then an approximation, and the final candidates are
 full builds for that reason); whether speed follows bytes at all on this path.
+
+## Recorded before scoring (Observed)
+
+- Reproduction check of the round-to-nearest groups against our oQ4e (`mixed_requant.py --check`): `lm_head` (6-bit g64) and PLE shards 0 and 57 (4-bit g32) are not bit-identical to
+  `mx.quantize` from BF16: 98.7% (`lm_head`) and 98.6% (both shards) of codes equal, and the relative reconstruction error is equal to four digits (`lm_head` 0.022952 round-to-nearest against 0.022954 in oQ4e; shard 0
+  0.082092 against 0.082093; shard 57 0.082090 against 0.082091). The groups are round-to-nearest-equivalent, not bit-identical, so their arms are read against oQ4e unchanged, and an arm that re-quantizes them
+  changes about 1.3% of their codes even at the base precision. That is a floor on what "no change" means for them. Not established: why the codes differ (rounding of scales on a different device is a candidate).
+- Token-window overlap (`mixed_overlap.py`, 32-token windows, stride 1) between 1,136,018 calibration tokens (989,754 distinct windows; the quantizer's calibration and refinement texts) and the scoring corpora: seed 0 and
+  seed 1, 0 of 7,696 windows per category in every category (code, tool JSON, prose, wikitext), no sequence shares a window. The selection set is checked the same way before its first use.

@@ -78,7 +78,13 @@ def main():
             ref = mx.load(str(a.base / wm[t + ".weight"]))
             got = fresh(t, c["bits"], c["group_size"])
             same = [bool(mx.array_equal(g, ref[f"{t}.{n}"])) for g, n in zip(got, ("weight", "scales", "biases"))]
-            print(t, c, "reproduces" if all(same) else f"DIFFERS {same}", flush=True)
+            ek = expert_key(t)
+            k = ek[0] if ek else bf16_key(t)
+            w = mx.load(str(a.bf16 / bwm[k]))[k].astype(mx.float32)
+            err = lambda q, s, b: float(mx.sqrt(mx.mean((mx.dequantize(q, s, b, group_size=c["group_size"], bits=c["bits"]).astype(mx.float32) - w) ** 2) / mx.mean(w ** 2)))
+            res = {"bit_identical": all(same), "codes_equal_frac": float(mx.mean((got[0] == ref[f"{t}.weight"]).astype(mx.float32))),
+                   "rel_err_rtn": err(*got), "rel_err_base": err(*(ref[f"{t}.{n}"] for n in ("weight", "scales", "biases")))}
+            print(json.dumps({"tensor": t, **c, **res}), flush=True)
         return
 
     plan = {}  # tensor path -> (bits, group, donor or None)
@@ -97,7 +103,7 @@ def main():
     for f in sorted(a.base.iterdir()):
         if f.name in ("config.json", "model.safetensors.index.json") or f.name in by_shard:
             continue
-        (a.out / f.name).symlink_to(f.resolve()) if f.suffix == ".safetensors" else shutil.copy2(f, a.out / f.name)
+        (a.out / f.name).symlink_to(f.resolve()) if f.suffix == ".safetensors" or f.is_dir() else shutil.copy2(f, a.out / f.name)
     donors = {}
     for shard, ts in sorted(by_shard.items()):
         arrays, meta = mx.load(str(a.base / shard), return_metadata=True)
