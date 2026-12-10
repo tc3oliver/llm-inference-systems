@@ -1,0 +1,115 @@
+{
+ "oQ4e (mlx-community, 1818a053)": {
+  "bytes_by_group": {
+   "attention": 303610880,
+   "embed": 540344320,
+   "gdn": 1075703040,
+   "hc": 365084672,
+   "lm_head": 413204480,
+   "mtp": 510062208,
+   "ple_other": 22397208,
+   "ple_table": 12800286722,
+   "routed_experts": 18119393280,
+   "router": 41943040,
+   "shared_expert": 129848320,
+   "vision": 893142496
+  },
+  "active_bytes_per_token": 2895625472,
+  "routed_expert_formats": {
+   "affine bits=4 group=64 down_proj": 40,
+   "affine bits=4 group=64 gate_proj": 40,
+   "affine bits=4 group=64 up_proj": 40
+  }
+ },
+ "oQ4h-hc8 official model (published build)": {
+  "bytes_by_group": {
+   "attention": 303610880,
+   "embed": 540344320,
+   "gdn": 1075703040,
+   "hc": 365084672,
+   "lm_head": 413204480,
+   "mtp": 510062208,
+   "ple_other": 22397208,
+   "ple_table": 12800286722,
+   "routed_experts": 18086207488,
+   "router": 41943040,
+   "shared_expert": 129848320,
+   "vision": 893142496
+  },
+  "active_bytes_per_token": 2894588416,
+  "routed_expert_formats": {
+   "oqh bits=4 group=128 block=256 down_proj": 11,
+   "oqh bits=4 group=128 block=256 gate_proj": 40,
+   "oqh bits=4 group=128 block=256 up_proj": 40,
+   "oqh bits=5 group=128 block=256 down_proj": 29
+  }
+ },
+ "oQ4e uncensored (dsif2012, 2c74665d3081)": {
+  "bytes_by_group": {
+   "attention": 303610880,
+   "embed": 540344320,
+   "gdn": 1075703040,
+   "hc": 365084672,
+   "lm_head": 413204480,
+   "mtp": 510062208,
+   "ple_other": 22397208,
+   "ple_table": 12800286722,
+   "routed_experts": 18119393280,
+   "router": 41943040,
+   "shared_expert": 129848320,
+   "vision": 893142496
+  },
+  "active_bytes_per_token": 2895625472,
+  "routed_expert_formats": {
+   "affine bits=4 group=64 down_proj": 40,
+   "affine bits=4 group=64 gate_proj": 40,
+   "affine bits=4 group=64 up_proj": 40
+  }
+ },
+ "oQ4h uncensored (zviratko, 9db9ee077e47)": {
+  "bytes_by_group": {
+   "attention": 303610880,
+   "embed": 540344320,
+   "gdn": 1075703040,
+   "hc": 365084672,
+   "lm_head": 413204480,
+   "mtp": 510062208,
+   "ple_other": 22397208,
+   "ple_table": 12800286722,
+   "routed_experts": 18086207488,
+   "router": 41943040,
+   "shared_expert": 129848320,
+   "vision": 893142496
+  },
+  "active_bytes_per_token": 2894588416,
+  "routed_expert_formats": {
+   "oqh bits=4 group=128 block=256 down_proj": 11,
+   "oqh bits=4 group=128 block=256 gate_proj": 40,
+   "oqh bits=4 group=128 block=256 up_proj": 40,
+   "oqh bits=5 group=128 block=256 down_proj": 29
+  }
+ },
+ "oQ4h-hc8 uncensored (ours, main)": {
+  "bytes_by_group": {
+   "attention": 303610880,
+   "embed": 540344320,
+   "gdn": 1075703040,
+   "hc": 365084672,
+   "lm_head": 413204480,
+   "mtp": 510062208,
+   "ple_other": 22397208,
+   "ple_table": 12800286722,
+   "routed_experts": 18086207488,
+   "router": 41943040,
+   "shared_expert": 129848320,
+   "vision": 893142496
+  },
+  "active_bytes_per_token": 2894588416,
+  "routed_expert_formats": {
+   "oqh bits=4 group=128 block=256 down_proj": 11,
+   "oqh bits=4 group=128 block=256 gate_proj": 40,
+   "oqh bits=4 group=128 block=256 up_proj": 40,
+   "oqh bits=5 group=128 block=256 down_proj": 29
+  }
+ }
+}
