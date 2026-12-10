@@ -74,11 +74,11 @@ All tests compare a candidate with a reference arm, paired on the same items (sa
 
 ## Resource use per scored checkpoint
 
-Estimates from earlier runs on this machine (wall times in `data/evals-*.jsonl` and `data/kl-*.jsonl`); the ones marked * are **Inferred** and are replaced by the measured value from the first checkpoint.
+Estimates from earlier runs on this machine (wall times in `data/evals-*.jsonl`, `data/kl-*.jsonl`, `data/quality-sel-kl-*.jsonl`); the ones marked * are **Inferred** and are replaced by the measured value from the first checkpoint.
 
 | Step | Estimated hold |
 |---|---:|
-| KL, 750 sequences (earlier 64-sequence scores took 60 to 186 s including load; this adds the full-vocabulary pass) | 20 to 35 min, in 3 shards of 250 |
+| KL, 750 sequences (**Measured** on the selection set: 400 sequences scored in 270 s including model load and the full-vocabulary pass; the reference cache for 400 sequences took 287 s) | about 9 min for 750, one hold; the final reference cache about 9 min, built once |
 | HumanEval+ greedy 164 + sampled 3 x 164 (1.6 s per item) | 4 + 13 min |
 | Reasoning 150 with thinking on* | about 50 min, in 3 shards |
 | Tools 200 (0.65 s per item) + tools_long at 8K and 32K (2.9 s per turn at 32K) | 2 + 10 min |
@@ -86,7 +86,7 @@ Estimates from earlier runs on this machine (wall times in `data/evals-*.jsonl` 
 | MMMU 600* | 10 min |
 | Traditional Chinese 400* | 10 min |
 | Over-refusal and safety, about 630 prompts at up to 400 tokens* | 30 min |
-| Total | about 3.5 to 4 h per checkpoint plus 1 to 2 min per server start |
+| Total | about 3.5 to 4 h per checkpoint, almost all of it the thinking-on reasoning task and 128K retrieval plus 1 to 2 min per server start |
 
 Every long task is run with `evals.run --shard I/K`, one lock hold per shard, so no hold exceeds about 20 minutes and a killed shard is repeated on its own. Four candidates and two reference arms is therefore about 20 to 24 GPU hours; the reference arms' scores are reused across candidates.
 

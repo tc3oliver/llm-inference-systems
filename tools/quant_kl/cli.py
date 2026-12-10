@@ -284,8 +284,11 @@ def score(a):
 
     kind = f"topk{int(ref['ref_logp'].shape[-1])}+tail"
     if full:
-        bad = sum(int((f < t - 1e-4).sum()) for f, t in zip(cols["kl_full"], cols["kl"]))
-        print(f"positions where full KL < top-k bound by more than 1e-4: {bad}")
+        gap = [t - f for f, t in zip(cols["kl_full"], cols["kl"])]  # > 0 where the bound exceeds the full KL
+        bad = sum(int((g > 1e-4).sum()) for g in gap)
+        worst = max(float(g.max()) for g in gap)
+        print(f"positions where full KL < top-k bound by more than 1e-4: {bad} of {sum(len(g) for g in gap)}; "
+              f"largest shortfall {worst:.2e}")
 
     def row(sel):
         r = kl.summarize(np.concatenate([cols["kl_full" if full else "kl"][i] for i in sel]),
@@ -311,6 +314,8 @@ def score(a):
         _final_record(a, model_dir.name)
     with open(a.out, "a") as f:
         for r in rows:
+            if full:
+                r.update(n_below_bound=bad, max_bound_shortfall=worst)
             r.update(k=int(ref["ref_logp"].shape[-1]), peak_gb=peak, seconds=time.time() - t0)
             f.write(json.dumps(r) + "\n")
             print(r["category"], f"KL {r['kl_mean']:.5f} p99 {r['kl_p99']:.4f} top1 {r['top1_agreement']:.4f}")
