@@ -110,3 +110,17 @@ oQ4h. The greedy gap (145 against 151 of 164, exact McNemar p = 0.031, one of 18
 Memory. After load and one 8K request, per arm (oQ4e, oQ4h, main): `footprint` physical footprint of the server process and the MLX active and
 peak memory the server reports. "oQ4h needs more RAM than oQ4e" is claimed only if the physical footprint shows it; process RSS alone does not
 distinguish mapped file pages from allocations.
+
+MTP speed and acceptance, multi-prompt test (written before the run, in answer to the finding that the three rounds of a speed cell reuse one
+prompt seed, so greedy output repeats and each cell is one prompt, not three). Arms: main, srcmtp, oQ4e, oQ4h. MTP settings: off, fixed depth 1,
+fixed depth 2. Prompts: 40 distinct, each generated from a seed at about 1K tokens, 10 per kind (code, prose, tool JSON, reasoning), 256 output
+tokens, greedy, thinking off; every arm and setting sees the same 40 prompts. The prompts are processed in four blocks of ten; within a block every
+arm and setting is visited once, in an order rotated by block, so each arm is sampled across the whole stretch of machine time. Per prompt the
+record holds decode tokens per second, the MTP log's accepted and drafted tokens and cycles; no text. Quantities per arm and depth: decode tok/s,
+acceptance (accepted over drafted), tokens per cycle. Paired differences and a percentile bootstrap over the 40 prompts (10,000 draws, seed 0):
+main minus srcmtp (the head ablation: same backbone bytes), main minus oQ4e and main minus oQ4h (the release comparisons, where the backbone
+differs too, so a decode difference is not an MTP effect by itself; the MTP gain of each arm is its depth-d decode over its own MTP-off decode,
+and the arms are compared on that ratio and on acceptance).
+Reading rule: an MTP speed claim, for or against, needs the 95% interval of the paired decode tok/s difference to exclude zero; an acceptance
+or tokens-per-cycle claim needs its own interval to exclude zero; otherwise the statement is "no difference detected at 40 prompts". The three-round
+cells of the speed matrix carry no MTP claim.
