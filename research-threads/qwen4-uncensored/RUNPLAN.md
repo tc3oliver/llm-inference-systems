@@ -96,3 +96,17 @@ Run on the oQ4h-hc8 stand-in with production stopped, server started and stopped
 
 Dry-run N is far too small to carry a rate; the rows show the commands work. The KL row scored against a
 small cached reference that is not the planned BF16 corpus. The 32K cell was dry-run separately (`config/context-sweep-dry-32k.yaml`, 33.5K prompt tokens, prefill 64 s, decode 103 tok/s, acceptance 0.77, peak 16.5 GB; one cold cell with no warmup, so the prefill figure includes first-use cost and is not comparable to the 128K row).
+
+## Predeclared rules for the U5 follow-ups (written before the runs)
+
+HumanEval at temperature 0.6 (written 2026-12-10, before any sampled run). Main, oQ4e and oQ4h each answer all 164 problems under three
+seeds (0, 1, 2), thinking off, 2048 max tokens, so 492 samples per arm. For each comparison (main against oQ4e, main against oQ4h) the unit is the
+problem: the per-problem pass rate is the mean over the three seeds, the statistic is the mean over problems of (main minus other), and the interval is
+a percentile bootstrap over the 164 problems, 10,000 draws, seed 0 (clustering by problem, so seeds do not count as independent problems).
+Reading: if main is below oQ4e and the 95% interval excludes zero, that is a coding regression against oQ4e and it blocks any release claim of
+coding parity with oQ4e. If the interval includes zero the result is "no difference detected at this size", not "equal". The same rule is applied to
+oQ4h. The greedy gap (145 against 151 of 164, exact McNemar p = 0.031, one of 18 uncorrected tests) is the motivation, not the evidence.
+
+Memory. After load and one 8K request, per arm (oQ4e, oQ4h, main): `footprint` physical footprint of the server process and the MLX active and
+peak memory the server reports. "oQ4h needs more RAM than oQ4e" is claimed only if the physical footprint shows it; process RSS alone does not
+distinguish mapped file pages from allocations.
