@@ -238,3 +238,56 @@ sections (KL scoring is in-process and does not depend on the server runtime):
 What would change the plan: any control check failing (graft verification, `official` with MTP off, head-equality check), the server not reporting
 `318f6c65`, a production or other-line process contending for the GPU during timing (host-load file kept as before; flagged cells are reported, not
 dropped). Everything else is run as written.
+
+## Stage-1 screening across runtimes, decoding, prompts, context and concurrency (written before its first request)
+
+Purpose: find which factors move speed, memory or correctness enough to change the release choice (`PROGRAM.md`), and drop the rest before any stage-2
+test. One factor at a time from the base cell (v0.8.5, MTP depth 2, 1K context, prompt kind code, one request, 256 output tokens, greedy). No full grid.
+Screening numbers support no claim about any checkpoint or runtime; anything that decides something is repeated on fresh prompts in stage 2 with its
+own predeclaration. The matched-head run above (42413fb) is unchanged and runs first.
+
+Arms: published oQ4e (dsif2012), published oQ4e (AbusedCookies; its head may be a different official commit, so the head tensors are compared with
+dsif's before anything is said about it), published oQ4h (zviratko), our hc8, our oQ4e. A mixed-precision candidate joins a block only when its
+owner hands over the directory, and then runs in the blocks not yet started. Their MTP head is whatever they ship; the head tensor hash of every arm is
+recorded with the data.
+
+Runtimes (each its own scratch environment, built from the pinned source, package list and `server_git_sha` stored with the data): v0.8.5 (`318f6c65`,
+primary); v0.8.6rc1; upstream main at one sha (`a0d4cc78`, not moved during screening); the same main with #5998 rebased (fetcher's pinned branch,
+unvalidated until fetcher reports). v0.8.5 lacks #5953 (Qwen4 decode and MTP verify rework), so numbers from `546aa681` are not carried over to it
+or to any other runtime here.
+
+Prompts, all generated from seeds and never stored: code and English prose (`workloads/generator.py`), tool calling (`tool_json` of
+`mtp_multiprompt.py`), Traditional Chinese (a new kind in the screening scripts, generated from seeds the same way, Traditional characters only,
+checked by a character-set test). Each cell uses several distinct prompts (seeds), never one. Context cells use the generator's token-targeted
+prompts and report the prompt token count the server saw.
+
+Records per request: TTFT, prefill tokens and rate, decode tok/s, TPOT, output tokens, accepted and drafted tokens, cycles, draft and verify
+latency where the MTP timing fields exist (null otherwise), physical footprint peak (`footprint -p` sampled every second during the cell, not RSS), model
+size on disk, host-load samples. A value a runtime does not report is null, never zero.
+
+Correctness check, before any speed of a speculative mode is reported: greedy output of depth 1, 2 and 3 against autoregressive output on the same
+checkpoint and runtime, same prompts, token ids compared in order. Stored: match length in tokens and a class (identical; diverges at token k;
+different length), never text. A divergence is classified as a numerical tie or a defect by the logit margin at the first differing token when the
+server returns log-probabilities, otherwise left unclassified and not called a tie. Speed of a mode with an unexamined divergence is reported next to
+it, not alone. This includes depths 1 to 3 on v0.8.5, which no earlier record covers.
+
+Blocks, in the order of how much each could change the release choice, each standing alone and each interleaving its arms and settings inside one hold
+of the GPU lock (rotated order per block of prompts, as in the earlier runs). Estimated GPU hours are from the earlier runs (about 4 s per short
+request, about 20 s per reload, about 3 min for a 128K prefill) and are estimates, not budgets:
+1. Correctness of MTP depths 1 to 3 on v0.8.5, five arms, 20 prompts (5 per kind) each: about 0.5 h.
+2. Decoding factor on v0.8.5: autoregressive, depth 1, 2, 3, four kinds, 8 prompts per kind and cell, five arms: about 0.9 h.
+3. Runtime factor, base cell plus the four decoding settings, six prompts per kind and cell, five arms, on v0.8.6rc1, main and main plus #5998, each
+   preceded by its own correctness block (item 1 on that runtime): about 3.3 h for the three. This block can change the choice between an oQh and an
+   oQe recipe, so it follows item 2 immediately.
+4. Context factor on v0.8.5, autoregressive and depth 2, code and English, 1K, 8K, 32K at three prompts per cell and 128K at two, five arms: about 1.5 h.
+   Peak footprint decides which cells run: a context whose footprint would pass the 50 GB guard is recorded as not run, with the measured footprint
+   of the largest smaller cell, and is not forced.
+5. Concurrency factor on v0.8.5, 1, 2, 4 and 8 simultaneous requests at 1K and 8K, autoregressive and depth 2, three repeats with distinct prompts per
+   cell, five arms; per-request and total throughput; same guard rule: about 1 h.
+6. DFlash2 arms on v0.8.6rc1 and main, settings from the `dflash` line, added to items 2, 3 and 5 for the arms that have a draft: hours set when the
+   settings are handed over.
+Total about 7.2 h plus DFlash2; the GPU lock is held only while a block runs and released between blocks.
+
+What screening may conclude: which levels of a factor change a recorded quantity by more than the spread across distinct prompts within the cell (a
+paired difference whose bootstrap interval over prompts excludes zero), and which levels are dropped. It may not conclude that an arm is faster, only
+that a factor is worth a stage-2 test.
