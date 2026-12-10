@@ -147,3 +147,25 @@ and full attention projections, per-layer-embedding projections), and all 76 MTP
 tensors differ and all MTP tensors are equal. So the rebuilt main shares its MTP head with the earlier main and a part of its backbone with neither
 checkpoint in full; the backbone is not byte-identical to the srcmtp build as intended. Either the by-design claim holds against some other
 checkpoint than the one on disk as srcmtp, or the merge is not what was meant; that is for the build owner to resolve, and it is not established here.
+
+## Final main and final hc4 (idle builds)
+
+These supersede the loaded-build scores above. Files: `kl-/perseq-Qwen4-35B-A3B-Uncensored-oQ4h-hc8-mtp` (main), `...-hc4-mtp` (hc4), seed 0 unprefixed and
+seed 1 with `s1-`; `bootstrap-main-vs-hc4.json` and `bootstrap-main-vs-srcmtp.json` (and `s1-` forms). `all` KL / top-1: main 0.02582 / 0.8915
+(seed 0), 0.02590 / 0.8944 (seed 1); hc4 0.03176 / 0.8698 and 0.03053 / 0.8850.
+
+Check: main minus srcmtp is exactly zero. Per-sequence KL and top-1 are bit-equal for all 64 sequences on both references (max absolute difference
+0.0), so the backbone-only score of main equals srcmtp's, as intended; this says nothing about the MTP head, which KL does not exercise.
+
+| main minus hc4 | KL, all (95% CI) | top-1, all (95% CI) |
+|---|---|---|
+| seed 0 | -0.0059 [-0.0078, -0.0043] | +0.0218 [+0.0131, +0.0320] |
+| seed 1 | -0.0046 [-0.0061, -0.0033] | +0.0094 [+0.0011, +0.0187] |
+
+Both KL intervals and both top-1 intervals exclude zero. By category main is closer on KL in all four on seed 0, and in three of four on seed 1
+(code on seed 1: -0.0005 [-0.0012, +0.0003]); wikitext is the largest gap on both (-0.015, -0.013). Shard sizes: main 35,182,307,797 bytes, hc4
+35,004,803,365 bytes; hc4 is 177,504,432 bytes (0.50%) smaller. Measured on two 64-sequence references; not task quality.
+
+Observation: the final hc4 scores bit-identically to the loaded hc4 (per-sequence KL difference 0.0 on both references, same total shard size)
+although its shards are newer. The loaded-build hc4 files therefore carry the same numbers; why the two builds score identically while the main
+builds did not was not examined here. The previous section's main-versus-hc4 and main-versus-srcmtp rows used the loaded main and are superseded.
