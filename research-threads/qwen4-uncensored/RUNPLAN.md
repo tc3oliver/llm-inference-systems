@@ -351,3 +351,12 @@ about 1.5% (amendment 5); blocks 3 and 4 show only large effects and are read fo
 
 The deciding speed test is not part of screening: it is the final candidate against `ours_e` on v0.8.5 with the same head, on fresh prompts, with its
 own predeclaration written when the candidate exists.
+
+### Reading of the reduced screening (written before its data)
+
+`scripts/screen_analyze.py` summarises each block. Decoding: per arm and per kind (code, English prose, Traditional Chinese, tool JSON, and all
+together) the ratio of each depth's decode tok/s to autoregressive on the same prompts, as a paired geometric mean with a 95% bootstrap interval over
+prompts, with acceptance; a depth is called slower than autoregressive only if its interval lies below 1, faster only if above 1, otherwise not
+separable at that n. The card's recommended depth is read from these per-kind intervals, not from a pooled number, and a kind where the best depth
+differs from the others is reported as such. Identity: counts per class and the position and top-2 gap of every divergence; a divergence is a result,
+and a near-tie is one with a gap below 0.1 nats. Context and concurrency: medians per cell with admission outcomes, no ranking.
