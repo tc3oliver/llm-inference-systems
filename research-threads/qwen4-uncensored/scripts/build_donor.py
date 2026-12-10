@@ -1,6 +1,9 @@
 """oQ4e build with every routed-expert projection of the 40 decoder layers at another (bits, group), everything else pinned.
 
-Usage: build_donor.py SOURCE_DIR OUTPUT_DIR IMATRIX_NPZ BITS GROUP
+Usage: build_donor.py SOURCE_DIR OUTPUT_DIR IMATRIX_NPZ BITS GROUP [MICRO_BATCH]
+
+MICRO_BATCH (default 8) pins the calibration/refine micro-batch, which the quantizer otherwise picks from the live free memory when a
+calibration pass starts (oq._oqe_calibration_batch_plan); the plan actually computed and the value used are printed at each call.
 
 Same call as build_oqe.py (level 4, enhanced, MTP kept, 1,024 x 512 imatrix). The byte plan is computed first, exactly as in the baseline
 (the override is off while it runs), so no other tensor's bits move; afterwards every routed-expert gate/up/down projection of the decoder
@@ -14,6 +17,7 @@ from omlx.oq import quantize_oq_streaming
 
 src, out, cache, bits, group = sys.argv[1:6]
 bits, group = int(bits), int(group)
+micro = int(sys.argv[6]) if len(sys.argv) > 6 else 8
 EXPERT = re.compile(r"(^|\.)layers\.\d+\.mlp\.switch_mlp\.(gate|up|down)_proj(\.weight)?$")
 active = [False]
 orig_bits, orig_plan = oq._get_predicate_bits, oq._build_quant_plan
@@ -31,7 +35,16 @@ def plan(*a, **k):
     return result
 
 
-oq._get_predicate_bits, oq._build_quant_plan = predicate, plan
+orig_batch = oq._oqe_calibration_batch_plan
+
+
+def batch_plan(*a, **k):
+    p = orig_batch(*a, **k)
+    print(f"batch plan: live_available={p['live_available_bytes']} chosen_by_memory={p['micro_batch_size']} pinned={micro}", flush=True)
+    return {**p, "micro_batch_size": min(micro, int(k.get("requested_samples", micro)))}
+
+
+oq._get_predicate_bits, oq._build_quant_plan, oq._oqe_calibration_batch_plan = predicate, plan, batch_plan
 t0 = time.time()
 print("omlx", omlx.__file__, "experts", bits, group, flush=True)
 
