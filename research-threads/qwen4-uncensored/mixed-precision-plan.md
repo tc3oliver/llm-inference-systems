@@ -121,9 +121,31 @@ The quantizer calibrates on its shipped texts (`oqe_calibration_data.json`, the 
 `scripts/mixed_overlap.py` tokenizes every calibration text and reports how many 32-token windows of each scoring sequence occur in them; the result is in the findings. A nonzero
 count is reported with the affected sequences, and the arm numbers are read with and without them.
 
+## Alignment with PROGRAM.md (5aecc1d)
+
+This plan feeds the release selection in [`PROGRAM.md`](PROGRAM.md); where the two differ, PROGRAM.md governs.
+
+- **Objective.** The deliverable is a tensor-wise sensitivity map joined with the kernel compatibility map (the table above), and a search over
+  per-tensor (bits, group size) under four terms together: KL, measured kernel latency per format, stored size and physical memory. Group size 32, 64 and 128 is a dimension next to
+  bits, and gate/up may differ from down. Until the per-format latency table exists (measured on v0.8.5 by the profiling work), the stage 0 probes stand in for it;
+  once it exists it replaces them, and no format outside the compatibility table is searched.
+- **Pareto, not nominal bits.** Plans are compared on the frontier of KL against stored bytes (and against bytes read per token and measured decode ratio where measured), at equal
+  storage budget, with the published builds (oQ4e, oQ4h, our oQ4h-hc8) plotted from the same data files. A "5-bit plan" and a "4-bit group-32 plan" of equal bytes are compared at that byte count.
+- **Data roles.** Seed 0 is early screening only. Plans are chosen on the selection set defined by the evaluation line (disjoint from calibration and final), with full-vocabulary
+  KL next to the top-64-plus-tail lower bound, each labelled. The final set is never used here. Seeds 0 and 1 have both been used to compare builds, so neither
+  is untouched; seed 1 below is a replication check on the finalists, not a held-out final set.
+- **Additivity.** Single-tensor-group sensitivities may not add. Before an allocator's prediction is trusted, at least one combined plan (the two or three best factors together) is built and scored, and
+  its measured KL is compared with the sum of the single-factor differences; the disagreement is reported. If it exceeds half of the predicted gain, allocation proceeds by measured greedy
+  steps (add one factor at a time, re-measure) and not by the additive model.
+- **Reusable method.** Inputs: a BF16 source, a quantizer with a per-tensor plan override, a scoring corpus and its cached reference, and the kernel format table of the
+  target runtime (a list of allowed bits, group sizes and gate/up/down constraints; the table above for this model). Steps: (1) enumerate quantized tensor groups from the checkpoint
+  index; (2) assemble single-factor arms by tensor swap (`mixed_requant.py`; no model constants beyond a BF16-name rule); (3) score paired KL per arm; (4) rank factors by measured gain per stored
+  byte and per measured latency; (5) compose, check additivity, rebuild finalists in full. No framework: scripts and this file.
+- **Stopping.** As PROGRAM.md: stop after two consecutive rounds whose best plan improves neither KL by 3% nor decode speed by 2% over the best so far. The number of plans tried is reported.
+
 ## Selection rule
 
-- Seed 0 only for every choice. Seed 1 (held-out) is scored once, for the final one or two candidates, and is not used to choose or to tune.
+- Seed 0 for screening in stages 1 and 2. Choices that decide a finalist use the selection set (see Alignment). Seed 1 is scored once, for the finalists, as a replication check; it does not choose or tune.
 - KL is the top-64 plus tail-bucket KL of `tools/quant_kl` on 64 sequences of 512 tokens, per-sequence output, paired against the oQ4e arm by bootstrap over sequences
   (10,000 draws, 95% percentile intervals), the same procedure as [`FINDINGS.md`](FINDINGS.md) section 1.
 - A factor is kept when its seed 0 paired KL difference to oQ4e has an upper bound below -0.0005. A take-away arm is kept when its lower bound is below +0.0005
