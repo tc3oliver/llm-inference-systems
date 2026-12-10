@@ -69,13 +69,14 @@ Single-factor arms, stage 1 (global within the factor):
 | exp-g32 | all expert tensors 4-bit g32 | +2.01 GB | +63 MB |
 | exp-g128 | all expert tensors 4-bit g128 (take-away) | -1.01 GB | -32 MB |
 
-**First pass without refinement.** A full-recipe donor build is about an hour of GPU time, so the first sensitivity pass (stages 1 and 2) quantizes every changed group from BF16 with plain
-round-to-nearest, and every raised arm is compared with a matching control in which the same tensors are requantized the same way at the oQ4e precision (for the experts: all
-120 expert tensors, 4-bit g64, round-to-nearest, "ctrl-E"). Each comparison then differs in precision alone, not in refinement; the control sits above the refined oQ4e in KL and the
-gap is reported once. The ranking assumes that refinement (imatrix weighting and the Hessian code refinement) does not reorder the groups; this is checked once, on a finalist, by rebuilding it with the
-full recipe and comparing its gain over the full-recipe oQ4e with the pass 1 prediction. Full-recipe builds are only for one or two finalists. If the imatrix weighting can be applied per tensor without
-refinement (`_weighted_affine_quantize`), it is used for both arm and control and reported; otherwise plain rounding. The PLE table and `lm_head` are round-to-nearest in the quantizer itself
-(reproduction check below), so their control is oQ4e unchanged.
+**Expert arms come from full-recipe donors.** A full build takes about 19 minutes, and the Hessian refinement of an expert tensor depends only on that tensor's own BF16 weights, its imatrix, its
+(bits, group) and its own layer's original-path inputs, not on other layers' bits (the surveyor's builds of the same recipe with two heads are byte-identical on every non-MTP tensor). So three uniform full-recipe
+donors, built from the BF16 source with the same imatrix and recipe as our oQ4e and a per-tensor plan override, cover every expert mix by swapping tensors: D5 (all expert tensors 5-bit g64),
+D32 (4-bit g32) and D128 (4-bit g128). The direct control of every expert arm is our refined oQ4e. The earlier idea of round-to-nearest expert arms with a matched control, and the assumption that refinement does not reorder
+groups, are dropped: refinement is in every expert arm. Swaps are assembled by `mixed_requant.py` with the donor as the source of the three arrays; the byte plan can shift other tensors' bits when a donor's plan differs,
+so every non-swapped tensor of an arm is verified equal to our oQ4e by the script. Plain round-to-nearest from BF16 is used only for groups without a donor (the PLE table and `lm_head`, which the quantizer itself rounds
+to nearest; the reproduction check below proves it), each compared with oQ4e unchanged as control (or, if the reproduction check fails, with a control requantized the same way). The plan that pays for itself at matched size,
+gate/up 4-bit g128 with `down_proj` 5-bit g64, is assembled from D128 and D5.
 
 Earlier text, kept for the finalists: expert donor tensors come from donor builds of the quantizer with a per-tensor plan override (so they carry the same imatrix weighting as the base);
 PLE and `lm_head` are plain round-to-nearest in the quantizer, and the assembly script's reproduction check (requantize the base bit width from BF16, compare with the
