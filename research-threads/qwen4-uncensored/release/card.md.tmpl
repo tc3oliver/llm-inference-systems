@@ -22,14 +22,14 @@ tags:
 $hero
 
 > **Refusal behaviour is removed.** This model answers requests the original Qwen4-35B-A3B declines. You are responsible
-> for what you do with it and for following the law and the Qwen license. Do not put it in front of end users without
+> for what you do with it and for following the law. The source model and Qwen4-35B-A3B are both Apache-2.0, and so is this build. Do not put it in front of end users without
 > your own safeguards.
 
 $wins
 
 ## Quick start
 
-Needs oMLX with oQh support (tested on upstream `546aa681`).
+Needs oMLX with the oQh format version 1 loader, which has been in upstream since v0.8.0. Tested on upstream commit `546aa681`; v0.8.5 (older) and v0.8.6rc1 (that commit plus five later ones) were not tested.
 
 ```bash
 hf download $repo_id --local-dir ~/.omlx/models/$name
@@ -45,11 +45,13 @@ curl -X PUT http://127.0.0.1:8000/admin/api/models/$name/settings \
   -d '{$settings}'
 ```
 
-These are the settings every number on this card was measured with: `trust_remote_code` is required (the tokenizer and
-chat template are Python files from the base Qwen model, shipped here); MTP at fixed depth $fixed_depth; and the n-gram
-embedding table resident in memory (`qwen4_ple_ssd_offload` off), which takes about $footprint of physical memory after
-loading and $footprint8k after an 8K request. Setting `qwen4_ple_ssd_offload` to `true` reads that table from SSD
-instead; it saves memory and it has not been benchmarked.
+Which settings each result used:
+
+- Tasks, refusals and the speed rows labelled "MTP depth 2": the settings above (MTP at fixed depth $fixed_depth, the n-gram embedding table resident in memory, `trust_remote_code`, thinking off).
+- Speed rows labelled "MTP off": the same with `mtp_enabled` false.
+- KL scores the weights against BF16 and does not involve MTP.
+
+`trust_remote_code` is required: the tokenizer and chat template are Python files from the base Qwen model, shipped here. With the table resident the model takes about $footprint of physical memory after loading and $footprint8k after an 8K request. Setting `qwen4_ple_ssd_offload` to `true` reads the table from SSD instead; it saves memory and has not been benchmarked.
 
 OpenAI-compatible API. Qwen4 thinks by default; the numbers here use thinking off:
 
@@ -97,23 +99,11 @@ $refusals
 
 ## Speed
 
-Measured on an Apple M4 Max with 64 GB, one request at a time, on oMLX upstream `546aa681` plus pull request
-[#5998](https://github.com/jundot/omlx/pull/5998), which is open at the time of writing. $n_valid generated prompts
-(code, prose, tool JSON, reasoning; about 1K tokens in, 256 tokens out, greedy), every arm and setting on every prompt.
-
-$med
-
-Paired ratios over prompts, geometric mean with a 95% interval:
-
-$ratios
-
-On the stock oMLX release, without that pull request:
-
-$stock
+$speed
 
 ## Storage
 
-$size_gb GB on disk. Memory in the speed run: about $footprint of physical memory after load.
+$size_gb GB on disk. Physical memory after load: about $footprint.
 
 $weights
 
@@ -125,6 +115,6 @@ $limits
 
 ## Provenance
 
-- Build record, data and method: [the thread in the research repository](https://github.com/tc3oliver/llm-inference-systems/tree/research/qwen4-mac/research-threads/qwen4-uncensored).
+- Build record, data and method: [the thread in the research repository](https://github.com/tc3oliver/llm-inference-systems/tree/main/research-threads/qwen4-uncensored).
 - Source: OpenUncensored/Qwen4-35B-A3B-Uncensored `0b86787a3396`; base: Qwen/Qwen4-35B-A3B; MTP head: `c93e56b88723`.
 - Quantizer: oMLX oQ at upstream commit `546aa681`.

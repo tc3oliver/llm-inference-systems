@@ -18,6 +18,6 @@ with the local copy. Without `--publish` it only runs the checks.
 
 ## Rendering the uncensored card
 
-    python3 render_card.py MODEL_DIR README.md [--stock-speed table.md]
+    python3 render_card.py MODEL_DIR README.md [--stock-jsonl F.jsonl --stock-analysis F.json]  (names under ../data)
 
 Every number is read from `../data`. Without `--stock-speed` the card carries a `[[SLOT ...]]` line and `upload.py` refuses it.

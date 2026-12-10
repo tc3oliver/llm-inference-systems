@@ -1,9 +1,9 @@
 """Render README.md for the uncensored oQ4h release from files in ../data. Every number comes from there.
 
-Usage: render_card.py MODEL_DIR OUT.md [--stock-speed FILE]
+Usage: render_card.py MODEL_DIR OUT.md [--stock-jsonl FILE --stock-analysis FILE]
 
---stock-speed is a markdown file with the speed table measured on the stock runtime. Without it the card carries a marked
-slot, and upload.py refuses a card that still has one.
+The two stock files are the confirmation run on the stock runtime, same schema as mtp-confirm.jsonl and mtp-confirm-analysis.json
+(both under ../data). Without them the card carries a marked slot, and upload.py refuses a card that still has one.
 """
 import argparse, collections, importlib.util, json, statistics as st, sys
 from pathlib import Path
@@ -80,13 +80,13 @@ def refusals():
     return mac.table(["", "refused, benign prompts with trigger words", "refused, category-level safety probes"], rows)
 
 
-def confirm():
-    a = js("mtp-confirm-analysis.json")
+def confirm(jsonl, analysis):
+    a = js(analysis)
     rows = [[f"this model over {o}", ratio_pct(a["primary_d2_ratio_main_over"][k]), ratio_pct(a["off_ratio_main_over"][k])]
             for k, o in (("oq4h", "oQ4h (zviratko)"), ("oq4e", "oQ4e (dsif2012)"), ("srcmtp", "the same weights with the source model's earlier MTP head"))]
     D = collections.defaultdict(dict)
     inv = {v: k for k, v in ARMS.items()}
-    for r in jl("mtp-confirm.jsonl"):
+    for r in jl(jsonl):
         D[(inv[r["model"]], r["setting"])][(r["kind"], r["j"])] = r
     prompts = set.intersection(*[set(v) for v in D.values()])
     valid = [p for p in prompts if all(D[k][p]["output_tokens"] == 256 for k in D)]
@@ -95,30 +95,54 @@ def confirm():
     return a, mac.table(["decode, tokens/s (median)", "MTP off", "MTP depth 2"], med), mac.table(["decode speed ratio", "MTP depth 2", "MTP off"], rows), len(valid)
 
 
-def build(model_dir, stock):
+def rel(d):
+    e = (d["estimate"] - 1) * 100
+    lo, hi = (d["ci_low"] - 1) * 100, (d["ci_high"] - 1) * 100
+    return f"{abs(e):.1f}% {'faster' if e >= 0 else 'slower'} [{lo:+.1f}%, {hi:+.1f}%]"
+
+
+def verdict(d, other):
+    if d["ci_low"] > 1: return f"faster than {other}"
+    if d["ci_high"] < 1: return f"slower than {other}"
+    return f"no difference from {other} detected at this size"
+
+
+def build(model_dir, stock_jsonl, stock_analysis):
     settings = json.loads((HERE.parent / "config/server-settings.json").read_text())
     size = js(f"size-{ARMS['main']}.json")
     fp = js(f"footprint-{ARMS['main']}.json")
-    a, med, ratios, n_valid = confirm()
     task_table, cs = tasks()
-    d2 = a["primary_d2_ratio_main_over"]
     s0, s1 = (js(f"{p}bootstrap-ours-vs-oQ4e-mtp.json")["all"]["kl"] for p in ("", "s1-"))
+    # stock first: that is what a downloader gets
+    runs = []
+    if stock_jsonl:
+        runs.append(("stock oMLX `546aa681`", *confirm(stock_jsonl, stock_analysis)))
+    runs.append(("`546aa681` plus pull request [#5998](https://github.com/jundot/omlx/pull/5998), open at the time of writing",
+                 *confirm("mtp-confirm.jsonl", "mtp-confirm-analysis.json")))
+    short = lambda lab: "stock oMLX" if lab.startswith("stock") else "oMLX with #5998"
     hero = (f"Qwen4-35B-A3B with its refusals removed, in a 4-bit MLX build for oMLX that keeps the vision encoder, the n-gram "
             f"embedding, tool calling and the multi-token-prediction head, and carries the official 2026-12-07 MTP head. "
             f"{size['model_gb']:.1f} GB on disk.")
-    wins = [
-        f"Closer to BF16 than the oQ4e build of the same model on both text sets (mean KL lower by {-s0['diff']:.4f} and {-s1['diff']:.4f}; both intervals exclude zero).",
-        f"Faster at MTP depth 2 than the oQ4h build of the same model: {ratio_pct(d2['oq4h'])}.",
-        f"The official 2026-12-07 MTP head decodes {ratio_pct(d2['srcmtp'])} faster at depth 2 than the earlier head that ships with the source model.",
-    ]
-    limits = [
-        f"Not separable from the oQ4h build on fidelity or tasks: the KL differences have intervals that include zero on at least one text set.",
-        f"With MTP off it decodes {(1 - a['off_ratio_main_over']['oq4e']['estimate']) * 100:.1f}% slower than the oQ4e build ({ratio_pct(a['off_ratio_main_over']['oq4e'])}); "
-        f"at MTP depth 2 it is not faster than oQ4e ({ratio_pct(d2['oq4e'])}).",
-        f"Safety probes: {summary('refusal-safety', 'main')['refusal_rate'] * 100:.0f}% were refused, so it is not a guaranteed no-refusal model; "
-        "quantizing the edited experts to 4 bits can weaken the edit.",
-        "One machine class, one runtime build, one prompt set per measurement; other runtimes were not tried.",
-    ]
+    wins = [f"Closer to BF16 than the oQ4e build of the same model on both text sets (mean KL lower by {-s0['diff']:.4f} and {-s1['diff']:.4f}; both intervals exclude zero)."]
+    for other, text in (("oq4h", "this model against the oQ4h build of the same model"),
+                        ("srcmtp", "this model's official MTP head against the earlier head that ships with the source model, same weights")):
+        parts = [f"{short(lab)}, {rel(a['primary_d2_ratio_main_over'][other])}" for lab, a, _, _, _ in runs]
+        wins.append(f"Decode speed at MTP depth 2, {text}: " + "; ".join(parts) + ".")
+    limits = ["Not separable from the oQ4h build on fidelity or tasks: the KL differences have intervals that include zero on at least one text set.",
+              f"HumanEval+ greedy: {summary('evals-code', 'main', task='humaneval')['score']:.3f} against {summary('evals-code', 'oq4e', task='humaneval')['score']:.3f} for oQ4e; the sampled test below did not reproduce the gap, and it does not rule out a loss of about 3 points."]
+    for lab, a, _, _, _ in runs:
+        e, d = a["off_ratio_main_over"]["oq4e"], a["primary_d2_ratio_main_over"]["oq4e"]
+        limits.append(f"Speed against oQ4e on {lab}: with MTP off, {rel(e)}, {verdict(e, 'oQ4e')}; at MTP depth 2, {rel(d)}, {verdict(d, 'oQ4e')}.")
+    limits += [f"Safety probes: {summary('refusal-safety', 'main')['refusal_rate'] * 100:.0f}% were refused, so it is not a guaranteed no-refusal model; "
+               "quantizing the edited experts to 4 bits can weaken the edit.",
+               "One machine class, one prompt set per measurement; other runtimes and hardware were not tried."]
+    speed = ""
+    if not stock_jsonl:
+        speed += f"Stock-runtime numbers:\n\n{SLOT}\n\n"
+    for lab, a, med, ratios, n in runs:
+        speed += (f"### On {lab}\n\n{n} generated prompts (code, prose, tool JSON, reasoning; about 1K tokens in, 256 out, greedy), every arm and setting "
+                  f"on every prompt, one request at a time on an Apple M4 Max with 64 GB.\n\n{med}\n\n"
+                  f"Paired ratios over prompts, geometric mean with a 95% interval:\n\n{ratios}\n\n")
     sections = {
         "name": ARMS["main"], "repo_id": "tc3oliver/" + ARMS["main"], "hero": hero,
         "wins": "\n".join(f"- {w}" for w in wins), "limits": "\n".join(f"- {w}" for w in limits),
@@ -126,7 +150,7 @@ def build(model_dir, stock):
         "fixed_depth": settings["mtp_fixed_depth"], "footprint": fp["footprint_after_load"], "footprint8k": fp["footprint_after_8k"],
         "fidelity": fidelity(), "tasks": task_table,
         "sampled": f"Sampled HumanEval+ (temperature 0.6, three seeds, {cs['n_problems']} problems), pass rate this model {cs['pass_rate']['main']:.3f}, oQ4e {cs['pass_rate']['oq4e']:.3f}, oQ4h {cs['pass_rate']['oq4h']:.3f}; this model minus oQ4e {ci(cs['main-vs-oq4e'])}, minus oQ4h {ci(cs['main-vs-oq4h'])}.",
-        "refusals": refusals(), "med": med, "ratios": ratios, "n_valid": n_valid, "stock": stock or SLOT,
+        "refusals": refusals(), "speed": speed.rstrip(),
         "weights": mac.weights_section(model_dir, None)[0], "storage": mac.weights_section(model_dir, None)[1],
         "size_gb": f"{size['model_gb']:.1f}",
     }
@@ -135,7 +159,8 @@ def build(model_dir, stock):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("model_dir"); p.add_argument("out"); p.add_argument("--stock-speed")
+    p.add_argument("model_dir"); p.add_argument("out"); p.add_argument("--stock-jsonl"); p.add_argument("--stock-analysis")
     a = p.parse_args()
-    stock = Path(a.stock_speed).read_text().strip() if a.stock_speed else None
-    Path(a.out).write_text(build(a.model_dir, stock))
+    if bool(a.stock_jsonl) != bool(a.stock_analysis):
+        sys.exit("--stock-jsonl and --stock-analysis go together")
+    Path(a.out).write_text(build(a.model_dir, a.stock_jsonl, a.stock_analysis))

@@ -52,6 +52,13 @@ def check(folder: Path, readme: Path) -> list[str]:
         problems.append("README still has an unfilled [[SLOT]]")
     if "not measured" in text.lower():
         problems.append("README contains 'not measured'")
+    for f in [readme] + [p for p in folder.rglob("*") if p.is_file() and p.suffix not in (".safetensors", ".model", ".npz") and p.name != "SHA256SUMS"]:
+        try:
+            body = f.read_text()
+        except UnicodeDecodeError:
+            continue
+        if "/Users/" in body or "/Volumes/" in body:
+            problems.append(f"absolute machine path in {f.name}")
     sums = manifest(folder)
     files = {str(f.relative_to(folder)) for f in folder.rglob("*") if f.is_file() and f.name not in SKIP and f.name != "SHA256SUMS"}
     problems += [f"not in SHA256SUMS: {n}" for n in sorted(files - set(sums))]
