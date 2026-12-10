@@ -23,10 +23,12 @@ source is 113.6 GB (113,646,523,896 bytes by its safetensors index) and does not
   hand-checked sample.
 - Memory: no difference in physical footprint between oQ4e and the oQ4h builds. The process-RSS gap seen in the speed files is an accounting artifact.
   Measured.
-- Speed and MTP, on the research runtime (upstream plus the open #5998 oQh fusion, see section 8): at depth 2 main decodes faster than the published
-  oQ4h (geometric-mean ratio 1.038 [1.025, 1.054]) and faster than the source MTP head on the same backbone (1.040 [1.030, 1.050]), and is **not shown to
-  be slower than oQ4e**: 0.990 [0.972, 1.008], whose lower bound clears the predeclared 0.97 threshold only narrowly. Nothing here says main is faster
-  than oQ4e. With MTP off oQ4e is faster (main/oQ4e 0.953 [0.951, 0.954]). Measured on 119 valid prompts, one runtime build.
+- Speed and MTP depends on the runtime. Research runtime (upstream plus the open #5998 oQh fusion), section 8: at depth 2 main is faster than the published
+  oQ4h (1.038 [1.025, 1.054]) and than the source head on the same backbone (1.040 [1.030, 1.050]) and is not shown slower than oQ4e (0.990 [0.972, 1.008],
+  lower bound clearing the 0.97 threshold narrowly). **Unpatched upstream, section 9: main is faster than oQ4h (1.035 [1.022, 1.050]) but slower than oQ4e
+  (0.901 [0.883, 0.918]), and the predeclared "not slower than oQ4e" criterion fails.** Read the two together; the section 8 pass does not carry over to
+  stock. Nothing here says main is faster than oQ4e on either runtime. Measured, 119 valid prompts per runtime; the two runtimes were run in different
+  sessions, so their comparison is not a matched pair.
 
 ## 1. Fidelity to BF16 (KL and top-1)
 
@@ -214,6 +216,41 @@ MTP off, within each arm: main 1.424 [1.386, 1.463], srcmtp 1.371 [1.342, 1.402]
 backbone decode (MTP-off ratio 0.953) down to a statistical tie at depth 2. Host load during the run: 47 of 466 ten-second samples had a process other than
 the server, window server and the always-on node process above 100% CPU, 41 of them OrbStack Helper; the interleaved design spreads this across arms but
 cells were not individually screened or re-run. Not established: that the same ratios hold on unpatched upstream; see the next section of the plan.
+
+## 9. Portability run on unpatched upstream
+
+Measured. The question, fixed in `RUNPLAN.md` ("Portability run on unpatched upstream", commit 3b2eb53) before the first request: do the two depth-2
+thresholds of section 8 also hold on stock upstream `546aa681`, without the open #5998 fused-oQh-experts change? It is a different question on a different
+runtime, not a third attempt; section 8 stands as reported and the two are not pooled. Design as in section 8 (same arms, settings, prompts from the same
+generator and seed, validity rule, statistics, block order); only the runtime differs: a clean checkout at `546aa681` with the research server's package
+versions and its own native kernels. 960 records, 119 valid prompts, the same reasoning prompt dropped. Started 21:07, exited 22:27.
+
+| main / other | depth 2 (primary) | MTP off (secondary) |
+|---|---|---|
+| oQ4h | 1.035 [1.022, 1.050] | 1.000 [0.999, 1.002] |
+| oQ4e | 0.901 [0.883, 0.918] | 0.837 [0.836, 0.838] |
+| srcmtp (head ablation) | 1.034 [1.022, 1.045] | 1.000 [0.999, 1.001] |
+
+Reading, applied as written. "Faster than oQ4h": interval above 1, holds. "Not slower than oQ4e": the lower bound 0.883 is below 0.97 and the whole interval is
+below 1, so the criterion **fails**: on stock upstream main decodes about 10% slower than oQ4e at depth 2 and about 16% slower with MTP off. The performance
+gate (faster than oQ4h and not slower than oQ4e at depth 2) is therefore met on the research runtime and not met on stock. Per the plan, nothing about the
+release is published on the strength of section 8 alone, and any card must give the stock figures next to the research-runtime ones.
+
+Secondary at depth 2, main minus other: acceptance +0.054 [+0.045, +0.064] against oQ4h, +0.049 [+0.039, +0.060] against oQ4e, +0.059 [+0.049, +0.070]
+against srcmtp; tokens per cycle +0.110, -0.020 [-0.210, +0.134] and +0.082; copy share all intervals including zero. Depth-2 over MTP-off decode within an
+arm: main 1.480 [1.441, 1.518], srcmtp 1.431, oQ4h 1.431, oQ4e 1.374. The head's higher acceptance again gives main the largest MTP gain; on stock it does not
+make up the backbone gap to oQ4e.
+
+Across the two runtimes (Derived from per-arm median decode tok/s; across sessions, not a matched pair, so the differences are descriptive and carry no
+interval). MTP off, research then stock: main 112.0 then 98.5, srcmtp 111.9 then 98.5, oQ4h 111.9 then 98.4, oQ4e 117.4 then 117.7. Depth 2: main 165.0
+then 151.5, srcmtp 157.1 then 145.1, oQ4h 159.0 then 146.0, oQ4e 164.7 then 165.0. The three oQh arms (main, srcmtp, oQ4h) moved together, by about -12% off and
+-8% at depth 2, while oQ4e's medians barely moved. Inferred: that pattern is what the #5998 fused expert path would produce, since it applies to oQh
+weights and not to oQe, and it is consistent with the earlier fusion study; no control here isolated #5998 from other differences between the two builds
+and sessions (for example the differing source revision of the research build or machine state). Not established: that #5998 alone explains the
+gap; that the gap would close if #5998 merges as it stands (it is open and conflicting at the time of writing).
+
+Host load: 45 of 474 ten-second samples had a process other than the server, window server and the always-on node process above 100% CPU, 43 of them
+OrbStack Helper; the render-process count is again a constant of idle processes. Cells were not individually screened or re-run.
 
 ## Limits that apply to everything above
 
