@@ -22,7 +22,7 @@ Same as the published oQ4h-hc8 build ([notes](../qwen4-mac/release/notes-oq4h-hc
 | `...-oQ4h-hc4-mtp` | official `c93e56b88723`, grafted | forced 4-bit g64 | 1,141 | 35,034,198,393 |
 
 Bytes include `BUILD.txt` and exclude `SHA256SUMS`. The three differ by 105 bytes (main and srcmtp, from `BUILD.txt`
-text), and hc4 is 177,580,000 bytes smaller (about 0.5%).
+text), and hc4 is 177,580,517 bytes smaller (about 0.5%).
 
 ## Findings
 
