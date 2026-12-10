@@ -1,0 +1,19 @@
+{
+ "fast": "Qwen4-35B-A3B-Uncensored-oQ4e-mtp",
+ "slow": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-mtp",
+ "pairing": "(kind, j)",
+ "median_decode_tps": {
+  "Qwen4-35B-A3B-Uncensored-oQ4e-mtp": 117.407,
+  "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-mtp": 111.768
+ },
+ "all_prompts": {
+  "prompts": 40,
+  "median_tps_gap": 5.524,
+  "median_ms_per_step_gap": 0.419
+ },
+ "both_full_length": {
+  "prompts": 30,
+  "median_tps_gap": 5.504,
+  "median_ms_per_step_gap": 0.417
+ }
+}

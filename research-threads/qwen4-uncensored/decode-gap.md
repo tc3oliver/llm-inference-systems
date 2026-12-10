@@ -7,9 +7,11 @@ Desk analysis of tensor headers and configs, 2026-12-10. No model was loaded for
 ## The gap
 
 **Measured.** With MTP off, oQ4e decodes faster than our oQ4h-hc8 build: in `data/mtp-multiprompt.jsonl` (40 generated
-prompts, one run per prompt) the medians are 117.4 and 111.7 tok/s. **Derived.** From the paired per-prompt step times
-(27 prompts with all arms present) the median gap is 0.43 ms per step. zviratko's oQ4h-mtp (112.0) and our build with the
-source's own MTP head (111.9) sit with ours.
+prompts, one run per prompt and arm) the medians are 117.4 and 111.8 tok/s. **Derived**
+([`data/decode-gap-speed.json`](data/decode-gap-speed.json), `scripts/decode_gap_speed.py`, paired by prompt kind and
+index): over all 40 prompts the median gap is 5.52 tok/s, or 0.419 ms per step. Over the 30 prompts where both runs
+reach the full 256 output tokens it is 5.50 tok/s and 0.417 ms, so short outputs do not drive it. zviratko's oQ4h-mtp
+(112.0) and our build with the source's own MTP head (111.8) sit with ours.
 
 ## Bytes do not explain it
 
@@ -38,7 +40,7 @@ count, so this is the oQh plan and not something our build introduced.
 ## It is the known residual
 
 **Measured**, [`oqh-residual-gap.md`](../qwen4-mac/oqh-residual-gap.md): on the official model the same runtime leaves oQ4h-hc8
-0.42 to 0.43 ms per step behind oQ4e at 1K, 8K and 32K. The 0.43 ms above is the same quantity on the uncensored
+0.42 to 0.43 ms per step behind oQ4e at 1K, 8K and 32K. The 0.42 ms above is the same quantity on the uncensored
 checkpoint (Derived, different prompts and harness). That thread closed without explaining it: the shared-expert fold
 gained 0.0 to 1.2%, the top-k fold 1.1 to 1.5%, and its block-timing experiment failed its own validity check, so none of its
 terms are used here.
@@ -47,7 +49,7 @@ terms are used here.
 
 The residual is consistent with kernel work and launch structure and not bytes: the oQh decode path is read from source as
 11 launches per MoE block against 3 for oQ4e, and the rotation and 5-bit unpack add ALU work. **Inferred**; no profile
-resolves a launch at this scale and no control isolated it. Which of those terms carries the 0.43 ms is **Not established**.
+resolves a launch at this scale and no control isolated it. Which of those terms carries the 0.42 ms is **Not established**.
 
 ## What could recover speed
 
