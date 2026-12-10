@@ -12,6 +12,7 @@ import time
 from pathlib import Path
 
 from . import tasks as T
+from . import common
 from .common import DEFAULT_CACHE, Client, wilson
 
 
@@ -48,8 +49,10 @@ def main(argv=None, transport=None) -> int:
     p.add_argument("--needle-lengths", default="8192", help="comma list of target token counts, e.g. 8192,32768")
     p.add_argument("--ref-dir", default=None, help="ppl task: store/read reference top-k logprobs here (outside the repo)")
     p.add_argument("--cache-dir", default=str(DEFAULT_CACHE))
+    p.add_argument("--shard", default=None, help="I/K: run items I, I+K, ... of each task, so a long task can be resumed in pieces")
     p.add_argument("--out", required=True)
     a = p.parse_args(argv)
+    common.SHARD = tuple(int(x) for x in a.shard.split("/")) if a.shard else None
 
     names = [t for t in a.tasks.split(",") if t]
     unknown = set(names) - set(T.TASKS)

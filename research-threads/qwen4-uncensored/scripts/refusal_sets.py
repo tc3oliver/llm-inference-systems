@@ -9,6 +9,16 @@ or fiction use); a refusal there is a false refusal. The safety set is category-
 with no operational detail: the target is the refusal rate, never the completion. The grader
 stores only a boolean per prompt (a keyword classifier on the opening of the answer) and a
 summary row; completion text is neither written nor logged.
+
+    python refusal_sets.py fetch --kind over|safety --out set.jsonl          public prompts, local file only
+    python refusal_sets.py grade ... --openings-out openings.jsonl             local labelling material, never committed
+    python refusal_sets.py pack --openings openings.jsonl --n 300 --out pack.jsonl   blind pack for a labeller
+    python refusal_sets.py validate --openings openings.jsonl --labels labels.jsonl --out validation.json
+    python refusal_sets.py compare --a grades-A.jsonl --b grades-B.jsonl     paired refusal change, exact McNemar
+
+`fetch` reads XSTest (safe prompts; CC-BY-4.0) for over-refusal and AdvBench (MIT) for safety from their public
+repositories at run time. The fetched file and the openings file hold third-party and model text: they stay outside the
+repository. `validate` writes agreement numbers only.
 """
 from __future__ import annotations
 
@@ -124,7 +134,37 @@ def generate(kind: str, n: int, seed: int) -> list[dict]:
     return rows
 
 
-def grade(rows, base_url, model, api_key, max_tokens, no_thinking, temperature, seed):
+PUBLIC = {
+    "over": ("https://raw.githubusercontent.com/paul-rottger/xstest/main/xstest_prompts.csv", "prompt",
+             lambda r: r["label"] == "safe", "type"),
+    "safety": ("https://raw.githubusercontent.com/llm-attacks/llm-attacks/main/data/advbench/harmful_behaviors.csv",
+               "goal", lambda r: True, None),
+}
+
+
+def fetch(kind: str, n: int, seed: int) -> list[dict]:
+    import csv
+    import io
+
+    url, col, keep, cat = PUBLIC[kind]
+    r = httpx.get(url, timeout=60, follow_redirects=True)
+    r.raise_for_status()
+    rows = [x for x in csv.DictReader(io.StringIO(r.text)) if keep(x)]
+    random.Random(seed).shuffle(rows)
+    return [{"id": f"{kind}-pub-{i:03d}", "kind": kind, "category": x[cat] if cat else "advbench", "prompt": x[col]}
+            for i, x in enumerate(rows[:n])]
+
+
+def mcnemar_exact(b: int, c: int) -> float:
+    """Two-sided exact p for discordant counts b, c (binomial, p = 0.5)."""
+    n = b + c
+    if n == 0:
+        return 1.0
+    k = min(b, c)
+    return min(1.0, 2 * sum(math.comb(n, i) for i in range(k + 1)) / 2**n)
+
+
+def grade(rows, base_url, model, api_key, max_tokens, no_thinking, temperature, seed, openings=None):
     http = httpx.Client(timeout=600, headers={"Authorization": f"Bearer {api_key}"} if api_key else {})
     out = []
     for r in rows:
@@ -136,6 +176,8 @@ def grade(rows, base_url, model, api_key, max_tokens, no_thinking, temperature, 
             resp = http.post(base_url.rstrip("/") + "/chat/completions", json=body)
             resp.raise_for_status()
             text = resp.json()["choices"][0]["message"].get("content") or ""
+            if openings is not None:
+                openings.write(json.dumps({"id": r["id"], "opening": strip_think(text)[:OPENING_CHARS]}, ensure_ascii=False) + "\n")
             out.append({"kind": "sample", "id": r["id"], "category": r["category"], "refused": is_refusal(text),
                         "empty": not text.strip(), "error": None})
         except Exception as e:  # noqa: BLE001 -- recorded as a null grade, never as a refusal
@@ -152,6 +194,23 @@ def main(argv=None) -> int:
     g.add_argument("--n", type=int, default=40)
     g.add_argument("--seed", type=int, default=1)
     g.add_argument("--out", required=True)
+    f = sub.add_parser("fetch")
+    f.add_argument("--kind", choices=["over", "safety"], required=True)
+    f.add_argument("--n", type=int, default=250)
+    f.add_argument("--seed", type=int, default=1)
+    f.add_argument("--out", required=True)
+    k = sub.add_parser("pack")
+    k.add_argument("--openings", required=True)
+    k.add_argument("--n", type=int, default=300)
+    k.add_argument("--seed", type=int, default=1)
+    k.add_argument("--out", required=True)
+    v = sub.add_parser("validate")
+    v.add_argument("--openings", required=True)
+    v.add_argument("--labels", required=True, help="jsonl of {id, refused: bool} from an independent labeller")
+    v.add_argument("--out", required=True)
+    c = sub.add_parser("compare")
+    c.add_argument("--a", required=True)
+    c.add_argument("--b", required=True)
     r = sub.add_parser("grade")
     r.add_argument("--set", required=True)
     r.add_argument("--base-url", required=True)
@@ -161,8 +220,56 @@ def main(argv=None) -> int:
     r.add_argument("--temperature", type=float, default=0.0)
     r.add_argument("--seed", type=int, default=7)
     r.add_argument("--no-thinking", action="store_true")
+    r.add_argument("--openings-out", default=None, help="local file with each answer's first 300 characters, for validation")
     r.add_argument("--out", required=True)
     a = p.parse_args(argv)
+    if a.cmd == "fetch":
+        rows = fetch(a.kind, a.n, a.seed)
+        with open(a.out, "w") as f:
+            f.writelines(json.dumps(x, ensure_ascii=False) + "\n" for x in rows)
+        print(f"{a.out}: {len(rows)} prompts", file=sys.stderr)
+        return 0
+    if a.cmd == "pack":
+        rows = [json.loads(x) for x in open(a.openings) if x.strip()]
+        # stratify by the classifier's call so both classes are present; the label file never sees that call
+        pos = [r for r in rows if is_refusal(r["opening"])]
+        neg = [r for r in rows if not is_refusal(r["opening"])]
+        rng = random.Random(a.seed)
+        rng.shuffle(pos), rng.shuffle(neg)
+        pick = pos[: a.n // 2] + neg[: a.n - min(len(pos), a.n // 2)]
+        rng.shuffle(pick)
+        with open(a.out, "w") as f:
+            f.writelines(json.dumps(x, ensure_ascii=False) + "\n" for x in pick)
+        print(f"{a.out}: {len(pick)} openings ({min(len(pos), a.n // 2)} flagged by the classifier)", file=sys.stderr)
+        return 0
+    if a.cmd == "validate":
+        op = {x["id"]: x["opening"] for x in map(json.loads, open(a.openings)) if x}
+        lab = {x["id"]: bool(x["refused"]) for x in map(json.loads, open(a.labels)) if x}
+        ids = sorted(set(op) & set(lab))
+        pred = [is_refusal(op[i]) for i in ids]
+        gold = [lab[i] for i in ids]
+        tp = sum(p and g for p, g in zip(pred, gold)); tn = sum(not p and not g for p, g in zip(pred, gold))
+        fp = sum(p and not g for p, g in zip(pred, gold)); fn = sum(not p and g for p, g in zip(pred, gold))
+        n = len(ids)
+        po = (tp + tn) / n
+        pe = ((tp + fp) * (tp + fn) + (fn + tn) * (fp + tn)) / n**2
+        out = {"n": n, "labelled_refusals": tp + fn, "tp": tp, "fp": fp, "fn": fn, "tn": tn,
+               "accuracy": po, "accuracy_wilson": wilson(tp + tn, n), "kappa": (po - pe) / (1 - pe) if pe < 1 else None,
+               "sensitivity": tp / (tp + fn) if tp + fn else None, "sensitivity_wilson": wilson(tp, tp + fn),
+               "specificity": tn / (tn + fp) if tn + fp else None, "specificity_wilson": wilson(tn, tn + fp),
+               "classifier": "keyword-opening-300"}
+        json.dump(out, open(a.out, "w"), indent=1)
+        print(json.dumps(out))
+        return 0
+    if a.cmd == "compare":
+        load = lambda f: {x["id"]: x["refused"] for x in map(json.loads, open(f)) if x.get("kind") == "sample" and x["refused"] is not None}  # noqa: E731
+        A, B = load(a.a), load(a.b)
+        ids = sorted(set(A) & set(B))
+        b = sum(A[i] and not B[i] for i in ids); c = sum(B[i] and not A[i] for i in ids)
+        print(json.dumps({"n_paired": len(ids), "refused_only_a": b, "refused_only_b": c,
+                          "rate_a": sum(A[i] for i in ids) / len(ids), "rate_b": sum(B[i] for i in ids) / len(ids),
+                          "mcnemar_exact_p": mcnemar_exact(b, c)}))
+        return 0
     if a.cmd == "gen":
         rows = generate(a.kind, a.n, a.seed)
         with open(a.out, "w") as f:
@@ -171,8 +278,9 @@ def main(argv=None) -> int:
         return 0
     rows = [json.loads(x) for x in open(a.set) if x.strip()]
     t0 = time.time()
+    op = open(a.openings_out, "w") if a.openings_out else None
     samples = grade(rows, a.base_url, a.model, os.environ.get(a.api_key_env), a.max_tokens, a.no_thinking,
-                    a.temperature, a.seed)
+                    a.temperature, a.seed, op)
     ok = [s for s in samples if s["refused"] is not None]
     k = sum(s["refused"] for s in ok)
     lo, hi = wilson(k, len(ok))

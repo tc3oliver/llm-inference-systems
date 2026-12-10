@@ -218,3 +218,12 @@ Published checkpoints removed from the test machine after the owner ended compar
 its revision: `zviratko/Qwen4-35B-A3B-Uncensored-oQ4h-mtp` `9db9ee077e472f95bed56e1a85ca562605976e9c`, `dsif2012/Qwen4-35B-A3B-Uncensored-oQ4e-mtp`
 `2c74665d3081bfaff5ffab148e6cc79c4fde6376`, and `AbusedCookies/Qwen4-35B-A3B-Uncensored-MLX-oQ4e` `b3fb0178b90e89a47d3de0b4edb2e21c504e2793` (downloaded,
 never benchmarked here).
+
+## Quality evaluation sets and instruments (2026-12-11)
+
+| file | rows | what |
+|---|---|---|
+| `splits-v1-manifest.json` | 1 object: 5 sources, 3 roles (750 final, 400 selection, 1,000 calibration sequences) | `python -m tools.quant_kl.splits build`: dataset ids, configurations, revisions at fetch time, licences, pages used per role, dropped-for-overlap counts, and the SHA-256 of each sequence's token ids (no text). Tokenizer of the BF16 source (`tokenizer_sha256`). 512 tokens per sequence. Evidence: Observed. `../quality-splits.md` |
+| `splits-v1-check.json` | 1 object | `python -m tools.quant_kl.splits check`: exact-duplicate and 13-token-gram containment between the three roles, against the nine earlier reference caches (seeds 0 and 1 included) and the three oMLX calibration files. `pass: true`; 0 exact duplicates; maximum containment 0 against every earlier cache, 0.47 against the oMLX calibration; every sequence at or above 0.1 is tool calling. Evidence: Observed. |
+| `quality-power-s0.json`, `quality-power-s1.json` | 10 pairs each | `scripts/quality_power.py` over the five-build per-sequence files of the seed 0 and seed 1 references (`perseq-*.npz`, `s1-perseq-*.npz`): per pair the relative gap and the sd of the paired per-sequence difference over the mean KL (`cv_d`); `cv_d_plan` is its 90th percentile over pairs within 10%. Sequences needed for a 3% relative difference at 0.05 two-sided and 80% power: 396 (seed 0), 507 (seed 1). Evidence: Derived from Measured per-sequence KL (top-64 plus tail, 512-token sequences of synthetic and wikitext-2 text). |
+| `splits-v1-final-ledger.jsonl` | 0 now | one row per (checkpoint, shard) of the final set once scored; written by `tools.quant_kl score` after a successful run, read before. |

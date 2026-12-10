@@ -224,3 +224,34 @@ def test_tools_long_scores_unrecoverable_tool_call_as_failed_turn_and_reraises_o
         list(T.tools_long(C(_http_error(500, "boom")), 1, 0, lengths=(500,)))
     with pytest.raises(httpx.HTTPStatusError):
         list(T.tools(C(_http_error(503, "unrecoverable tool call")), 1, 0))
+
+
+def test_choice_letter_and_script():
+    assert T.choice_letter("理由如下。\n答案：C") == "C"
+    assert T.choice_letter("Answer: (b)") == "B"
+    assert T.choice_letter("選 D 因為其他都不對") == "D"
+    assert T.choice_letter("沒有") is None
+
+
+def test_boxed_and_math_equal():
+    assert T.boxed(r"so \boxed{\frac{1}{2}} done") == r"\frac{1}{2}"
+    assert T.boxed(r"\boxed{a} then \boxed{f{x}}") == "f{x}"
+    assert T.boxed("none") is None
+    assert T.math_equal(r"\dfrac{1}{2}", r"\frac12".replace("12", "{1}{2}"))
+    assert T.math_equal("1,000", "1000") and T.math_equal("90^\\circ", "90")
+    assert not T.math_equal(None, "1") and not T.math_equal("2", "3")
+
+
+def test_shards_partition_a_sample():
+    from evals import common
+
+    rows = list(range(20))
+    try:
+        parts = []
+        for i in range(3):
+            common.SHARD = (i, 3)
+            parts.append(common.sample(rows, 12, 5))
+        common.SHARD = None
+        assert sorted(sum(parts, [])) == sorted(common.sample(rows, 12, 5))
+    finally:
+        common.SHARD = None

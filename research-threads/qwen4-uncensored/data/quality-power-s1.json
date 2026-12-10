@@ -1,0 +1,92 @@
+{
+ "alpha": 0.05,
+ "power": 0.8,
+ "tests": 1,
+ "rel": 0.03,
+ "max_rel_gap": 0.1,
+ "pairs": [
+  {
+   "a": "s1-perseq-Qwen4-35B-A3B-Uncensored-oQ4e-mtp.npz",
+   "b": "s1-perseq-Qwen4-35B-A3B-Uncensored-oQ4h-hc8-mtp.npz",
+   "n_seq": 64,
+   "mean_kl": 0.027172335910471544,
+   "rel_gap": 0.09386666478415093,
+   "cv_d": 0.23496545396959045
+  },
+  {
+   "a": "s1-perseq-Qwen4-35B-A3B-Uncensored-oQ4e-mtp.npz",
+   "b": "s1-perseq-Qwen4-35B-A3B-Uncensored-oQ4h-hc4-mtp.npz",
+   "n_seq": 64,
+   "mean_kl": 0.029487952488871157,
+   "rel_gap": 0.07055954838756263,
+   "cv_d": 0.1553760044733868
+  },
+  {
+   "a": "s1-perseq-Qwen4-35B-A3B-Uncensored-oQ4e-mtp.npz",
+   "b": "s1-perseq-Qwen4-35B-A3B-Uncensored-oQ4h-mtp.npz",
+   "n_seq": 64,
+   "mean_kl": 0.026873577127798552,
+   "rel_gap": 0.11714458766265659,
+   "cv_d": 0.23778743678280617
+  },
+  {
+   "a": "s1-perseq-Qwen4-35B-A3B-Uncensored-oQ4e-mtp.npz",
+   "b": "s1-perseq-main-imat2.npz",
+   "n_seq": 64,
+   "mean_kl": 0.027154167292656444,
+   "rel_gap": 0.09526765280850198,
+   "cv_d": 0.24741856203055204
+  },
+  {
+   "a": "s1-perseq-Qwen4-35B-A3B-Uncensored-oQ4h-hc8-mtp.npz",
+   "b": "s1-perseq-Qwen4-35B-A3B-Uncensored-oQ4h-hc4-mtp.npz",
+   "n_seq": 64,
+   "mean_kl": 0.028212664215715867,
+   "rel_gap": 0.16415440673693635,
+   "cv_d": 0.20902770593243977
+  },
+  {
+   "a": "s1-perseq-Qwen4-35B-A3B-Uncensored-oQ4h-hc8-mtp.npz",
+   "b": "s1-perseq-Qwen4-35B-A3B-Uncensored-oQ4h-mtp.npz",
+   "n_seq": 64,
+   "mean_kl": 0.025598288854643263,
+   "rel_gap": 0.02334209011934005,
+   "cv_d": 0.11064751401332432
+  },
+  {
+   "a": "s1-perseq-Qwen4-35B-A3B-Uncensored-oQ4h-hc8-mtp.npz",
+   "b": "s1-perseq-main-imat2.npz",
+   "n_seq": 64,
+   "mean_kl": 0.025878879019501155,
+   "rel_gap": 0.0014041271108695649,
+   "cv_d": 0.13957573252542646
+  },
+  {
+   "a": "s1-perseq-Qwen4-35B-A3B-Uncensored-oQ4h-hc4-mtp.npz",
+   "b": "s1-perseq-Qwen4-35B-A3B-Uncensored-oQ4h-mtp.npz",
+   "n_seq": 64,
+   "mean_kl": 0.027913905433042875,
+   "rel_gap": 0.18731706083505315,
+   "cv_d": 0.23081156518219215
+  },
+  {
+   "a": "s1-perseq-Qwen4-35B-A3B-Uncensored-oQ4h-hc4-mtp.npz",
+   "b": "s1-perseq-main-imat2.npz",
+   "n_seq": 64,
+   "mean_kl": 0.02819449559790077,
+   "rel_gap": 0.16554899434969683,
+   "cv_d": 0.22442582039744008
+  },
+  {
+   "a": "s1-perseq-Qwen4-35B-A3B-Uncensored-oQ4h-mtp.npz",
+   "b": "s1-perseq-main-imat2.npz",
+   "n_seq": 64,
+   "mean_kl": 0.025580120236828163,
+   "rel_gap": 0.021938142765562316,
+   "cv_d": 0.16773347095770427
+  }
+ ],
+ "n_pairs_in_regime": 6,
+ "cv_d_plan": 0.24119200800007123,
+ "n_needed": 507.3305224529218
+}

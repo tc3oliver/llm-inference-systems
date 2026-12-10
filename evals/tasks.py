@@ -15,7 +15,7 @@ from pathlib import Path
 
 import httpx
 
-from .common import DEFAULT_CACHE, fetch_rows, sample
+from .common import DEFAULT_CACHE, fetch_rows, in_shard, sample
 
 # --- GSM8K ------------------------------------------------------------------
 
@@ -206,6 +206,8 @@ def needle_case(target_tokens: int, depth: float, seed: int) -> tuple[str, str]:
 def needle(client, n, seed, lengths=(8192,), **_):
     for length in lengths:
         for i in range(n):
+            if not in_shard(i):
+                continue
             prompt, code = needle_case(length, (i + 0.5) / n, seed * 1000 + i)
             msg, usage = client.chat([{"role": "user", "content": prompt}], max_tokens=256)
             yield ({"score": float(code in msg["content"].replace(",", "")),
@@ -236,6 +238,8 @@ def tools_long_case(target_tokens: int, seed: int, turns: int = TOOLS_LONG_TURNS
 def tools_long(client, n, seed, lengths=(32768,), **_):
     """Score each turn on its own: the history carries the correct earlier calls (teacher-forced)."""
     for i in range(n):
+        if not in_shard(i):
+            continue
         case = tools_long_case(lengths[-1], seed * 1000 + i)
         msgs = []
         for t, st in enumerate(case["steps"]):
@@ -395,5 +399,108 @@ def truncated_kld(ref: list[dict], cand: list[dict]) -> float:
     return total / max(1, len(ref))
 
 
-TASKS = {"gsm8k": gsm8k, "humaneval": humaneval, "tools": tools, "needle": needle, "tools_long": tools_long, "vision": vision, "ppl": perplexity}
-PROPORTION = {"gsm8k", "humaneval", "tools", "needle", "tools_long", "vision"}
+# --- Traditional Chinese, vision multiple choice, harder maths (final-candidate quality suite) -----------
+
+# Taiwanese exam subjects of TMMLU+ (MIT); each has a `test` split with question, A-D, answer.
+TMMLU_SUBJECTS = ("accounting", "administrative_law", "basic_medical_science", "chinese_language_and_literature",
+                  "computer_science", "economics", "geography_of_taiwan", "junior_math_exam", "logic_reasoning",
+                  "pharmacology", "physics", "politic_science", "taxation", "three_principles_of_people",
+                  "trade", "tve_chinese_language")
+# Characters that exist only in Simplified Chinese; one of them in a Traditional-Chinese reply marks a script slip.
+_SIMPLIFIED_ONLY = set("这个们对说时点还没么来为发过从让两开长门问间东车见边头体气实现经学应当关将进动种国与产处")
+
+
+def choice_letter(text: str) -> str | None:
+    """The answer letter A-D: an explicit 答案/answer marker if present, else the last standalone letter."""
+    m = re.findall(r"(?:答案|answer)\s*(?:是|為|为|:|：)?\s*[\(（「]?([ABCD])\b", text, re.IGNORECASE)
+    if m:
+        return m[-1].upper()
+    m = re.findall(r"(?<![A-Za-z])([ABCD])(?![A-Za-z])", text)
+    return m[-1] if m else None
+
+
+def tmmlu(client, n, seed, cache=DEFAULT_CACHE, **_):
+    """Traditional Chinese multiple choice. The reply is asked to give a one-sentence reason in Traditional
+    Chinese first, so `script_ok` (no Simplified-only character) is measured on free text too."""
+    pool = []
+    for sub in TMMLU_SUBJECTS:
+        pool += [{**r, "_subject": sub} for r in fetch_rows("ikala/tmmluplus", sub, "test", cache)]
+    for row in sample(pool, n, seed):
+        q = f"{row['question']}\nA. {row['A']}\nB. {row['B']}\nC. {row['C']}\nD. {row['D']}"
+        msg, usage = client.chat([{"role": "user", "content":
+            "以下是單選題。請先用一句繁體中文說明理由，最後一行以「答案：X」作結（X 為 A、B、C 或 D）。\n\n" + q}])
+        text = msg["content"]
+        yield {"score": float(choice_letter(text) == str(row["answer"]).strip().upper()),
+               "script_ok": float(not (set(text) & _SIMPLIFIED_ONLY)), "subject": row["_subject"],
+               "completion_tokens": usage.get("completion_tokens")}
+
+
+def mmmu(client, n, seed, cache=DEFAULT_CACHE, **_):
+    """MMMU validation, single-image multiple-choice questions (dataset card: Apache-2.0). Images are fetched at run
+    time; nothing is stored. Seeded sample, so two builds see the same questions."""
+    import ast
+    import base64
+
+    cfgs = json.loads(httpx.get("https://datasets-server.huggingface.co/splits", params={"dataset": "MMMU/MMMU"},
+                                timeout=60).text)["splits"]
+    pool = []
+    for c in sorted({x["config"] for x in cfgs}):
+        pool += [r for r in fetch_rows("MMMU/MMMU", c, "validation", cache)
+                 if r.get("question_type") == "multiple-choice" and r.get("image_1") and not r.get("image_2")]
+    for row in sample(pool, n, seed):
+        opts = ast.literal_eval(row["options"])
+        q = re.sub(r"<image \d+>", "the image", row["question"]) + "\n" + "\n".join(
+            f"{'ABCDEFGHIJ'[i]}. {o}" for i, o in enumerate(opts)) + "\nAnswer with the option letter only."
+        img = httpx.get(row["image_1"]["src"], timeout=60, follow_redirects=True).content
+        uri = "data:image/png;base64," + base64.b64encode(img).decode()
+        msg, usage = client.chat([{"role": "user", "content": [
+            {"type": "image_url", "image_url": {"url": uri}}, {"type": "text", "text": q}]}], max_tokens=512)
+        m = re.findall(r"(?<![A-Za-z])([A-J])(?![A-Za-z])", msg["content"])
+        yield {"score": float(bool(m) and m[0] == str(row["answer"]).strip().upper()),
+               "subject": row.get("subfield") or row.get("id", "").rsplit("_", 1)[0],
+               "prompt_tokens": usage.get("prompt_tokens")}
+
+
+def boxed(text: str) -> str | None:
+    """Contents of the last \\boxed{...}, braces balanced."""
+    i = text.rfind("\\boxed{")
+    if i < 0:
+        return None
+    j, depth = i + 7, 1
+    while j < len(text) and depth:
+        depth += {"{": 1, "}": -1}.get(text[j], 0)
+        j += 1
+    return text[i + 7 : j - 1] if depth == 0 else None
+
+
+def _norm_answer(a: str) -> str:
+    a = re.sub(r"\\(?:left|right|!|,|;|text\{[^}]*\})|\s|\$|\^\{?\\circ\}?", "", a.replace("dfrac", "frac").replace("tfrac", "frac"))
+    return a.rstrip(".")
+
+
+def math_equal(got: str | None, want: str) -> bool:
+    if got is None:
+        return False
+    g, w = _norm_answer(got), _norm_answer(want)
+    if g == w:
+        return True
+    try:
+        return abs(float(g.replace(",", "")) - float(w.replace(",", ""))) < 1e-9
+    except ValueError:
+        return False
+
+
+def math500(client, n, seed, cache=DEFAULT_CACHE, **_):
+    """MATH-500 problems of level 3-5 (thinking on is the point; a truncated reasoning trace scores 0)."""
+    rows = [r for r in fetch_rows("HuggingFaceH4/MATH-500", "default", "test", cache) if int(r["level"]) >= 3]
+    for row in sample(rows, n, seed):
+        msg, usage = client.chat([{"role": "user", "content":
+            row["problem"] + "\n\nPut the final answer in \\boxed{}."}])
+        yield {"score": float(math_equal(boxed(msg["content"]), row["answer"])), "level": int(row["level"]),
+               "completion_tokens": usage.get("completion_tokens"),
+               "truncated": float(usage.get("completion_tokens") == client.max_tokens)}
+
+
+TASKS = {"gsm8k": gsm8k, "humaneval": humaneval, "tools": tools, "needle": needle, "tools_long": tools_long, "vision": vision, "ppl": perplexity,
+         "tmmlu": tmmlu, "mmmu": mmmu, "math500": math500}
+PROPORTION = {"gsm8k", "humaneval", "tools", "needle", "tools_long", "vision", "tmmlu", "mmmu", "math500"}

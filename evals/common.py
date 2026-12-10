@@ -58,8 +58,17 @@ def fetch_rows(dataset: str, config: str, split: str, cache: Path = DEFAULT_CACH
     return rows
 
 
+SHARD: tuple[int, int] | None = None  # (index, count): this process runs items index, index+count, ... of each task
+
+
+def in_shard(i: int) -> bool:
+    """True when item i of a task belongs to this process's shard (always, without --shard)."""
+    return SHARD is None or i % SHARD[1] == SHARD[0]
+
+
 def sample(rows: list, n: int, seed: int) -> list:
-    return random.Random(seed).sample(rows, min(n, len(rows)))
+    out = random.Random(seed).sample(rows, min(n, len(rows)))
+    return [r for i, r in enumerate(out) if in_shard(i)]
 
 
 class Client:

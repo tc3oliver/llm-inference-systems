@@ -37,6 +37,12 @@ def topk_kl(ref_logp: np.ndarray, cand_logp: np.ndarray) -> np.ndarray:
     return np.maximum(head + tail, 0.0)
 
 
+def full_kl(ref_logp: np.ndarray, cand_logp: np.ndarray) -> np.ndarray:
+    """Exact per-position KL(ref || cand); both [..., V] log-probs over the whole vocabulary."""
+    p = ref_logp.astype(np.float64)
+    return np.maximum((np.exp(p) * (p - cand_logp.astype(np.float64))).sum(axis=-1), 0.0)
+
+
 def summarize(kl, top1_match, nll_ref, nll_cand) -> dict:
     """Aggregate flat per-position arrays into the reported scores."""
     kl = np.asarray(kl, dtype=np.float64)
