@@ -42,7 +42,7 @@ text), and hc4 is 177,580,517 bytes smaller (about 0.5%).
   (max 0.54, 20 of 46 identical). The backbone difference is numerical noise; the `mtp.*` difference is design: the
   collection runs the MTP head, whose inputs depend on its own weights. The two were merged so that backbone tensors come
   out identical across arms.
-- **A byte-reproducible build needs an idle machine (Measured; mechanism not established).** Main built while other GPU jobs
+- **A byte-reproducible build needs an idle machine (Measured; mechanism not established here; see "Donor builds and the micro-batch pin" below, which narrows it to the calibration micro-batch).** Main built while other GPU jobs
   ran differed from srcmtp in 705 of 2,497 non-expert-block tensors and 238 of 807 hyper-connection tensors; main built on
   an idle machine differed in none. The quantizer source holds no wall-clock budget (time is used only for progress
   logging), and its memory-dependent calibration micro-batch is 1 on this machine at any load, so neither explains it.
@@ -86,3 +86,32 @@ Why: the calibration text shipped with the quantizer holds no Traditional Chines
 - **Score:** `tools.quant_kl score --full-kl` on the selection set, per category, paired bootstrap over sequences against the baseline. **Adopt** if Traditional Chinese KL falls by at least 3% (relative) with an interval excluding zero and no other category rises with an interval excluding zero. A second check on text from a different source than the split's Traditional Chinese (Taiwan Wikipedia in both calibration and selection) is requested from evals, with Japanese, Korean and one European language as regression checks.
 - **Also read from the collection report:** whether the 12 never-reached experts stay at zero count.
 - **Not established beforehand:** whether a gain on the selection set transfers to text from other sources, and whether calibration changes reorder the mixed-precision plans mixer ranks with the default calibration.
+
+### Donor builds and the micro-batch pin (2026-12-11)
+
+Three uniform expert donors were built on the baseline plan (`scripts/build_donor.py`; byte plan computed first with the override off, then every decoder routed-expert projection at another width). Hash comparison of the 2,900 non-expert tensors, `scripts/donor_check.py` (reading the safetensors files):
+
+| comparison | micro-batch | free memory at start | non-expert tensors that differ |
+|---|---|---|---|
+| D5 (experts 5-bit g64) against the baseline | memory-chosen, not logged | not logged | 564 (packed codes only; 2% to 13% of the quantization error in norm on three tensors) |
+| D4-g32 against D4-g128 | pinned to 8 in both; memory would have chosen 9 and 8 | 31.8 and 30.1 GB available | 0 |
+| D4-g32 against the baseline | pinned 8 against memory-chosen (not logged) | n/a | 0 |
+
+Reading. Measured: two builds that differ only in the expert format and that started under different free memory (the memory rule would have chosen micro-batch 9 for one and 8 for the other) have bit-identical non-expert tensors when the micro-batch is pinned, so those tensors do not depend on the expert format and the pin removes the load dependence at this size. The D4-g32 build equals the baseline in all non-expert tensors, which suggests the baseline's own micro-batch was 8; that is Inferred, since the baseline's value was not logged. The 564 differences of the unpinned D5 are consistent with a different micro-batch (the Hessian sums accumulate in another order) and were not isolated further. The earlier statement that a byte-reproducible build needs an idle machine is therefore narrower than written: what the evidence supports is that the micro-batch, chosen from live free memory by `_oqe_calibration_batch_plan` (`omlx/oq.py` lines 4742 to 4757), must be the same. Not established: whether pinned builds also repeat bit for bit across two runs of the same recipe (the release builds are done twice and compared by hash). Candidate upstream improvement: a build option that fixes the micro-batch, so builds repeat regardless of free memory.
+
+### Loading our checkpoints on stock installs
+
+Every Qwen4 checkpoint carries `tokenization_qwen4.py` (sha256 `ce4252e2cbc7...`, byte-identical in Qwen/Qwen4-35B-A3B at `c93e56b88723`, in OpenUncensored's source and in our builds) whose `init_xgrammar` imports `xgrammar` inside the method. Transformers 5.25 collects the imports of a remote-code file by syntax tree and skips only those inside a `try`, so a load without xgrammar stops with "requires the following packages ... xgrammar". The release therefore wraps that one import in try/except ImportError, with the Apache-2.0 change notice in the file and a `LICENSE` file in the directory (`scripts/prepare_release.py`, run on the final build only; it refuses unless the original file's hash matches). Token ids and rendered chat templates are identical to the original's (hash `ce3dfa40fa24b0ee`, five texts and three template settings).
+
+| install | xgrammar | native custom kernels | status |
+|---|---|---|---|
+| macOS app (DMG) | bundled (`packaging/build.py`, `_install_xgrammar`) | precompiled (README, "official DMG ships the kernels") | read; not run |
+| `brew install jundot/omlx/omlx` | no (Formula option `--with-grammar`) | no | read; not run |
+| `brew install ... --with-grammar` | yes | no | read; not run |
+| `brew install ... --with-custom-kernel` | no | yes (needs full Xcode) | read; not run |
+| `pip install -e .` / `omlx` without extras | no (extra `grammar`: xgrammar 0.2.9, apache-tvm-ffi 0.1.11) | no (README: plain pip install skips them) | read; not run |
+| throwaway venv, v0.8.5 source, default dependencies, kernels built in tree | no; no torch or torchvision | yes (`native_kernel_status`: attention, lowbit, oqh, quant_matmul, sparse_index available) | **run**: modified tokenizer file loads; chat, tool call, image and MTP depth 2 pass (21 of 22 drafts accepted over three requests) |
+| the same venv with a source tree without kernels | no; no torch or torchvision | no (all five unavailable) | **run**: same result; the affine oQ4e needs no oQh kernels |
+| the same two venvs with the unmodified tokenizer file | no | yes and no | load fails on the xgrammar import (lead's log of the first attempt; not repeated here) |
+
+No speed is claimed from these runs.
