@@ -148,3 +148,22 @@ Reading. "Faster than X" needs the 95% interval of the primary ratio to lie abov
 release gate on performance passes if main is faster than oQ4h and not slower than oQ4e at depth 2; against oQ4e the advantage is then the KL result
 on both references, and nothing is written as "faster than oQ4e" unless that interval is also above 1. Anything else is reported as no difference
 detected at this size.
+
+## Portability run on unpatched upstream (written before its first request)
+
+Question: do the two depth-2 thresholds of the confirmation run (main faster than oQ4h; main not slower than oQ4e) also hold on stock upstream, that is
+upstream `546aa681` without the open #5998 fused-oQh-experts change that the research build carries? #5998 speeds oQh models and not oQe, so it could
+move the main / oQ4e and main / oQ4h ratios, and a reader running the published build on stock upstream is not covered by the confirmation result.
+
+This is a different question on a different runtime, not a third attempt at the confirmation. The confirmation result stands as reported and the two
+runs are never pooled. Design identical to the confirmation run: the same arms, settings (MTP off, fixed depth 2), 120 prompts (same generator, same base
+seed 5000, so the same prompts), 256 output tokens, six blocks of twenty with the same rotated visiting order, the same validity rule, the same
+statistics (`scripts/mtp_confirm.py`) and the same server settings. Only the runtime differs: a source checkout at `546aa681` with a clean tree, built
+with the same package versions as the research server (compared line by line) and its own native kernels; the production release is not touched.
+Records go to new files; `mtp-confirm.jsonl` is not appended to.
+
+Reading, applied as written for the confirmation: "faster than oQ4h" needs the 95% interval of the primary ratio main / oQ4h above 1; "not slower
+than oQ4e" needs the lower bound of main / oQ4e above 0.97. If both hold, the performance gate holds for stock users as well. If either fails, nothing
+about the release is published on the strength of the confirmation run alone until the owner decides, and any model card states the stock-runtime
+figures next to the research-runtime ones. Context from the earlier fusion study (`../qwen4-mac/oqh-fusion-fix.md`): #5998 sped oQ4h-hc8 by 8.8 to
+10.9% with MTP off and 7.7 to 9.7% at depth 1 on the official model, so a difference between the two runtimes is expected for oQ4h and main, not for oQ4e.
