@@ -1,0 +1,626 @@
+# Speed matrix per arm and round (repeat_offset = round 0..2). MTP off, fixed depth 1, fixed depth 2; code at 1K/8K/32K/128K (depth 1 only 1K/8K),
+# prose at 1K. Same prompts for every arm. warmup 1 only on the first cell after each settings reload. Acceptance: server log (harness/mtp_log.py).
+exp: qwen4-uncensored-speed
+reload_on_change: true
+defaults:
+  endpoint: openai
+  max_tokens: 256
+  temperature: 0
+  chat_template_kwargs:
+    enable_thinking: false
+  seed: 7
+  record_output: false
+  sample_memory: true
+cells:
+- name: off/code/1k
+  settings:
+    mtp_enabled: false
+    mtp_adaptive_max_depth: null
+    mtp_fixed_depth: null
+    trust_remote_code: true
+    specprefill_enabled: false
+    qwen4_ple_ssd_offload: false
+  workload:
+    prompt_tokens: 1024
+    kind: code
+    seed: 701
+    instruction: Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only.
+  cache_clear: true
+  warmup: 1
+  repeats: 1
+  repeat_offset: 0
+- name: off/code/8k
+  settings:
+    mtp_enabled: false
+    mtp_adaptive_max_depth: null
+    mtp_fixed_depth: null
+    trust_remote_code: true
+    specprefill_enabled: false
+    qwen4_ple_ssd_offload: false
+  workload:
+    prompt_tokens: 8192
+    kind: code
+    seed: 708
+    instruction: Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only.
+  cache_clear: true
+  warmup: 0
+  repeats: 1
+  repeat_offset: 0
+- name: off/code/32k
+  settings:
+    mtp_enabled: false
+    mtp_adaptive_max_depth: null
+    mtp_fixed_depth: null
+    trust_remote_code: true
+    specprefill_enabled: false
+    qwen4_ple_ssd_offload: false
+  workload:
+    prompt_tokens: 32768
+    kind: code
+    seed: 732
+    instruction: Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only.
+  cache_clear: true
+  warmup: 0
+  repeats: 1
+  repeat_offset: 0
+- name: off/code/128k
+  settings:
+    mtp_enabled: false
+    mtp_adaptive_max_depth: null
+    mtp_fixed_depth: null
+    trust_remote_code: true
+    specprefill_enabled: false
+    qwen4_ple_ssd_offload: false
+  workload:
+    prompt_tokens: 131072
+    kind: code
+    seed: 828
+    instruction: Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only.
+  cache_clear: true
+  warmup: 0
+  repeats: 1
+  repeat_offset: 0
+- name: d1/code/1k
+  settings:
+    mtp_enabled: true
+    mtp_adaptive_max_depth: null
+    mtp_fixed_depth: 1
+    trust_remote_code: true
+    specprefill_enabled: false
+    qwen4_ple_ssd_offload: false
+  workload:
+    prompt_tokens: 1024
+    kind: code
+    seed: 701
+    instruction: Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only.
+  cache_clear: true
+  warmup: 1
+  repeats: 1
+  repeat_offset: 0
+- name: d1/code/8k
+  settings:
+    mtp_enabled: true
+    mtp_adaptive_max_depth: null
+    mtp_fixed_depth: 1
+    trust_remote_code: true
+    specprefill_enabled: false
+    qwen4_ple_ssd_offload: false
+  workload:
+    prompt_tokens: 8192
+    kind: code
+    seed: 708
+    instruction: Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only.
+  cache_clear: true
+  warmup: 0
+  repeats: 1
+  repeat_offset: 0
+- name: d1/prose/1k
+  settings:
+    mtp_enabled: true
+    mtp_adaptive_max_depth: null
+    mtp_fixed_depth: 1
+    trust_remote_code: true
+    specprefill_enabled: false
+    qwen4_ple_ssd_offload: false
+  workload:
+    prompt_tokens: 1024
+    kind: prose
+    seed: 711
+    instruction: Continue the text above at length, in the same voice, for at least four hundred words.
+  cache_clear: true
+  warmup: 0
+  repeats: 1
+  repeat_offset: 0
+- name: d2/code/1k
+  settings:
+    mtp_enabled: true
+    mtp_adaptive_max_depth: null
+    mtp_fixed_depth: 2
+    trust_remote_code: true
+    specprefill_enabled: false
+    qwen4_ple_ssd_offload: false
+  workload:
+    prompt_tokens: 1024
+    kind: code
+    seed: 701
+    instruction: Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only.
+  cache_clear: true
+  warmup: 1
+  repeats: 1
+  repeat_offset: 0
+- name: d2/code/8k
+  settings:
+    mtp_enabled: true
+    mtp_adaptive_max_depth: null
+    mtp_fixed_depth: 2
+    trust_remote_code: true
+    specprefill_enabled: false
+    qwen4_ple_ssd_offload: false
+  workload:
+    prompt_tokens: 8192
+    kind: code
+    seed: 708
+    instruction: Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only.
+  cache_clear: true
+  warmup: 0
+  repeats: 1
+  repeat_offset: 0
+- name: d2/code/32k
+  settings:
+    mtp_enabled: true
+    mtp_adaptive_max_depth: null
+    mtp_fixed_depth: 2
+    trust_remote_code: true
+    specprefill_enabled: false
+    qwen4_ple_ssd_offload: false
+  workload:
+    prompt_tokens: 32768
+    kind: code
+    seed: 732
+    instruction: Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only.
+  cache_clear: true
+  warmup: 0
+  repeats: 1
+  repeat_offset: 0
+- name: d2/code/128k
+  settings:
+    mtp_enabled: true
+    mtp_adaptive_max_depth: null
+    mtp_fixed_depth: 2
+    trust_remote_code: true
+    specprefill_enabled: false
+    qwen4_ple_ssd_offload: false
+  workload:
+    prompt_tokens: 131072
+    kind: code
+    seed: 828
+    instruction: Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only.
+  cache_clear: true
+  warmup: 0
+  repeats: 1
+  repeat_offset: 0
+- name: d2/prose/1k
+  settings:
+    mtp_enabled: true
+    mtp_adaptive_max_depth: null
+    mtp_fixed_depth: 2
+    trust_remote_code: true
+    specprefill_enabled: false
+    qwen4_ple_ssd_offload: false
+  workload:
+    prompt_tokens: 1024
+    kind: prose
+    seed: 711
+    instruction: Continue the text above at length, in the same voice, for at least four hundred words.
+  cache_clear: true
+  warmup: 0
+  repeats: 1
+  repeat_offset: 0
+- name: off/code/1k
+  settings:
+    mtp_enabled: false
+    mtp_adaptive_max_depth: null
+    mtp_fixed_depth: null
+    trust_remote_code: true
+    specprefill_enabled: false
+    qwen4_ple_ssd_offload: false
+  workload:
+    prompt_tokens: 1024
+    kind: code
+    seed: 701
+    instruction: Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only.
+  cache_clear: true
+  warmup: 1
+  repeats: 1
+  repeat_offset: 1
+- name: off/code/8k
+  settings:
+    mtp_enabled: false
+    mtp_adaptive_max_depth: null
+    mtp_fixed_depth: null
+    trust_remote_code: true
+    specprefill_enabled: false
+    qwen4_ple_ssd_offload: false
+  workload:
+    prompt_tokens: 8192
+    kind: code
+    seed: 708
+    instruction: Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only.
+  cache_clear: true
+  warmup: 0
+  repeats: 1
+  repeat_offset: 1
+- name: off/code/32k
+  settings:
+    mtp_enabled: false
+    mtp_adaptive_max_depth: null
+    mtp_fixed_depth: null
+    trust_remote_code: true
+    specprefill_enabled: false
+    qwen4_ple_ssd_offload: false
+  workload:
+    prompt_tokens: 32768
+    kind: code
+    seed: 732
+    instruction: Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only.
+  cache_clear: true
+  warmup: 0
+  repeats: 1
+  repeat_offset: 1
+- name: off/code/128k
+  settings:
+    mtp_enabled: false
+    mtp_adaptive_max_depth: null
+    mtp_fixed_depth: null
+    trust_remote_code: true
+    specprefill_enabled: false
+    qwen4_ple_ssd_offload: false
+  workload:
+    prompt_tokens: 131072
+    kind: code
+    seed: 828
+    instruction: Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only.
+  cache_clear: true
+  warmup: 0
+  repeats: 1
+  repeat_offset: 1
+- name: d1/code/1k
+  settings:
+    mtp_enabled: true
+    mtp_adaptive_max_depth: null
+    mtp_fixed_depth: 1
+    trust_remote_code: true
+    specprefill_enabled: false
+    qwen4_ple_ssd_offload: false
+  workload:
+    prompt_tokens: 1024
+    kind: code
+    seed: 701
+    instruction: Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only.
+  cache_clear: true
+  warmup: 1
+  repeats: 1
+  repeat_offset: 1
+- name: d1/code/8k
+  settings:
+    mtp_enabled: true
+    mtp_adaptive_max_depth: null
+    mtp_fixed_depth: 1
+    trust_remote_code: true
+    specprefill_enabled: false
+    qwen4_ple_ssd_offload: false
+  workload:
+    prompt_tokens: 8192
+    kind: code
+    seed: 708
+    instruction: Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only.
+  cache_clear: true
+  warmup: 0
+  repeats: 1
+  repeat_offset: 1
+- name: d1/prose/1k
+  settings:
+    mtp_enabled: true
+    mtp_adaptive_max_depth: null
+    mtp_fixed_depth: 1
+    trust_remote_code: true
+    specprefill_enabled: false
+    qwen4_ple_ssd_offload: false
+  workload:
+    prompt_tokens: 1024
+    kind: prose
+    seed: 711
+    instruction: Continue the text above at length, in the same voice, for at least four hundred words.
+  cache_clear: true
+  warmup: 0
+  repeats: 1
+  repeat_offset: 1
+- name: d2/code/1k
+  settings:
+    mtp_enabled: true
+    mtp_adaptive_max_depth: null
+    mtp_fixed_depth: 2
+    trust_remote_code: true
+    specprefill_enabled: false
+    qwen4_ple_ssd_offload: false
+  workload:
+    prompt_tokens: 1024
+    kind: code
+    seed: 701
+    instruction: Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only.
+  cache_clear: true
+  warmup: 1
+  repeats: 1
+  repeat_offset: 1
+- name: d2/code/8k
+  settings:
+    mtp_enabled: true
+    mtp_adaptive_max_depth: null
+    mtp_fixed_depth: 2
+    trust_remote_code: true
+    specprefill_enabled: false
+    qwen4_ple_ssd_offload: false
+  workload:
+    prompt_tokens: 8192
+    kind: code
+    seed: 708
+    instruction: Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only.
+  cache_clear: true
+  warmup: 0
+  repeats: 1
+  repeat_offset: 1
+- name: d2/code/32k
+  settings:
+    mtp_enabled: true
+    mtp_adaptive_max_depth: null
+    mtp_fixed_depth: 2
+    trust_remote_code: true
+    specprefill_enabled: false
+    qwen4_ple_ssd_offload: false
+  workload:
+    prompt_tokens: 32768
+    kind: code
+    seed: 732
+    instruction: Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only.
+  cache_clear: true
+  warmup: 0
+  repeats: 1
+  repeat_offset: 1
+- name: d2/code/128k
+  settings:
+    mtp_enabled: true
+    mtp_adaptive_max_depth: null
+    mtp_fixed_depth: 2
+    trust_remote_code: true
+    specprefill_enabled: false
+    qwen4_ple_ssd_offload: false
+  workload:
+    prompt_tokens: 131072
+    kind: code
+    seed: 828
+    instruction: Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only.
+  cache_clear: true
+  warmup: 0
+  repeats: 1
+  repeat_offset: 1
+- name: d2/prose/1k
+  settings:
+    mtp_enabled: true
+    mtp_adaptive_max_depth: null
+    mtp_fixed_depth: 2
+    trust_remote_code: true
+    specprefill_enabled: false
+    qwen4_ple_ssd_offload: false
+  workload:
+    prompt_tokens: 1024
+    kind: prose
+    seed: 711
+    instruction: Continue the text above at length, in the same voice, for at least four hundred words.
+  cache_clear: true
+  warmup: 0
+  repeats: 1
+  repeat_offset: 1
+- name: off/code/1k
+  settings:
+    mtp_enabled: false
+    mtp_adaptive_max_depth: null
+    mtp_fixed_depth: null
+    trust_remote_code: true
+    specprefill_enabled: false
+    qwen4_ple_ssd_offload: false
+  workload:
+    prompt_tokens: 1024
+    kind: code
+    seed: 701
+    instruction: Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only.
+  cache_clear: true
+  warmup: 1
+  repeats: 1
+  repeat_offset: 2
+- name: off/code/8k
+  settings:
+    mtp_enabled: false
+    mtp_adaptive_max_depth: null
+    mtp_fixed_depth: null
+    trust_remote_code: true
+    specprefill_enabled: false
+    qwen4_ple_ssd_offload: false
+  workload:
+    prompt_tokens: 8192
+    kind: code
+    seed: 708
+    instruction: Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only.
+  cache_clear: true
+  warmup: 0
+  repeats: 1
+  repeat_offset: 2
+- name: off/code/32k
+  settings:
+    mtp_enabled: false
+    mtp_adaptive_max_depth: null
+    mtp_fixed_depth: null
+    trust_remote_code: true
+    specprefill_enabled: false
+    qwen4_ple_ssd_offload: false
+  workload:
+    prompt_tokens: 32768
+    kind: code
+    seed: 732
+    instruction: Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only.
+  cache_clear: true
+  warmup: 0
+  repeats: 1
+  repeat_offset: 2
+- name: off/code/128k
+  settings:
+    mtp_enabled: false
+    mtp_adaptive_max_depth: null
+    mtp_fixed_depth: null
+    trust_remote_code: true
+    specprefill_enabled: false
+    qwen4_ple_ssd_offload: false
+  workload:
+    prompt_tokens: 131072
+    kind: code
+    seed: 828
+    instruction: Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only.
+  cache_clear: true
+  warmup: 0
+  repeats: 1
+  repeat_offset: 2
+- name: d1/code/1k
+  settings:
+    mtp_enabled: true
+    mtp_adaptive_max_depth: null
+    mtp_fixed_depth: 1
+    trust_remote_code: true
+    specprefill_enabled: false
+    qwen4_ple_ssd_offload: false
+  workload:
+    prompt_tokens: 1024
+    kind: code
+    seed: 701
+    instruction: Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only.
+  cache_clear: true
+  warmup: 1
+  repeats: 1
+  repeat_offset: 2
+- name: d1/code/8k
+  settings:
+    mtp_enabled: true
+    mtp_adaptive_max_depth: null
+    mtp_fixed_depth: 1
+    trust_remote_code: true
+    specprefill_enabled: false
+    qwen4_ple_ssd_offload: false
+  workload:
+    prompt_tokens: 8192
+    kind: code
+    seed: 708
+    instruction: Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only.
+  cache_clear: true
+  warmup: 0
+  repeats: 1
+  repeat_offset: 2
+- name: d1/prose/1k
+  settings:
+    mtp_enabled: true
+    mtp_adaptive_max_depth: null
+    mtp_fixed_depth: 1
+    trust_remote_code: true
+    specprefill_enabled: false
+    qwen4_ple_ssd_offload: false
+  workload:
+    prompt_tokens: 1024
+    kind: prose
+    seed: 711
+    instruction: Continue the text above at length, in the same voice, for at least four hundred words.
+  cache_clear: true
+  warmup: 0
+  repeats: 1
+  repeat_offset: 2
+- name: d2/code/1k
+  settings:
+    mtp_enabled: true
+    mtp_adaptive_max_depth: null
+    mtp_fixed_depth: 2
+    trust_remote_code: true
+    specprefill_enabled: false
+    qwen4_ple_ssd_offload: false
+  workload:
+    prompt_tokens: 1024
+    kind: code
+    seed: 701
+    instruction: Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only.
+  cache_clear: true
+  warmup: 1
+  repeats: 1
+  repeat_offset: 2
+- name: d2/code/8k
+  settings:
+    mtp_enabled: true
+    mtp_adaptive_max_depth: null
+    mtp_fixed_depth: 2
+    trust_remote_code: true
+    specprefill_enabled: false
+    qwen4_ple_ssd_offload: false
+  workload:
+    prompt_tokens: 8192
+    kind: code
+    seed: 708
+    instruction: Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only.
+  cache_clear: true
+  warmup: 0
+  repeats: 1
+  repeat_offset: 2
+- name: d2/code/32k
+  settings:
+    mtp_enabled: true
+    mtp_adaptive_max_depth: null
+    mtp_fixed_depth: 2
+    trust_remote_code: true
+    specprefill_enabled: false
+    qwen4_ple_ssd_offload: false
+  workload:
+    prompt_tokens: 32768
+    kind: code
+    seed: 732
+    instruction: Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only.
+  cache_clear: true
+  warmup: 0
+  repeats: 1
+  repeat_offset: 2
+- name: d2/code/128k
+  settings:
+    mtp_enabled: true
+    mtp_adaptive_max_depth: null
+    mtp_fixed_depth: 2
+    trust_remote_code: true
+    specprefill_enabled: false
+    qwen4_ple_ssd_offload: false
+  workload:
+    prompt_tokens: 131072
+    kind: code
+    seed: 828
+    instruction: Continue the module above. Write three more functions in the same style, each with a one-line docstring. Output code only.
+  cache_clear: true
+  warmup: 0
+  repeats: 1
+  repeat_offset: 2
+- name: d2/prose/1k
+  settings:
+    mtp_enabled: true
+    mtp_adaptive_max_depth: null
+    mtp_fixed_depth: 2
+    trust_remote_code: true
+    specprefill_enabled: false
+    qwen4_ple_ssd_offload: false
+  workload:
+    prompt_tokens: 1024
+    kind: prose
+    seed: 711
+    instruction: Continue the text above at length, in the same voice, for at least four hundred words.
+  cache_clear: true
+  warmup: 0
+  repeats: 1
+  repeat_offset: 2

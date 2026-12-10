@@ -1,1 +1,1 @@
-{"trust_remote_code": true, "mtp_enabled": true, "mtp_adaptive_max_depth": 2, "mtp_fixed_depth": null, "specprefill_enabled": false, "qwen4_ple_ssd_offload": false}
+{"trust_remote_code": true, "mtp_enabled": true, "mtp_adaptive_max_depth": null, "mtp_fixed_depth": 2, "specprefill_enabled": false, "qwen4_ple_ssd_offload": false}
