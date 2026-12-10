@@ -265,6 +265,6 @@ default on the main sha.
 |---|---|---|
 | `dflash-speed-rc1-oQ4e.jsonl`, `dflash-speed-rc1-oQ4h-hc8.jsonl` | 95 each | oMLX v0.8.6rc1, our oQ4e and our oQ4h-hc8; 80 request rows and 15 peak rows each |
 | `dflash-speed-main-oQ4e.jsonl` | 95 | upstream main `a0d4cc78`, our oQ4e |
-| `dflash-speed-summary-rc1.json`, `dflash-speed-summary-main.json` | 90 and 45 | `scripts/dflash_summarize.py`: per model, arm and kind, geometric-mean ratio against autoregressive on the same prompt with a 95% bootstrap interval, DFlash against each MTP depth, tokens per step, accepted over drafted, verify and draft milliseconds per step |
+| `dflash-speed-summary-rc1.json`, `dflash-speed-summary-main.json` | per cell | `scripts/dflash_summarize.py`: per model, arm and kind, geometric-mean ratio against autoregressive on the same prompt with a 95% bootstrap interval, DFlash against each MTP depth, tokens per step, accepted over drafted, verify and draft milliseconds per step |
 | `dflash-check-main-oQ4e.jsonl` | 51 | the correctness check of the previous section on the main sha, our oQ4e, 25 prompts |
-| `dflash-memory.jsonl` | 9 | `scripts/dflash_run.py memory`: `footprint` (printed in whole GB) and RSS after load and three requests, autoregressive, MTP depth 2 and DFlash; first three rows are main, the rest rc1 |
+| `dflash-memory.jsonl` | 9 | `scripts/dflash_run.py memory`: `footprint` (printed in whole GB) and RSS after load and three requests, autoregressive, MTP depth 2 and DFlash; first six rows are rc1 (oQ4e, then oQ4h-hc8), the last three main (oQ4e) |
