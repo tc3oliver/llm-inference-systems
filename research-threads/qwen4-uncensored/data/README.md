@@ -213,3 +213,8 @@ but physical footprint after load does not (35 GB for all three arms tested, `fo
 unfinished `hc4-partial-imat-newmtp`); their scores stay in this directory, and the checkpoints themselves cannot be rescored. Builds made under load are
 not byte-reproducible (`../build.md`). The sixth is a download of `mlx-community/Qwen4-35B-A3B-oQ4e-mtp` at revision
 `b2ba2a33a33b9885ec2795ad418bcf54735499d1`, which can be fetched again. Observed.
+
+Published checkpoints removed from the test machine after the owner ended comparisons against them (2026-12-11). Each can be fetched again from the Hub at
+its revision: `zviratko/Qwen4-35B-A3B-Uncensored-oQ4h-mtp` `9db9ee077e472f95bed56e1a85ca562605976e9c`, `dsif2012/Qwen4-35B-A3B-Uncensored-oQ4e-mtp`
+`2c74665d3081bfaff5ffab148e6cc79c4fde6376`, and `AbusedCookies/Qwen4-35B-A3B-Uncensored-MLX-oQ4e` `b3fb0178b90e89a47d3de0b4edb2e21c504e2793` (downloaded,
+never benchmarked here).
