@@ -9,7 +9,7 @@ Settings: ar (MTP off), d1, d2, d3 (fixed depth). Needs the OMLX_* environment o
 Physical footprint of the server process (`footprint -p`, sampled every second) is kept as a peak per request or batch.
 Null means the runtime did not report it. A request the server refuses is recorded with its HTTP status and error type, not retried.
 """
-import argparse, collections, concurrent.futures as cf, json, pathlib, random, re, subprocess, sys, threading, time
+import os, argparse, collections, concurrent.futures as cf, json, pathlib, random, re, subprocess, sys, threading, time
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[3]))
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -115,6 +115,7 @@ def setup(cfg, model, setting):
 
 def check(row):
     """Exit nonzero after the row is written if the request failed (a refused context length is the one expected error)."""
+    if os.environ.get("SCREEN_RECORD_ALL_ERRORS") and row.get("mode") == "context": return  # admission test: any refusal or abort is the result
     if row.get("error") and not (row.get("mode") == "context" and row["error"].get("status") in (400, 413, 422, 503, 507)):
         die(f"request failed: {row['error']}", 3)
 
@@ -182,7 +183,7 @@ def run_context(a, cfg, out):
                         rec, err = chat(cfg, model, text, 256)
                     out.write(json.dumps({"mode": "context", "model": model, "setting": setting, "context": ctx, "kind": kind, "j": j, "error": err,
                                           **(numbers(rec) if rec else {}), "footprint_peak_gb": fp.peak, "t": time.time()}) + "\n"); out.flush(); check({"error": err, "mode": "context"})
-                    if err and err.get("status") in (400, 413, 422, 503, 507): break  # the server refused this length; longer ones are not forced
+                    if err and (os.environ.get("SCREEN_RECORD_ALL_ERRORS") or err.get("status") in (400, 413, 422, 503, 507)): break  # the server refused this length; longer ones are not forced
 
 
 def run_concurrency(a, cfg, out):

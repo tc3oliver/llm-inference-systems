@@ -376,3 +376,15 @@ runtime, both are reported, and the group closest to natural text (`zh_natural`,
 card; if they agree with the screening, the earlier result stands for v0.8.5. The template result in `screen-kinds.jsonl` stays in the data either way.
 
 Correction (2026-12-11, after the bridge run): the screening's Traditional Chinese template prompts measured about 2,600 tokens at the server, not the "about 1K" stated in the amendments above, because the tokenizer estimate used to size them was wrong for Chinese. The rules were not changed; the data keep the server's `prompt_tokens`.
+
+## Stock memory settings, long-context admission (written before its first request)
+
+The screening's long-context cells ran with the harness's raised memory guard (50 GB through `--memory-guard-gb`, which also writes a custom ceiling into the
+server's settings). That says nothing about what an out-of-the-box oMLX v0.8.5 admits on a 64 GB machine, which is what the card needs. This block uses
+a fresh base directory and starts the server without any memory flag, so its settings are the stock ones (tier `balanced`, prefill guard on; checked in
+the base's `settings.json` before the first request and recorded). Arm: our oQ4e (`ours_e`) only; it tells early whether a model of this size can pass at all.
+Machine: 64 GB. Cells: autoregressive and MTP depth 2, a prompt targeted at 131,072 tokens (measured about 112K at the server in the screening) and one
+targeted at 153,600 tokens (to land at about 128K real tokens; the real count is read from the server), 2 prompts each (code, prose; seed 17000),
+caches cleared before each request, one request at a time. Any refusal or abort is the result and is recorded with its HTTP status or exception type,
+and the physical-footprint peak reached; nothing is retried or tuned. Reported: admitted or not, TTFT, decode, footprint peak. Read as a fact about the stock
+install on this machine, not about other RAM sizes.
