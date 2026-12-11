@@ -364,14 +364,15 @@ the release rests on the lower KL, not on a speed result.
 
 Closed 2026-12-11 after the release. Each direction, the gate it was held to, and where it ended:
 
-- **oQ4h-hc8 with the official MTP head (main).** Fidelity and task quality passed (sections 1, 3). The depth-2 "not slower than oQ4e" condition passed on the
+- **oQ4h-hc8 with the official MTP head (main).** Closer to BF16 than oQ4e, and no task-quality regression detected (sections 1, 3). The depth-2 "not slower than oQ4e" condition passed on the
   research runtime (section 8) and failed on unpatched upstream (section 9, 0.901 [0.883, 0.918]), so it was not the release.
 - **4-bit hyper-connection tensors (hc4).** Higher KL on both references for a 0.5% smaller checkpoint (section 2). Dropped.
 - **The source's older MTP head (srcmtp).** At depth 2 the official head is faster on the same backbone (section 8, 1.040 [1.030, 1.050]). Dropped.
-- **Mixed precision on oQ4e (L, M2).** Neither met the predeclared depth-2 speed lower bound of 0.97 against our oQ4e (section 11). L was released on the owner's
-  quality-first decision: exact full-vocabulary KL to BF16 on the 750-sequence final set 0.03155 against oQ4e's 0.03876, multilingual set 0.05358 against 0.06767
-  (`data/README.md`, `quality-final-kl-*`, `quality-multi-kl-*`; Measured). Derived: 19% and 21% lower. The release does not rest on a speed result.
-- **DFlash2.** Token-identical for single requests on e-format builds; not shown faster than MTP depth 2 or 3 by a margin worth tuning for
+- **Mixed precision on oQ4e (L, M2).** Neither met the predeclared depth-2 speed lower bound of 0.97 against our oQ4e; L is slower than oQ4e at depth 2, 0.951 [0.930, 0.972] (section 11). L was released on the owner's
+  quality-first decision: exact full-vocabulary KL to BF16 on the 750-sequence final set 0.03155 against oQ4e's 0.03876, 300-sequence multilingual set 0.05358 against 0.06767
+  (`data/README.md`, `quality-final-kl-*`, `quality-multi-kl-*`; one scoring run each, point means; Measured). Derived: 19% and 21% lower. The predeclared grade
+  (`quality-grade-L.json`) shows no axis with a regression; its task axes are mostly not shown non-inferior, their intervals being wider than the margins. The release does not rest on a speed result.
+- **DFlash2.** Token-identical for single requests on e-format builds; about as fast as MTP depth 2 or 3, 6 to 7% faster for oQ4e on upstream main, no large gain
   ([`dflash-results.md`](dflash-results.md)). Optional on the card, not a tuning target.
 - **Why oQ4h-hc8 decodes slower than oQ4e.** Not run: the profile work went to the latency map for the mixed-precision search
   ([`profile-result.md`](profile-result.md)). Not established.
