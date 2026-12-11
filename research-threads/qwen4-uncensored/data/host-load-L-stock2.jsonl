@@ -1,0 +1,45 @@
+{"t":1796982043,"load1":5.48,"render_procs":24,"top":"fseventsd:103.6,node:100.0,OrbStack Helper:21.4"}
+{"t":1796982053,"load1":5.40,"render_procs":24,"top":"node:95.2,omlx-server:53.7,replayd:44.7"}
+{"t":1796982063,"load1":5.25,"render_procs":24,"top":"node:99.4,WindowServer:98.5,fseventsd:90.6"}
+{"t":1796982073,"load1":5.60,"render_procs":24,"top":"OrbStack Helper:105.8,node:100.0,fseventsd:97.3"}
+{"t":1796982083,"load1":6.46,"render_procs":24,"top":"node:99.3,fseventsd:89.3,WindowServer:74.2"}
+{"t":1796982094,"load1":6.08,"render_procs":24,"top":"node:100.0,fseventsd:97.9,WindowServer:84.5"}
+{"t":1796982104,"load1":6.15,"render_procs":24,"top":"fseventsd:119.8,node:99.9,WindowServer:61.5"}
+{"t":1796982114,"load1":5.97,"render_procs":24,"top":"node:100.0,fseventsd:93.1,WindowServer:35.0"}
+{"t":1796982124,"load1":5.83,"render_procs":24,"top":"node:93.4,fseventsd:72.1,omlx-server:56.3"}
+{"t":1796982135,"load1":5.55,"render_procs":24,"top":"node:98.3,fseventsd:73.7,OrbStack Helper:23.6"}
+{"t":1796982145,"load1":5.44,"render_procs":24,"top":"OrbStack Helper:114.0,node:98.8,nfcd:21.6"}
+{"t":1796982155,"load1":4.92,"render_procs":24,"top":"OrbStack Helper:119.6,node:100.0,omlx-server:12.7"}
+{"t":1796982165,"load1":5.59,"render_procs":24,"top":"node:99.6,OrbStack Helper:63.8,WindowServer:38.8"}
+{"t":1796982175,"load1":5.27,"render_procs":24,"top":"OrbStack Helper:141.9,node:99.3,WindowServer:63.1"}
+{"t":1796982185,"load1":5.40,"render_procs":24,"top":"node:99.1,mobileassetd:84.7,WindowServer:79.0"}
+{"t":1796982196,"load1":6.28,"render_procs":24,"top":"node:100.0,mobileassetd:67.0,WindowServer:53.5"}
+{"t":1796982206,"load1":6.07,"render_procs":24,"top":"node:100.0,WindowServer:35.1,omlx-server:22.3"}
+{"t":1796982216,"load1":5.82,"render_procs":24,"top":"node:99.0,WindowServer:21.9,OrbStack Helper:16.0"}
+{"t":1796982226,"load1":6.19,"render_procs":24,"top":"node:100.0,OrbStack Helper:46.6,WindowServer:14.4"}
+{"t":1796982236,"load1":5.85,"render_procs":24,"top":"node:100.0,OrbStack Helper:21.7,WindowServer:11.0"}
+{"t":1796982246,"load1":5.50,"render_procs":24,"top":"node:100.0,OrbStack Helper:12.1,WindowServer:7.7"}
+{"t":1796982256,"load1":5.36,"render_procs":24,"top":"fseventsd:106.0,node:100.0,photolibraryd:47.9"}
+{"t":1796982267,"load1":5.15,"render_procs":24,"top":"node:98.5,OrbStack Helper:26.1,WindowServer:5.1"}
+{"t":1796982277,"load1":5.57,"render_procs":24,"top":"OrbStack Helper:129.4,node:97.8,omlx-server:43.1"}
+{"t":1796982287,"load1":5.58,"render_procs":24,"top":"node:98.9,OrbStack Helper:83.1,omlx-server:58.0"}
+{"t":1796982297,"load1":9.73,"render_procs":24,"top":"node:98.6,OrbStack Helper:30.3,WindowServer:19.0"}
+{"t":1796982307,"load1":9.02,"render_procs":24,"top":"node:100.0,fseventsd:99.4,eligibilityd:82.3"}
+{"t":1796982317,"load1":8.10,"render_procs":24,"top":"node:99.0,WindowServer:72.1,OrbStack Helper:42.3"}
+{"t":1796982327,"load1":7.39,"render_procs":24,"top":"node:100.0,WindowServer:84.0,fseventsd:81.0"}
+{"t":1796982338,"load1":6.70,"render_procs":24,"top":"node:98.8,WindowServer:74.2,fseventsd:60.4"}
+{"t":1796982348,"load1":6.37,"render_procs":24,"top":"node:99.0,OrbStack Helper:54.6,WindowServer:27.6"}
+{"t":1796982358,"load1":5.86,"render_procs":24,"top":"OrbStack Helper:106.6,node:100.0,fseventsd:89.4"}
+{"t":1796982368,"load1":5.79,"render_procs":24,"top":"node:100.0,fseventsd:37.1,WindowServer:12.2"}
+{"t":1796982378,"load1":5.52,"render_procs":24,"top":"fseventsd:102.7,node:99.9,findmylocateagent:53.2"}
+{"t":1796982389,"load1":6.40,"render_procs":24,"top":"node:100.0,OrbStack Helper:28.6,loginwindow:7.0"}
+{"t":1796982399,"load1":5.66,"render_procs":24,"top":"node:100.0,OrbStack Helper:58.9,WindowServer:5.1"}
+{"t":1796982409,"load1":5.61,"render_procs":24,"top":"node:98.6,OrbStack Helper:60.9,WindowServer:4.4"}
+{"t":1796982419,"load1":6.16,"render_procs":24,"top":"node:99.8,biomed:23.3,fseventsd:21.7"}
+{"t":1796982429,"load1":5.98,"render_procs":24,"top":"node:100.0,fseventsd:51.3,mobileassetd:46.5"}
+{"t":1796982439,"load1":5.81,"render_procs":24,"top":"node:98.9,mobileassetd:71.1,OrbStack Helper:63.0"}
+{"t":1796982449,"load1":9.93,"render_procs":24,"top":"node:98.5,WindowServer:76.2,OrbStack Helper:31.4"}
+{"t":1796982460,"load1":8.80,"render_procs":24,"top":"node:100.0,WindowServer:85.2,OrbStack Helper:46.0"}
+{"t":1796982470,"load1":7.90,"render_procs":24,"top":"node:99.2,WindowServer:51.4,OrbStack Helper:37.3"}
+{"t":1796982480,"load1":7.13,"render_procs":24,"top":"node:100.0,OrbStack Helper:68.5,WindowServer:33.9"}
+{"t":1796982490,"load1":7.03,"render_procs":24,"top":"node:100.0,omlx-server:41.4,OrbStack Helper:40.0"}

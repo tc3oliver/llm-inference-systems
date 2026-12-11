@@ -1,0 +1,44 @@
+{"t":1796981588,"load1":8.14,"render_procs":24,"top":"node:99.3,WindowServer:82.0,fseventsd:37.0"}
+{"t":1796981598,"load1":8.31,"render_procs":24,"top":"airportd:113.6,node:96.4,omlx-server:92.6"}
+{"t":1796981608,"load1":7.94,"render_procs":24,"top":"node:100.0,OrbStack Helper:89.5,fseventsd:42.9"}
+{"t":1796981618,"load1":7.21,"render_procs":24,"top":"node:100.0,fseventsd:88.4,WindowServer:22.5"}
+{"t":1796981628,"load1":7.45,"render_procs":24,"top":"OrbStack Helper:108.3,omlx-server:105.5,node:99.5"}
+{"t":1796981638,"load1":7.24,"render_procs":24,"top":"omlx-server:106.8,node:100.0,fseventsd:94.7"}
+{"t":1796981649,"load1":6.83,"render_procs":24,"top":"omlx-server:167.4,node:97.1,fseventsd:55.7"}
+{"t":1796981659,"load1":6.70,"render_procs":24,"top":"OrbStack Helper:107.8,node:99.7,fseventsd:99.1"}
+{"t":1796981669,"load1":8.20,"render_procs":24,"top":"fseventsd:109.1,node:100.0,omlx-server:88.5"}
+{"t":1796981679,"load1":7.86,"render_procs":24,"top":"OrbStack Helper:108.8,node:98.7,omlx-server:83.6"}
+{"t":1796981689,"load1":8.89,"render_procs":24,"top":"OrbStack Helper:176.6,node:98.8,fseventsd:98.8"}
+{"t":1796981699,"load1":8.45,"render_procs":24,"top":"OrbStack Helper:107.7,fseventsd:99.5,node:98.6"}
+{"t":1796981710,"load1":9.21,"render_procs":24,"top":"node:98.3,fseventsd:96.8,WindowServer:83.8"}
+{"t":1796981720,"load1":8.48,"render_procs":24,"top":"omlx-server:146.5,node:96.1,OrbStack Helper:64.2"}
+{"t":1796981730,"load1":8.56,"render_procs":24,"top":"node:98.9,fseventsd:98.4,omlx-server:63.7"}
+{"t":1796981740,"load1":9.30,"render_procs":24,"top":"node:99.8,fseventsd:98.7,omlx-server:70.2"}
+{"t":1796981751,"load1":8.79,"render_procs":24,"top":"fseventsd:98.9,node:97.6,omlx-server:84.7"}
+{"t":1796981761,"load1":8.28,"render_procs":24,"top":"node:99.1,fseventsd:98.1,omlx-server:90.5"}
+{"t":1796981771,"load1":7.69,"render_procs":24,"top":"fseventsd:109.0,node:98.2,omlx-server:82.3"}
+{"t":1796981781,"load1":7.34,"render_procs":24,"top":"OrbStack Helper:106.2,node:99.7,fseventsd:98.8"}
+{"t":1796981791,"load1":7.14,"render_procs":24,"top":"node:100.0,fseventsd:77.1,omlx-server:62.7"}
+{"t":1796981801,"load1":6.97,"render_procs":24,"top":"fseventsd:112.8,node:98.7,omlx-server:90.3"}
+{"t":1796981811,"load1":6.89,"render_procs":24,"top":"fseventsd:100.1,node:98.8,WindowServer:79.6"}
+{"t":1796981822,"load1":6.60,"render_procs":24,"top":"omlx-server:151.1,node:97.9,fseventsd:40.3"}
+{"t":1796981832,"load1":6.12,"render_procs":24,"top":"node:100.0,fseventsd:99.4,OrbStack Helper:86.0"}
+{"t":1796981843,"load1":5.93,"render_procs":24,"top":"OrbStack Helper:145.0,node:100.0,fseventsd:98.6"}
+{"t":1796981853,"load1":5.85,"render_procs":24,"top":"fseventsd:105.0,node:100.0,omlx-server:85.0"}
+{"t":1796981863,"load1":6.04,"render_procs":24,"top":"omlx-server:114.8,fseventsd:99.7,node:99.6"}
+{"t":1796981873,"load1":6.03,"render_procs":24,"top":"omlx-server:109.3,node:99.8,fseventsd:99.4"}
+{"t":1796981883,"load1":6.83,"render_procs":24,"top":"fseventsd:105.1,node:99.1,omlx-server:85.0"}
+{"t":1796981893,"load1":6.77,"render_procs":24,"top":"node:98.7,fseventsd:98.4,Python:79.5"}
+{"t":1796981904,"load1":6.50,"render_procs":24,"top":"fseventsd:100.0,node:99.3,WindowServer:67.8"}
+{"t":1796981914,"load1":6.72,"render_procs":24,"top":"node:100.0,fseventsd:98.7,omlx-server:91.5"}
+{"t":1796981925,"load1":6.99,"render_procs":24,"top":"node:100.0,fseventsd:98.7,omlx-server:63.9"}
+{"t":1796981935,"load1":6.77,"render_procs":24,"top":"fseventsd:100.6,node:99.1,omlx-server:60.3"}
+{"t":1796981945,"load1":6.66,"render_procs":24,"top":"fseventsd:100.9,node:97.6,omlx-server:66.1"}
+{"t":1796981955,"load1":6.54,"render_procs":24,"top":"omlx-server:108.4,node:98.7,fseventsd:75.7"}
+{"t":1796981966,"load1":6.60,"render_procs":24,"top":"node:100.0,fseventsd:88.7,WindowServer:76.9"}
+{"t":1796981976,"load1":6.43,"render_procs":24,"top":"fseventsd:117.7,node:99.3,omlx-server:70.8"}
+{"t":1796981986,"load1":6.29,"render_procs":24,"top":"node:98.3,fseventsd:88.9,omlx-server:83.3"}
+{"t":1796981996,"load1":6.09,"render_procs":24,"top":"fseventsd:100.0,node:99.7,omlx-server:61.5"}
+{"t":1796982006,"load1":5.77,"render_procs":24,"top":"fseventsd:101.5,node:99.2,omlx-server:59.3"}
+{"t":1796982017,"load1":6.31,"render_procs":24,"top":"node:99.6,fseventsd:97.2,omlx-server:61.4"}
+{"t":1796982027,"load1":6.11,"render_procs":24,"top":"fseventsd:105.1,node:98.5,omlx-server:58.4"}

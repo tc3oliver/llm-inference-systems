@@ -346,8 +346,19 @@ model's own tokenizer). At stock memory settings (tier balanced, no flag; fresh 
 peak of 36 to 41 GB and TTFT 10 s (17K), 21 s (34K), 31 to 33 s (52K), 42 to 45 s (69K), 55 to 64 s (86K); decode at 86K 87.3 (autoregressive) and 74.3 tok/s (depth 2). The earlier
 stock-settings block refused an 89,409-token prompt, so the limit lies between 86K and 89K tokens on this machine. With the documented `omlx serve --memory-guard aggressive` and with
 `--memory-guard-gb 48`, prompts of 137,683 and 137,958 tokens (the 128K target) were admitted, autoregressive and depth 2, 2 prompts each, footprint peak 40 to 43 GB, TTFT 86 to 93 s,
-decode 82 to 86 (autoregressive) and 56 to 74 tok/s (depth 2). Not established: L and M2 (not run, per the time cut), anything on machines with other RAM, the effect of the higher
+decode 82 to 86 (autoregressive) and 56 to 74 tok/s (depth 2). Not established: M2 (not run, per the time cut), anything on machines with other RAM, the effect of the higher
 footprint on other applications.
+
+L's own long-context admission and MTP advice (Measured, same machine, v0.8.5, fresh base, one prompt per rung, server token counts). Stock memory settings: L was admitted at
+63,986, 71,952, 74,659 and 77,177 tokens, autoregressive and depth 2 (peak footprint 39 to 42 GB, TTFT 40 to 50 s), and refused about 79.8K and 85.8K (HTTP 400); its limit lies between
+77.2K and 79.8K, lower than oQ4e's 86K to 89K. With `--memory-guard aggressive`, prompts of 128,055 and 137,683 tokens were admitted, autoregressive and depth 2, peak 42 to 44 GB,
+TTFT 82 to 96 s, decode 55 to 73 tok/s (depth 2 and autoregressive differ by prompt; single prompts, no ratio claimed). Traditional Chinese depth bridge on L (16 prompts, as the oQ4e bridge):
+depth 1 1.014 [0.988, 1.046] on the DFlash generator's text (8 prompts) and 0.990 on 4 natural questions; depth 2 0.945 [0.902, 0.998] and 0.917 [0.869, 0.984]; depth 3 0.81 and 0.78, so the oQ4e reading
+(depth 1 or off) holds for L. Concurrency at 1K tokens, medians of 3 repetitions: total tok/s with MTP off 164 (4 requests) and 185 (8), with depth 2 126 and 131, so the oQ4e reading
+(MTP lowers total throughput once requests overlap) holds for L. Host load: see `host-load-L-*.jsonl`, not screened. Not established: why L's stock limit is lower (the 2.4 GB larger weights are consistent with it; no control).
+
+Release decision (owner, 2026-12-11, quality first): L was chosen for release although its depth-2 speed ratio against our oQ4e is 0.951 [0.930, 0.972], below the predeclared 0.97 lower bound. The speed condition was not met and
+the release rests on the lower KL, not on a speed result.
 
 ## Limits that apply to everything above
 
