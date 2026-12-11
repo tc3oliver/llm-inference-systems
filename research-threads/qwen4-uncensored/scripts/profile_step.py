@@ -52,10 +52,41 @@ def load(ckpt):
     from omlx.patches.qwen35_gdn_prework import apply_qwen35_gdn_prework_patch
     from omlx.patches.qwen35_moe_router import apply_qwen35_moe_router_patch
 
+    from omlx.patches.qwen35_moe_gate_up import apply_qwen35_moe_gate_up_fusion
+
+    # The engine fuses gate and up after load; the routed-decode plan needs gate_up_proj.
+    assert apply_qwen35_moe_gate_up_fusion(lm) > 0
     apply_qwen35_gdn_prework_patch()
     apply_qwen35_moe_router_patch()
     routed.apply_qwen35_moe_routed_decode_patch()
     return lm, cfg, routed
+
+
+def requant(lm, spec):
+    """In-memory requantization (values are the dequantized ones; only the format changes): head<bits>, gu<bits>,
+    down<bits>, joined by '+'. Group size stays 64 for the head and for gate/up, down keeps its own."""
+    for part in (spec.split("+") if spec else []):
+        kind, bits = part.rstrip("0123456789"), int(part.lstrip("abcdefghijklmnopqrstuvwxyz"))
+        if kind == "head":
+            h = lm.lm_head
+            w = mx.dequantize(h.weight, h.scales, h.biases, group_size=h.group_size, bits=h.bits)
+            h.weight, h.scales, h.biases = mx.quantize(w, group_size=64, bits=bits)
+            h.bits, h.group_size = bits, 64
+            mx.eval(h.parameters())
+            continue
+        for layer in lm.model.layers:
+            m = layer.mlp.switch_mlp
+            t = m.gate_up_proj if kind == "gu" else m.down_proj
+            w = mx.dequantize(t.weight, t.scales, t.biases, group_size=t.group_size, bits=t.bits)
+            t.weight, t.scales, t.biases = mx.quantize(w, group_size=t.group_size, bits=bits)
+            t.bits = bits
+            mx.eval(t.parameters())
+            if kind == "gu":  # the separate views other callers read
+                m.gate_proj.weight, m.up_proj.weight = mx.split(t.weight, 2, axis=1)
+                m.gate_proj.scales, m.up_proj.scales = mx.split(t.scales, 2, axis=1)
+                m.gate_proj.biases, m.up_proj.biases = mx.split(t.biases, 2, axis=1)
+                m.gate_proj.bits = m.up_proj.bits = bits
+            mx.clear_cache()
 
 
 def decode_window(lm, cache, tok, steps):
@@ -83,6 +114,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--checkpoint", required=True)
     p.add_argument("--label", required=True, help="arm name written to every row")
+    p.add_argument("--requant", default="", help="e.g. head8, gu5+down5; recorded in every row")
     p.add_argument("--ctx", type=int, default=1024)
     p.add_argument("--steps", type=int, default=64)
     p.add_argument("--warm", type=int, default=8)
@@ -95,6 +127,7 @@ def main():
     lm, cfg, routed = load(a.checkpoint)
     from omlx.patches.qwen35_moe_router import softmax_topk_row
 
+    requant(lm, a.requant)
     layers = lm.model.layers
     n = len(layers)
     five = [i for i in range(n) if _down_bits(layers[i]) == 5]
@@ -129,6 +162,8 @@ def main():
         decode_window(lm, cache, tok, 4)
 
     plan_ok = _engaged(lm, routed, cfg.get("text_config", cfg)["hidden_size"])
+    if plan_ok is not True:
+        raise SystemExit(f"fused routed-decode plan not engaged: {plan_ok}")
     rows = []
     for rnd in range(a.rounds):
         order = variants[rnd % len(variants):] + variants[: rnd % len(variants)]
@@ -138,7 +173,7 @@ def main():
             decode_window(lm, cache, tok, a.warm)
             ms, host = decode_window(lm, cache, tok, a.steps)
             r = {"label": a.label, "variant": v, "round": rnd, "ctx": a.ctx, "steps": a.steps,
-                 "step_ms": ms, "host_ms": host, "plan_engaged": plan_ok}
+                 "step_ms": ms, "host_ms": host, "plan_engaged": plan_ok, "requant": a.requant}
             rows.append(r)
             print(json.dumps(r), flush=True)
         if a.trace:
