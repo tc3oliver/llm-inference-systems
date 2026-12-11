@@ -157,6 +157,12 @@ larger M are within about 2%. Relative L2 error against a float32 dequantized to
 on 304 CUs, the only count timed. The upstream op test `test_moe_2stage.py` flags every token count as failed at its `atol=0.01` on main and on the branch alike, so
 it is not evidence. The unpushed commit and PR body live outside this repository.
 
+**Low-tile shapes, after review (Measured, F60; aiter#9383 at `639fa4be1`).** The rule above over-reached: on shapes with
+few stage-1 N tiles (inter 128/256) main picks split 8 at M = 2 to 4, and dropping it was 5% to 15% slower
+([`ksplit-lowtile.csv`](data/raw/moe-memset/ksplit-lowtile.csv)). At D7168 dropping split 4 was 6.8% slower at M = 4
+([`ksplit-lowtile-narrow.csv`](data/raw/moe-memset/ksplit-lowtile-narrow.csv)). The PR now drops only splits of 2-4 at
+`model_dim` <= 4096; the model shape resolves as before.
+
 **Correctness with real weights and GSM8K (task #46; aiter#9383 at `66783dfc8`).** The rule passes both checks: on the
 model's own weights the branch is no less accurate than main, and GSM8K does not move beyond run-to-run noise.
 
