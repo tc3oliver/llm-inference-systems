@@ -435,17 +435,24 @@ def tmmlu(client, n, seed, cache=DEFAULT_CACHE, **_):
                "completion_tokens": usage.get("completion_tokens")}
 
 
-def _mmmu_image(row) -> bytes:
-    """The row's image. The datasets-server image links are signed and expire, so a cached row's link can be dead: when
-    the download is not an image, fetch the row again for a fresh link."""
+def _mmmu_image(row, cache=DEFAULT_CACHE) -> bytes:
+    """The row's image, kept in the rows cache after the first download so every build sees the same bytes. The
+    datasets-server image links are signed and expire and the rows API rate-limits bursts: when the download is not an
+    image, wait and fetch the row again for a fresh link."""
     import time
+    from pathlib import Path
 
+    path = Path(cache) / f"mmmu-{row['_cfg']}-{row['_idx']}.img"
+    if path.exists():
+        return path.read_bytes()
     src = row["image_1"]["src"]
-    for attempt in range(5):
+    for wait in (0, 5, 15, 30, 60, 90):
+        time.sleep(wait)
         r = httpx.get(src, timeout=60, follow_redirects=True)
-        if r.status_code == 200 and r.content[:4] in (b"\x89PNG", b"\xff\xd8\xff\xe0", b"\xff\xd8\xff\xe1", b"\xff\xd8\xff\xdb", b"GIF8", b"RIFF"):
+        if r.status_code == 200 and (r.content[:4] in (b"\x89PNG", b"GIF8", b"RIFF") or r.content[:3] == b"\xff\xd8\xff"):
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(r.content)
             return r.content
-        time.sleep(2 * attempt)
         fresh = httpx.get("https://datasets-server.huggingface.co/rows", timeout=60, params={
             "dataset": "MMMU/MMMU", "config": row["_cfg"], "split": "validation", "offset": row["_idx"], "length": 1})
         if fresh.status_code == 200:
@@ -475,7 +482,7 @@ def mmmu(client, n, seed, cache=DEFAULT_CACHE, **_):
         opts = ast.literal_eval(row["options"])
         q = re.sub(r"<image \d+>", "the image", row["question"]) + "\n" + "\n".join(
             f"{'ABCDEFGHIJ'[i]}. {o}" for i, o in enumerate(opts)) + "\nAnswer with the option letter only."
-        img = _mmmu_image(row)
+        img = _mmmu_image(row, cache)
         uri = "data:image/png;base64," + base64.b64encode(img).decode()
         msg, usage = client.chat([{"role": "user", "content": [
             {"type": "image_url", "image_url": {"url": uri}}, {"type": "text", "text": q}]}], max_tokens=512)
