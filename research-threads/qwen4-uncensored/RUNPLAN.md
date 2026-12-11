@@ -388,3 +388,28 @@ targeted at 153,600 tokens (to land at about 128K real tokens; the real count is
 caches cleared before each request, one request at a time. Any refusal or abort is the result and is recorded with its HTTP status or exception type,
 and the physical-footprint peak reached; nothing is retried or tuned. Reported: admitted or not, TTFT, decode, footprint peak. Read as a fact about the stock
 install on this machine, not about other RAM sizes.
+
+## Long-context admission ladder and the documented user setting (written before its first request)
+
+Context: the stock-settings block showed that oQ4e is refused at about 90K tokens and above on this 64 GB machine at oMLX v0.8.5's default memory guard (`balanced`). The
+card needs two facts per checkpoint: the largest context admitted at stock settings, and whether 128K is admitted with a setting a normal user is documented to
+change, with no code change. Prompt lengths are server-counted, not generator targets: each prompt is built to within 0.4% of the target under the model's own
+tokenizer (`screen_run.py context --real-tokens`; the server adds about 40 template tokens), one prompt kind (code), so kinds do not confound.
+
+Ladder (S1). Stock settings: fresh base directory, no memory flag, the base's `settings.json` showing tier `balanced`, prefill guard on, no custom ceiling (checked
+and recorded before the first request). Autoregressive and MTP depth 2, real-token targets 16,384, 32,768, 49,152, 65,536 and 81,920, one prompt per rung
+(seed 17100), caches cleared before each, ascending order, every rung attempted even after a refusal (a refusal is recorded with its status and the largest
+admitted rung is read from the rows). "Admitted" means the request returned its 256 output tokens; a refusal, an abort mid-prefill or an incomplete answer is not
+admitted. Result per checkpoint: the largest admitted rung per setting.
+
+Documented setting (S2, S3). oMLX v0.8.5's README documents two ways a user raises the memory guard: a tier at startup (`omlx serve --memory-guard safe`; the
+tiers are safe, balanced, aggressive, with `balanced` the default and `aggressive` reserving the least for the system) and a custom ceiling in GB
+(`omlx serve --memory-guard-gb 48`); both are also in the admin UI. S2 starts the server with `--memory-guard aggressive` and nothing else changed, S3 with
+`--memory-guard-gb 48` (the README's own example value; this machine has 64 GB). Each in a fresh base. Cells: real-token target 131,072 (about 130.6K at the server),
+code, autoregressive and depth 2, two prompts each (seeds 17200 and 17201), recorded: admitted or not and the reason, TTFT, decode, footprint peak. Both are run;
+S3 is not conditional on S2. Reading: a checkpoint passes the 128K-on-64-GB rule only if it is admitted, at both settings of decoding, with a documented
+setting and no code change; the setting is named on the card. A pass says nothing about the machine's remaining memory for other applications; the footprint
+peak is recorded for that reason.
+
+Checkpoints: our oQ4e now; the two mixed-precision candidates (their names are recorded when handed over) in the same hold if the handover comes before the hold
+starts, otherwise in a repeat of the same cells. Server `server_git_sha` recorded as before.

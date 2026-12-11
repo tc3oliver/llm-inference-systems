@@ -170,6 +170,15 @@ def run_identity(a, cfg, out):
                 if row.get("class") == "error" or (row.get("class") == "no_logprobs" and label.startswith("ar")): die(f"no usable reference output: {row}", 3)
 
 
+def real_prompt(cfg, model, kind, tokens, seed):
+    """A prompt whose token count under the model's own tokenizer is within 0.4% of `tokens` (the server adds about 40 for the template)."""
+    from workloads.generator import token_counter
+    count, ok = token_counter(str(cfg.model_dir / model))
+    assert ok, "no real tokenizer"
+    text, _ = make_prompt(tokens, kind=kind, seed=seed, model_dir=str(cfg.model_dir / model), count_fn=count, approx=False, tolerance=0.004)
+    return text + "\n\nContinue the text above at length, in the same voice, for at least four hundred words."
+
+
 def run_context(a, cfg, out):
     for model in a.arms:
         for setting in a.settings:
@@ -178,7 +187,7 @@ def run_context(a, cfg, out):
                 for j in range(a.per_cell):
                     kind = a.kinds[j % len(a.kinds)]
                     server_mod.clear_caches(cfg)
-                    text = long_prompt(kind, ctx, a.seed + 1000 * ctx // 1024 + j)
+                    text = real_prompt(cfg, model, kind, ctx, a.seed + 1000 * ctx // 1024 + j) if a.real_tokens else long_prompt(kind, ctx, a.seed + 1000 * ctx // 1024 + j)
                     with Footprint(server_pid(cfg)) as fp:
                         rec, err = chat(cfg, model, text, 256)
                     out.write(json.dumps({"mode": "context", "model": model, "setting": setting, "context": ctx, "kind": kind, "j": j, "error": err,
@@ -213,7 +222,7 @@ def main():
     p.add_argument("--settings", nargs="+", default=["ar", "d2"], choices=list(SET)); p.add_argument("--seed", type=int, required=True)
     p.add_argument("--per-kind", type=int, default=8); p.add_argument("--blocks", type=int, default=4)
     p.add_argument("--contexts", nargs="+", type=int, default=[1024]); p.add_argument("--per-cell", type=int, default=3)
-    p.add_argument("--kinds", nargs="+", default=["code", "prose"]); p.add_argument("--concurrency", nargs="+", type=int, default=[1, 2, 4, 8])
+    p.add_argument("--real-tokens", action="store_true"); p.add_argument("--kinds", nargs="+", default=["code", "prose"]); p.add_argument("--concurrency", nargs="+", type=int, default=[1, 2, 4, 8])
     a = p.parse_args(); cfg = settings_mod.load()
     with open(a.out, "a") as out:
         {"kinds": run_kinds, "identity": run_identity, "context": run_context, "concurrency": run_concurrency}[a.mode](a, cfg, out)
