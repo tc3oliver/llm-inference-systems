@@ -1,9 +1,24 @@
 {
   "frozen": "2026-12-11",
   "note": "Written and committed before the final reference cache was built or any final-set score was taken. Checksums of each candidate's weight files are added in a later commit, before that candidate is scored on the final set.",
-  "reference_arm": {"label": "oQ4e", "description": "our oQ4e build with the new head"},
+  "reference_arm": {
+    "label": "oQ4e",
+    "description": "our oQ4e build with the new head",
+    "sha256sums_file_sha256": "81d8893b147d2dd9489bd3ee0995d21cdf8b8aba39875ed82f83d1e9fa7f09d5"
+  },
   "candidates": [
-    {"label": "L", "description": "down-projection 5-bit in all layers; gate and up projections at group size 32 in blocks 0-9, 10-19 and 30-39"},
-    {"label": "M2", "description": "down-projection 5-bit in all layers; gate and up projections at group size 128 in all layers"}
-  ]
+    {
+      "label": "L",
+      "description": "down-projection 5-bit in all layers; gate and up projections at group size 32 in blocks 0-9, 10-19 and 30-39",
+      "sha256sums_file_sha256": "2e5c786bedf17569b10a0f1ca6827793571203251aefb098dafd1be5334bd14a",
+      "build": "d5g32 (37.60 GB)"
+    },
+    {
+      "label": "M2",
+      "description": "down-projection 5-bit in all layers; gate and up projections at group size 128 in all layers",
+      "sha256sums_file_sha256": "dc6fd2f6e0b0c78c55beabd2e25dbecea444703cf6437bbd25d177f27c983987",
+      "build": "d5gu128 (35.92 GB)"
+    }
+  ],
+  "checksums_added": "2026-12-11, all weight files verified against the SHA256SUMS file of each build before this commit"
 }
