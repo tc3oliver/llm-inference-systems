@@ -11,7 +11,11 @@ M=$1; L=$2; STAGE=$3
 here="$(cd "$(dirname "$0")" && pwd)"; repo="$(cd "$here/../../.." && pwd)"; cd "$repo"
 set -a; source "${QU_ENV:?QU_ENV}"; set +a
 : "${OUT_DIR:=$here/../data}"; mkdir -p "$OUT_DIR"
-trap 'uv run python -m harness.server stop >/dev/null 2>&1' EXIT
+cleanup() {  # stop our server, then empty its SSD cache (it can reach 100 GB+); only a dir inside our own base is touched
+  uv run python -m harness.server stop >/dev/null 2>&1
+  c=$(realpath "${OMLX_RESEARCH_BASE:?}/ssd-cache" 2>/dev/null) && [[ "$c" == "$(realpath "$OMLX_RESEARCH_BASE")"/ssd-cache ]] && find "$c" -mindepth 1 -delete
+}
+trap cleanup EXIT
 uv run python -m harness.server init-base >/dev/null
 uv run python -m harness.server preflight >/dev/null 2>&1 || { echo "preflight failed" >&2; exit 1; }
 uv run python -m harness.server start >/dev/null 2>&1 || { echo "start failed" >&2; exit 1; }

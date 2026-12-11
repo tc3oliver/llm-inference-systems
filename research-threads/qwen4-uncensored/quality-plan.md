@@ -105,3 +105,6 @@ The first version named the published third-party builds as reference arms and a
 ## Amendment 2 (2026-12-11, before any candidate was scored)
 
 The suite is cut to about 85 minutes per checkpoint (item counts in the table above), rule 8 (no category trade) is added, and the final set's tool-calling sequences were re-drawn so that no final sequence shares a 32-token window with the oMLX calibration files, the calibration split or an earlier reference cache (`quality-splits.md`).
+## Measured times (2026-12-11, our oQ4e on v0.8.5, `data/quality-suite-oQ4e-*.jsonl`)
+
+The estimates marked * in the resource table are replaced by these: stage holds 314 s (128K needle, 2 items), 399 s (reasoning 60), 767 s (refusal 380 prompts), 793 s (HumanEval+, tools, 32K tools_long), 843 s (8K needle and tools_long, 32K needle), 921 s (MMMU 300 and TMMLU+ 300), **4,037 s (67 min) for the suite**, plus about 2 min per server start, plus KL (selection 4.5 min, final about 9, multilingual about 4): about 1.6 h per checkpoint. Over-refusal (1 of 190) and safety (4 of 190) refusal rates are close to zero for the uncensored build, so the McNemar tests on those two axes have almost no discordant prompts to work with: they can detect a candidate that starts refusing a noticeable share, not small changes.
