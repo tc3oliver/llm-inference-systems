@@ -26,8 +26,9 @@ pair), **Derived** (arithmetic), **Inferred** (consistent mechanism, not isolate
 - Pushed revision `639fa4be1` (2026-12-11) drops a split only if it is 2-4 and `model_dim` <= 4096. Against main, 114
   gfx942 snapshot keys change (238 before), all `per_1x128` at padded M 2-16, D 2048-4096; the TP8 grid shapes
   H4096/I192/E128 at M = 2 and H7168/I256/E256 now match main. The Qwen4 shape (splits 4/2/2 at M = 2/4/8, D2048)
-  resolves as before, so the earlier microbenchmark (`moe-memset.md`), end-to-end (F51) and GSM8K rows still describe this revision. **Observed**
-  (dispatch snapshot and unit tests; no timing rerun of the Qwen4 shape).
+  resolves as before. **Observed** (dispatch snapshot and unit tests).
+- So the earlier microbenchmark (`moe-memset.md`), end-to-end (F51) and GSM8K rows still describe this revision.
+  **Inferred** from identical dispatch; the Qwen4 shape was not re-timed on `639fa4be1`.
 - Why the cut sits at split 4 and D 4096: a fixed cost (workspace memset, separate `silu_and_mul`) against the K work
   the split spreads; larger splits and longer K recover more. **Inferred**; only D 2048, 4096 and 7168 were timed, and
   the D7168 boundary rests on one shape.

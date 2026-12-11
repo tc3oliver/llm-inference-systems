@@ -157,7 +157,7 @@ larger M are within about 2%. Relative L2 error against a float32 dequantized to
 on 304 CUs, the only count timed. The upstream op test `test_moe_2stage.py` flags every token count as failed at its `atol=0.01` on main and on the branch alike, so
 it is not evidence. The unpushed commit and PR body live outside this repository.
 
-**Low-tile shapes, after review (Measured, F60; aiter#9383 at `639fa4be1`).** The rule above over-reached: on shapes with
+**Low-tile shapes, after review (F60; Measured at `e369e2cc4` and an unpushed narrowing, dispatch of the pushed `639fa4be1` Observed).** The rule above over-reached: on shapes with
 few stage-1 N tiles (inter 128/256) main picks split 8 at M = 2 to 4, and dropping it was 5% to 15% slower
 ([`ksplit-lowtile.csv`](data/raw/moe-memset/ksplit-lowtile.csv)). At D7168 dropping split 4 was 6.8% slower at M = 4
 ([`ksplit-lowtile-narrow.csv`](data/raw/moe-memset/ksplit-lowtile-narrow.csv)). The PR now drops only splits of 2-4 at
