@@ -1,0 +1,82 @@
+{
+ "exp-down5/off": {
+  "n": 32,
+  "ratio": 0.9846388760337341,
+  "lo": 0.9807225250379499,
+  "hi": 0.9876549237700438,
+  "control_median_tps": 117.42869469131682,
+  "arm_median_tps": 115.74697712330936,
+  "accept_median_arm": null,
+  "accept_median_control": null
+ },
+ "exp-down5/d2": {
+  "n": 32,
+  "ratio": 0.9484584409058944,
+  "lo": 0.8942263911869863,
+  "hi": 0.9901799931702895,
+  "control_median_tps": 160.2406774659671,
+  "arm_median_tps": 156.39920581776985,
+  "accept_median_arm": 0.7608031348863963,
+  "accept_median_control": 0.7657657657657657
+ },
+ "exp-gu5/off": {
+  "n": 32,
+  "ratio": 0.9680811443286422,
+  "lo": 0.9640457016390205,
+  "hi": 0.9717914371826013,
+  "control_median_tps": 117.42869469131682,
+  "arm_median_tps": 113.7709452304731,
+  "accept_median_arm": null,
+  "accept_median_control": null
+ },
+ "exp-gu5/d2": {
+  "n": 32,
+  "ratio": 0.944894124849164,
+  "lo": 0.9139227712768616,
+  "hi": 0.9681498967322436,
+  "control_median_tps": 160.2406774659671,
+  "arm_median_tps": 154.4174987582693,
+  "accept_median_arm": 0.7814796334936043,
+  "accept_median_control": 0.7657657657657657
+ },
+ "exp-g32/off": {
+  "n": 32,
+  "ratio": 0.980296301049613,
+  "lo": 0.9759646960055688,
+  "hi": 0.9841255301058243,
+  "control_median_tps": 117.42869469131682,
+  "arm_median_tps": 115.312038645737,
+  "accept_median_arm": null,
+  "accept_median_control": null
+ },
+ "exp-g32/d2": {
+  "n": 32,
+  "ratio": 0.9774199503626475,
+  "lo": 0.9214779233800388,
+  "hi": 1.0387181214225816,
+  "control_median_tps": 160.2406774659671,
+  "arm_median_tps": 158.97862332479292,
+  "accept_median_arm": 0.7796569945891213,
+  "accept_median_control": 0.7657657657657657
+ },
+ "head8/off": {
+  "n": 32,
+  "ratio": 0.9690449378972141,
+  "lo": 0.9657277043020458,
+  "hi": 0.9720108958907129,
+  "control_median_tps": 117.42869469131682,
+  "arm_median_tps": 113.94369663694454,
+  "accept_median_arm": null,
+  "accept_median_control": null
+ },
+ "head8/d2": {
+  "n": 32,
+  "ratio": 0.9745236314730948,
+  "lo": 0.9661049158576219,
+  "hi": 0.9830668395756822,
+  "control_median_tps": 160.2406774659671,
+  "arm_median_tps": 154.09326478596975,
+  "accept_median_arm": 0.760615020697812,
+  "accept_median_control": 0.7657657657657657
+ }
+}
