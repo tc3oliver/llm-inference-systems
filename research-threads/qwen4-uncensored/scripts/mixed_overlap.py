@@ -19,6 +19,7 @@ p.add_argument("model")
 p.add_argument("calib", nargs="+")
 p.add_argument("--ref", action="append", required=True)
 p.add_argument("--window", type=int, default=32)
+p.add_argument("--dump", help="write {reference: [sequence indices with a shared window]} as JSON")
 a = p.parse_args()
 tok = load_tok(Path(a.model), {"trust_remote_code": True})
 W = a.window
@@ -30,14 +31,18 @@ for f in a.calib:
             ids = tok.encode(t)
             n_tok += len(ids)
             seen.update(hash(tuple(ids[i:i + W])) for i in range(len(ids) - W + 1))
+dump = {}
 print(f"calibration: {n_tok} tokens, {len(seen)} distinct {W}-token windows")
 for r in a.ref:
     z = np.load(r)
     tokens, cats = z["tokens"], z["cats"]
     per = Counter(); tot = Counter(); bad = []
-    for s, c in zip(tokens, cats):
+    for si, (s, c) in enumerate(zip(tokens, cats)):
         ids = [int(x) for x in s]
         hit = sum(hash(tuple(ids[i:i + W])) in seen for i in range(len(ids) - W + 1))
         per[str(c)] += hit; tot[str(c)] += len(ids) - W + 1
-        if hit: bad.append((str(c), hit))
+        if hit: bad.append((str(c), hit)); dump.setdefault(r.split("/")[-2], []).append(si)
     print(r.split("/")[-2], {c: f"{per[c]}/{tot[c]}" for c in tot}, "sequences with any shared window:", len(bad))
+
+if a.dump:
+    json.dump(dump, open(a.dump, "w"))

@@ -9,5 +9,7 @@ seed="$1"; out="$2"; shift 2; cd "$repo"
 [[ "${OMLX_PORT:-8011}" != 8000 ]] || { echo "refusing port 8000" >&2; exit 1; }
 trap 'uv run python -m harness.server stop >/dev/null 2>&1' EXIT
 uv run python -m harness.server init-base >/dev/null && uv run python -m harness.server preflight && uv run python -m harness.server start || exit 1
-uv run python research-threads/qwen4-uncensored/scripts/mtp_multiprompt.py --arms "$@" --out "$out" --per-kind 3 --blocks 1 \
-  --seed "$seed" --settings off d2
+rc=0
+uv run python research-threads/qwen4-uncensored/scripts/mtp_multiprompt.py --arms "$@" --out "$out" --per-kind "${PER_KIND:-3}" --blocks 1 \
+  --seed "$seed" --settings off d2 || rc=$?
+exit $rc
