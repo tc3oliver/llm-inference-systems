@@ -374,3 +374,5 @@ request, since both generators are template text and neither is real text). 256 
 differences). Reading: a depth is slower than autoregressive for a group only if its interval lies below 1. If the two generators disagree on this
 runtime, both are reported, and the group closest to natural text (`zh_natural`, with the caveat of n = 4 and a short prompt) is read first for the
 card; if they agree with the screening, the earlier result stands for v0.8.5. The template result in `screen-kinds.jsonl` stays in the data either way.
+
+Correction (2026-12-11, after the bridge run): the screening's Traditional Chinese template prompts measured about 2,600 tokens at the server, not the "about 1K" stated in the amendments above, because the tokenizer estimate used to size them was wrong for Chinese. The rules were not changed; the data keep the server's `prompt_tokens`.

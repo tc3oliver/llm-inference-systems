@@ -1,0 +1,25 @@
+{"t":1796953890,"load1":5.73,"render_procs":24,"top":"bfs:120.1,node:100.0,WindowServer:65.2"}
+{"t":1796953900,"load1":5.38,"render_procs":24,"top":"bfs:148.1,node:100.0,omlx-server:89.8"}
+{"t":1796953910,"load1":5.48,"render_procs":24,"top":"bfs:146.2,omlx-server:117.8,node:98.8"}
+{"t":1796953920,"load1":5.24,"render_procs":24,"top":"omlx-server:116.0,OrbStack Helper:107.5,node:100.0"}
+{"t":1796953930,"load1":5.67,"render_procs":24,"top":"node:99.0,omlx-server:87.9,bfs:75.4"}
+{"t":1796953940,"load1":5.65,"render_procs":24,"top":"OrbStack Helper:223.2,node:100.0,omlx-server:91.6"}
+{"t":1796953950,"load1":5.86,"render_procs":24,"top":"bfs:455.7,node:100.0,omlx-server:95.6"}
+{"t":1796953961,"load1":6.25,"render_procs":24,"top":"node:99.8,omlx-server:88.0,OrbStack Helper:30.4"}
+{"t":1796953971,"load1":5.98,"render_procs":24,"top":"node:100.0,du:86.4,omlx-server:85.6"}
+{"t":1796953981,"load1":5.67,"render_procs":24,"top":"node:100.0,omlx-server:84.0,du:54.5"}
+{"t":1796953991,"load1":5.65,"render_procs":24,"top":"OrbStack Helper:115.0,node:98.8,omlx-server:88.1"}
+{"t":1796954001,"load1":5.77,"render_procs":24,"top":"node:99.4,fseventsd:77.2,omlx-server:74.8"}
+{"t":1796954011,"load1":6.27,"render_procs":24,"top":"node:98.5,WindowServer:80.0,omlx-server:78.0"}
+{"t":1796954021,"load1":5.84,"render_procs":24,"top":"node:99.9,OrbStack Helper:98.7,omlx-server:98.0"}
+{"t":1796954032,"load1":5.92,"render_procs":24,"top":"node:99.4,fseventsd:94.6,omlx-server:79.7"}
+{"t":1796954042,"load1":5.86,"render_procs":24,"top":"corespotlightd:120.2,node:98.8,omlx-server:93.8"}
+{"t":1796954052,"load1":6.54,"render_procs":24,"top":"node:99.6,omlx-server:92.3,WindowServer:14.4"}
+{"t":1796954062,"load1":6.29,"render_procs":24,"top":"node:100.0,omlx-server:83.2,OrbStack Helper:27.8"}
+{"t":1796954072,"load1":6.30,"render_procs":24,"top":"node:100.0,omlx-server:86.5,OrbStack Helper:29.0"}
+{"t":1796954083,"load1":5.79,"render_procs":24,"top":"omlx-server:113.7,node:98.9,OrbStack Helper:69.4"}
+{"t":1796954093,"load1":5.81,"render_procs":24,"top":"node:99.4,omlx-server:77.0,OrbStack Helper:40.9"}
+{"t":1796954103,"load1":5.47,"render_procs":24,"top":"node:100.0,omlx-server:72.9,OrbStack Helper:31.4"}
+{"t":1796954113,"load1":5.16,"render_procs":24,"top":"OrbStack Helper:111.1,node:100.0,omlx-server:99.8"}
+{"t":1796954123,"load1":4.75,"render_procs":24,"top":"omlx-server:114.5,OrbStack Helper:113.4,node:100.0"}
+{"t":1796954133,"load1":4.80,"render_procs":24,"top":"omlx-server:114.4,node:100.0,WindowServer:74.4"}

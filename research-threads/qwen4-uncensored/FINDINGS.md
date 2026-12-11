@@ -252,6 +252,63 @@ gap; that the gap would close if #5998 merges as it stands (it is open and confl
 Host load: 45 of 474 ten-second samples had a process other than the server, window server and the always-on node process above 100% CPU, 43 of them
 OrbStack Helper; the render-process count is again a constant of idle processes. Cells were not individually screened or re-run.
 
+## 10. Screening on oMLX v0.8.5: decoding depth, identity, context and concurrency
+
+Measured, screening only. Runtime: oMLX v0.8.5 (`318f6c65`) built with its native kernels; arms: our oQ4e with the new official MTP head (`ours_e`) and our
+hc8 build, one server per block, fixed MTP depth, greedy, 256 output tokens (128 for the identity check). Rule and design: `RUNPLAN.md`, "Reduced stage-1
+plan" and "Reading of the reduced screening", committed before the first request. Data and row counts: `data/README.md` (`screen-*.jsonl`).
+Screening numbers support no claim about another runtime or another prompt distribution; detectable differences are in the plan (about 10% for depth ratios
+at n = 8 per kind, large effects only for the context and concurrency cells).
+
+Depth per kind (ratio of decode tok/s to autoregressive on the same prompts, geometric mean, 95% bootstrap over n = 8 prompts per kind, 32 for all):
+
+| kind | ours_e d1 | d2 | d3 | hc8 d1 | d2 | d3 |
+|---|---|---|---|---|---|---|
+| code | 1.371 | 1.433 [1.345, 1.590] | 1.429 | 1.383 | 1.455 [1.414, 1.491] | 1.464 |
+| English prose | 1.123 [1.105, 1.140] | 1.086 [1.072, 1.099] | 1.028 [1.000, 1.054] | 1.139 | 1.136 [1.116, 1.155] | 1.114 |
+| tool JSON | 1.250 | 1.447 [1.416, 1.481] | 1.441 | 1.302 | 1.510 [1.478, 1.551] | 1.563 [1.516, 1.616] |
+| Traditional Chinese (template, about 2.6K prompt tokens) | 1.069 [1.048, 1.093] | 1.128 [1.095, 1.165] | 1.097 [1.037, 1.175] | 1.107 | 1.193 [1.179, 1.208] | 1.173 [1.145, 1.213] |
+| all four | 1.198 [1.154, 1.251] | 1.262 [1.200, 1.333] | 1.235 [1.164, 1.310] | 1.227 | 1.314 [1.257, 1.374] | 1.315 [1.250, 1.385] |
+
+Depth 2 is the best or tied-best depth in every kind but English prose, where depth 1 is faster on `ours_e` (hc8: depths 1 and 2 tie) and depth 3 is not
+separable from autoregressive decoding on `ours_e`. The Traditional Chinese rows are from seeded template text and must not be read as the advice for Chinese text: the bridge below shows the result reverses with other
+Chinese prompts.
+
+Traditional Chinese bridge (Measured, `ours_e` only, v0.8.5, `screen-zh-depth.jsonl`, 16 prompts, all valid; rule in `RUNPLAN.md`, committed before the run). The
+same server hold, same settings, three prompt groups; ratio to autoregressive, 95% bootstrap over prompts:
+
+| group (n, prompt tokens) | d1 | d2 | d3 | acceptance d1 / d2 / d3 |
+|---|---|---|---|---|
+| DFlash line's generator (8, about 450) | 0.985 [0.972, 0.999] | 0.909 [0.886, 0.928] | 0.774 [0.749, 0.797] | 0.48 / 0.41 / 0.41 |
+| natural questions written for this test (4, about 50) | 1.013 [0.973, 1.054] | 0.916 [0.851, 0.986] | 0.787 [0.717, 0.863] | 0.51 / 0.43 / 0.43 |
+| screening template (4, about 2,600) | 1.042 [0.991, 1.096] | 1.114 [1.061, 1.150] | 1.068 [1.039, 1.095] | 0.71 / 0.68 / 0.66 |
+
+The two generators disagree on the same runtime, so the earlier gap was the prompts, not the runtime. The template text is long and highly repetitive, which suits
+copy-based drafting and gives acceptance 0.7; the DFlash generator's text and the natural questions give acceptance of 0.4 to 0.5 and depth 2 and 3 slower than
+autoregressive (depth 2 0.91 on both, depth 3 0.77 to 0.79), with depth 1 about equal to autoregressive. The natural group looks closest to real text but is
+only 4 short prompts written for this test, so its interval is wide; the DFlash generator's 8 prompts agree with it. Reading for the card: on v0.8.5, for
+ordinary Traditional Chinese generation the evidence is that depth 2 and 3 are slower than autoregressive decoding on our oQ4e and depth 1 is a tie; this
+holds for open-ended generation of this kind and not for repetitive text. Not established: the same on hc8 (not run), other lengths, real documents, or sampled
+decoding. The screening template stays in the data, with the correction that its Traditional Chinese prompts measured about 2,600 tokens at the server,
+not the 1K the plan assumed (its tokenizer estimate was wrong for Chinese).
+
+Identity (Measured; 20 prompts per setting and arm, 128 tokens, token by token against an autoregressive reference): autoregressive repeated itself
+exactly (same server and after a reload) on both arms. `ours_e` was identical to autoregressive at depths 1, 2 and 3 on all 20 prompts. hc8 diverged on
+1 prompt at depth 1 and on 2 at depths 2 and 3 (the same two, all code, at tokens 99 to 107); in all five the reference's top two log-probabilities were
+exactly equal (gap 0.0 nats, below the 0.05 threshold). Open: whether an exact 0.0 is a true tie of the logits or a limit of the precision of the returned
+log-probabilities is not established, so these are reported as exact ties of the returned values, not proven numerical ties.
+
+Long context (Measured, 2 to 3 prompts per cell): a prompt of about 112K tokens (the generator's 128K target) was admitted on both arms under the 50 GB guard,
+2 prompts each, with a physical-footprint peak of 40 GB (`ours_e`) and 40 to 42 GB (hc8), TTFT 70 to 74 s (prefill-bound, the same for both arms and for
+autoregressive and depth 2). Smaller contexts: TTFT about 0.7 s at 1K, 5 s at 8K, 20 to 21 s at 32K; footprint peaks 34 to 38 GB. The footprint is sampled once a
+second and rounded to 1 GB, so it is a lower bound. At that length `ours_e` decoded at 77.9 tok/s at depth 2 against 83.5 autoregressive (2 prompts, not
+separable); hc8 99.0 against 54.9.
+
+Concurrency (Measured; 3 repetitions per cell, large effects only): at 1K context, total throughput with MTP depth 2 was below autoregressive from two
+simultaneous requests up, on both arms (n = 3 batches per cell): `ours_e` total tok/s at 1, 2, 4, 8 requests, autoregressive 95, 138, 171, 205 and depth 2
+101, 121, 137, 140; hc8 82, 124, 155, 189 against 92, 114, 124, 137. At 8K the totals were about equal (45 to 52 tok/s, prefill-bound). Inferred, not tested:
+the speculative verify work competes with the batch once the batch itself fills the GPU. No request failed; footprint peaks 34 to 40 GB.
+
 ## Limits that apply to everything above
 
 One machine, one runtime build, one quantiser recipe applied once per arm (a second build of the recipe moved top-1 by about 0.8 points on one reference,
