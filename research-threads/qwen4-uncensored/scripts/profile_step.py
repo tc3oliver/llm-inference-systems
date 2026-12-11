@@ -161,7 +161,7 @@ def main():
         install(v)
         decode_window(lm, cache, tok, 4)
 
-    plan_ok = _engaged(lm, routed, cfg.get("text_config", cfg)["hidden_size"])
+    plan_ok = _engaged(original[5], routed, cfg.get("text_config", cfg)["hidden_size"])
     if plan_ok is not True:
         raise SystemExit(f"fused routed-decode plan not engaged: {plan_ok}")
     rows = []
@@ -205,9 +205,8 @@ def _down_bits(layer):
     return getattr(d, "bits", None)
 
 
-def _engaged(lm, routed, hidden):
+def _engaged(b, routed, hidden):
     """True if the fused routed-decode plan exists for layer 5's block on a one-token input."""
-    b = lm.model.layers[5].mlp
     x = mx.zeros((1, 1, hidden), dtype=mx.bfloat16)
     try:
         return routed.routed_decode_plan(b, x) is not None
