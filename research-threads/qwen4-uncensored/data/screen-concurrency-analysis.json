@@ -1,0 +1,286 @@
+{
+ "Qwen4-35B-A3B-Uncensored-oQ4e-ours": {
+  "ar": {
+   "1024": {
+    "1": {
+     "batches": 3,
+     "failed_requests": 0,
+     "per_request_decode_tps_median": 117.59672641772673,
+     "ttft_s_median": 0.5196511670947075,
+     "total_tps_median": 95.36702223817652,
+     "footprint_peak_gb_max": 34.0
+    },
+    "2": {
+     "batches": 3,
+     "failed_requests": 0,
+     "per_request_decode_tps_median": 95.72914999739238,
+     "ttft_s_median": 1.0236858963035047,
+     "total_tps_median": 138.0353279631365,
+     "footprint_peak_gb_max": 35.0
+    },
+    "4": {
+     "batches": 3,
+     "failed_requests": 0,
+     "per_request_decode_tps_median": 58.91001082478404,
+     "ttft_s_median": 1.4122329377569258,
+     "total_tps_median": 171.33172051631686,
+     "footprint_peak_gb_max": 35.0
+    },
+    "8": {
+     "batches": 3,
+     "failed_requests": 0,
+     "per_request_decode_tps_median": 35.41300663323106,
+     "ttft_s_median": 2.717388937715441,
+     "total_tps_median": 204.9686704279566,
+     "footprint_peak_gb_max": 37.0
+    }
+   },
+   "8192": {
+    "1": {
+     "batches": 3,
+     "failed_requests": 0,
+     "per_request_decode_tps_median": 109.69773112585246,
+     "ttft_s_median": 3.281475958414376,
+     "total_tps_median": 45.616604748729294,
+     "footprint_peak_gb_max": 35.0
+    },
+    "2": {
+     "batches": 3,
+     "failed_requests": 0,
+     "per_request_decode_tps_median": 61.70498240828097,
+     "ttft_s_median": 5.346810061950237,
+     "total_tps_median": 48.919206410659385,
+     "footprint_peak_gb_max": 36.0
+    },
+    "4": {
+     "batches": 3,
+     "failed_requests": 0,
+     "per_request_decode_tps_median": 28.152399124093996,
+     "ttft_s_median": 10.030150499660522,
+     "total_tps_median": 51.44347133993583,
+     "footprint_peak_gb_max": 37.0
+    },
+    "8": {
+     "batches": 3,
+     "failed_requests": 0,
+     "per_request_decode_tps_median": 14.23021893387725,
+     "ttft_s_median": 18.67093583289534,
+     "total_tps_median": 52.62675524504532,
+     "footprint_peak_gb_max": 39.0
+    }
+   }
+  },
+  "d2": {
+   "1024": {
+    "1": {
+     "batches": 3,
+     "failed_requests": 0,
+     "per_request_decode_tps_median": 126.83832675026953,
+     "ttft_s_median": 0.5252097500488162,
+     "total_tps_median": 100.6316371542826,
+     "footprint_peak_gb_max": 35.0
+    },
+    "2": {
+     "batches": 3,
+     "failed_requests": 0,
+     "per_request_decode_tps_median": 81.66615785351675,
+     "ttft_s_median": 1.0606992086395621,
+     "total_tps_median": 120.61934144489632,
+     "footprint_peak_gb_max": 35.0
+    },
+    "4": {
+     "batches": 3,
+     "failed_requests": 0,
+     "per_request_decode_tps_median": 45.240709164962794,
+     "ttft_s_median": 1.5343685830011964,
+     "total_tps_median": 136.95546430421092,
+     "footprint_peak_gb_max": 36.0
+    },
+    "8": {
+     "batches": 3,
+     "failed_requests": 0,
+     "per_request_decode_tps_median": 22.42306162951276,
+     "ttft_s_median": 2.9324244586750865,
+     "total_tps_median": 139.88630628770932,
+     "footprint_peak_gb_max": 38.0
+    }
+   },
+   "8192": {
+    "1": {
+     "batches": 3,
+     "failed_requests": 0,
+     "per_request_decode_tps_median": 113.41181219397458,
+     "ttft_s_median": 3.4034860404208302,
+     "total_tps_median": 44.69569477973492,
+     "footprint_peak_gb_max": 36.0
+    },
+    "2": {
+     "batches": 3,
+     "failed_requests": 0,
+     "per_request_decode_tps_median": 51.736756281711685,
+     "ttft_s_median": 5.488614270929247,
+     "total_tps_median": 45.12602433973084,
+     "footprint_peak_gb_max": 37.0
+    },
+    "4": {
+     "batches": 3,
+     "failed_requests": 0,
+     "per_request_decode_tps_median": 22.73432656318506,
+     "ttft_s_median": 10.499366687610745,
+     "total_tps_median": 45.08836270671313,
+     "footprint_peak_gb_max": 38.0
+    },
+    "8": {
+     "batches": 3,
+     "failed_requests": 0,
+     "per_request_decode_tps_median": 11.898644052300666,
+     "ttft_s_median": 20.313776541501284,
+     "total_tps_median": 45.0612350947259,
+     "footprint_peak_gb_max": 40.0
+    }
+   }
+  }
+ },
+ "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours": {
+  "ar": {
+   "1024": {
+    "1": {
+     "batches": 3,
+     "failed_requests": 0,
+     "per_request_decode_tps_median": 97.96709159128162,
+     "ttft_s_median": 0.525283582508564,
+     "total_tps_median": 81.75150363210646,
+     "footprint_peak_gb_max": 34.0
+    },
+    "2": {
+     "batches": 3,
+     "failed_requests": 0,
+     "per_request_decode_tps_median": 83.537289509132,
+     "ttft_s_median": 1.0412176041863859,
+     "total_tps_median": 124.44228830240442,
+     "footprint_peak_gb_max": 35.0
+    },
+    "4": {
+     "batches": 3,
+     "failed_requests": 0,
+     "per_request_decode_tps_median": 52.00632525707677,
+     "ttft_s_median": 1.5030791251920164,
+     "total_tps_median": 154.6192432831558,
+     "footprint_peak_gb_max": 35.0
+    },
+    "8": {
+     "batches": 3,
+     "failed_requests": 0,
+     "per_request_decode_tps_median": 33.049864151624135,
+     "ttft_s_median": 2.8201768966391683,
+     "total_tps_median": 189.1963495462332,
+     "footprint_peak_gb_max": 36.0
+    }
+   },
+   "8192": {
+    "1": {
+     "batches": 3,
+     "failed_requests": 0,
+     "per_request_decode_tps_median": 92.5474166768778,
+     "ttft_s_median": 3.3034269586205482,
+     "total_tps_median": 42.24604189688435,
+     "footprint_peak_gb_max": 35.0
+    },
+    "2": {
+     "batches": 3,
+     "failed_requests": 0,
+     "per_request_decode_tps_median": 54.59841732522379,
+     "ttft_s_median": 5.342580416705459,
+     "total_tps_median": 46.70365450862236,
+     "footprint_peak_gb_max": 37.0
+    },
+    "4": {
+     "batches": 3,
+     "failed_requests": 0,
+     "per_request_decode_tps_median": 26.38760226668631,
+     "ttft_s_median": 10.08451379230246,
+     "total_tps_median": 49.46984743031985,
+     "footprint_peak_gb_max": 37.0
+    },
+    "8": {
+     "batches": 3,
+     "failed_requests": 0,
+     "per_request_decode_tps_median": 13.655957039565621,
+     "ttft_s_median": 19.070307021029294,
+     "total_tps_median": 50.42807492227587,
+     "footprint_peak_gb_max": 38.0
+    }
+   }
+  },
+  "d2": {
+   "1024": {
+    "1": {
+     "batches": 3,
+     "failed_requests": 0,
+     "per_request_decode_tps_median": 112.68780541868865,
+     "ttft_s_median": 0.5322160003706813,
+     "total_tps_median": 91.64302295366548,
+     "footprint_peak_gb_max": 35.0
+    },
+    "2": {
+     "batches": 3,
+     "failed_requests": 0,
+     "per_request_decode_tps_median": 74.89715158134223,
+     "ttft_s_median": 1.0885151457041502,
+     "total_tps_median": 114.39808232761385,
+     "footprint_peak_gb_max": 35.0
+    },
+    "4": {
+     "batches": 3,
+     "failed_requests": 0,
+     "per_request_decode_tps_median": 41.61350389231574,
+     "ttft_s_median": 1.9593553547747433,
+     "total_tps_median": 123.80702990989818,
+     "footprint_peak_gb_max": 36.0
+    },
+    "8": {
+     "batches": 3,
+     "failed_requests": 0,
+     "per_request_decode_tps_median": 22.460978448975666,
+     "ttft_s_median": 3.0036672498099506,
+     "total_tps_median": 137.20014280054127,
+     "footprint_peak_gb_max": 38.0
+    }
+   },
+   "8192": {
+    "1": {
+     "batches": 3,
+     "failed_requests": 0,
+     "per_request_decode_tps_median": 103.69486489719202,
+     "ttft_s_median": 3.4138416247442365,
+     "total_tps_median": 43.28303206944728,
+     "footprint_peak_gb_max": 36.0
+    },
+    "2": {
+     "batches": 3,
+     "failed_requests": 0,
+     "per_request_decode_tps_median": 47.8584653172432,
+     "ttft_s_median": 5.614155000541359,
+     "total_tps_median": 43.37683935796357,
+     "footprint_peak_gb_max": 37.0
+    },
+    "4": {
+     "batches": 3,
+     "failed_requests": 0,
+     "per_request_decode_tps_median": 25.095698081582682,
+     "ttft_s_median": 10.66080477135256,
+     "total_tps_median": 43.7837523249628,
+     "footprint_peak_gb_max": 38.0
+    },
+    "8": {
+     "batches": 3,
+     "failed_requests": 0,
+     "per_request_decode_tps_median": 11.636017726109616,
+     "ttft_s_median": 21.163388937711716,
+     "total_tps_median": 43.369317564274624,
+     "footprint_peak_gb_max": 40.0
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,240 @@
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "ar_a", "kind": "code", "j": 0, "error": null, "n": 128}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "ar_a", "kind": "code", "j": 1, "error": null, "n": 128}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "ar_a", "kind": "code", "j": 2, "error": null, "n": 128}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "ar_a", "kind": "code", "j": 3, "error": null, "n": 128}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "ar_a", "kind": "code", "j": 4, "error": null, "n": 128}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "ar_a", "kind": "prose", "j": 0, "error": null, "n": 128}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "ar_a", "kind": "prose", "j": 1, "error": null, "n": 128}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "ar_a", "kind": "prose", "j": 2, "error": null, "n": 128}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "ar_a", "kind": "prose", "j": 3, "error": null, "n": 128}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "ar_a", "kind": "prose", "j": 4, "error": null, "n": 128}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "ar_a", "kind": "tool_json", "j": 0, "error": null, "n": 128}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "ar_a", "kind": "tool_json", "j": 1, "error": null, "n": 128}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "ar_a", "kind": "tool_json", "j": 2, "error": null, "n": 128}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "ar_a", "kind": "tool_json", "j": 3, "error": null, "n": 128}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "ar_a", "kind": "tool_json", "j": 4, "error": null, "n": 128}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "ar_a", "kind": "zh", "j": 0, "error": null, "n": 128}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "ar_a", "kind": "zh", "j": 1, "error": null, "n": 128}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "ar_a", "kind": "zh", "j": 2, "error": null, "n": 128}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "ar_a", "kind": "zh", "j": 3, "error": null, "n": 128}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "ar_a", "kind": "zh", "j": 4, "error": null, "n": 128}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "ar_b", "kind": "code", "j": 0, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "ar_b", "kind": "code", "j": 1, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "ar_b", "kind": "code", "j": 2, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "ar_b", "kind": "code", "j": 3, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "ar_b", "kind": "code", "j": 4, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "ar_b", "kind": "prose", "j": 0, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "ar_b", "kind": "prose", "j": 1, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "ar_b", "kind": "prose", "j": 2, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "ar_b", "kind": "prose", "j": 3, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "ar_b", "kind": "prose", "j": 4, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "ar_b", "kind": "tool_json", "j": 0, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "ar_b", "kind": "tool_json", "j": 1, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "ar_b", "kind": "tool_json", "j": 2, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "ar_b", "kind": "tool_json", "j": 3, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "ar_b", "kind": "tool_json", "j": 4, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "ar_b", "kind": "zh", "j": 0, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "ar_b", "kind": "zh", "j": 1, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "ar_b", "kind": "zh", "j": 2, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "ar_b", "kind": "zh", "j": 3, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "ar_b", "kind": "zh", "j": 4, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "ar_c", "kind": "code", "j": 0, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "ar_c", "kind": "code", "j": 1, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "ar_c", "kind": "code", "j": 2, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "ar_c", "kind": "code", "j": 3, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "ar_c", "kind": "code", "j": 4, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "ar_c", "kind": "prose", "j": 0, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "ar_c", "kind": "prose", "j": 1, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "ar_c", "kind": "prose", "j": 2, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "ar_c", "kind": "prose", "j": 3, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "ar_c", "kind": "prose", "j": 4, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "ar_c", "kind": "tool_json", "j": 0, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "ar_c", "kind": "tool_json", "j": 1, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "ar_c", "kind": "tool_json", "j": 2, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "ar_c", "kind": "tool_json", "j": 3, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "ar_c", "kind": "tool_json", "j": 4, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "ar_c", "kind": "zh", "j": 0, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "ar_c", "kind": "zh", "j": 1, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "ar_c", "kind": "zh", "j": 2, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "ar_c", "kind": "zh", "j": 3, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "ar_c", "kind": "zh", "j": 4, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "d1", "kind": "code", "j": 0, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "d1", "kind": "code", "j": 1, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "d1", "kind": "code", "j": 2, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "d1", "kind": "code", "j": 3, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "d1", "kind": "code", "j": 4, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "d1", "kind": "prose", "j": 0, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "d1", "kind": "prose", "j": 1, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "d1", "kind": "prose", "j": 2, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "d1", "kind": "prose", "j": 3, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "d1", "kind": "prose", "j": 4, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "d1", "kind": "tool_json", "j": 0, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "d1", "kind": "tool_json", "j": 1, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "d1", "kind": "tool_json", "j": 2, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "d1", "kind": "tool_json", "j": 3, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "d1", "kind": "tool_json", "j": 4, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "d1", "kind": "zh", "j": 0, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "d1", "kind": "zh", "j": 1, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "d1", "kind": "zh", "j": 2, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "d1", "kind": "zh", "j": 3, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "d1", "kind": "zh", "j": 4, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "d2", "kind": "code", "j": 0, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "d2", "kind": "code", "j": 1, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "d2", "kind": "code", "j": 2, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "d2", "kind": "code", "j": 3, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "d2", "kind": "code", "j": 4, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "d2", "kind": "prose", "j": 0, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "d2", "kind": "prose", "j": 1, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "d2", "kind": "prose", "j": 2, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "d2", "kind": "prose", "j": 3, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "d2", "kind": "prose", "j": 4, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "d2", "kind": "tool_json", "j": 0, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "d2", "kind": "tool_json", "j": 1, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "d2", "kind": "tool_json", "j": 2, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "d2", "kind": "tool_json", "j": 3, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "d2", "kind": "tool_json", "j": 4, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "d2", "kind": "zh", "j": 0, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "d2", "kind": "zh", "j": 1, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "d2", "kind": "zh", "j": 2, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "d2", "kind": "zh", "j": 3, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "d2", "kind": "zh", "j": 4, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "d3", "kind": "code", "j": 0, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "d3", "kind": "code", "j": 1, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "d3", "kind": "code", "j": 2, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "d3", "kind": "code", "j": 3, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "d3", "kind": "code", "j": 4, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "d3", "kind": "prose", "j": 0, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "d3", "kind": "prose", "j": 1, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "d3", "kind": "prose", "j": 2, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "d3", "kind": "prose", "j": 3, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "d3", "kind": "prose", "j": 4, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "d3", "kind": "tool_json", "j": 0, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "d3", "kind": "tool_json", "j": 1, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "d3", "kind": "tool_json", "j": 2, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "d3", "kind": "tool_json", "j": 3, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "d3", "kind": "tool_json", "j": 4, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "d3", "kind": "zh", "j": 0, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "d3", "kind": "zh", "j": 1, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "d3", "kind": "zh", "j": 2, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "d3", "kind": "zh", "j": 3, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "label": "d3", "kind": "zh", "j": 4, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "ar_a", "kind": "code", "j": 0, "error": null, "n": 128}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "ar_a", "kind": "code", "j": 1, "error": null, "n": 128}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "ar_a", "kind": "code", "j": 2, "error": null, "n": 128}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "ar_a", "kind": "code", "j": 3, "error": null, "n": 128}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "ar_a", "kind": "code", "j": 4, "error": null, "n": 128}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "ar_a", "kind": "prose", "j": 0, "error": null, "n": 128}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "ar_a", "kind": "prose", "j": 1, "error": null, "n": 128}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "ar_a", "kind": "prose", "j": 2, "error": null, "n": 128}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "ar_a", "kind": "prose", "j": 3, "error": null, "n": 128}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "ar_a", "kind": "prose", "j": 4, "error": null, "n": 128}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "ar_a", "kind": "tool_json", "j": 0, "error": null, "n": 128}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "ar_a", "kind": "tool_json", "j": 1, "error": null, "n": 128}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "ar_a", "kind": "tool_json", "j": 2, "error": null, "n": 128}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "ar_a", "kind": "tool_json", "j": 3, "error": null, "n": 128}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "ar_a", "kind": "tool_json", "j": 4, "error": null, "n": 128}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "ar_a", "kind": "zh", "j": 0, "error": null, "n": 128}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "ar_a", "kind": "zh", "j": 1, "error": null, "n": 128}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "ar_a", "kind": "zh", "j": 2, "error": null, "n": 128}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "ar_a", "kind": "zh", "j": 3, "error": null, "n": 128}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "ar_a", "kind": "zh", "j": 4, "error": null, "n": 128}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "ar_b", "kind": "code", "j": 0, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "ar_b", "kind": "code", "j": 1, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "ar_b", "kind": "code", "j": 2, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "ar_b", "kind": "code", "j": 3, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "ar_b", "kind": "code", "j": 4, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "ar_b", "kind": "prose", "j": 0, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "ar_b", "kind": "prose", "j": 1, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "ar_b", "kind": "prose", "j": 2, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "ar_b", "kind": "prose", "j": 3, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "ar_b", "kind": "prose", "j": 4, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "ar_b", "kind": "tool_json", "j": 0, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "ar_b", "kind": "tool_json", "j": 1, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "ar_b", "kind": "tool_json", "j": 2, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "ar_b", "kind": "tool_json", "j": 3, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "ar_b", "kind": "tool_json", "j": 4, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "ar_b", "kind": "zh", "j": 0, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "ar_b", "kind": "zh", "j": 1, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "ar_b", "kind": "zh", "j": 2, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "ar_b", "kind": "zh", "j": 3, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "ar_b", "kind": "zh", "j": 4, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "ar_c", "kind": "code", "j": 0, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "ar_c", "kind": "code", "j": 1, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "ar_c", "kind": "code", "j": 2, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "ar_c", "kind": "code", "j": 3, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "ar_c", "kind": "code", "j": 4, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "ar_c", "kind": "prose", "j": 0, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "ar_c", "kind": "prose", "j": 1, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "ar_c", "kind": "prose", "j": 2, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "ar_c", "kind": "prose", "j": 3, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "ar_c", "kind": "prose", "j": 4, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "ar_c", "kind": "tool_json", "j": 0, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "ar_c", "kind": "tool_json", "j": 1, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "ar_c", "kind": "tool_json", "j": 2, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "ar_c", "kind": "tool_json", "j": 3, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "ar_c", "kind": "tool_json", "j": 4, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "ar_c", "kind": "zh", "j": 0, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "ar_c", "kind": "zh", "j": 1, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "ar_c", "kind": "zh", "j": 2, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "ar_c", "kind": "zh", "j": 3, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "ar_c", "kind": "zh", "j": 4, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "d1", "kind": "code", "j": 0, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "d1", "kind": "code", "j": 1, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "d1", "kind": "code", "j": 2, "error": null, "n": 128, "match_len": 107, "class": "diverges", "ref_gap_nats": 0.0, "near_tie": true, "ref_n": 128}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "d1", "kind": "code", "j": 3, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "d1", "kind": "code", "j": 4, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "d1", "kind": "prose", "j": 0, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "d1", "kind": "prose", "j": 1, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "d1", "kind": "prose", "j": 2, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "d1", "kind": "prose", "j": 3, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "d1", "kind": "prose", "j": 4, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "d1", "kind": "tool_json", "j": 0, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "d1", "kind": "tool_json", "j": 1, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "d1", "kind": "tool_json", "j": 2, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "d1", "kind": "tool_json", "j": 3, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "d1", "kind": "tool_json", "j": 4, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "d1", "kind": "zh", "j": 0, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "d1", "kind": "zh", "j": 1, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "d1", "kind": "zh", "j": 2, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "d1", "kind": "zh", "j": 3, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "d1", "kind": "zh", "j": 4, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "d2", "kind": "code", "j": 0, "error": null, "n": 128, "match_len": 99, "class": "diverges", "ref_gap_nats": 0.0, "near_tie": true, "ref_n": 128}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "d2", "kind": "code", "j": 1, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "d2", "kind": "code", "j": 2, "error": null, "n": 128, "match_len": 102, "class": "diverges", "ref_gap_nats": 0.0, "near_tie": true, "ref_n": 128}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "d2", "kind": "code", "j": 3, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "d2", "kind": "code", "j": 4, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "d2", "kind": "prose", "j": 0, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "d2", "kind": "prose", "j": 1, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "d2", "kind": "prose", "j": 2, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "d2", "kind": "prose", "j": 3, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "d2", "kind": "prose", "j": 4, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "d2", "kind": "tool_json", "j": 0, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "d2", "kind": "tool_json", "j": 1, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "d2", "kind": "tool_json", "j": 2, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "d2", "kind": "tool_json", "j": 3, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "d2", "kind": "tool_json", "j": 4, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "d2", "kind": "zh", "j": 0, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "d2", "kind": "zh", "j": 1, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "d2", "kind": "zh", "j": 2, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "d2", "kind": "zh", "j": 3, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "d2", "kind": "zh", "j": 4, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "d3", "kind": "code", "j": 0, "error": null, "n": 128, "match_len": 99, "class": "diverges", "ref_gap_nats": 0.0, "near_tie": true, "ref_n": 128}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "d3", "kind": "code", "j": 1, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "d3", "kind": "code", "j": 2, "error": null, "n": 128, "match_len": 102, "class": "diverges", "ref_gap_nats": 0.0, "near_tie": true, "ref_n": 128}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "d3", "kind": "code", "j": 3, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "d3", "kind": "code", "j": 4, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "d3", "kind": "prose", "j": 0, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "d3", "kind": "prose", "j": 1, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "d3", "kind": "prose", "j": 2, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "d3", "kind": "prose", "j": 3, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "d3", "kind": "prose", "j": 4, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "d3", "kind": "tool_json", "j": 0, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "d3", "kind": "tool_json", "j": 1, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "d3", "kind": "tool_json", "j": 2, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "d3", "kind": "tool_json", "j": 3, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "d3", "kind": "tool_json", "j": 4, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "d3", "kind": "zh", "j": 0, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "d3", "kind": "zh", "j": 1, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "d3", "kind": "zh", "j": 2, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "d3", "kind": "zh", "j": 3, "error": null, "n": 128, "match_len": 128, "class": "identical"}
+{"mode": "identity", "model": "Qwen4-35B-A3B-Uncensored-oQ4h-hc8-ours", "label": "d3", "kind": "zh", "j": 4, "error": null, "n": 128, "match_len": 128, "class": "identical"}
