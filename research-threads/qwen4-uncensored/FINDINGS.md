@@ -298,12 +298,22 @@ exactly (same server and after a reload) on both arms. `ours_e` was identical to
 exactly equal (gap 0.0 nats, below the 0.05 threshold). Open: whether an exact 0.0 is a true tie of the logits or a limit of the precision of the returned
 log-probabilities is not established, so these are reported as exact ties of the returned values, not proven numerical ties.
 
-Long context (Measured, 2 to 3 prompts per cell; the servers ran with the memory guard raised to 50 GB through the harness, not with oMLX's stock settings, so
-this is not a statement about what a default install admits): a prompt of about 112K tokens (the generator's 128K target) was admitted on both arms under the 50 GB guard,
-2 prompts each, with a physical-footprint peak of 40 GB (`ours_e`) and 40 to 42 GB (hc8), TTFT 70 to 74 s (prefill-bound, the same for both arms and for
-autoregressive and depth 2). Smaller contexts: TTFT about 0.7 s at 1K, 5 s at 8K, 20 to 21 s at 32K; footprint peaks 34 to 38 GB. The footprint is sampled once a
-second and rounded to 1 GB, so it is a lower bound. At that length `ours_e` decoded at 77.9 tok/s at depth 2 against 83.5 autoregressive (2 prompts, not
-separable); hc8 99.0 against 54.9.
+Long context (Measured, 2 to 3 prompts per cell). The token target of the generator is not the same across kinds: at the 128K target the code prompt measured
+134,201 tokens at the server and the prose prompt 89,549 (an earlier line of this section and the analysis file's median over the two, 111,875, describe neither).
+With the memory guard raised to 50 GB through the harness (not oMLX's stock setting) both were admitted on both arms: `ours_e` autoregressive, code 134K: TTFT
+84.3 s, decode 80.3 tok/s, footprint peak 40 GB; prose 89.5K: TTFT 55.9 s, decode 86.8; depth 2: code TTFT 89.2 s, decode 72.4, prose TTFT 57.9 s, decode 83.4;
+hc8 TTFT 85 to 90 s for code and 57 to 58 s for prose, peaks 39 to 42 GB. Smaller contexts: TTFT about 0.7 s at 1K, 5 s at 8K, 20 to 21 s at 32K; footprint
+peaks 34 to 38 GB. The footprint is sampled once a second and rounded to 1 GB, so it is a lower bound. Two prompts per cell at 128K: decode differences between
+arms and depths there (for example hc8 depth 2 on prose 133.8 against 56.7 autoregressive, `ours_e` depth 2 below autoregressive on code) are not separable from
+prompt differences.
+
+Stock memory settings (Measured, `screen-context-stock.jsonl`, `ours_e` only, rule in `RUNPLAN.md`, 64 GB machine, fresh base with tier `balanced`, prefill guard on,
+no ceiling flag, verified in the base's settings): oQ4e does not admit long contexts. Dynamic ceiling about 37.6 to 38.9 GB, hard watermark about 36 GB, model
+memory 34.4 GB. The first request (autoregressive, code prompt of 130,002 tokens) was aborted mid-prefill at 111,200 tokens, after 199.6 s, because the process
+passed the hard watermark (36.8 against 36.0 GB); the stream ended with no output. Every other request was rejected before prefill with HTTP 400 by the prefill
+memory guard: an 89,409-token prompt would need about 35.53 GB peak against a limit of 35.44 GB (refused by 0.09 GB), a 134,098-token prompt 36.84 against
+35.58 GB, 157,101 tokens 37.01 to 37.34 against 35.73 to 35.87 GB. Three of the eight planned requests were not sent (the cell stops after an error). Not
+established: the largest context stock settings admit (not yet measured), and the result on machines with more RAM or with the guard configured differently.
 
 Concurrency (Measured; 3 repetitions per cell, large effects only): at 1K context, total throughput with MTP depth 2 was below autoregressive from two
 simultaneous requests up, on both arms (n = 3 batches per cell): `ours_e` total tok/s at 1, 2, 4, 8 requests, autoregressive 95, 138, 171, 205 and depth 2
