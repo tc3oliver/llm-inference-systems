@@ -352,7 +352,9 @@ checkpoints, [oQ3.5h-hc8](https://huggingface.co/tc3oliver/Qwen4-35B-A3B-oQ3.5h-
 and [oQ4h-hc8](https://huggingface.co/tc3oliver/Qwen4-35B-A3B-oQ4h-hc8-mtp), and sent two feature pull requests,
 [jundot/omlx#5998](https://github.com/jundot/omlx/pull/5998) and
 [jundot/omlx#6000](https://github.com/jundot/omlx/pull/6000) upstream; #5998 is open at the time of writing and #6000 was merged on 2026-12-06. The [intake plan](research-threads/qwen4-inference-optimization.md)
-stays as written. Its AMD track, one MI300X with vLLM and AITER, is [`research-threads/qwen4-amd/`](research-threads/qwen4-amd/README.md), closed on 2026-12-08: AITER and MTP3, both already in the official recipe, account for nearly all of the gain over stock, and the thread's own runtime and checkpoint changes add 3.8% at c=1 with MTP off on random tokens, about 2.7 points of it from the checkpoint, and 1.4% at c=32, where the ranges overlap (qwen4-amd F35, F53). On natural text the recipe's gain over stock is about 1.4x (derived, not a matched pair; qwen4-amd F54). Every upstream pull request is listed in [`UPSTREAM.md`](UPSTREAM.md). The three completed
+stays as written. Its AMD track, one MI300X with vLLM and AITER, is [`research-threads/qwen4-amd/`](research-threads/qwen4-amd/README.md), closed on 2026-12-08: AITER and MTP3, both already in the official recipe, account for nearly all of the gain over stock, and the thread's own runtime and checkpoint changes add 3.8% at c=1 with MTP off on random tokens, about 2.7 points of it from the checkpoint, and 1.4% at c=32, where the ranges overlap (qwen4-amd F35, F53). On natural text the recipe's gain over stock is about 1.4x (derived, not a matched pair; qwen4-amd F54). Every upstream pull request is listed in [`UPSTREAM.md`](UPSTREAM.md). Both tracks are written up at length in
+[Qwen4 推論優化：Mac 與 MI300X 的速度從哪裡來](https://meowcoder.com/study/261209-qwen4-mac-mi300x/)
+(Traditional Chinese). The three completed
 experiments retain their original scope and evidence.
 
 ## How to read the rest

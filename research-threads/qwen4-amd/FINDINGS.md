@@ -11,6 +11,32 @@ Labels: **Observed** (runtime, binary or upstream page reported it), **Measured*
 pair), **Derived** (arithmetic), **Inferred** (consistent mechanism, not isolated),
 **Not established**.
 
+## 2026-12-10
+
+### F60. aiter#9383 review: the gfx942 split-K rule over-reached on low-tile shapes; narrowed to splits of 2-4 at model_dim <= 4096
+- A reviewer (valar-cop) asked whether shapes with few stage-1 N tiles (inter_dim 128/256, top-8) lose a large split
+  under the rule. They do. Where main's heuristic picks split 8 (M = 2 and 4 on E128/I128, E256/I128; M = 2 on
+  E128/I256 at D2048 and D4096), the first revision `e369e2cc4` was slower by +4.7% to +15.2% (median of 3 pairs, every
+  pair the same sign). Where main picks 2 or 4 it was faster by 1.8% to 8.2%, except E128/I256/D4096 at M = 4 (split
+  4, +0.9%). **Measured** (`data/raw/moe-memset/ksplit-lowtile.csv`).
+- With the gate moved to drop only splits of 2-4, the split-8 cells match main (-0.4% to +0.6%) and the split 2-4 cells
+  keep -2.2% to -8.3%, except E128/I256/D4096 at M = 4 (+0.0%). On a DeepSeek-V3-like shape (E256/I256/D7168, main splits 14/7/4/2/2 at M = 1-16) dropping
+  split 4 at M = 4 was +6.8% slower, while dropping split 2 at M = 8 and 16 was -2.6% and -4.3%. **Measured**
+  (`ksplit-lowtile-narrow.csv`).
+- Pushed revision `639fa4be1` (2026-12-11) drops a split only if it is 2-4 and `model_dim` <= 4096. Against main, 114
+  gfx942 snapshot keys change (238 before), all `per_1x128` at padded M 2-16, D 2048-4096; the TP8 grid shapes
+  H4096/I192/E128 at M = 2 and H7168/I256/E256 now match main. The Qwen4 shape (splits 4/2/2 at M = 2/4/8, D2048)
+  resolves as before. **Observed** (dispatch snapshot and unit tests).
+- So the earlier microbenchmark (`moe-memset.md`), end-to-end (F51) and GSM8K rows still describe this revision.
+  **Inferred** from identical dispatch; the Qwen4 shape was not re-timed on `639fa4be1`.
+- Why the cut sits at split 4 and D 4096: a fixed cost (workspace memset, separate `silu_and_mul`) against the K work
+  the split spreads; larger splits and longer K recover more. **Inferred**; only D 2048, 4096 and 7168 were timed, and
+  the D7168 boundary rests on one shape.
+- **Not established**: whether D7168 would gain from dropping split 2 in a separate rule (two cells say yes; not
+  proposed), and any behaviour on CU counts other than 304.
+- Feeds: upstream (aiter#9383, open at the time of writing); article (a reviewer's untested-shape question
+  reversed part of a rule that every tested shape supported).
+
 ## 2026-12-08
 
 ### F59. Close-out of the AMD thread: no default-path direction cleared its gate; PR states updated

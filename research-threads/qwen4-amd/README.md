@@ -47,3 +47,24 @@ image carries gfx942 code; later findings name the image they ran on.
 | [`qsa-gfx942.md`](qsa-gfx942.md) | FP8 indexer fnuz path (negative) and FlyDSL sparse prefill (prototype) | measured |
 
 Data provenance and row counts: [`data/README.md`](data/README.md).
+
+## Reproducing
+
+The images and derived checkpoints this thread used are not kept; everything below is rebuilt
+from public artifacts and this directory.
+
+- **Images.** F1-F31 ran on `vllm/vllm-openai-rocm:qwen4` with the gfx942 native-extension
+  overlay built from [`runtime/Dockerfile.gfx942`](runtime/Dockerfile.gfx942), tagged
+  `vllm/vllm-openai-rocm:qwen4-gfx942` (the default image in `scripts/grade/serve_arm.sh`). Findings that
+  ran on the upstream nightly name it; the recipe work used `nightly-899943466f2d…` (F32). Pull the base,
+  then build the overlay; neither is cached here.
+- **Checkpoints.** The derived arms are rebuilt from `Qwen/Qwen4-35B-A3B-FP8` revision
+  `4d35041f`: trunk A and B by [`scripts/make_fp8_trunk.py`](scripts/make_fp8_trunk.py), the
+  shared-expert FP8 arm by [`scripts/fusion/make_shared_fp8.py`](scripts/fusion/make_shared_fp8.py).
+  None was published.
+- **Runs.** Each topic page names its scripts under [`scripts/`](scripts/). The shell scripts
+  that start containers require `GPU_DOCKER_ARGS`, the device flags a GPU lease exports. Every
+  timing used in the findings ran with its GPU leased to one job; the one set that shared a GPU
+  was discarded ([`fmoe-tune.md`](fmoe-tune.md)).
+- **Upstream branches.** The code behind each pull request is on the PR itself; states are in
+  [`UPSTREAM.md`](../../UPSTREAM.md).

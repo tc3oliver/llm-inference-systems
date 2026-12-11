@@ -5,7 +5,7 @@ heading. Pages that discuss a PR keep their own wording, including "open at the 
 writing"; where they disagree with this table about the current state, the table is the
 later check.
 
-Last checked: **2026-12-09**, with `gh pr view`.
+Last checked: **2026-12-11**, with `gh pr view`.
 
 When a state changes, update the row here and the date above, then search the pages in the
 last column for the PR number and fix their wording in the same commit
@@ -47,6 +47,6 @@ PRs not cited by any page in this repository are not listed.
 
 | PR | change | state | recorded in |
 |---|---|---|---|
-| [#9383](https://github.com/ROCm/aiter/pull/9383) | skip gfx942 block-scale stage-1 split-K above one padded token | open, ready for review | [qwen4-amd](research-threads/qwen4-amd/FINDINGS.md) (F51, F59) |
+| [#9383](https://github.com/ROCm/aiter/pull/9383) | skip gfx942 block-scale stage-1 split-K above one padded token | open, ready for review | [qwen4-amd](research-threads/qwen4-amd/FINDINGS.md) (F51, F59, F60) |
 | [#9384](https://github.com/ROCm/aiter/pull/9384) | FlyDSL QSA sparse prefill: head-major packed K/V for HK>1 on gfx942 | draft | [qwen4-amd](research-threads/qwen4-amd/qsa-gfx942.md) (F52, F56) |
 | [#9419](https://github.com/ROCm/aiter/pull/9419) | 304-CU MI300X entry in the QSA sparse prefill calibration | draft | [qwen4-amd](research-threads/qwen4-amd/qsa-gfx942.md) (F52, F56) |
