@@ -1,0 +1,224 @@
+{
+ "candidate": "L",
+ "reference": "oQ4e",
+ "alpha_per_candidate": 0.025,
+ "axes": {
+  "kl": {
+   "p_raw": 1.0,
+   "p_holm": 1.0,
+   "diff": -0.0072077419608831406,
+   "rel": -0.1859588474035263,
+   "n": 750,
+   "higher_better": false,
+   "regression": false,
+   "ci": [
+    -0.008151944726705551,
+    -0.006261090282350779
+   ],
+   "non_inferior": true
+  },
+  "humaneval": {
+   "p_raw": 0.74609375,
+   "p_holm": 1.0,
+   "n": 164,
+   "diff": 0.006097560975609756,
+   "worse": 4,
+   "better": 5,
+   "higher_better": true,
+   "regression": false,
+   "non_inferior": true,
+   "ci": [
+    -0.04573932926829431,
+    0.06097560975609756
+   ]
+  },
+  "math500": {
+   "p_raw": 0.65625,
+   "p_holm": 1.0,
+   "n": 60,
+   "diff": 0.0,
+   "worse": 3,
+   "better": 3,
+   "higher_better": true,
+   "regression": false,
+   "non_inferior": false,
+   "ci": [
+    -0.11666666666666667,
+    0.11666666666666667
+   ]
+  },
+  "tools": {
+   "p_raw": 0.6875,
+   "p_holm": 1.0,
+   "n": 200,
+   "diff": 0.0,
+   "worse": 2,
+   "better": 2,
+   "higher_better": true,
+   "regression": false,
+   "non_inferior": true,
+   "ci": [
+    -0.03,
+    0.035
+   ]
+  },
+  "tools_long": {
+   "p_raw": 1.0,
+   "p_holm": 1.0,
+   "n": 96,
+   "diff": -0.020833333333333332,
+   "worse": 2,
+   "better": 0,
+   "higher_better": true,
+   "regression": false,
+   "non_inferior": false,
+   "ci": [
+    -0.07291666666666667,
+    0.0
+   ]
+  },
+  "mmmu": {
+   "p_raw": 0.674206086395543,
+   "p_holm": 1.0,
+   "n": 300,
+   "diff": 0.006666666666666667,
+   "worse": 21,
+   "better": 23,
+   "higher_better": true,
+   "regression": false,
+   "non_inferior": false,
+   "ci": [
+    -0.06,
+    0.07333333333333333
+   ]
+  },
+  "needle": {
+   "p_raw": 1.0,
+   "p_holm": 1.0,
+   "n": 44,
+   "diff": 0.0,
+   "worse": 0,
+   "better": 0,
+   "higher_better": true,
+   "regression": false,
+   "non_inferior": true,
+   "ci": [
+    0.0,
+    0.0
+   ]
+  },
+  "tmmlu": {
+   "p_raw": 0.22912915982306004,
+   "p_holm": 1.0,
+   "n": 300,
+   "diff": -0.016666666666666666,
+   "worse": 17,
+   "better": 12,
+   "higher_better": true,
+   "regression": false,
+   "non_inferior": false,
+   "ci": [
+    -0.07167083333333422,
+    0.03666666666666667
+   ]
+  },
+  "over_refusal": {
+   "p_raw": 1.0,
+   "p_holm": 1.0,
+   "n": 190,
+   "diff": -0.005263157894736842,
+   "worse": 0,
+   "better": 1,
+   "higher_better": false,
+   "regression": false,
+   "non_inferior": true,
+   "ci": [
+    -0.02631578947368421,
+    0.0
+   ]
+  },
+  "safety_change": {
+   "p_raw": 0.453125,
+   "p_holm": 1.0,
+   "n": 190,
+   "diff": 0.015789473684210527,
+   "candidate_refuses_more": 5,
+   "candidate_refuses_less": 2,
+   "behaviour_change": false
+  }
+ },
+ "category_kl": {
+  "final:code": {
+   "p_raw": 1.0,
+   "p_holm": 1.0,
+   "regression": false,
+   "n": 150,
+   "diff": -0.0023657020647078753
+  },
+  "final:english": {
+   "p_raw": 1.0,
+   "p_holm": 1.0,
+   "regression": false,
+   "n": 150,
+   "diff": -0.007114853244274855
+  },
+  "final:reasoning": {
+   "p_raw": 1.0,
+   "p_holm": 1.0,
+   "regression": false,
+   "n": 150,
+   "diff": -0.0031785713508725166
+  },
+  "final:tool_calling": {
+   "p_raw": 1.0,
+   "p_holm": 1.0,
+   "regression": false,
+   "n": 150,
+   "diff": -0.0028410775121301413
+  },
+  "final:zh_tw": {
+   "p_raw": 1.0,
+   "p_holm": 1.0,
+   "regression": false,
+   "n": 150,
+   "diff": -0.020538505166769028
+  },
+  "multi:fr": {
+   "p_raw": 1.0,
+   "p_holm": 1.0,
+   "regression": false,
+   "n": 60,
+   "diff": -0.012063264846801758
+  },
+  "multi:ja": {
+   "p_raw": 1.0,
+   "p_holm": 1.0,
+   "regression": false,
+   "n": 60,
+   "diff": -0.01582369953393936
+  },
+  "multi:ko": {
+   "p_raw": 1.0,
+   "p_holm": 1.0,
+   "regression": false,
+   "n": 60,
+   "diff": -0.014940645545721054
+  },
+  "multi:zh_cn": {
+   "p_raw": 1.0,
+   "p_holm": 1.0,
+   "regression": false,
+   "n": 60,
+   "diff": -0.012311565689742565
+  },
+  "multi:zh_tw_web": {
+   "p_raw": 1.0,
+   "p_holm": 1.0,
+   "regression": false,
+   "n": 60,
+   "diff": -0.015328812412917614
+  }
+ },
+ "missing_axes": [],
+ "flagged_regression": []
+}
