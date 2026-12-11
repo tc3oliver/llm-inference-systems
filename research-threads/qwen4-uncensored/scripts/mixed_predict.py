@@ -23,3 +23,9 @@ extra = sum(sz[c] - sz["oQ4e"] for c in comps)
 k0 = float(base["kl"].mean())
 print(f"{name}: bytes {sz['oQ4e'] + extra:,d} ({100 * extra / sz['oQ4e']:+.2f}%)  KL {k0 + diff.mean():.5f} (diff {diff.mean():+.5f} [{np.percentile(bs, 2.5):+.5f},{np.percentile(bs, 97.5):+.5f}], {diff.mean() / k0:+.1%})")
 print("  per category diff:", {c: round(v, 5) for c, v in by.items()})
+pred = d / "mixed-predictions.json"
+allp = json.loads(pred.read_text()) if pred.exists() else {}
+allp[name] = {"components": comps, "bytes": sz["oQ4e"] + extra, "pct_size": 100 * extra / sz["oQ4e"], "kl": k0 + float(diff.mean()), "diff": float(diff.mean()),
+              "ci": [float(np.percentile(bs, 2.5)), float(np.percentile(bs, 97.5))], "rel": float(diff.mean() / k0), "by_category": by,
+              "kind": "predicted as the sum of per-sequence differences of the components; additivity assumed"}
+pred.write_text(json.dumps(allp, indent=1))

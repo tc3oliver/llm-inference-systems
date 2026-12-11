@@ -1,0 +1,79 @@
+{
+ "L-down5-all-gu32-b0b1b3": {
+  "components": [
+   "exp-down5",
+   "gu32-b0",
+   "gu32-b1",
+   "gu32-b3"
+  ],
+  "bytes": 37563830906,
+  "pct_size": 6.669910156457098,
+  "kl": 0.03552545886486769,
+  "diff": -0.007763382978737354,
+  "ci": [
+   -0.00918737705796957,
+   -0.006397331599146128
+  ],
+  "rel": -0.17933912575244904,
+  "by_category": {
+   "code": -0.00236265966668725,
+   "english": -0.006685121450573206,
+   "reasoning": -0.004530445672571659,
+   "tool_calling": -0.0037262369878590107,
+   "zh_tw": -0.021512450650334358
+  },
+  "kind": "predicted as the sum of per-sequence differences of the components; additivity assumed"
+ },
+ "M-down5-b0b2b3-gu128-all": {
+  "components": [
+   "down5-b0",
+   "down5-b2",
+   "down5-b3",
+   "gu128-b0",
+   "gu128-b1",
+   "gu128-b2",
+   "gu128-b3"
+  ],
+  "bytes": 35550564986,
+  "pct_size": 0.9528443080652997,
+  "kl": 0.04200510587543249,
+  "diff": -0.0012837359681725502,
+  "ci": [
+   -0.0027296990156173706,
+   0.00013896670134272426
+  ],
+  "rel": -0.029655123129487038,
+  "by_category": {
+   "code": -5.759465420851484e-05,
+   "english": -0.0009342454141005874,
+   "reasoning": -0.00150899903383106,
+   "tool_calling": 0.000229124998440966,
+   "zh_tw": -0.004146965686231852
+  },
+  "kind": "predicted as the sum of per-sequence differences of the components; additivity assumed",
+  "status": "closed as a predicted null: interval includes zero, not separable from oQ4e at 400 sequences; oQ4e stands as the matched-size answer; never built"
+ },
+ "M2-down5-all-gu128-all": {
+  "components": [
+   "exp-down5",
+   "exp-gu128"
+  ],
+  "bytes": 35886109306,
+  "pct_size": 1.9056886161305995,
+  "kl": 0.040276740211993456,
+  "diff": -0.0030121016316115856,
+  "ci": [
+   -0.004002683330327272,
+   -0.0020604003220796585
+  ],
+  "rel": -0.06958147883415222,
+  "by_category": {
+   "code": -0.0004570194869302213,
+   "english": -0.00221008132211864,
+   "reasoning": -0.002335913944989443,
+   "tool_calling": -0.0014109080657362938,
+   "zh_tw": -0.008646585047245026
+  },
+  "kind": "predicted as the sum of per-sequence differences of the components; additivity assumed"
+ }
+}

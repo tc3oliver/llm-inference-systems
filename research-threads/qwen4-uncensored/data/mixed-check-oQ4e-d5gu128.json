@@ -1,0 +1,15 @@
+{
+ "tensors": 3260,
+ "mtp_tensors": 76,
+ "tensors_with_changed_size": 200,
+ "tensor_bytes": 35886109306,
+ "file_bytes": 35892151393,
+ "formats": {
+  "N:4bit:g32": 128,
+  "down_proj:5bit:g64": 40,
+  "gate_proj:4bit:g128": 40,
+  "lm_head:6bit:g64": 1,
+  "up_proj:4bit:g128": 40
+ },
+ "errors": []
+}
