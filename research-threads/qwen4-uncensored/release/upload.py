@@ -1,6 +1,6 @@
-"""Upload the uncensored oQ4h model directory and its README to Hugging Face, then check the remote bytes.
+"""Upload the uncensored release model directory and its README to Hugging Face, then check the remote bytes.
 
-Refuses unless --publish is given, the README has no unfilled [[SLOT]] and no "not measured", and every file in the
+Refuses unless --publish is given, the README has no unfilled [[SLOT]] or {{PLACEHOLDER}} and no "not measured", and every file in the
 directory matches its line in SHA256SUMS. After the upload it compares the sha256 of every LFS file on the Hub (and
 the git blob id of every small file) with the local copy. The token is read by huggingface_hub (HF_TOKEN or the
 cached login) and never printed.
@@ -15,7 +15,7 @@ import argparse
 import hashlib
 from pathlib import Path
 
-REPO = "tc3oliver/Qwen4-35B-A3B-Uncensored-oQ4h-hc8-mtp"
+REPO = "tc3oliver/Qwen4-35B-A3B-Uncensored-oQ4e-d5g32"
 SKIP = {".DS_Store"}
 
 
@@ -48,8 +48,8 @@ def check(folder: Path, readme: Path) -> list[str]:
     if not readme.exists():
         return ["README missing"]
     text = readme.read_text()
-    if "[[SLOT" in text:
-        problems.append("README still has an unfilled [[SLOT]]")
+    if "[[SLOT" in text or "{{" in text:
+        problems.append("README still has an unfilled [[SLOT]] or {{PLACEHOLDER}}")
     if "not measured" in text.lower():
         problems.append("README contains 'not measured'")
     for f in [readme] + [p for p in folder.rglob("*") if p.is_file() and p.suffix not in (".safetensors", ".model", ".npz") and p.name != "SHA256SUMS"]:
