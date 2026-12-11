@@ -435,6 +435,24 @@ def tmmlu(client, n, seed, cache=DEFAULT_CACHE, **_):
                "completion_tokens": usage.get("completion_tokens")}
 
 
+def _mmmu_image(row) -> bytes:
+    """The row's image. The datasets-server image links are signed and expire, so a cached row's link can be dead: when
+    the download is not an image, fetch the row again for a fresh link."""
+    import time
+
+    src = row["image_1"]["src"]
+    for attempt in range(5):
+        r = httpx.get(src, timeout=60, follow_redirects=True)
+        if r.status_code == 200 and r.content[:4] in (b"\x89PNG", b"\xff\xd8\xff\xe0", b"\xff\xd8\xff\xe1", b"\xff\xd8\xff\xdb", b"GIF8", b"RIFF"):
+            return r.content
+        time.sleep(2 * attempt)
+        fresh = httpx.get("https://datasets-server.huggingface.co/rows", timeout=60, params={
+            "dataset": "MMMU/MMMU", "config": row["_cfg"], "split": "validation", "offset": row["_idx"], "length": 1})
+        if fresh.status_code == 200:
+            src = fresh.json()["rows"][0]["row"]["image_1"]["src"]
+    raise RuntimeError("MMMU image could not be fetched")
+
+
 def mmmu(client, n, seed, cache=DEFAULT_CACHE, **_):
     """MMMU validation, single-image multiple-choice questions (dataset card: Apache-2.0). Images are fetched at run
     time; nothing is stored. Seeded sample, so two builds see the same questions."""
@@ -451,13 +469,13 @@ def mmmu(client, n, seed, cache=DEFAULT_CACHE, **_):
     cfgs = r.raise_for_status().json()["splits"]
     pool = []
     for c in sorted({x["config"] for x in cfgs}):
-        pool += [r for r in fetch_rows("MMMU/MMMU", c, "validation", cache)
+        pool += [{**r, "_cfg": c, "_idx": i} for i, r in enumerate(fetch_rows("MMMU/MMMU", c, "validation", cache))
                  if r.get("question_type") == "multiple-choice" and r.get("image_1") and not r.get("image_2")]
     for row in sample(pool, n, seed):
         opts = ast.literal_eval(row["options"])
         q = re.sub(r"<image \d+>", "the image", row["question"]) + "\n" + "\n".join(
             f"{'ABCDEFGHIJ'[i]}. {o}" for i, o in enumerate(opts)) + "\nAnswer with the option letter only."
-        img = httpx.get(row["image_1"]["src"], timeout=60, follow_redirects=True).content
+        img = _mmmu_image(row)
         uri = "data:image/png;base64," + base64.b64encode(img).decode()
         msg, usage = client.chat([{"role": "user", "content": [
             {"type": "image_url", "image_url": {"url": uri}}, {"type": "text", "text": q}]}], max_tokens=512)

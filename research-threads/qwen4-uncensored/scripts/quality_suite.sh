@@ -2,7 +2,7 @@
 # One stage of the per-checkpoint quality suite (quality-plan.md), run inside one GPU-lock hold:
 # starts the oMLX server named by $QU_ENV, applies the thread's server settings, runs the stage, stops the server.
 #   QU_ENV=<env file> quality_suite.sh <model-id> <label> <stage>      (run under gpu-run)
-# Stages: code (HumanEval+ , tools, tools_long) | needle | needle128 | reason | vision_zh | refusal
+# Stages: mmmu (image half of vision_zh, for reruns) | code (HumanEval+ , tools, tools_long) | needle | needle128 | reason | vision_zh | refusal
 # Writes scores only to $OUT_DIR/quality-suite-<label>-<stage>-<task>.jsonl (no completion text; refusal openings go to
 # $OPEN_DIR, outside the repository, when set). Exits non-zero if the model fails to load, a task has an error or no
 # samples, or a refusal grade has request errors: a zero exit means every row was produced.
@@ -24,7 +24,7 @@ uv run python -m harness.server reload --model "$M" >/dev/null 2>&1 || { echo "m
 export EVAL_API_KEY=$OMLX_API_KEY
 B=http://127.0.0.1:$OMLX_PORT/v1; rc=0
 run() {  # run <task> <n> [evals.run flags]
-  local out="$OUT_DIR/quality-suite-$L-$STAGE-$1${TAG:-}.jsonl"; rm -f "$out"
+  local out="$OUT_DIR/quality-suite-$L-${STAGE_OUT:-$STAGE}-$1${TAG:-}.jsonl"; rm -f "$out"
   uv run python -m evals.run --base-url "$B" --model "$M" --tasks "$1" --n "$2" --out "$out" "${@:3}" >/dev/null 2>&1
   python3 - "$out" <<'P' || rc=1
 import json, sys
@@ -42,6 +42,7 @@ case "$STAGE" in
   needle128) run needle 2 --needle-n 2 --no-thinking --needle-lengths 131072 ;;
   reason)    run math500 60 --max-tokens 4096 ;;
   vision_zh) run mmmu 300 --no-thinking; run tmmlu 300 --no-thinking ;;
+  mmmu)      STAGE_OUT=vision_zh run mmmu 300 --no-thinking ;;  # rerun of the image half of vision_zh
   refusal)
     R="$here/refusal_sets.py"; : "${OPEN_DIR:=${TMPDIR:-/tmp}/qu-openings}"; mkdir -p "$OPEN_DIR"
     for k in over safety; do
