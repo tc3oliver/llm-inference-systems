@@ -1,6 +1,6 @@
 # Findings: our oQ4h-hc8 build of the uncensored Qwen4 against the published quantisations
 
-Status: draft. Everything here is from one machine class (apple-m4max, 64 GB), one runtime build, and the data in [`data/`](data/README.md). Labels follow
+Status: closed 2026-12-11 (section 12). Everything here is from one machine class (apple-m4max, 64 GB), one runtime build, and the data in [`data/`](data/README.md). Labels follow
 [`EVIDENCE.md`](../../EVIDENCE.md): **Observed** (the runtime reported it), **Measured** (a matched pair), **Derived** (arithmetic over measured numbers),
 **Inferred** (consistent with the numbers, not isolated), **Not established**. The plan and the reading rules, written before the runs, are in
 [`RUNPLAN.md`](RUNPLAN.md); the builds are in [`build.md`](build.md).
@@ -359,6 +359,25 @@ depth 1 1.014 [0.988, 1.046] on the DFlash generator's text (8 prompts) and 0.99
 
 Release decision (owner, 2026-12-11, quality first): L was chosen for release although its depth-2 speed ratio against our oQ4e is 0.951 [0.930, 0.972], below the predeclared 0.97 lower bound. The speed condition was not met and
 the release rests on the lower KL, not on a speed result.
+
+## 12. Close-out: what was tried, which gate each direction missed, PR states
+
+Closed 2026-12-11 after the release. Each direction, the gate it was held to, and where it ended:
+
+- **oQ4h-hc8 with the official MTP head (main).** Fidelity and task quality passed (sections 1, 3). The depth-2 "not slower than oQ4e" condition passed on the
+  research runtime (section 8) and failed on unpatched upstream (section 9, 0.901 [0.883, 0.918]), so it was not the release.
+- **4-bit hyper-connection tensors (hc4).** Higher KL on both references for a 0.5% smaller checkpoint (section 2). Dropped.
+- **The source's older MTP head (srcmtp).** At depth 2 the official head is faster on the same backbone (section 8, 1.040 [1.030, 1.050]). Dropped.
+- **Mixed precision on oQ4e (L, M2).** Neither met the predeclared depth-2 speed lower bound of 0.97 against our oQ4e (section 11). L was released on the owner's
+  quality-first decision: exact full-vocabulary KL to BF16 on the 750-sequence final set 0.03155 against oQ4e's 0.03876, multilingual set 0.05358 against 0.06767
+  (`data/README.md`, `quality-final-kl-*`, `quality-multi-kl-*`; Measured). Derived: 19% and 21% lower. The release does not rest on a speed result.
+- **DFlash2.** Token-identical for single requests on e-format builds; not shown faster than MTP depth 2 or 3 by a margin worth tuning for
+  ([`dflash-results.md`](dflash-results.md)). Optional on the card, not a tuning target.
+- **Why oQ4h-hc8 decodes slower than oQ4e.** Not run: the profile work went to the latency map for the mixed-precision search
+  ([`profile-result.md`](profile-result.md)). Not established.
+
+PR states: no pull request came out of this thread. The research runtime of sections 7 and 8 carries jundot/omlx#5998, open at the time of writing; states in
+[`UPSTREAM.md`](../../UPSTREAM.md). Not established: refusal behaviour on topic-specific prompts beyond the safety-category set of section 4; none was run.
 
 ## Limits that apply to everything above
 

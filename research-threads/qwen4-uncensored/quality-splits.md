@@ -1,6 +1,6 @@
 # Calibration, selection and final evaluation sets
 
-**Status (2026-12-11): built and checked; the selection reference cache is built, the final reference cache only after the candidate list is committed ([`quality-plan.md`](quality-plan.md)).**
+**Status (2026-12-11): built and checked; both reference caches are built, and the final set was scored once per finalist after the candidate list was committed ([`quality-plan.md`](quality-plan.md); ledger `data/splits-v1-final-ledger.jsonl`).**
 
 Three non-overlapping sets of text for quantization work. The two references used so far (seed 0 and seed 1) have already been used to compare builds, and the oMLX calibration text is what the shipped imatrix was collected on, so none of them can be the final set. The final set below is new text from public datasets.
 

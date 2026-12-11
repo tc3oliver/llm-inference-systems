@@ -1,6 +1,6 @@
 # Qwen4-35B-A3B uncensored builds: thread index
 
-**Status: open, started 2026-12-10. Released 2026-12-11:
+**Status: closed 2026-12-11 ([`FINDINGS.md`](FINDINGS.md) section 12), started 2026-12-10. Released 2026-12-11:
 [`tc3oliver/Qwen4-35B-A3B-Uncensored-oQ4e-d5g32`](https://huggingface.co/tc3oliver/Qwen4-35B-A3B-Uncensored-oQ4e-d5g32), the recipe and its
 evidence are in [`FINDINGS.md`](FINDINGS.md) section 11.**
 

@@ -16,7 +16,7 @@ Paths are never renamed, so a page that grew into a directory keeps its page.
 | [qwen4-mac/](qwen4-mac/README.md) | M4 Max, oMLX | closed 2026-12-09 (F32); F1–F32 | [FINDINGS.md](qwen4-mac/FINDINGS.md) | [data/](qwen4-mac/data/README.md) |
 | [qwen4-compression/](qwen4-compression/README.md) | M4 Max, oMLX | closed 2026-12-09 (qwen4-mac F32) | shares [qwen4-mac FINDINGS](qwen4-mac/FINDINGS.md) | [data/](qwen4-compression/data/README.md) |
 | [qwen4-amd/](qwen4-amd/README.md) | MI300X (gfx942), vLLM + AITER | closed 2026-12-08 (F59); F1–F59 | [FINDINGS.md](qwen4-amd/FINDINGS.md) | [data/](qwen4-amd/data/README.md) |
-| [qwen4-uncensored/](qwen4-uncensored/README.md) | M4 Max, oMLX | open, started 2026-12-10; model released 2026-12-11 ([HF](https://huggingface.co/tc3oliver/Qwen4-35B-A3B-Uncensored-oQ4e-d5g32)) | [FINDINGS.md](qwen4-uncensored/FINDINGS.md) | [data/](qwen4-uncensored/data/README.md) |
+| [qwen4-uncensored/](qwen4-uncensored/README.md) | M4 Max, oMLX | closed 2026-12-11 (section 12); model released 2026-12-11 ([HF](https://huggingface.co/tc3oliver/Qwen4-35B-A3B-Uncensored-oQ4e-d5g32)) | [FINDINGS.md](qwen4-uncensored/FINDINGS.md) | [data/](qwen4-uncensored/data/README.md) |
 
 Finding numbers restart in each results log. Cite a finding from another thread with the
 thread name, as in "qwen4-amd F53".
