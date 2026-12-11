@@ -413,3 +413,26 @@ peak is recorded for that reason.
 
 Checkpoints: our oQ4e now; the two mixed-precision candidates (their names are recorded when handed over) in the same hold if the handover comes before the hold
 starts, otherwise in a repeat of the same cells. Server `server_git_sha` recorded as before.
+
+## Deciding speed test: mixed-precision candidates against our oQ4e (written before its first request)
+
+Question: is a candidate not slower than our oQ4e on unmodified oMLX v0.8.5, with the same official MTP head, at autoregressive decoding and at MTP depth 2? This is
+the speed condition of `PROGRAM.md` (step 2: lower bound of the paired ratio above 0.97). Arms: `base` our oQ4e (the baseline build, 35.9 GB class), `L`
+(`oQ4e-d5g32`: expert down_proj 5-bit everywhere, gate and up 4-bit group 32 in layers 0-9, 10-19 and 30-39, 37.60 GB) and `M2` (`oQ4e-d5gu128`: down_proj 5-bit
+everywhere, gate and up 4-bit group 128 everywhere, 35.92 GB). All three carry the same MTP head tensors (checked by the line that built them; verified byte-identical
+before the run by `verify_graft.py`-style tensor comparison of the `mtp.*` shards: see the data), and are served from standalone directories.
+
+Design: the `mtp_multiprompt.py` protocol of the confirmation run: settings MTP off and fixed depth 2, 120 fresh prompts (30 each of code, English prose, tool JSON,
+reasoning; base seed 19000, unused by any earlier run), instructions long enough to reach the cap, 256 output tokens, greedy, thinking off, six blocks of twenty with every
+arm and setting visited once per block in rotated order, uncounted warm-up after each reload; valid prompt = every arm and setting reached exactly 256 tokens.
+Runtime: v0.8.5 `318f6c65`, unmodified, with the harness's memory guard raised to 50 GB identically for all arms (recorded; the long-context admission facts
+are measured separately at stock settings). Host-load samples kept. Run once, never pooled with earlier runs.
+
+Statistics (`mtp_arms.py`, 10,000-draw percentile bootstrap over prompts, seed 0): paired geometric-mean ratio of decode tok/s `L/base` and `M2/base`, with MTP off
+and at depth 2, plus `L/M2`, acceptance and tokens-per-cycle differences at depth 2, and each arm's depth-2 over MTP-off gain.
+Reading: a candidate is "not slower" if the lower bound of its ratio against `base` exceeds 0.97 in BOTH settings; "faster" only if the interval lies above 1;
+a ratio whose interval includes values below 0.97 is "not shown not-slower", reported as such, not as a failure of the build. Size and quality are separate gates.
+
+Engagement check before the run: for each arm, a fresh server process loads the model and serves two short requests at depth 2, and the log lines saying the
+fused routed-expert decode and verify-window paths engaged are counted (`scripts/engage_check.py`; the server logs them once per process). An arm for which they
+are absent is reported as running on a fallback, and its speed is read with that caveat before any ratio is interpreted.
