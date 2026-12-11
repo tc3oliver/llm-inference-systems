@@ -320,6 +320,35 @@ simultaneous requests up, on both arms (n = 3 batches per cell): `ours_e` total 
 101, 121, 137, 140; hc8 82, 124, 155, 189 against 92, 114, 124, 137. At 8K the totals were about equal (45 to 52 tok/s, prefill-bound). Inferred, not tested:
 the speculative verify work competes with the batch once the batch itself fills the GPU. No request failed; footprint peaks 34 to 40 GB.
 
+## 11. Mixed-precision candidates against our oQ4e, and long-context admission at documented settings (oMLX v0.8.5)
+
+Measured. Deciding speed test (rule in `RUNPLAN.md`, "Deciding speed test", committed before the first request, 6a5e7ff): our oQ4e (`base`), `L` (expert down_proj 5-bit,
+gate/up 4-bit group 32 in layers 0-9, 10-19 and 30-39, 37.60 GB) and `M2` (down_proj 5-bit, gate/up 4-bit group 128 everywhere, 35.92 GB), same MTP head (76 of 76
+`mtp.*` tensors byte-identical), unmodified v0.8.5, MTP off and depth 2, 120 fresh prompts, all valid, 256 tokens. Fused routed-expert decode, verify-window experts and fused
+GDN verify engaged for all three arms (fresh server process each), so no arm ran on a fallback.
+
+Paired geometric-mean ratio of decode tok/s against `base`, 95% bootstrap over prompts:
+
+| candidate | MTP off | depth 2 |
+|---|---|---|
+| L | 0.977 [0.970, 0.988] (lower bound 0.9697) | 0.951 [0.930, 0.972] |
+| M2 | 0.985 [0.970, 0.999] (lower bound 0.9703) | 0.973 [0.953, 0.995] |
+| L against M2 | 0.992 [0.984, 1.003] | 0.978 [0.963, 0.992] |
+
+Reading as predeclared: "not slower" needs a lower bound above 0.97 in both settings. Neither candidate passes: at depth 2 the lower bounds are 0.930 (L) and 0.953 (M2); with MTP off
+M2's is 0.9703 and L's 0.9697, both on the line. Both are slower than `base` at depth 2 (the intervals lie below 1), L more than M2. Acceptance at depth 2 is lower than `base`
+(L -0.012 [-0.020, -0.004], M2 -0.009 [-0.017, -0.002]) and the depth-2 over MTP-off gain is smaller (base 1.366, L 1.330, M2 1.349), so the head's drafts are accepted a little less on
+the changed experts. Inferred, not isolated: slower decode of the larger down_proj (5-bit) experts explains the MTP-off gap; the depth-2 gap adds the lower acceptance. Host load: 74 of
+217 samples had a foreign process above 100% CPU (OrbStack Helper 44, fseventsd 42); the interleaved design spreads it across arms, cells were not screened or re-run.
+
+Long-context admission of our oQ4e on a 64 GB machine (Measured; one prompt per rung, code, token counts as the server reports them, which are about 5% above the count under the
+model's own tokenizer). At stock memory settings (tier balanced, no flag; fresh base) every rung was admitted up to 85,948 tokens, autoregressive and depth 2, with a footprint
+peak of 36 to 41 GB and TTFT 10 s (17K), 21 s (34K), 31 to 33 s (52K), 42 to 45 s (69K), 55 to 64 s (86K); decode at 86K 87.3 (autoregressive) and 74.3 tok/s (depth 2). The earlier
+stock-settings block refused an 89,409-token prompt, so the limit lies between 86K and 89K tokens on this machine. With the documented `omlx serve --memory-guard aggressive` and with
+`--memory-guard-gb 48`, prompts of 137,683 and 137,958 tokens (the 128K target) were admitted, autoregressive and depth 2, 2 prompts each, footprint peak 40 to 43 GB, TTFT 86 to 93 s,
+decode 82 to 86 (autoregressive) and 56 to 74 tok/s (depth 2). Not established: L and M2 (not run, per the time cut), anything on machines with other RAM, the effect of the higher
+footprint on other applications.
+
 ## Limits that apply to everything above
 
 One machine, one runtime build, one quantiser recipe applied once per arm (a second build of the recipe moved top-1 by about 0.8 points on one reference,

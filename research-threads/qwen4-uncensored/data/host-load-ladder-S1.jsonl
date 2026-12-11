@@ -1,0 +1,39 @@
+{"t":1796971404,"load1":5.09,"render_procs":24,"top":"node:100.0,OrbStack Helper:89.4,WindowServer:53.6"}
+{"t":1796971414,"load1":5.24,"render_procs":24,"top":"node:99.5,omlx-server:85.2,fseventsd:77.2"}
+{"t":1796971424,"load1":6.89,"render_procs":24,"top":"node:98.4,OrbStack Helper:45.9,WindowServer:22.7"}
+{"t":1796971434,"load1":6.28,"render_procs":24,"top":"omlx-server:109.8,node:99.9,OrbStack Helper:48.2"}
+{"t":1796971444,"load1":5.86,"render_procs":24,"top":"OrbStack Helper:105.9,node:100.0,WindowServer:10.1"}
+{"t":1796971454,"load1":5.50,"render_procs":24,"top":"node:100.0,WindowServer:9.7,OrbStack Helper:9.5"}
+{"t":1796971464,"load1":5.41,"render_procs":24,"top":"node:99.0,launchd:27.9,OrbStack Helper:9.1"}
+{"t":1796971474,"load1":5.04,"render_procs":24,"top":"node:100.0,photolibraryd:50.2,mediaanalysisd:20.1"}
+{"t":1796971485,"load1":4.56,"render_procs":24,"top":"node:99.0,OrbStack Helper:7.4,WindowServer:4.7"}
+{"t":1796971495,"load1":4.25,"render_procs":24,"top":"node:98.3,OrbStack Helper:9.3,launchd:5.1"}
+{"t":1796971505,"load1":4.17,"render_procs":24,"top":"node:99.4,OrbStack Helper:11.7,WindowServer:4.7"}
+{"t":1796971515,"load1":4.73,"render_procs":24,"top":"node:100.0,OrbStack Helper:11.7,WindowServer:3.9"}
+{"t":1796971525,"load1":4.55,"render_procs":24,"top":"node:99.9,WindowServer:38.8,OrbStack Helper:9.2"}
+{"t":1796971535,"load1":4.89,"render_procs":24,"top":"node:97.5,WindowServer:63.4,OrbStack Helper:21.6"}
+{"t":1796971545,"load1":5.16,"render_procs":24,"top":"OrbStack Helper:108.1,node:100.0,WindowServer:79.0"}
+{"t":1796971555,"load1":4.60,"render_procs":24,"top":"node:100.0,WindowServer:78.9,OrbStack Helper:27.3"}
+{"t":1796971566,"load1":4.20,"render_procs":24,"top":"node:100.0,WindowServer:78.7,OrbStack Helper:69.3"}
+{"t":1796971576,"load1":3.71,"render_procs":24,"top":"node:100.0,WindowServer:45.6,OrbStack Helper:11.9"}
+{"t":1796971586,"load1":3.81,"render_procs":24,"top":"node:100.0,OrbStack Helper:33.6,WindowServer:27.8"}
+{"t":1796971596,"load1":3.61,"render_procs":24,"top":"omlx-server:108.9,node:99.3,WindowServer:18.6"}
+{"t":1796971606,"load1":4.03,"render_procs":24,"top":"node:98.7,omlx-server:43.3,OrbStack Helper:24.6"}
+{"t":1796971616,"load1":3.96,"render_procs":24,"top":"node:98.3,OrbStack Helper:31.4,omlx-server:8.9"}
+{"t":1796971626,"load1":3.95,"render_procs":24,"top":"node:100.0,OrbStack Helper:23.7,WindowServer:6.8"}
+{"t":1796971636,"load1":3.66,"render_procs":24,"top":"node:99.0,OrbStack Helper:24.2,omlx-server:6.8"}
+{"t":1796971647,"load1":3.79,"render_procs":24,"top":"node:100.0,OrbStack Helper:30.9,WindowServer:5.4"}
+{"t":1796971657,"load1":3.67,"render_procs":24,"top":"node:100.0,OrbStack Helper:24.2,loginwindow:5.8"}
+{"t":1796971667,"load1":3.66,"render_procs":24,"top":"OrbStack Helper:110.5,node:99.4,WindowServer:4.2"}
+{"t":1796971677,"load1":3.48,"render_procs":24,"top":"node:100.0,OrbStack Helper:20.7,WindowServer:6.1"}
+{"t":1796971687,"load1":8.97,"render_procs":24,"top":"OrbStack Helper:143.3,node:100.0,omlx-server:17.5"}
+{"t":1796971697,"load1":8.06,"render_procs":24,"top":"node:100.0,OrbStack Helper:65.9,WindowServer:48.7"}
+{"t":1796971707,"load1":7.21,"render_procs":24,"top":"node:100.0,WindowServer:69.8,OrbStack Helper:45.3"}
+{"t":1796971717,"load1":6.80,"render_procs":24,"top":"OrbStack Helper:103.4,node:100.0,WindowServer:84.0"}
+{"t":1796971728,"load1":6.30,"render_procs":24,"top":"node:99.4,omlx-server:87.2,WindowServer:70.4"}
+{"t":1796971738,"load1":5.87,"render_procs":24,"top":"node:100.0,WindowServer:38.0,OrbStack Helper:37.7"}
+{"t":1796971748,"load1":5.74,"render_procs":24,"top":"node:99.1,OrbStack Helper:40.8,WindowServer:34.5"}
+{"t":1796971758,"load1":5.56,"render_procs":24,"top":"node:100.0,WindowServer:21.0,OrbStack Helper:18.3"}
+{"t":1796971768,"load1":5.48,"render_procs":24,"top":"node:100.0,OrbStack Helper:32.5,omlx-server:15.7"}
+{"t":1796971778,"load1":5.11,"render_procs":24,"top":"node:99.0,omlx-server:23.5,OrbStack Helper:16.4"}
+{"t":1796971788,"load1":4.70,"render_procs":24,"top":"OrbStack Helper:149.4,node:99.6,omlx-server:20.6"}

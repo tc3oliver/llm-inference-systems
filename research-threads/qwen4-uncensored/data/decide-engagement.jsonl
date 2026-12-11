@@ -1,0 +1,3 @@
+{"model": "Qwen4-35B-A3B-Uncensored-oQ4e-ours", "fused_decode_engaged": 1, "fused_verify_window_engaged": 1, "oqh_modules_loaded": 0, "gdn_fused_verify_engaged": 1}
+{"model": "Qwen4-35B-A3B-Uncensored-oQ4e-d5g32", "fused_decode_engaged": 1, "fused_verify_window_engaged": 1, "oqh_modules_loaded": 0, "gdn_fused_verify_engaged": 1}
+{"model": "Qwen4-35B-A3B-Uncensored-oQ4e-d5gu128", "fused_decode_engaged": 1, "fused_verify_window_engaged": 1, "oqh_modules_loaded": 0, "gdn_fused_verify_engaged": 1}
