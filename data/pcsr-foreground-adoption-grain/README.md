@@ -13,7 +13,7 @@ Three two-arm matched pairs, not an experiment with its own number:
 ## `visibility-grain-ab.csv` — 34 rows
 
 One row per foreground request, 17 per arm. Both arms ran on a research build
-of the hpcp11 release (#3793, #3840 and #3842 integrated) carrying one
+of the then-current production release (#3793, #3840 and #3842 integrated) carrying one
 research-only setting. The setting rounds down the canonical prefix that an
 ordinary foreground restore adopts to a multiple of N cache blocks. Recovery's
 own restore is excluded, and PCSR recovery, durable publication, the budget,
@@ -81,7 +81,7 @@ arm. The columns are those of `visibility-grain-ab.csv`, with `regime` added in
 front, and they are read the same way. The `visible_frontier` column is the
 adopted frontier and `durable_match` is the published one.
 
-The build is the hpcp11 release (#3793, #3840 and #3842 integrated) plus the
+The build is the then-current production release (#3793, #3840 and #3842 integrated) plus the
 adoption commit as it was then proposed for #3793. That commit adds a per-model
 setting, `canonical_state_adoption_grain_blocks`. The build also carries one
 research-only log line, which reports both frontiers and the recovery job's

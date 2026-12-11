@@ -502,7 +502,7 @@ output. Supports
 
 Three matched two-arm pairs with [their own README](pcsr-foreground-adoption-grain/README.md).
 `visibility-grain-ab.csv` holds one row per foreground request, 17 per arm, on a
-research build of the hpcp11 release that rounds the canonical frontier a
+research build of the then-current production release that rounds the canonical frontier a
 foreground restore adopts to 1 or 4 cache blocks; recovery, publication, budget,
 slice and the draft cache are unchanged. `adoption-grain-two-regimes.csv` (68
 rows) repeats the pair at the same size and at 60K–68K tokens on the setting as
