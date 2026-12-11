@@ -360,3 +360,17 @@ prompts, with acceptance; a depth is called slower than autoregressive only if i
 separable at that n. The card's recommended depth is read from these per-kind intervals, not from a pooled number, and a kind where the best depth
 differs from the others is reported as such. Identity: counts per class and the position and top-2 gap of every divergence; a divergence is a result,
 and a near-tie is one with a gap below 0.05 nats; the raw gaps are kept in the output. Context and concurrency: medians per cell with admission outcomes, no ranking.
+
+## Traditional Chinese depth bridge (written before its first request)
+
+The screening on v0.8.5 (template zh-TW prompts of about 1K tokens, seeded) found MTP depths 1 to 3 faster than autoregressive decoding on our oQ4e; the DFlash
+screen on other runtimes found depth 2 slower (0.93) and depth 3 slower (0.82 to 0.84) with its own zh-TW generator. The card's recommended depth depends on
+which holds, so one short block settles whether the generators disagree on the same runtime. v0.8.5, our oQ4e only, settings autoregressive and depths 1, 2,
+3, one server hold, two blocks of eight prompts with the settings visited in rotated order. Three prompt groups: `zh_tw_dflash` (8 prompts from the DFlash
+line's generator, about 600 characters of seeded sentences, seeds 16100 to 16107), `zh` (4 prompts of the screening template, about 4,000 characters,
+seeds 16200 to 16203), and `zh_natural` (4 short open questions written for this test, Traditional Chinese, about 50 tokens each; an addition to the
+request, since both generators are template text and neither is real text). 256 tokens, greedy, validity and analysis as in the screening
+(`screen_analyze.py kinds`: ratio to autoregressive per depth and group, paired, bootstrap over prompts; 4 prompts per group detect only very large
+differences). Reading: a depth is slower than autoregressive for a group only if its interval lies below 1. If the two generators disagree on this
+runtime, both are reported, and the group closest to natural text (`zh_natural`, with the caveat of n = 4 and a short prompt) is read first for the
+card; if they agree with the screening, the earlier result stands for v0.8.5. The template result in `screen-kinds.jsonl` stays in the data either way.
