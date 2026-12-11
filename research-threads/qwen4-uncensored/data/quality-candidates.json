@@ -1,0 +1,9 @@
+{
+  "frozen": "2026-12-11",
+  "note": "Written and committed before the final reference cache was built or any final-set score was taken. Checksums of each candidate's weight files are added in a later commit, before that candidate is scored on the final set.",
+  "reference_arm": {"label": "oQ4e", "description": "our oQ4e build with the new head"},
+  "candidates": [
+    {"label": "L", "description": "down-projection 5-bit in all layers; gate and up projections at group size 32 in blocks 0-9, 10-19 and 30-39"},
+    {"label": "M2", "description": "down-projection 5-bit in all layers; gate and up projections at group size 128 in all layers"}
+  ]
+}
