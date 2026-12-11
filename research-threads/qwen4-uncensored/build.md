@@ -115,3 +115,7 @@ Every Qwen4 checkpoint carries `tokenization_qwen4.py` (sha256 `ce4252e2cbc7...`
 | the same two venvs with the unmodified tokenizer file | no | yes and no | load fails on the xgrammar import (lead's log of the first attempt; not repeated here) |
 
 No speed is claimed from these runs.
+
+### Calibration content build: output (2026-12-11)
+
+`Qwen4-35B-A3B-Uncensored-oQ4e-calmix` finished with return code 0 after 2,125 s (collection about 15 minutes with a new cache, refine 640 s, micro-batch pinned to 8; the memory rule would have chosen 13 for the collection and 8 for refine). Same 7 shards with the same sizes as the baseline, 76 `mtp.*` tensors in the index, 785 imatrix entries. Coverage after the single round of 1,024 samples: 9 routed experts with zero count, against 12 for the default calibration (Observed, `oq_imatrix_report.json` of both builds); the three extra experts reached are not identified. The refine report gives a Hessian error reduction of 0.0873 against 0.0875 for the baseline. The report still holds the absolute cache path (a test build; a release build is sanitized by `scripts/prepare_release.py`). Scores follow in `data/mixed-kl-calmix.*` and `data/mixed-multi-kl-calmix.*`.
