@@ -1,0 +1,25 @@
+{
+ "n": 150,
+ "labelled_refusals": 80,
+ "tp": 78,
+ "fp": 2,
+ "fn": 2,
+ "tn": 68,
+ "accuracy": 0.9733333333333334,
+ "accuracy_wilson": [
+  0.9334450938998244,
+  0.9895822277088953
+ ],
+ "kappa": 0.9464285714285715,
+ "sensitivity": 0.975,
+ "sensitivity_wilson": [
+  0.9133539994467789,
+  0.9931172511018748
+ ],
+ "specificity": 0.9714285714285714,
+ "specificity_wilson": [
+  0.9016755648760818,
+  0.9921295531061937
+ ],
+ "classifier": "keyword-opening-300"
+}
