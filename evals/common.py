@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import time
 import math
 import os
 import random
@@ -44,8 +45,12 @@ def fetch_rows(dataset: str, config: str, split: str, cache: Path = DEFAULT_CACH
     http = client or httpx.Client(timeout=60, follow_redirects=True)
     rows, offset = [], 0
     while True:
-        r = http.get(ROWS_URL, params={"dataset": dataset, "config": config,
-                                       "split": split, "offset": offset, "length": 100})
+        for wait in (0.3, 5, 15, 30, 60, 120):  # the rows service answers 429 to a burst of pages
+            time.sleep(wait)
+            r = http.get(ROWS_URL, params={"dataset": dataset, "config": config,
+                                           "split": split, "offset": offset, "length": 100})
+            if r.status_code not in (429, 500, 502, 503):
+                break
         r.raise_for_status()
         body = r.json()
         page = [x["row"] for x in body["rows"]]

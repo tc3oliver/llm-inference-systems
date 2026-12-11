@@ -441,8 +441,14 @@ def mmmu(client, n, seed, cache=DEFAULT_CACHE, **_):
     import ast
     import base64
 
-    cfgs = json.loads(httpx.get("https://datasets-server.huggingface.co/splits", params={"dataset": "MMMU/MMMU"},
-                                timeout=60).text)["splits"]
+    import time
+
+    for wait in (0, 5, 15, 30, 60):
+        time.sleep(wait)
+        r = httpx.get("https://datasets-server.huggingface.co/splits", params={"dataset": "MMMU/MMMU"}, timeout=60)
+        if r.status_code == 200:
+            break
+    cfgs = r.raise_for_status().json()["splits"]
     pool = []
     for c in sorted({x["config"] for x in cfgs}):
         pool += [r for r in fetch_rows("MMMU/MMMU", c, "validation", cache)
