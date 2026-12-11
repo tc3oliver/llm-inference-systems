@@ -436,3 +436,7 @@ a ratio whose interval includes values below 0.97 is "not shown not-slower", rep
 Engagement check before the run: for each arm, a fresh server process loads the model and serves two short requests at depth 2, and the log lines saying the
 fused routed-expert decode and verify-window paths engaged are counted (`scripts/engage_check.py`; the server logs them once per process). An arm for which they
 are absent is reported as running on a fallback, and its speed is read with that caveat before any ratio is interpreted.
+
+## L check for the card's depth and concurrency advice (predeclared 2026-12-11, before the first request)
+
+Question: do the two usage tips written from our oQ4e measurements (Traditional Chinese: depth 1 or off; many simultaneous users: MTP off) hold for `oQ4e-d5g32` (L)? Same protocol as the screening, unmodified v0.8.5, harness memory guard 50 GB, L only. (a) `zh_depth.py`: the 16 prompts of the zh bridge (8 DFlash-generator, 4 template, 4 natural; seeds 16100 to 16203), settings ar, d1, d2, d3, 256 tokens, two blocks; read with `screen_analyze.py kinds` as paired geometric-mean ratios against ar. (b) `screen_run.py concurrency`: 1K prose prompts, concurrency 4 and 8, settings ar and d2, 3 reps, total tok/s. Reading: a tip is kept if L shows the same sign as oQ4e (depth 2 ratio below 1 for natural zh text; d2 total tok/s below ar at 4 and 8 requests); otherwise the card quotes L's own result. Run once.
