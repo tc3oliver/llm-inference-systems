@@ -298,7 +298,8 @@ exactly (same server and after a reload) on both arms. `ours_e` was identical to
 exactly equal (gap 0.0 nats, below the 0.05 threshold). Open: whether an exact 0.0 is a true tie of the logits or a limit of the precision of the returned
 log-probabilities is not established, so these are reported as exact ties of the returned values, not proven numerical ties.
 
-Long context (Measured, 2 to 3 prompts per cell): a prompt of about 112K tokens (the generator's 128K target) was admitted on both arms under the 50 GB guard,
+Long context (Measured, 2 to 3 prompts per cell; the servers ran with the memory guard raised to 50 GB through the harness, not with oMLX's stock settings, so
+this is not a statement about what a default install admits): a prompt of about 112K tokens (the generator's 128K target) was admitted on both arms under the 50 GB guard,
 2 prompts each, with a physical-footprint peak of 40 GB (`ours_e`) and 40 to 42 GB (hc8), TTFT 70 to 74 s (prefill-bound, the same for both arms and for
 autoregressive and depth 2). Smaller contexts: TTFT about 0.7 s at 1K, 5 s at 8K, 20 to 21 s at 32K; footprint peaks 34 to 38 GB. The footprint is sampled once a
 second and rounded to 1 GB, so it is a lower bound. At that length `ours_e` decoded at 77.9 tok/s at depth 2 against 83.5 autoregressive (2 prompts, not
