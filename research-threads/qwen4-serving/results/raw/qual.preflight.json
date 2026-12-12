@@ -1,0 +1,44 @@
+{
+ "arms": {
+  "P": {
+   "sha": "9722db09",
+   "head": "9722db09 perf(qwen35-moe): fused one-token and verify-window experts f",
+   "mc": 1,
+   "hot_cache": "8GB",
+   "mlx": "0.32.5"
+  },
+  "N": {
+   "sha": "10917e83",
+   "head": "10917e83 Merge #5998 (fused oQh experts) for the research base",
+   "mc": 1,
+   "hot_cache": "8GB",
+   "mlx": "0.32.5"
+  },
+  "B": {
+   "sha": "10917e83",
+   "head": "10917e83 Merge #5998 (fused oQh experts) for the research base",
+   "mc": 8,
+   "hot_cache": "4GB",
+   "mlx": "0.32.5"
+  },
+  "I": {
+   "sha": "7850ee55",
+   "head": "7850ee55 tests: give the VLM MTP insert fake scheduler the early promp",
+   "mc": 8,
+   "hot_cache": "4GB",
+   "mlx": "0.32.5"
+  }
+ },
+ "model_files": {
+  "model.safetensors.index.json": "5ace46422784a7c0",
+  "config.json": "bdbe3b2d72d1a5b3",
+  "tokenizer_config.json": "905ca410d792e6ac"
+ },
+ "model_revision": "1818a053e7a73515b84be7661dd628c4db7e375f",
+ "tools": {
+  "loadgen.py": "6262d8d227d9e804",
+  "scenarios.yaml": "e97650b45bc93a2b"
+ },
+ "same_seed_all_arms": "BENCH_SEED set per round by final-ab.sh",
+ "fails": []
+}

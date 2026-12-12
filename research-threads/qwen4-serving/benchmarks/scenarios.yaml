@@ -1,0 +1,96 @@
+# One entry per scenario. groups: name, count, tokens (prompt), out (max output tokens), kind,
+# shared_prefix_tokens (identical head across the group's members), turns/add_tokens/think_s (agent session).
+# arrival: simultaneous | staggered{gap_s} | burst{size,gap_s} | poisson{rate_rps}
+# sustained: {workers, duration_s} closed loop cycling the groups (count ignored for sizing).
+# slo: ttft_base_s + uncached_prompt_tokens/prefill_tok_s, and tpot_s per request.
+scenarios:
+  smoke-4k:
+    groups: [{name: short, count: 1, tokens: 4096, out: 128}]
+  smoke-4k-c2:
+    groups: [{name: short, count: 2, tokens: 4096, out: 128}]
+  short-4k:            # concurrency sweep via --concurrency
+    groups: [{name: short, count: 1, tokens: 4096, out: 256}]
+  api-1k:
+    groups: [{name: api, count: 1, tokens: 1024, out: 256}]
+  mix-128k+3x8k:
+    groups:
+      - {name: long128k, count: 1, tokens: 126000, out: 128}
+      - {name: short8k, count: 3, tokens: 8192, out: 256}
+    arrival: {type: staggered, gap_s: 0.5}
+  mix-64k+7x16k:
+    groups:
+      - {name: long64k, count: 1, tokens: 64000, out: 128}
+      - {name: mid16k, count: 7, tokens: 16384, out: 256}
+    arrival: {type: staggered, gap_s: 0.5}
+  agent-short:         # 2 agent sessions sharing a 16K head, 4 turns of +2K, plus 4 short API calls
+    groups:
+      - {name: agent, count: 2, tokens: 18432, shared_prefix_tokens: 16384, turns: 4, add_tokens: 2048, think_s: 2, out: 192}
+      - {name: short, count: 4, tokens: 1024, out: 128}
+    arrival: {type: poisson, rate_rps: 1.0}
+  poisson-8k:
+    groups: [{name: mid8k, count: 12, tokens: 8192, out: 256}]
+    arrival: {type: poisson, rate_rps: 0.5}
+  burst-4k:
+    groups: [{name: short, count: 12, tokens: 4096, out: 256}]
+    arrival: {type: burst, size: 4, gap_s: 10}
+  sustained-mixed:
+    sustained: {workers: 4, duration_s: 180}
+    groups:
+      - {name: short, tokens: 2048, out: 192}
+      - {name: mid, tokens: 8192, out: 192}
+  qsa-32k:             # long-context decode where the QSA gathered arm and its KV bytes matter; use --concurrency
+    groups: [{name: long32k, count: 1, tokens: 32000, out: 256}]
+  qsa-16k:
+    groups: [{name: mid16k, count: 1, tokens: 16000, out: 256}]
+  ctx-32k:             # concurrency sweep of 32K prompts
+    groups: [{name: ctx32k, count: 1, tokens: 32768, out: 128}]
+  agent-shared:        # 4 agents sharing a 16K system+repo head, each with 2K of its own, 3 turns of +1K, plus 4 short calls
+    groups:
+      - {name: agent, count: 4, tokens: 18432, shared_prefix_tokens: 16384, turns: 3, add_tokens: 1024, think_s: 2, out: 160}
+      - {name: short, count: 4, tokens: 1024, out: 128}
+    arrival: {type: staggered, gap_s: 1.0}
+  agent-tools:         # 2 tenants x 2 coding agents, each tenant sharing its own 8K head; 5 turns of +1K tool results; plus 4 short calls
+    groups:
+      - {name: agentA, count: 2, tokens: 9216, shared_prefix_tokens: 8192, turns: 5, add_tokens: 1024, think_s: 3, out: 160, kind: code}
+      - {name: agentB, count: 2, tokens: 9216, shared_prefix_tokens: 8192, turns: 5, add_tokens: 1024, think_s: 3, out: 160, kind: code}
+      - {name: short, count: 4, tokens: 1024, out: 128}
+    arrival: {type: staggered, gap_s: 4.0}
+  uniq-16k:            # 4 concurrent 16K prompts with no shared head; the new in-flight-prefix code is reachable (>= 8192) but has nothing to match
+    groups: [{name: uniq16k, count: 4, tokens: 16384, out: 128}]
+    arrival: {type: simultaneous}
+  stability-mixed:     # 2 h at 4 workers (SLO-feasible per the mc sweep); --duration-s shortens it for dry runs
+    sustained: {workers: 4, duration_s: 7200}
+    groups:
+      - {name: short, tokens: 2048, out: 192}
+      - {name: mid, tokens: 8192, out: 192}
+      - {name: long16k, tokens: 16384, out: 128}
+      - {name: agent, tokens: 18432, shared_prefix_tokens: 16384, out: 160}
+  warmup:              # loads the model and warms kernels; run with output discarded
+    groups: [{name: warm, count: 1, tokens: 512, out: 16}]
+  # R07 scenarios: real text windows (BENCH_CORPUS_DIR/{code,en,zh}.txt), not generator prose.
+  r07-zh-4k:           # Traditional Chinese chat-like prompts; --concurrency sets the request count
+    groups: [{name: zh, count: 1, tokens: 4096, out: 256, kind: corpus-zh}]
+  r07-code-4k:
+    groups: [{name: code, count: 1, tokens: 4096, out: 256, kind: corpus-code}]
+  r07-agent:           # 4 agents sharing a real-code 16K head, 3 turns, plus 4 short zh calls
+    groups:
+      - {name: agent, count: 4, tokens: 18432, shared_prefix_tokens: 16384, turns: 3, add_tokens: 1024, think_s: 2, out: 160, kind: corpus-code}
+      - {name: short, count: 4, tokens: 1024, out: 128, kind: corpus-zh}
+    arrival: {type: staggered, gap_s: 1.0}
+  r07-ctx32k-c4:
+    groups:
+      - {name: code32k, count: 2, tokens: 32768, out: 128, kind: corpus-code}
+      - {name: zh32k, count: 2, tokens: 32768, out: 128, kind: corpus-zh}
+  r07-mix:
+    groups:
+      - {name: long64k, count: 1, tokens: 64000, out: 128, kind: corpus-code}
+      - {name: mid16k_zh, count: 4, tokens: 16384, out: 256, kind: corpus-zh}
+      - {name: mid16k_en, count: 3, tokens: 16384, out: 256, kind: corpus-en}
+    arrival: {type: staggered, gap_s: 0.5}
+  r07-zh-4k-warm:      # same as r07-zh-4k, run after the cold first step
+    groups: [{name: zh, count: 1, tokens: 4096, out: 256, kind: corpus-zh}]
+  r07-mix128:          # 126K real-code prompt plus 3 x 8K Traditional Chinese
+    groups:
+      - {name: long128k, count: 1, tokens: 126000, out: 128, kind: corpus-code}
+      - {name: short8k, count: 3, tokens: 8192, out: 256, kind: corpus-zh}
+    arrival: {type: staggered, gap_s: 0.5}
