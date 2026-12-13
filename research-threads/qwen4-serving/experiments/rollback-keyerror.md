@@ -18,33 +18,39 @@ So the per-row fallback of the stock attention read a 3-entry pads list for 4 qu
 
 ## Cause
 
-**Inferred from the dump and the code, with a unit test that reproduces the exception:** mlx-vlm's batch-invariant
-verifier stores the decode pads on every full-attention layer's cache (`_set_qwen3_5_decode_left_padding`). The
-qwen4_exp text forward never calls that setter; its mask builder clears or refreshes the attribute only on the first
-full-attention layer. When a row joins, the other layers keep the old list, and the stock attention prefers the stored
-list over `cache.left_padding`.
+**Correction, 2026-12-13.** This section first said that mlx-vlm's batch-invariant verifier stores the decode pads on
+every full-attention layer's cache. That was inferred from the dump and a unit test that set the attribute by hand, and
+it is wrong: Qwen4 MTP verification runs the ordinary model forward (`mtp_forward` with `return_hidden=True`), which
+never calls that setter.
 
-A same-size change of the batch (a row leaves, another joins before the next forward) would leave stale pads of the
-right length and wrong values; that case is not tested and would not raise.
+**Observed on a tiny random-weight qwen4_exp model, driven only through the model's own forward and rollback** (not a
+GPU run of the served model). The list reaches layers past the first through jundot/omlx#6364:
+
+1. `BatchQSAKVCache.trim_right` keeps the rejected tokens as per-row tails.
+2. On a forward the gathered arm declines (for example at short context), each full-attention layer realigns its own
+   cache and rebuilds its mask (`_realigned_mask`). A left-padded decode step stores the list on that layer.
+3. Later forwards refresh it on the first full-attention layer only, so after a join the other layers hold a shorter
+   list than the batch.
+
+With #6364, adding a row then raises `KeyError: 3`, the error above. The same script on upstream `5872dbca` (before
+#6364) never puts the list on the second layer and does not raise.
 
 ## Which PR
 
-**Not established.** The unit test also fails on the base-next worktree without #6364 or #6341, so the stale-pads
-hazard is not specific to the rollback arm at the cache level. Why only the rollback arm crashed in the runs made
-(the rollback arm's rounds 1 and 2 logged the same `KeyError`, the base-next rounds 1 and 2 did not) was not isolated: the split
-arms (#6364 only, #6341 only) were not run on the GPU. A first run of a shorter step list did not crash, and
-the crash needs the join to land on a decode forward after a verifier forward.
+**#6364**, by the above: the per-layer store is in code it adds. That explains why only the rollback arm
+(base-next plus #6364 and #6341) crashed. An arm with #6341 and without #6364 was not run.
 
 ## Fix
 
-In `qwen35_padded_row_attention.attention`, before delegating to the stock attention, delete the stored pads when they
-differ from `cache.left_padding`. Test: `test_decode_pads_left_by_the_verifier_do_not_outlive_a_join` (raises
-`KeyError: 3` before the change, passes after). The existing `qwen35_padded_row_attention` and
-`qwen4_qsa_deferred_realign` tests pass (37).
+In `qwen35_padded_row_attention.attention`, before any path reads them, delete the stored pads when they differ from
+`cache.left_padding`. The values are compared on every call: a first version compared once per `left_padding` object,
+which an in-place MLX `+=` gets past, and showed no measurable gain
+(`results/raw/pads-check-cost.txt`). Tests in `tests/test_qwen35_padded_row_attention.py` of the PR reach the crash
+through the model and cover both kinds of padding change.
 
 ## Not done
 
-- No post-fix GPU replay.
+- The GPU replay after the fix (rollback arm, first version of the fix) finished without the error; it was not re-run on
+  the current version, and its log is not in this repository.
 - No split-arm GPU runs.
-- CPU tests with real model-level joins (plain and QSA caches, with and without a re-merge) did not reproduce on
-  their own; the reproduction needs the verifier's all-layer store.
+- The first CPU attempts at a model-level reproduction did not reach the path above; why was not examined.

@@ -1,0 +1,23 @@
+# Verbatim console output, 2026-12-13, M4 Max 64 GB, MLX 0.32.5. Scripts: scripts/pads-check/.
+
+## sync.py
+in-flight work alone: 196 ms
+tolist on evaluated array                  median    0.005 ms  max    0.011 ms
+tolist on pending += (not yet evaluated)   median  179.241 ms  max  179.265 ms
+
+## realdim.py <config.json of Qwen4-35B-A3B> sync  (omlx fork commit e83b33a6)
+params 5.2 GiB, attention layers 10
+-- short (padded width <= 1.5K): layers holding pads after rollback+decode: 10/10
+decode x32, previous step in flight          with stored pads= 330  median    1.1 us  p99     3.8 us  max       9.1 us
+verify window                                with stored pads=   9  median    1.3 us  p99     3.4 us  max       3.4 us
+-- long (6K-12K): layers holding pads after rollback+decode: 1/10
+decode x32, previous step in flight          check calls=0  with stored pads=0
+verify window                                check calls=0  with stored pads=0
+first decodes after a join                   with stored pads=  18  median    2.0 us  p99     3.4 us  max       3.4 us
+peak memory 11.6 GiB
+
+## bench.py  (omlx fork commit 0d2a4379; "PR" = per-object memo, "PR without memo" = compare on every call)
+layers=40 full_attention=10 rows=8 steps=200 rounds=9
+main (no check)    median    70.8 steps/s  range 70.0-71.3  paired extra vs main    +0.0 us/step  same logits: True
+PR                 median    70.4 steps/s  range 70.0-70.9  paired extra vs main   +41.1 us/step  same logits: True
+PR without memo    median    70.4 steps/s  range 69.9-70.9  paired extra vs main   +37.7 us/step  same logits: True
