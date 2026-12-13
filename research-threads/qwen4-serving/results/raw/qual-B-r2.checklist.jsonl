@@ -1,0 +1,12 @@
+{"check": "models", "ok": true, "detail": ["Qwen4-35B-A3B-oQ4e-mtp"], "s": 0.0}
+{"check": "openai_chat", "ok": true, "detail": {"finish": "stop", "usage": 17}, "s": 0.3}
+{"check": "openai_stream", "ok": true, "detail": {"chunks": 8}, "s": 0.4}
+{"check": "anthropic_chat", "ok": true, "detail": {"stop": "end_turn"}, "s": 0.3}
+{"check": "anthropic_stream", "ok": true, "detail": {"events": 13, "first": "ping"}, "s": 0.4}
+{"check": "tool_openai", "ok": true, "detail": {"args": {"city": "Taipei"}}, "s": 0.4}
+{"check": "tool_anthropic", "ok": true, "detail": {"input": {"city": "Taipei"}}, "s": 0.5}
+{"check": "mtp_active", "ok": true, "detail": {"accept": "43/50"}, "s": 2.0}
+{"check": "prefix_cache", "ok": true, "detail": {"prompt": 4964, "cached": 4959}, "s": 3.2}
+{"check": "determinism", "ok": true, "detail": {"chars": 298}, "s": 1.3}
+{"check": "image_input", "ok": true, "detail": {"prompt_tokens": 97}, "s": 0.3}
+{"summary": true, "passed": 11, "total": 11, "model": "Qwen4-35B-A3B-oQ4e-mtp"}

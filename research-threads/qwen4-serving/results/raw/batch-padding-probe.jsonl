@@ -1,0 +1,14 @@
+{"kind": "merge", "lens": [4096, 4096, 4096, 4096], "padded_gb": 0.3125, "ragged_gb": 0.3125, "ratio": 1.0}
+{"kind": "merge", "lens": [4096, 4096, 4096, 100000], "padded_gb": 7.62939453125, "ragged_gb": 2.1417236328125, "ratio": 3.562268452550584}
+{"kind": "merge", "lens": [2000, 4000, 8000, 100000], "padded_gb": 7.62939453125, "ragged_gb": 2.17437744140625, "ratio": 3.508771929824561}
+{"kind": "merge", "lens": [131072, 131072, 4096, 4096], "padded_gb": 10.0, "ragged_gb": 5.15625, "ratio": 1.9393939393939394}
+{"kind": "extend", "old": [4096, 4096, 4096], "new": 100000, "peak_delta_gb": 13.195190504193306, "after_gb": 7.62939453125}
+{"kind": "extend", "old": [100000], "new": 4096, "peak_delta_gb": 5.722045972943306, "after_gb": 3.814697265625}
+{"kind": "extend", "old": [30000, 30000, 30000], "new": 30000, "peak_delta_gb": 2.288818433880806, "after_gb": 2.288818359375}
+{"patched": true, "kind": "merge", "lens": [4096, 4096, 4096, 4096], "padded_gb": 0.390625, "ragged_gb": 0.3125, "ratio": 1.25}
+{"patched": true, "kind": "merge", "lens": [4096, 4096, 4096, 100000], "padded_gb": 8.75, "ragged_gb": 2.1417236328125, "ratio": 4.085494442861214}
+{"patched": true, "kind": "merge", "lens": [2000, 4000, 8000, 100000], "padded_gb": 8.75, "ragged_gb": 2.17437744140625, "ratio": 4.024140350877193}
+{"patched": true, "kind": "merge", "lens": [131072, 131072, 4096, 4096], "padded_gb": 12.5, "ragged_gb": 5.15625, "ratio": 2.4242424242424243}
+{"patched": true, "kind": "extend", "old": [4096, 4096, 4096], "new": 100000, "peak_delta_gb": 8.671875111758709, "after_gb": 8.75}
+{"patched": true, "kind": "extend", "old": [100000], "new": 4096, "peak_delta_gb": 3.420410268008709, "after_gb": 4.375}
+{"patched": true, "kind": "extend", "old": [30000, 30000, 30000], "new": 30000, "peak_delta_gb": 2.500000111758709, "after_gb": 2.5}
