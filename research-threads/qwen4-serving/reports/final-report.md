@@ -93,7 +93,24 @@ A single request alone is unchanged.
 **The production build of `7850ee55`, on a separate port:**
 - 11/11 checks: OpenAI and Anthropic chat and streaming, tool calling on both, MTP, prefix cache, determinism, image input.
 - A 90 s smoke test.
-- It now serves production. The previous release stays on disk as the rollback.
+- It now serves production. The previous release stays on disk as the rollback. Its source, environment, settings and
+  model files were checked for completeness; switching back to it has **not** been executed.
+
+## 4 against 8 concurrent requests
+
+`results/raw/mcsweepN-mc{1,2,4,8}-o*.jsonl`: the new upstream base without jundot/omlx#6377, MTP on, one run per value
+(**Measured**, n = 1).
+
+| `max_concurrent_requests` | sustained-mixed SLO / goodput tok/s | agent-shared (16 requests) SLO / goodput tok/s |
+|---|---|---|
+| 1 | 0.02 / 0.8 | 0.06 / 2.7 |
+| 2 | 0.04 / 2.0 | 0.31 / 10.2 |
+| 4 | 0.93 / 34.9 | 0.31 / 7.3 |
+| 8 | 0.93 / 35.0 | 0.50 / 12.9 |
+
+The step that matters is 2 to 4. Between 4 and 8, sustained traffic does not differ, and agent-shared favors 8 by 3 of 16
+requests in a single run. Production keeps 8; 4 is the fallback if real traffic shows sustained swap I/O, memory
+pressure or slow long requests.
 
 ## Closed or deferred, with the reason
 
@@ -119,4 +136,6 @@ A single request alone is unchanged.
 
 - **Effective concurrency.** On short-4k it is 2 for every arm. The settings change improves sustained mixed traffic, not the short-4k burst at 4–8.
 - **Workload coverage.** The workloads are generated, not captured sessions; only the shapes match (`benchmarks/scenarios.yaml`).
-- **Long-term behaviour.** The production swap and pressure behaviour over days is not yet observed.
+- **8 over 4.** An extra service benefit of 8 concurrent requests over 4 is not established (table above).
+- **Long-term behaviour.** The production swap and pressure behaviour over days is not yet observed. A one-minute
+  sampler was added at close-out to record it; its data is operational and not part of this repository.

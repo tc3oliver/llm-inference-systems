@@ -17,3 +17,6 @@
   - `test_scheduler_chunked_prefill` (1).
 
   The same 33 pass when run alone, on both the head and upstream `main` 5872dbca. CI did not fail them. They fail only inside a full local run, so they are not caused by the change; not investigated further.
+- **#6377 external report (2026-12-13):** a user running it on an M5 Max posted a matched probe in the PR thread, with the
+  second agent of each pair restoring cached tokens only with the change. Their run, not ours; output equality after the
+  restore was not tested there.
