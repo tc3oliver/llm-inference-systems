@@ -98,7 +98,7 @@ A single request alone is unchanged.
 
 ## 4 against 8 concurrent requests
 
-`results/raw/mcsweepN-mc{1,2,4,8}-o*.jsonl`: the new upstream base without jundot/omlx#6377, MTP on, one run per value
+`results/raw/mcsweepN-mc{1,2,4,8}-o*.jsonl`: the new upstream base without jundot/omlx#6377, MTP on, one run per value (1 ran twice, with the same rounded result)
 (**Measured**, n = 1).
 
 | `max_concurrent_requests` | sustained-mixed SLO / goodput tok/s | agent-shared (16 requests) SLO / goodput tok/s |
