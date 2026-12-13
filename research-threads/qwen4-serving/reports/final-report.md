@@ -108,9 +108,13 @@ A single request alone is unchanged.
 | 4 | 0.93 / 34.9 | 0.31 / 7.3 |
 | 8 | 0.93 / 35.0 | 0.50 / 12.9 |
 
-The step that matters is 2 to 4. Between 4 and 8, sustained traffic does not differ, and agent-shared favors 8 by 3 of 16
-requests in a single run. Production keeps 8; 4 is the fallback if real traffic shows sustained swap I/O, memory
-pressure or slow long requests.
+The step that matters is 2 to 4. Between 4 and 8, sustained traffic does not differ; agent-shared favors 8 (goodput
+12.9 against 7.3 tok/s, and the short requests behind four agents waited 8.7 s against 39.6 s at p50 for a first token),
+in a single run. Peak footprint is within 0.6 GB between the two.
+
+**Production was lowered from 8 to 4 on 2026-12-13**, to favor resource use and stability on a machine with other work.
+The before/after tables above were measured at 8. Lower system swap at 4 is not established: the 2 h stability run was
+only made at 8.
 
 ## Closed or deferred, with the reason
 
@@ -137,5 +141,4 @@ pressure or slow long requests.
 - **Effective concurrency.** On short-4k it is 2 for every arm. The settings change improves sustained mixed traffic, not the short-4k burst at 4–8.
 - **Workload coverage.** The workloads are generated, not captured sessions; only the shapes match (`benchmarks/scenarios.yaml`).
 - **8 over 4.** An extra service benefit of 8 concurrent requests over 4 is not established (table above).
-- **Long-term behaviour.** The production swap and pressure behaviour over days is not yet observed. A one-minute
-  sampler was added at close-out to record it; its data is operational and not part of this repository.
+- **Long-term behaviour.** The production swap and pressure behaviour over days is not yet observed.
