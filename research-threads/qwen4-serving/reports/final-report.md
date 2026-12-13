@@ -146,7 +146,9 @@ value and round, one prompt seed per round shared by the values. `benchmarks/mc_
 
 - 8 serves short requests that arrive behind long ones much sooner, and on sustained mixed traffic with 8 clients it is
   the only value where most short requests meet the SLO (40 of 74, against 6 of 72 at 4).
-- Aggregate throughput does not move: prefill is serial.
+- **The goodput gain is not a throughput gain.** Goodput counts only the output tokens of requests that met the SLO, so
+  it rises when more requests meet it. Aggregate output throughput does not move (37.5 tok/s at 4, 38.0 at 8 on
+  sustained-mixed): prefill is serial.
 - The cost is paid by some longer requests sharing the batch: the 8K class's TTFT p95 (49 against 29 s), the median
   TTFT at 8 x 32K (148 against 113 s, with about the same p95) and the 64K request (124 against 102 s). Not all of
   them: the 16K requests next to it are served sooner at 8 (TTFT p95 90 against 118 s).
