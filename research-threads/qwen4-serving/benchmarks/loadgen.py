@@ -128,6 +128,74 @@ def sample_once(pid, ssd_dir):
     return s
 
 
+GUARD_LOG = {"prefill_throttled": "Prefill throttled", "admission_stalled": "Memory admission stalled",
+             "requeued": "after memory pressure", "requeued_many": "Memory pressure: requeued", "hot_cache_shrunk": "hot cache under memory pressure",
+             "cache_reclaim": "pressure cache reclaim", "guard_reject": "[guard:", "promotion_skipped": "promotion for"}
+
+
+class Activity(threading.Thread):
+    """Polls the admin activity view: how many requests really run at once, who waits for a slot, guard level."""
+
+    def __init__(self, url, headers, every=0.5):
+        super().__init__(daemon=True)
+        self.url, self.headers, self.every = url, headers, every
+        self.rows, self.waited, self.stop_ev = [], {}, threading.Event()
+
+    def run(self):
+        while not self.stop_ev.is_set():
+            try:
+                a = httpx.get(self.url + "/admin/api/activity", headers=self.headers, timeout=3).json()["active_models"]
+                m = a.get("models") or []
+                for w in (w for x in m for w in x.get("waiting") or []):
+                    self.waited[w["request_id"]] = max(self.waited.get(w["request_id"], 0.0), w["elapsed_seconds"])
+                mp = a.get("memory_pressure") or {}
+                self.rows.append({"waiting": a.get("total_waiting_requests") or 0,
+                                  "prefilling": sum(len(x.get("prefilling") or []) for x in m),
+                                  "generating": sum(len(x.get("generating") or []) for x in m),
+                                  "level": mp.get("pressure_level"), "guard_bytes": mp.get("current_bytes")})
+            except Exception:
+                pass
+            self.stop_ev.wait(self.every)
+
+    def stop(self):
+        self.stop_ev.set(); self.join(timeout=10)
+
+    def summary(self, n_requests):
+        busy = [r["prefilling"] + r["generating"] for r in self.rows if r["prefilling"] + r["generating"]]
+        gen_ = [r["generating"] for r in self.rows if r["generating"]]
+        waits = sorted(self.waited.values()) + []
+        waits = [0.0] * max(n_requests - len(waits), 0) + waits  # requests never seen waiting waited under one poll
+        levels = {}
+        for r in self.rows:
+            levels[str(r["level"])] = levels.get(str(r["level"]), 0) + 1
+        return {"polls": len(self.rows), "active_batch_mean": statistics.fmean(busy) if busy else None,
+                "active_batch_max": max(busy, default=None), "generating_batch_mean": statistics.fmean(gen_) if gen_ else None,
+                "waiting_max": max((r["waiting"] for r in self.rows), default=None), "requests_that_waited": len(self.waited),
+                "queue_wait_s": dist(waits), "guard_level_polls": levels,
+                "guard_bytes_peak": max((r["guard_bytes"] for r in self.rows if r["guard_bytes"]), default=None)}
+
+
+def guard_events(path, offset):
+    """Count memory-guard log lines written since `offset`."""
+    with open(path, "rb") as f:
+        f.seek(offset)
+        lines = f.read().decode("utf-8", "replace").splitlines()
+    return {k: sum(v in ln for ln in lines) for k, v in GUARD_LOG.items()}
+
+
+def mlx_memory(path, t0, t1):
+    """Peak and mean of the server's MLX active/cache bytes between two epoch times (omlx_mlxmem.py)."""
+    if not os.path.exists(path):
+        return None
+    rows = [json.loads(ln) for ln in open(path) if ln.endswith("\n")]
+    rows = [r for r in rows if t0 <= r["t"] <= t1]
+    if not rows:
+        return None
+    return {"samples": len(rows), "active_peak_gb": max(r["active"] for r in rows) / 2**30,
+            "active_mean_gb": statistics.fmean(r["active"] for r in rows) / 2**30,
+            "cache_peak_gb": max(r["cache"] for r in rows) / 2**30}
+
+
 class Sampler(threading.Thread):
     def __init__(self, pid, ssd_dir, every):
         super().__init__(daemon=True)
@@ -326,6 +394,9 @@ async def amain(a):
         STATS.update(url=a.url, headers=headers)
         sampler = Sampler(a.pid, a.ssd_dir, a.sample_every)
         sampler.start()
+        activity = Activity(a.url, headers)
+        activity.start()
+        log_offset = os.path.getsize(a.server_log) if a.server_log else 0
         rows: list = []
         ctx = {"ac": ac, "url": a.url, "headers": headers, "model": model, "timeout": a.timeout, "run_id": a.run_id,
                "name": a.scenario, "slo": slo, "count": count, "approx": approx, "t0": time.monotonic(),
@@ -340,6 +411,7 @@ async def amain(a):
             await asyncio.gather(*(run_job(j, ctx, rows) for j in jobs))
         wall = time.monotonic() - ctx["t0"]
         sampler.stop()
+        activity.stop()
     ok = [r for r in rows if r["status"] == "ok"]
     mtp = log.collect(timeout_s=1.0) if log else []
     acc = sum(m.accepted for m in mtp); drf = sum(m.drafted for m in mtp)
@@ -362,6 +434,9 @@ async def amain(a):
     summary = {
         "record_type": "summary", "run_id": a.run_id, "scenario": a.scenario, "concurrency_arg": a.concurrency,
         "scenario_spec": sc, "token_scale": scale, "slo": slo, "seed": a.seed, "wall_s": wall, "n_requests": len(rows), "n_ok": len(ok),
+        "activity": activity.summary(len(rows)),
+        "guard_events": guard_events(a.server_log, log_offset) if a.server_log else None,
+        "mlx_memory": mlx_memory(os.path.join(os.path.dirname(a.server_log), "mlxmem.jsonl"), wall0, wall0 + wall) if a.server_log else None,
         "n_failed": len(rows) - len(ok), "slo_attainment": (sum(r["slo_met"] for r in rows) / len(rows)) if rows else None,
         "aggregate_output_tok_s": out_tok / wall if wall else None, "goodput_tok_s": good_tok / wall if wall else None,
         "output_tokens": out_tok, "by_class": by_cls, "timeline": timeline, "stopped_early": ctx["stop"].is_set(),

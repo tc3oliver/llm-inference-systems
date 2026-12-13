@@ -119,3 +119,17 @@ records: one JSON row per cell with `mode`, batch `B`, context `ctx`, MTP `depth
 `decode-plain-32k` 6, `decode-poc-4k` 3, `decode-poc-32k` 2, `decode-stage-4k` 6, `decode-union-4k` 1.
 `decode-greedy-{base,fix,off}.json` are single JSON documents (depth 2, B 4, context 32768) holding the generated token
 ids and scheduler events of three greedy runs, for comparing outputs. Single repetitions: Observed, not a matched pair.
+
+## Choosing the concurrency limit (`mcf-*`)
+
+`mcf-mc{2,4,8}-r{1,2,3}.jsonl`: `benchmarks/mc_final.sh` on the release build (`7850ee55`), only
+`scheduler.max_concurrent_requests` changed; round order 4 8 2, 2 4 8, 8 2 4; seed = round number; a fresh server with an
+empty SSD cache per file. Steps: `sustained-mixed:8`, `agent-shared`, `ctx-32k:8`, `mix-64k+7x16k`. Each file has 1
+`env` and 4 `summary` records; `request` / `sample` rows: mc2 81/179 (all 3 rounds); mc4 79/176, 79/176, 80/178; mc8
+80/176, 81/178, 81/177.
+
+These summaries add `activity` (admin activity view polled every 0.5 s: requests prefilling plus generating, time seen
+waiting, guard level), `guard_events` (counts of memory-guard lines in the server log) and `mlx_memory` (MLX active and
+cache bytes once a second). The last comes from `benchmarks/omlx_mlxmem.py`, which starts the unmodified server with a
+recording thread; `omlx_bin_is_default` in the `env` record does not show that. A request never seen waiting is counted
+as 0 s of queue wait, so waits under 0.5 s are not resolved.

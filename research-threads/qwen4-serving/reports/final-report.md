@@ -96,21 +96,66 @@ A single request alone is unchanged.
 - It now serves production. The previous release stays on disk as the rollback. Its source, environment, settings and
   model files were checked for completeness; switching back to it has **not** been executed.
 
-## 4 against 8 concurrent requests
+## Choosing 2, 4 or 8 concurrent requests
 
-`results/raw/mcsweepN-mc{1,2,4,8}-o*.jsonl`: the new upstream base without jundot/omlx#6377, MTP on, one run per value (1 ran twice, with the same rounded result)
-(**Measured**, n = 1).
+`results/raw/mcf-mc{2,4,8}-r{1,2,3}.jsonl`: the release build (`7850ee55`) with only `max_concurrent_requests`
+changed. 3 rounds per value in a rotated order (4 8 2, 2 4 8, 8 2 4), a fresh server with an empty prefix cache for each
+value and round, one prompt seed per round shared by the values. `benchmarks/mc_final.sh` runs it and
+`python3 benchmarks/mc_table.py --spread` prints every metric with its range. Figures are medians of 3 rounds
+(**Measured**). No request failed.
 
-| `max_concurrent_requests` | sustained-mixed SLO / goodput tok/s | agent-shared (16 requests) SLO / goodput tok/s |
-|---|---|---|
-| 1 | 0.02 / 0.8 | 0.06 / 2.7 |
-| 2 | 0.04 / 2.0 | 0.31 / 10.2 |
-| 4 | 0.93 / 34.9 | 0.31 / 7.3 |
-| 8 | 0.93 / 35.0 | 0.50 / 12.9 |
+`sustained-mixed` here runs 8 clients, not the 4 of the tables above, so its SLO and goodput are not comparable with them.
 
-The step that matters is 2 to 4. Between 4 and 8, sustained traffic does not differ, and agent-shared favors 8 by 3 of 16
-requests in a single run. Production keeps 8; 4 is the fallback if real traffic shows sustained swap I/O, memory
-pressure or slow long requests.
+**Service**
+
+| Scenario, metric | 2 | 4 | 8 |
+|---|---|---|---|
+| sustained-mixed: SLO attainment | 0.04 | 0.06 | 0.29 |
+| sustained-mixed: goodput tok/s | 1.6 | 2.2 | 10.9 |
+| sustained-mixed: aggregate tok/s | 38.3 | 37.5 | 38.0 |
+| sustained-mixed, 2K requests: TTFT p50 / p95 s | 30.0 / 32.0 | 18.5 / 24.1 | 4.5 / 7.8 |
+| sustained-mixed, 8K requests: TTFT p50 / p95 s | 31.3 / 33.1 | 25.8 / 29.2 | 32.2 / 49.2 |
+| agent-shared: SLO attainment / goodput tok/s | 0.31 / 14.0 | 0.50 / 20.6 | 0.50 / 21.3 |
+| agent-shared, short requests: TTFT p95 s | 25.5 | 13.8 | 7.2 |
+| agent-shared, agent turns: TTFT p50 s | 10.3 | 2.5 | 3.6 |
+| 8 x 32K: TTFT p50 / p95 s | 101 / 167 | 113 / 167 | 148 / 168 |
+| 64K + 7 x 16K, 16K requests: TTFT p50 / p95 s | 86 / 120 | 85 / 118 | 70 / 90 |
+| 64K + 7 x 16K, the 64K request: TTFT s | 63 | 102 | 124 |
+| TPOT p95, worst scenario, ms | 75 | 92 | 105 |
+| Decode per request p50, sustained-mixed, tok/s | 51 | 14 | 11 |
+| Queue wait p95, sustained-mixed, s | 28.1 | 21.9 | 1.9 |
+| Requests actually in flight, mean / max, sustained-mixed | 1.6 / 2 | 3.7 / 4 | 4.9 / 7 |
+
+**Memory**, peaks as sustained-mixed / agent-shared / 8 x 32K / 64K + 7 x 16K
+
+| Metric | 2 | 4 | 8 |
+|---|---|---|---|
+| MLX active, GB | 34.8 / 35.7 / 36.6 / 36.9 | 35.9 / 37.0 / 38.7 / 39.7 | 36.6 / 38.8 / 42.8 / 40.9 |
+| Process footprint, GB | 42.3 / 42.5 / 45.0 / 45.0 | 43.2 / 44.3 / 47.1 / 47.6 | 44.0 / 45.9 / 48.8 / 48.2 |
+| System free memory, minimum % | 30 / 30 / 24 / 26 | 27 / 26 / 17 / 17 | 22 / 17 / 10 / 16 |
+| Kernel pressure level, highest in any round (1 normal, 2 warn) | 1 / 1 / 1 / 1 | 1 / 1 / 1 / 2 | 1 / 1 / 2 / 2 |
+| Memory guard: cache reclaim log lines, 3 rounds | 0 | 2 | 8 |
+
+- The guard reached `soft` and never `hard`. No prefill was throttled, stalled, requeued or rejected.
+- At 8 x 32K and 8 concurrent requests the guard read `soft` in 174 of 1006 polls, swap-out was 2.6 MB/s (0 to 8.2
+  across rounds) and the kernel reported `warn`.
+- 8 x 32K peaks at 48.8 GB of footprint, below the 53 GB ceiling. The linear extrapolation of about 55 GB in
+  `experiments/capacity-accounting.md` overstated it.
+
+**What this says.**
+
+- 8 serves short requests that arrive behind long ones much sooner, and on sustained mixed traffic with 8 clients it is
+  the only value where most short requests meet the SLO (40 of 74, against 6 of 72 at 4).
+- **The goodput gain is not a throughput gain.** Goodput counts only the output tokens of requests that met the SLO, so
+  it rises when more requests meet it. Aggregate output throughput does not move (37.5 tok/s at 4, 38.0 at 8 on
+  sustained-mixed): prefill is serial.
+- The cost is paid by some longer requests sharing the batch: the 8K class's TTFT p95 (49 against 29 s), the median
+  TTFT at 8 x 32K (148 against 113 s, with about the same p95) and the 64K request (124 against 102 s). Not all of
+  them: the 16K requests next to it are served sooner at 8 (TTFT p95 90 against 118 s).
+- At 8 x 32K it holds 1.7 GB more footprint than 4, and 4.1 GB more MLX memory.
+
+**Production runs 8 since 2026-12-13.** It ran 4 for part of that day, on a single-run comparison whose
+`sustained-mixed` had only 4 clients and so could not separate 4 from 8. These runs replaced it.
 
 ## Closed or deferred, with the reason
 
@@ -136,6 +181,9 @@ pressure or slow long requests.
 
 - **Effective concurrency.** On short-4k it is 2 for every arm. The settings change improves sustained mixed traffic, not the short-4k burst at 4–8.
 - **Workload coverage.** The workloads are generated, not captured sessions; only the shapes match (`benchmarks/scenarios.yaml`).
-- **8 over 4.** An extra service benefit of 8 concurrent requests over 4 is not established (table above).
-- **Long-term behaviour.** The production swap and pressure behaviour over days is not yet observed. A one-minute
-  sampler was added at close-out to record it; its data is operational and not part of this repository.
+- **8 over 4 for every request.** 8 helps short requests and the 16K class, and delays the 8K, 32K and 64K requests
+  named above.
+  Which matters more depends on the traffic.
+- **Hours at 8 clients.** The 2 h stability run used 4 workers. A long run with 8 clients or long contexts was not made.
+- **Isolation.** The machine was in normal desktop use during the runs, not dedicated to them.
+- **Long-term behaviour.** The production swap and pressure behaviour over days is not yet observed.

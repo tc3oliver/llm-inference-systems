@@ -9,6 +9,7 @@
 #   BENCH_MODEL_SET    space-separated model_settings overrides, e.g. "mtp_fixed_depth=2"
 #   BENCH_PROD_ROOT, BENCH_SCRATCH, BENCH_MODEL_PATH, BENCH_GPU_JOB, BENCH_HOLD_MARKER: machine layout, set in the untracked local.env
 #   BENCH_PORT         default 18000 (8000 is refused)
+#   BENCH_MLXMEM=1     start the server through omlx_mlxmem.py, which records MLX active/cache memory
 #   BENCH_SEED         prompt seed (default 1); arms of one comparison use the same seed, repeats differ
 #   Steps besides scenarios: `checklist` (qualification checks) and `stability` (stability-mixed; BENCH_STAB_S shortens it).
 #   BENCH_ATTACH_BASE  state dir of an already running server on $BENCH_PORT: test it instead of starting one (set BENCH_RELEASE_DIR to its release)
@@ -66,7 +67,8 @@ if [ -n "$ATTACH" ]; then
   [ -n "$pid" ] || { echo "nothing listening on :$PORT to attach to" >&2; exit 75; }
   KEYF=$SCRATCH/attach-key-$LABEL; (umask 077; "$PY" -c 'import json,sys;print(json.load(open(sys.argv[1]+"/settings.json"))["auth"]["api_key"])' $BASE > $KEYF)
 else
-  OMLX_BASE_PATH=$BASE "$BIN" serve --port $PORT > $BASE/logs/stdout.log 2>&1 &
+  SERVE=("$BIN"); [ -n "${BENCH_MLXMEM:-}" ] && SERVE=("$PY" $HERE/omlx_mlxmem.py)
+  OMLX_BASE_PATH=$BASE $SERVE serve --port $PORT > $BASE/logs/stdout.log 2>&1 &
   pid=$!
 fi
 for i in {1..300}; do
