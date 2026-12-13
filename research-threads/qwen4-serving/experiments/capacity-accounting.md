@@ -23,6 +23,9 @@ Footprint is the server's phys footprint peak per run (`peak_footprint_gb`); sou
 
 ## What binds, per scenario
 
+Measured later: 8 x 32K at `max_concurrent_requests` 8 peaked at 48.8 GB of footprint (`results/raw/mcf-mc8-r*`), below
+what this extrapolation gives.
+
 Max sessions under the 53 GB ceiling by linear extrapolation (Derived): 32K sessions: 39.9 + 2.2 (n-1) <= 53 gives
 **n of about 7 resident**, about 12 with mmap PLE (-11.9 GB). 4K sessions: the ceiling is not reached by 32 sessions (43.7 GB).
 

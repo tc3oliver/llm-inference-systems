@@ -9,6 +9,9 @@ Multi-tenant streaming load generator for one oMLX server. Queue instructions fo
 | `loadgen.py` | async streaming client + resource sampler; one scenario per call; appends JSONL |
 | `bench-run.sh` | start research server (:18000), run steps, stop it; run under `gpu-job.sh` |
 | `queue.sh` | retry `gpu-job.sh` while the GPU lock is busy, then run `bench-run.sh` |
+| `mc_final.sh` | concurrency 2 / 4 / 8 on the release build, interleaved rounds |
+| `mc_table.py` | tables from `mcf-*` runs, by scenario and by request class |
+| `omlx_mlxmem.py` | `omlx serve` plus a thread recording MLX memory (`BENCH_MLXMEM=1`) |
 | `prep_base.py` | build the research base dir: production settings with credentials blanked, test key, model symlink |
 | `summarize.py` | table of summaries; effective concurrency of sweeps |
 
