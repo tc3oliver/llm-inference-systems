@@ -93,8 +93,8 @@ A single request alone is unchanged.
 **The production build of `7850ee55`, on a separate port:**
 - 11/11 checks: OpenAI and Anthropic chat and streaming, tool calling on both, MTP, prefix cache, determinism, image input.
 - A 90 s smoke test.
-- It now serves production. The previous release stays on disk as the rollback. Its source, environment, settings and
-  model files were checked for completeness; switching back to it has **not** been executed.
+- It now serves production. The previous release was checked for completeness but switching back to it was **not**
+  executed, and it was removed from the machine later the same day: there is no on-disk rollback.
 
 ## Choosing 2, 4 or 8 concurrent requests
 

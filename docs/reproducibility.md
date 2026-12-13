@@ -90,3 +90,15 @@ sparse path is what stopped it recovering.
 
 If it keeps climbing, the phenomenon does not occur in that stack and I
 would like to know what is different.
+
+## Model checkpoints that can no longer be downloaded
+
+Checked on 2026-12-13, and the local copies were deleted that day:
+
+- `Jundot/Qwen3.6-35B-A3B-oQ6-mtp` (revision `276df7cc7b6face3d66d635bb841248c51ec3e8d`), used by EXP-002: the
+  repository is gone from Hugging Face.
+- `Jundot/Qwen3.8-27B-oQ4e-mtp` (revision `04dc5509edd8670fc78cc8c2f74bf9b77b1f2acc`), used by EXP-002, EXP-003 and the
+  SpecPrefill and PCSR datasets: that revision is gone and the repository now holds different weights.
+
+Runs that depend on them can be repeated only on a substitute checkpoint, which reproduces the phenomenon and not the
+numbers.
