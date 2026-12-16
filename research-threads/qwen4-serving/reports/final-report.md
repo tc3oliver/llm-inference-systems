@@ -81,7 +81,7 @@ A single request alone is unchanged.
   - agent TTFT p95 falls from 24.7 to 19.0 s;
   - goodput rises from 15.4 to 22.0 tok/s.
 - On 16K prompts with no shared head, nothing changes, and the new code did not engage.
-- #6376 is a correctness fix: a `KeyError`, and wrong pads after a same-size row swap. It changes no throughput.
+- #6376 is a correctness fix: a `KeyError`, and wrong pads after a same-size row swap. It changes no throughput. The `KeyError` needs jundot/omlx#6364, which the production base does not carry; see `experiments/rollback-keyerror.md`.
 
 ## Stability and qualification
 
@@ -173,8 +173,8 @@ value and round, one prompt seed per round shared by the values. `benchmarks/mc_
 
 | PR | What | State |
 |---|---|---|
-| jundot/omlx#6376 | stale decode pads after a batch row change | open, CI green |
-| jundot/omlx#6377 | wait for an in-flight prefill of the same prompt head | open, CI green |
+| jundot/omlx#6376 | stale decode pads after a batch row change | open, CI green when written; later: closed 2026-12-14, not merged: the maintainer landed an equivalent fix (#6410, clears the stored pads on every layer at the start of each forward) and named us as co-author in the PR thread |
+| jundot/omlx#6377 | wait for an in-flight prefill of the same prompt head | open, CI green when written; later: closed by us 2026-12-16: #6465 (the maintainer's, merged 2026-12-15) covers it; our workload was not re-run on it |
 | jundot/omlx#6382 | let fixed-depth batches park MTP | closed by us |
 
 ## Not established
