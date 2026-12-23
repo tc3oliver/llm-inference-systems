@@ -1,0 +1,5 @@
+order,arm,short_copy,requests,output_hash_equal_to_a1,output_tokens,cycles,backbone_ms,mtp_ms,sample_ms,cache_ms,short_accepted,short_drafted,short_cycles,short_wait_ms,wall_s
+1,a1,0,24,24,14400,5797,80759.2,5648.5,1222.8,2316.2,0,0,0,0.0,113.966
+2,b1,1,24,24,14400,5708,81305.8,5953.0,1294.0,2418.7,438,762,110,109.6,115.393
+3,b2,1,24,24,14400,5708,83374.2,7005.3,1410.4,2739.9,438,762,110,81.6,120.941
+4,a2,0,24,24,14400,5797,83570.5,6799.4,1454.1,2643.0,0,0,0,0.0,119.902
