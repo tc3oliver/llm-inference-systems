@@ -40,6 +40,9 @@ to create.** This is the claim EXP-001 exists to support.
 | Every research thread and its status | [`research-threads/README.md`](research-threads/README.md) |
 | Qwen4-35B-A3B on one M4 Max (oMLX) | [`research-threads/qwen4-mac/`](research-threads/qwen4-mac/README.md), [`qwen4-compression/`](research-threads/qwen4-compression/README.md) |
 | Qwen4-35B-A3B on MI300X (vLLM, AITER), closed | [`research-threads/qwen4-amd/`](research-threads/qwen4-amd/README.md) |
+| Multi-tenant serving of Qwen4-35B-A3B on one M4 Max, closed | [`research-threads/qwen4-serving/`](research-threads/qwen4-serving/README.md) |
+| An uncensored Qwen4-35B-A3B checkpoint, closed | [`research-threads/qwen4-uncensored/`](research-threads/qwen4-uncensored/README.md) |
+| What an outside Qwen4 MLX engine had to offer this stack, closed | [`research-threads/qwen4-mlxfast/`](research-threads/qwen4-mlxfast/README.md) |
 | Every upstream pull request and its state | [`UPSTREAM.md`](UPSTREAM.md) |
 | What is finished, open, or only a candidate | [`RESEARCH.md`](RESEARCH.md) |
 | How a claim is graded | [`EVIDENCE.md`](EVIDENCE.md) |
