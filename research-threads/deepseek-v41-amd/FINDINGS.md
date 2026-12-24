@@ -2,6 +2,84 @@
 
 Newest first. Builds and columns are described in [data/README.md](data/README.md).
 
+## F19. Generated circuit sheets: text was read, wires mostly not (observed, one start per limit)
+
+Sixteen generated A3 sheets, 96 parts each; values in 1.8 mm text, net labels slightly smaller (size 26 against 30). Build
+`D+73474+rows48+single2` without the image changes of F18. Three questions per sheet: the value of a part, the net label of a part, and which
+part a wire leads to. Correct answers out of 16:
+
+| sent as | image token limit | value | net label | wire |
+|---|---:|---:|---:|---:|
+| whole page, 100 dpi | 1024 | 16 | 14 | 1 |
+| whole page, 300 dpi | 1024 | 16 | 13 | 1 |
+| page and 2 x 2 tiles | 1024 | 16 | 16 | 4 |
+| page and 3 x 3 tiles | 1024 | 16 | 16 | 4 |
+| page and 4 x 4 tiles | 1024 | 16 | 16 | 7 |
+| whole page, 100 dpi | 4096 | 16 | 14 | 0 |
+| whole page, 300 dpi | 4096 | 16 | 16 | 2 |
+
+- At the default limit an A3 page is scaled down to about 1550 x 1090 pixels, so more dpi alone did not help. With tiles, or with
+  `--hf-overrides '{"vision_max_n_token":4096}'` and 300 dpi, net labels went from 13-14 to 16 of 16. That is two or three answers in a small sample.
+- Do not rely on it to follow wires. Between 5 and 12 of the 48 answers per row reached the 8192-token limit and count as wrong.
+- Generated drawings are regular and clean. This says nothing about scanned or real ones.
+
+Data: [generated-schematics.csv](data/generated-schematics.csv)
+
+## F18. Image requests: splitting images between GPUs and four open pull requests (measured, two starts per arm)
+
+Generated 1920 x 1080 photos, every image new, five draft tokens with adaptive verification. Median TTFT in ms, mean of two starts:
+
+| request | no image changes | `--mm-encoder-tp-mode data` | and #69093, #69849, #74236, #74567 |
+|---|---:|---:|---:|
+| 1 photo, 1 request | 159 | 179 | 176 |
+| 4 photos, 1 request | 442 | 336 | 263 |
+| 1 photo, 4 requests | 407 | 338 | 349 |
+| 4 photos, 4 requests | 1043 | 714 | 645 |
+| 1 photo, 16 requests | 883 | 632 | 708 |
+| 1 page of text, 16 requests | 561 | 477 | 514 |
+| text of the same length, 1 request | 94 | 95 | 95 |
+
+- `data` gives each GPU whole images in place of a quarter of every image. A lone image gets slower, by 17 to 21 ms, because one GPU does all of it.
+- Longest pause of eight running text decodes while a four-photo request arrives, median: 326 ms without the changes, 218 with `data`, 213 with
+  all of them. Beside a single photo it rises from 121 to 141 ms. One request in one `data` start caused a pause of 1.3 s; it did not come back.
+- The four pull requests are CPU-side image loading. They helped clearly only with four photos per request. At 16 requests the rounds
+  spread widely (611 to 907 ms for a photo with all changes), so the last column is not evidence of a loss there. #74567 is in the build but its option was off.
+- Answers: numbers, counts, comparisons and images across the 8192-token prefill chunk were all right, in every configuration and on the
+  unmodified nightly. The build D row used a first version of the `edge` test that did not reach token 8192.
+- Tried and not used: the encoder graph (`cudagraph_mm_encoder`) took about 3% off a lone request and 10% off four requests
+  with four photos each, but gave no consistent gain on top of `data`;
+  `--mm-encoder-attn-backend FLASH_ATTN` gave no gain (one start each, two for the graph with `data`).
+
+Data: [image-latency.csv](data/image-latency.csv), [image-pauses.csv](data/image-pauses.csv), [image-answers.csv](data/image-answers.csv)
+
+## F17. Final configuration, text and images (observed)
+
+Build `D+73474+rows48+single2+img` with image input on, `--mm-encoder-tp-mode data`, five draft tokens, adaptive verification. Natural text,
+output tok/s. The first two columns are the means of F11. Not a matched pair with them: the runs were hours apart, and the final build had
+image input on. Observed.
+
+| requests | v0.33.0, no DSpark | D | final, mean of 2 starts | final, both halves loaded, total |
+|---:|---:|---:|---:|---:|
+| 1 | 93 | 441 | 443 | 888 |
+| 8 | 470 | 1381 | 1336 | 2567 |
+| 16 | 742 | 1630 | 1791 | 3604 |
+| 24 | 891 | 1707 | 2115 | 4227 |
+| 32 | 1126 | 1986 | 2222 | 4445 |
+| 48 | 1338 | 2468 | 2545 | 5096 |
+| 64 | 1612 | 2889 | 2946 | 5906 |
+
+- The last column is two TP4 servers with that many requests each, one start. Each half was within 1% of a server running alone, except at 8
+  requests, where the two halves were 3% and 5% lower.
+- GSM8K: 388 of the first 400, the same as build D and the nightly. Mean absolute logprob difference to three nightly runs: 0.027-0.028,
+  against 0.018-0.022 between the nightly's own runs (F6).
+- 25 minutes of mixed load, one request in five with one or five images: 5749 requests, 2808 images, no wrong answer, no failed request,
+  longest gap 0.6 s. Ten answers were still in the reasoning at the 6000-token limit.
+- Against build D it is about 3% slower at 8 requests (7% with both halves loaded) and the same for one; the gain is at 16 to 32.
+- Not tested: loads longer than 25 minutes, prompts near 256K tokens, image requests on both halves at once.
+
+Data: [concurrency.csv](data/concurrency.csv), [gsm8k.csv](data/gsm8k.csv), [logprob-difference.csv](data/logprob-difference.csv),
+[mixed-load-images.csv](data/mixed-load-images.csv)
+
 ## F16. A tuned AITER row for the expert down projection: not worth a PR (measured)
 
 - One more row in AITER's gfx942 table (`bm16_n5120_k576`, 128 x 128 blocks) made the kernel faster in a single-GPU benchmark with

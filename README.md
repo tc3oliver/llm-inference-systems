@@ -36,7 +36,7 @@ to create.** This is the claim EXP-001 exists to support.
 
 | model | hardware | outcome | status |
 |---|---|---|---|
-| [**DeepSeek-V4.1-Flash**](research-threads/deepseek-v41-amd/README.md) | 4x MI300X, vLLM | 32 requests: 1126 → 1986 tok/s, one request: 93 → 441 tok/s; mostly upstream work, text only (observed) | in progress |
+| [**DeepSeek-V4.1-Flash**](research-threads/deepseek-v41-amd/README.md) | 4x MI300X, vLLM | 32 requests: 1126 → 2222 tok/s, one request: 93 → 443 tok/s, images accepted; mostly upstream work (observed) | in progress |
 | [**Qwen4-35B-A3B**](research-threads/qwen4.md) | M4 Max, oMLX | SLO attainment on mixed traffic 0.04 → 0.91 with 8 concurrent requests | closed |
 | | MI300X, vLLM | about 1.4x on natural text, nearly all of it from AITER and MTP3 in the official recipe (derived) | closed |
 | Qwen3.6-35B-A3B | M4 Max, oMLX | [EXP-002](experiments/exp-002-speculative-decoding-economics/): fixed-depth speculation was slower than none on four of five workloads | complete |
