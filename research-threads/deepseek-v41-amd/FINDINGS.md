@@ -2,6 +2,92 @@
 
 Newest first. Builds and columns are described in [data/README.md](data/README.md).
 
+## F16. A tuned AITER row for the expert down projection: not worth a PR (measured)
+
+- One more row in AITER's gfx942 table (`bm16_n5120_k576`, 128 x 128 blocks) made the kernel faster in a single-GPU benchmark with
+  identical output (no data file).
+- On the server, two crossed starts per arm, cold prompts, one request: TTFT p50 at 1000 tokens 75.9 / 75.5 ms before, 73.8 / 73.8 ms
+  after (-2.5%). At 300 to 700 tokens the change was below 1%. Below the 3% set for this test beforehand, so dropped.
+- Five fixed draft tokens, adaptive verification off.
+
+Data: [short-prompt.csv](data/short-prompt.csv)
+
+## F15. Long greedy answers can fall into a repeating loop (observed)
+
+- Two of the 91 startup checks returned an empty essay: the 6000-token limit was used up in the reasoning. Both were on builds with
+  #73474 (one with 48 rows, one with the bypass in F13). Their text was not kept.
+- Repeating that check 40 times per start reproduced it once in 80 on `D+73474+rows48+single2` and never in 80 on `D+73474`. The kept
+  text was coherent, then repeated the same short lines to the limit.
+- In the same repeats, the retrieval question beside the essay failed twice in 80 on `D+73474` and never on the other build. The reason
+  was not recorded.
+- With 240 different prompts, 24 at a time: 7 loops on the unmodified nightly without
+  DSpark, 12 on `D+73474+rows48+single2` (Fisher exact p = 0.35). Empty answers at the limit: 20 and 19, of which 7 and 12 were the
+  loops; the rest were long reasoning.
+- So the loops are not specific to the patches. Whether the patches change the rate is Not established. All runs use temperature 0.
+
+Data: [long-answers.csv](data/long-answers.csv)
+
+## F14. Multi-turn sessions (measured, one start per build)
+
+Synthetic agent sessions: about 21K tokens at the start, six turns, about 1.2K tokens of tool result per turn, 0.5-2 s between
+turns. Two rounds per level; the table gives both, for `D+73474`.
+
+| sessions | TTFT first turn, s | TTFT later turns, ms | TPOT, ms | same, build D |
+|---:|---:|---:|---:|---:|
+| 1 | 0.38 / 0.38 | 92 / 91 | 2.2 / 2.3 | 2.2 / 2.2 |
+| 4 | 0.71 / 0.87 | 105 / 106 | 3.6 / 3.6 | 3.7 / 3.2 |
+| 8 | 1.39 / 1.68 | 109 / 108 | 5.1 / 5.1 | 5.4 / 5.3 |
+| 16 | 3.20 / 3.30 | 170 / 135 | 8.6 / 8.7 | 9.8 / 10.0 |
+| 32 | 6.30 / 6.51 | 171 / 193 | 15.7 / 15.5 | 17.5 / 16.9 |
+
+- 85% of the prompt tokens came from the prefix cache at every level, and no session failed. Longest gap between tokens: 0.33 s.
+- The first turn is the slow one: many prompts with about 15K tokens that are not in the cache arrive within a second.
+
+Data: [multi-turn.csv](data/multi-turn.csv)
+
+## F13. Tried and not used: stop drafting when it does not pay (measured, one start)
+
+Skipping the DSpark draft while the cost tables say that no draft pays off (`D+73474+bypass`): 2156 tok/s at 32 requests against
+2066-2096 without it, but nothing at 48 and 64, and less than the 48-row steps in F11. Its other start failed the startup check (F15)
+and has no speed. Dropped.
+
+Data: [concurrency.csv](data/concurrency.csv)
+
+## F12. Cost of the pause fix (measured, TP4, two starts per arm)
+
+Six decoding requests beside long prompts, so the replay batch has 37 rows. Median mixed step: 198.6 / 199.4 ms on the monokernel
+(`C`), 203.5 / 203.9 ms on the generic path (`D`), about 2.4% more. TTFT of the long prompt: 690 / 693 against 708 / 708 ms. The two
+builds differ in one file. Adaptive verification was off. Only this width was measured.
+
+Data: [slow-path.csv](data/slow-path.csv)
+
+## F11. Better cost tables raise throughput at 16-32 requests, 48-row steps at 24-32 (measured)
+
+Natural text, five draft tokens with adaptive verification unless noted, output tok/s. Mean of the starts on 2026-12-24; each start is a
+median of three rounds.
+
+| requests | v0.33.0, no DSpark (1 start) | D (3) | D+73474 (4) | D+73474+rows48 (3) | D, no DSpark (2) |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 93 | 441 | 418 | 418 | 270 |
+| 8 | 470 | 1381 | 1353 | 1357 | 1137 |
+| 16 | 742 | 1630 | 1781 | 1760 | 1662 |
+| 24 | 891 | 1707 | 2033 | 2093 | 2057 |
+| 32 | 1126 | 1986 | 2079 | 2200 | 2260 |
+| 48 | 1338 | 2468 | 2520 | 2521 | 1914 |
+| 64 | 1612 | 2889 | 2918 | 2923 | 2304 |
+
+- vllm-project/vllm#73474 (open) replaces the coarse verification costs by measured ones and adds graphs for 18, 36 and 42 rows. At 24
+  requests its four starts (2016-2054) were all above the three of build D with DSpark (1694-1718).
+- Monokernel steps up to 48 rows lower the measured cost of a 48-row step from 23.2 to 16.5 ms. F8 found no gain from 48 rows with adaptive
+  verification; that was without #73474.
+- It costs 5% for a single request: a six-row step costs 1.70 times a one-row step, above the 1.5 limit for always verifying every
+  draft. With that limit at 2.0 (`single2`), one start gave 442 tok/s for one request and 2220 at 32. Its
+  other start failed the startup check with an empty essay and has no speed; F15 found the same failure on the unmodified nightly.
+- At 32 requests, no DSpark is still about 3% faster than the best build with it.
+- The first column is not a matched pair (runtime version, DSpark, `--monokernel`, the prefill setting and patches differ): Observed.
+
+Data: [concurrency.csv](data/concurrency.csv), [verify-cost.csv](data/verify-cost.csv)
+
 ## F10. The pause fix on unmodified upstream code (measured, TP8)
 
 - First time a replay width is seen, warm cache, three starts each: 3.8-5.7 s before for most widths, 0.18-0.19 s after.

@@ -1,6 +1,29 @@
 # DeepSeek-V4.1-Flash on AMD MI300X (gfx942)
 
-- Status: in progress; results in [FINDINGS.md](FINDINGS.md) (F1-F10), data in [data/](data/README.md), measurement
+## Result so far
+
+TP4 on four MI300X, natural text, output tok/s. The first column is the starting point, not a matched control: runtime version,
+DSpark, `--monokernel`, the prefill setting and patches all differ (F11).
+
+| requests | v0.33.0, no DSpark | build D | fastest in the F11 comparison |
+|---:|---:|---:|---|
+| 1 | 93 | 441 | build D |
+| 8 | 470 | 1381 | build D |
+| 16 | 742 | 1630 | 1781 with #73474 |
+| 32 | 1126 | 1986 | 2260 with DSpark off; 2200 with #73474 and 48-row steps |
+| 64 | 1612 | 2889 | 2923 with #73474 and 48-row steps |
+
+- Means of the starts on 2026-12-24. Single starts of other builds were up to 5% faster at 1 to 16 requests (F4).
+- Build D is the configuration that passed the accuracy and 25-minute load checks (F6). The faster builds have not had them yet.
+- Most of the gain is upstream work: DSpark, `--monokernel` and the open pull requests listed in [data/README.md](data/README.md).
+  From this thread: the serving-pause fix (F5, F10, F12), small kernel changes (+2% for one request, F3) and the settings.
+- Text only: every run published here used `--language-model-only`. The checkpoint also accepts images; those runs are in progress.
+- Submitted: [vllm-project/vllm#77345](https://github.com/vllm-project/vllm/pull/77345), the serving pause, open on 2026-12-24.
+- Article (Traditional Chinese): [why a long prompt pauses every running request](https://meowcoder.com/study/261224-vllm-long-prompt-pause/).
+
+## Plan and setup
+
+- Status: in progress; results in [FINDINGS.md](FINDINGS.md) (F1-F16), data in [data/](data/README.md), measurement
   scripts in `scripts/`. Server starts per arm are stated with each result.
 - Model ID, immutable revision, license: `deepseek-ai/DeepSeek-V4.1-Flash-1214`, revision `1589ebaa`, MIT.
 - Primary sources and date checked: model config and tensor index, the vLLM recipe for
@@ -29,4 +52,4 @@
 - Limitations: an earlier V4-Flash stack (TP2, 256 experts, hidden size 4096) does not carry over. Its
   tuning tables and full-file overlays are for other shapes and another runtime version.
 - Related upstream work: vllm-project/vllm#60731, #67540, #74922 (merged); #69290 (draft), #70294, #71183,
-  #73472 (open on 2026-12-23); ROCm/aiter#6286 (merged); #8454, #9711 (open on 2026-12-23).
+  #73472, #73474 (open on 2026-12-23); ROCm/aiter#6286 (merged); #8454 (open), #9711 (draft on 2026-12-23).
