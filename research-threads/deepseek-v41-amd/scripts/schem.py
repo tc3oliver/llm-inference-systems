@@ -1,5 +1,5 @@
 """Reading circuit diagrams, inside the server container. Sheets are generated: A3 landscape at 300 dpi, 96 two-terminal parts with
-reference, value and net label in 1.8 mm text, and wires between rows that may cross. Questions: value of a part, net label of a part,
+reference, value and net label in 1.8 mm text (net labels slightly smaller), and wires between rows that may cross. Questions: value of a part, net label of a part,
 and which part a wire leads to. The same questions go out with the sheet prepared in different ways. JSON lines, no model text.
 A sheet is resized to fit 1024 image tokens (cells of 42 px), about 1550 x 1090 px at this shape; tiles avoid that loss."""
 import base64, io, json, os, random, re, statistics as st, time, urllib.request
