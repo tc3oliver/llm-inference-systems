@@ -3,27 +3,28 @@
 ## Result so far
 
 TP4 on four MI300X, natural text, output tok/s. The first column is the starting point, not a matched control: runtime version,
-DSpark, `--monokernel`, the prefill setting and patches all differ (F11).
+DSpark, `--monokernel`, the prefill setting and patches all differ (F11, F17).
 
-| requests | v0.33.0, no DSpark | build D | fastest in the F11 comparison |
-|---:|---:|---:|---|
-| 1 | 93 | 441 | build D |
-| 8 | 470 | 1381 | build D |
-| 16 | 742 | 1630 | 1781 with #73474 |
-| 32 | 1126 | 1986 | 2260 with DSpark off; 2200 with #73474 and 48-row steps |
-| 64 | 1612 | 2889 | 2923 with #73474 and 48-row steps |
+| requests | v0.33.0, no DSpark | build D | final, also takes images |
+|---:|---:|---:|---:|
+| 1 | 93 | 441 | 443 |
+| 8 | 470 | 1381 | 1336 |
+| 16 | 742 | 1630 | 1791 |
+| 32 | 1126 | 1986 | 2222 |
+| 64 | 1612 | 2889 | 2946 |
 
 - Means of the starts on 2026-12-24. Single starts of other builds were up to 5% faster at 1 to 16 requests (F4).
-- Build D is the configuration that passed the accuracy and 25-minute load checks (F6). The faster builds have not had them yet.
+- Build D (F6) and the final build (F17) passed the accuracy and 25-minute load checks. Long greedy answers can still loop (F15). At 32 requests DSpark off is still about 2% faster (F11).
+- Images: first token of a request with four photos 442 → 263 ms; a single photo is 17 ms slower (F18). On generated circuit
+  sheets, values and most net labels were read, wires mostly not (F19).
 - Most of the gain is upstream work: DSpark, `--monokernel` and the open pull requests listed in [data/README.md](data/README.md).
-  From this thread: the serving-pause fix (F5, F10, F12), small kernel changes (+2% for one request, F3) and the settings.
-- Text only: every run published here used `--language-model-only`. The checkpoint also accepts images; those runs are in progress.
+  From this thread: the serving-pause fix (F5, F10, F12), small kernel changes (+2% for one request, F3), 48-row steps (F11) and the settings.
 - Submitted: [vllm-project/vllm#77345](https://github.com/vllm-project/vllm/pull/77345), the serving pause, open on 2026-12-24.
 - Article (Traditional Chinese): [why a long prompt pauses every running request](https://meowcoder.com/study/261224-vllm-long-prompt-pause/).
 
 ## Plan and setup
 
-- Status: in progress; results in [FINDINGS.md](FINDINGS.md) (F1-F16), data in [data/](data/README.md), measurement
+- Status: in progress; results in [FINDINGS.md](FINDINGS.md) (F1-F19), data in [data/](data/README.md), measurement
   scripts in `scripts/`. Server starts per arm are stated with each result.
 - Model ID, immutable revision, license: `deepseek-ai/DeepSeek-V4.1-Flash-1214`, revision `1589ebaa`, MIT.
 - Primary sources and date checked: model config and tensor index, the vLLM recipe for

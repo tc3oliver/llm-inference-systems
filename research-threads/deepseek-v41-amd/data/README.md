@@ -7,19 +7,24 @@ is included. All runs are from 2026-12-23 and 2026-12-24 (UTC), checkpoint
 | file | rows | what | evidence |
 |---|---:|---|---|
 | `latency.csv` | 270 | `vllm bench serve`, random prompts, 128 output tokens; medians per round | Measured |
-| `natural-text.csv` | 534 | `scripts/checks.py`; decode speed on natural text, one row per round | Measured |
-| `concurrency.csv` | 252 | `scripts/sweep.py`; `tok_s` is the median of three rounds, `min` and `max` their range. `replicas_loaded` = `both` when the other half ran the same sweep at the same time | Measured |
+| `natural-text.csv` | 564 | `scripts/checks.py`; decode speed on natural text, one row per round | Measured |
+| `concurrency.csv` | 280 | `scripts/sweep.py`; `tok_s` is the median of three rounds, `min` and `max` their range. `replicas_loaded` = `both` when the other half ran the same sweep at the same time | Measured |
 | `pauses.csv` | 196 | `scripts/ladder.py`; longest gap between tokens of the running requests while a long prompt arrives. `time_width_seen` 1 is the first time the server meets that step width. Empty gap: no request was decoding | Measured |
 | `mixed-load.csv` | 4 | `scripts/soak.py`, 25 minutes. Rows with `empty_answers_counted` 0 come from a script version that skipped empty answers | Observed |
 | `retrieval.csv` | 4 | `scripts/needle.py`; key retrieval with a 1,500-token limit | Observed |
-| `gsm8k.csv` | 11 | GSM8K, greedy; score only, no text. The TP4 rows and two TP8 rows use the first 400 questions | Observed |
-| `logprob-difference.csv` | 55 | `scripts/fidelity.py`; every pair of runs in `gsm8k.csv`, 64 prompts, absolute logprob difference over the common greedy prefix | Derived |
+| `gsm8k.csv` | 12 | GSM8K, greedy; score only, no text. The TP4 rows and two TP8 rows use the first 400 questions | Observed |
+| `logprob-difference.csv` | 66 | `scripts/fidelity.py`; every pair of runs in `gsm8k.csv`, 64 prompts, absolute logprob difference over the common greedy prefix | Derived |
 | `weight-loading.csv` | 11 | weight load time by thread setting, two sessions on an unmodified nightly. Empty `load_s`: stopped at `stopped_at_s` | Measured |
 | `verify-cost.csv` | 441 | step cost by size as the server measured it at startup and logged it: `verify` by rows, `draft` by requests, ms | Measured |
 | `multi-turn.csv` | 20 | `scripts/agent.py`; `ttft_*` and `gap_*` in seconds, `uncached_per_request` in tokens | Measured |
 | `slow-path.csv` | 480 | `scripts/slowpath.py`; each mixed step of 30 long prompts per start, sorted by length within a prompt | Measured |
-| `long-answers.csv` | 101 | how many long greedy answers ended in a repeating loop or empty at the limit; `scripts/checks.py` (startup check, failed starts included, loops not recorded), `natcheck.py`, `gatecheck.py`, `looprate.py` | Observed |
+| `long-answers.csv` | 101 | how many long greedy answers ended in a repeating loop or empty at the limit; `scripts/checks.py` (startup check, failed starts included, loops not recorded; text-only servers, so not the image and final runs), `natcheck.py`, `gatecheck.py`, `looprate.py` | Observed |
 | `short-prompt.csv` | 16 | `scripts/shortprompt.py`; TTFT with and without one more AITER table row | Measured |
+| `image-answers.csv` | 54 | `scripts/vision.py`; generated images with a known answer. `edge` puts the image across token 8192 (not in the build `D` row, see the token columns), `busy_` runs beside six decodes | Observed |
+| `image-latency.csv` | 220 | `scripts/imgperf.py`; TTFT and rate by content: `text`, `photo`, `page`, `photo4` (four photos) | Measured |
+| `image-pauses.csv` | 30 | `scripts/imgperf.py`; longest gap between tokens of eight decodes while such a request arrives | Measured |
+| `generated-schematics.csv` | 7 | `scripts/schem.py`; correct answers per question type on 16 generated circuit sheets | Observed |
+| `mixed-load-images.csv` | 1 | `scripts/soakvl.py`, 25 minutes, one request in five with images | Observed |
 | `transcribed.csv` | 8 | eight numbers copied from profiler and kernel-timing output; the traces are not published | Observed |
 
 ## Common columns
@@ -43,7 +48,12 @@ One server start is one `start_utc` on one set of `gpus`; the two halves sometim
 | `D+73474` | `D` with vLLM #73474 |
 | `D+73474+rows48` | the same with monokernel steps up to 48 rows |
 | `D+73474+rows48+single2` | the same; a single request verifies all drafts while that costs less than 2.0 one-row steps (default 1.5) |
+| `D+73474+rows48+single2+img` | the same with vLLM #69093, #69849, #74236 and #74567 (its option off) |
 | `D+73474+bypass` | `D+73474`, no drafting while the cost tables favour that |
 | `C+65512` | `C` with vLLM #65512 ported to TP4 |
+
+Image files have four more columns. `encoder_split` is `--mm-encoder-tp-mode`: `weights` (default) splits the encoder, `images` (`data`) gives
+each GPU whole images. `encoder_graph` is `cudagraph_mm_encoder`, `encoder_flash_attn` is `--mm-encoder-attn-backend FLASH_ATTN`,
+`image_token_limit` is `vision_max_n_token`. All other files are from servers with `--language-model-only`, except the rows of the `+img` build.
 
 `scripts/` holds the clients. They read the server key from `VLLM_API_KEY` and expect a local server.

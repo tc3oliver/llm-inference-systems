@@ -10,3 +10,4 @@ start_utc,build,tp,gpus,draft_tokens,adaptive,wide_tile_prefill,ar_max_128m,omp1
 20261224T011603Z,nightly-mono+pausefix,8,0-7,5,0,0,0,1,400,387
 20261224T013521Z,nightly-mono,8,0-7,5,0,0,0,1,1319,1276
 20261224T014417Z,nightly-mono+pausefix,8,0-7,5,0,0,0,1,1319,1277
+20261224T065235Z,D+73474+rows48+single2+img,4,0-3,5,1,1,0,1,400,388
