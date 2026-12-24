@@ -43,6 +43,7 @@ to create.** This is the claim EXP-001 exists to support.
 | Multi-tenant serving of Qwen4-35B-A3B on one M4 Max, closed | [`research-threads/qwen4-serving/`](research-threads/qwen4-serving/README.md) |
 | An uncensored Qwen4-35B-A3B checkpoint, closed | [`research-threads/qwen4-uncensored/`](research-threads/qwen4-uncensored/README.md) |
 | What an outside Qwen4 MLX engine had to offer this stack, closed | [`research-threads/qwen4-mlxfast/`](research-threads/qwen4-mlxfast/README.md) |
+| DeepSeek-V4.1-Flash on MI300X (vLLM, AITER), in progress | [`research-threads/deepseek-v41-amd/`](research-threads/deepseek-v41-amd/README.md) |
 | Every upstream pull request and its state | [`UPSTREAM.md`](UPSTREAM.md) |
 | What is finished, open, or only a candidate | [`RESEARCH.md`](RESEARCH.md) |
 | How a claim is graded | [`EVIDENCE.md`](EVIDENCE.md) |

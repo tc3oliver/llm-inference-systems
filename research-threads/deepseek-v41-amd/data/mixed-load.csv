@@ -1,0 +1,5 @@
+start_utc,build,tp,gpus,draft_tokens,adaptive,wide_tile_prefill,ar_max_128m,omp1,requests,output_tokens,wrong_or_cut_off,stopped_at_limit,empty_answers_counted,failed,max_gap_s
+20261223T115345Z,C,4,0-3,5,0,1,0,1,4725,1084549,0,,0,0,9.9
+20261223T122952Z,C,4,0-3,5,1,1,0,1,5179,1199350,0,,0,0,10.0
+20261223T142916Z,C+rows48+pausefix,4,4-7,5,1,1,0,1,5412,1246892,2,,0,0,0.7
+20261223T152937Z,D,4,4-7,5,1,1,0,1,5165,1286019,0,16,1,0,1.0

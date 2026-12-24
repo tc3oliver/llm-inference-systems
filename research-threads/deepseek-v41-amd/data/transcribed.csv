@@ -1,0 +1,9 @@
+what,metric,value,unit,note
+"decode step, 6 rows, build A",gpu step time,5.97,ms,torch profiler; small kernels are inflated by the profiler
+"decode step, 6 rows, build A",share of the 40 target layers,78,%,torch profiler
+"#73472 on build A, 1 row","K1+K2 per layer, before",87.0,us,"n=20, random weights"
+"#73472 on build A, 1 row","K1+K2 per layer, after",73.7,us,"n=20, random weights"
+"#73472 on build A, 6 rows","K1+K2 per layer, before",152.9,us,"n=20, random weights"
+"#73472 on build A, 6 rows","K1+K2 per layer, after",137.7,us,"n=20, random weights"
+"#73472 on build A, 12 rows","K1+K2 per layer, before",223.0,us,"n=20, random weights"
+"#73472 on build A, 12 rows","K1+K2 per layer, after",200.2,us,"n=20, random weights"

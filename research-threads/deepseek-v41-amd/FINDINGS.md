@@ -1,0 +1,165 @@
+# DeepSeek-V4.1-Flash on MI300X: findings
+
+Newest first. Builds and columns are described in [data/README.md](data/README.md).
+
+## F10. The pause fix on unmodified upstream code (measured, TP8)
+
+- First time a replay width is seen, warm cache, three starts each: 3.8-5.7 s before for most widths, 0.18-0.19 s after.
+- With an incomplete Triton cache the generic path still compiled for 1.3-3.2 s; with an empty cache the unfixed server paused 2.8-13.3 s.
+- GSM8K, 1319 questions: 1276 before, 1277 after.
+- Submitted as vllm-project/vllm#77345 (open on 2026-12-24).
+
+Data: [pauses.csv](data/pauses.csv), [gsm8k.csv](data/gsm8k.csv)
+
+## F9. Two TP4 replicas on one host (measured)
+
+Both halves ran the concurrency sweep at the same time (started within 1 s, finished within 2 s). Sum of the two medians, output tok/s:
+
+| requests per replica | 1 | 4 | 8 | 16 | 32 | 64 |
+|---|---:|---:|---:|---:|---:|---:|
+| both replicas | 885 | 1854 | 2752 | 3241 | 3956 | 5707 |
+
+Across all levels each replica was between 3.8% below and 8.4% above a single run of the same image alone.
+
+Data: [concurrency.csv](data/concurrency.csv)
+
+## F8. Tried and not used
+
+- Monokernel steps of up to 48 rows, and 49-72 rows in two blocks: with five fixed draft tokens, 8
+  requests went from 907 to 1154 tok/s (measured on a build that takes up to 96 rows, `C+rows96`). With adaptive verification there was no measurable gain. The 48-row
+  build's soak had the two cut-off answers in F6.
+- #65512 (draft) ported to TP4: TTFT about 3% lower at 8K and 32K. Not worth a separate build.
+
+Data: [concurrency.csv](data/concurrency.csv), [latency.csv](data/latency.csv)
+
+## F7. Final configuration against the first baseline (same benchmark, adaptive verification on)
+
+| | v0.33.0, DSpark off | final |
+|---|---:|---:|
+| natural text, 1 request (tok/s) | 93.3 | 451.5 |
+| natural text, 8 requests (tok/s) | 474.3 | 1425.9 |
+| TTFT, 8K prompt, 1 request (ms) | 388 | 216.8 |
+| TTFT, 32K prompt, 1 request (ms) | 1510 | 785.2 |
+
+Not a matched pair: runtime version, DSpark, patches and thread settings all differ. Evidence: Observed.
+
+Adaptive verification costs about 6% for a single request and about 20 ms of TTFT at 1K.
+
+Data: [latency.csv](data/latency.csv), [natural-text.csv](data/natural-text.csv)
+
+## F6. Accuracy of the final configuration (measured)
+
+Final configuration: the stack, #73472, the own changes and the pause fix, with
+`VLLM_DSV41_GFX942_PREFILL_WS=1`, five draft tokens and adaptive verification (build D in the data).
+
+| | GSM8K, first 400 | mean abs. logprob difference to a generic run, 64 prompts |
+|---|---:|---:|
+| unmodified nightly, DSpark off, three runs | 388, 388, 388 | 0.018-0.022 (between its own runs) |
+| final configuration | 388 | 0.027 |
+
+- The difference is slightly above the generic path's own run-to-run noise. The outputs are not bit-identical.
+- 25-minute mixed load: 5165 requests, 1.29M tokens, no wrong answer, no failed request; 16 answers
+  were still in the reasoning at the 6000-token limit.
+- Retrieval from 200 to 2200 lines with a 1500-token limit: 5.9% of the answers ran out of tokens, 6.9%
+  with the unmodified nightly. All that finished were right.
+- Two earlier soak runs reported no wrong answers, but their script skipped empty answers. A soak of the
+  48-row build reported two cut-off answers; the cause was not established.
+
+Data: [gsm8k.csv](data/gsm8k.csv), [logprob-difference.csv](data/logprob-difference.csv), [mixed-load.csv](data/mixed-load.csv), [retrieval.csv](data/retrieval.csv)
+
+## F5. Serving pause of 3 to 13 s (measured; fix submitted, see F10)
+
+- With `--monokernel`, a chunk of a long prompt beside running decodes makes a decode-only replay step
+  of a width that no captured graph has (37 rows with six requests of 6 rows). FlyDSL traces its kernels at first use, also
+  when the binaries are in the disk cache, and every request waits.
+- Fix: once serving has started, a width not built at startup takes vLLM's generic path. Longest gap in a
+  targeted load: 4.4, 13.5 (cold cache) and 4.5 s before, 0.2, 0.2 and 0.4 s after. In 25-minute mixed
+  loads: about 10 s before, 1.0 s after.
+- Trade: such a width stays on the slower path for the life of the server.
+
+Data: [pauses.csv](data/pauses.csv), [mixed-load.csv](data/mixed-load.csv)
+
+## F4. Concurrency (measured; stack + #73472 + own changes, natural text, output tok/s)
+
+Median of three rounds, one server start per column. N is the number of draft tokens.
+
+| requests | N=5 | N=4 | N=3 | N=2 | no DSpark | N=5, adaptive verification |
+|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 462 | 447 | 444 | 408 | 270 | 442 |
+| 4 | 921 | 905 | 901 | 924 | 749 | 933 |
+| 7 | 1102 | 1124 | 1039 | 1142 | 963 | 1269 |
+| 8 | 910 | 1174 | 1271 | 1345 | 1103 | 1397 |
+| 10 | 940 | 1033 | 1392 | 1360 | 974 | 1461 |
+| 14 | 1112 | 1182 | 1194 | 1625 | 1410 | 1712 |
+| 16 | 1202 | 1257 | 1332 | 1370 | 1683 | 1727 |
+| 32 | 1690 | 1759 | 1824 | 1917 | 2234 | 2036 |
+| 64 | 2504 | 2624 | 2724 | 2813 | 2295 | 2878 |
+
+Decode steps above 42 rows leave the monokernel, and a request takes N+1 rows, so throughput drops where
+requests x (N+1) passes 42. `enable_adaptive_verification` prices steps from measured costs and avoids
+most of the drop. The drop without DSpark from 8 to 10 requests (1103 to 974; 1133 to 970 on another build) is
+not explained by this: those steps have only 10 rows. The mechanism is Inferred from the row counts and the code.
+
+Three server starts of the same image with adaptive verification gave 1397, 1385 and 1305 tok/s at 8
+requests, so this sweep cannot resolve differences of about 6%.
+
+Data: [concurrency.csv](data/concurrency.csv)
+
+## F3. Prefill and decode (measured)
+
+- `VLLM_DSV41_GFX942_PREFILL_WS=1` (#71704): TTFT 79.2 / 224.2 / 800.2 ms at 1K / 8K / 32K for one
+  request, against 85.5 / 241.7 / 857.5 ms without it. One server start per arm.
+- Profile of one 6-row decode step: 5.97 ms, with almost no GPU idle time. Target layers 78%, the
+  rest DSpark, sampling and input preparation, much of it kernels of about 4 us (kernel times: no data file).
+- One CTA per compute unit (304) for K2 at TP4: bit-exact, but no faster than 256 in kernel timing at 6
+  rows (no data file), and natural text moved by +1.5% and 0%. Dropped.
+- #73472 on top of the stack: 10-15% less K1+K2 time per layer at 1, 6 and 12 rows (n = 20, random
+  weights). On the server, natural text went from 441 / 443 to 476 / 472 tok/s for one request (two GPU
+  halves).
+- Own changes on top of #73472 (one-group expert tasks and a parallel route stage up to 6 rows, the tuned
+  seam for the draft FFN): bit-exact at TP4; +2.2% and +2.0% for one request on the two halves, nothing at 8.
+- `AITER_CUSTOM_AR_MAX_SIZE` raised to 128 MiB: TTFT 4-5% worse at 8K and 32K. Not used.
+
+Data: [latency.csv](data/latency.csv), [natural-text.csv](data/natural-text.csv), [transcribed.csv](data/transcribed.csv)
+
+## F2. Weight loading (measured; unmodified nightly, TP4, four GPUs on one NUMA node, 256 CPUs)
+
+| arm | weight load, s |
+|---|---|
+| default (vLLM picks 64 threads a worker) | 462; two more runs stopped at 240 s with 23 of 48 shards |
+| `OMP_NUM_THREADS=1` | 29 |
+| `OMP_NUM_THREADS=32` | 30, 31 |
+| `numactl` installed, vLLM binds workers to the node | 30, 26 |
+| `OMP_WAIT_POLICY=PASSIVE` set by a one-line patch | 33, 27, 24 |
+
+The workers are confined to the 128 CPUs of one node while their thread counts add up to 256. What
+narrows them is not traced here. vllm-project/vllm#72972 adds `numactl` to the ROCm image, which
+removes the problem where the container may set NUMA policy, so the one-line patch is not proposed.
+
+Data: [weight-loading.csv](data/weight-loading.csv)
+
+## F1. First TP4 comparison (measured, 2026-12-23)
+
+TP4 on four MI300X. All arms below passed the five correctness checks, with no failed requests.
+Medians of three, one server start per arm; F4 has the start-to-start variation. Evidence: Measured for the
+nightly and stack columns; the v0.33.0 column is Observed, not a matched pair.
+
+| | v0.33.0, DSpark off | nightly, DSpark on | stack, DSpark on |
+|---|---:|---:|---:|
+| natural text, 1 request (tok/s) | 93.3 | 215.2 | 441.6 |
+| natural text, 8 requests (tok/s) | 474.3 | 778.4 | 1008.7 |
+| TTFT, 8K prompt, 1 request (ms) | 388 | 246 | 242 |
+| TTFT, 32K prompt, 1 request (ms) | 1510 | 921 | 858 |
+| TPOT, 32K prompt, 4 requests (ms) | 30.6 | 29.7 | 23.2 |
+
+- "Stack" is vLLM nightly c389fd6fa0 with #70294, #69290, #75800, #71704, #73473, #75980, #60076,
+  part of #71183, and AITER v0.1.32 with ROCm/aiter#8454, run with `--monokernel`.
+- The last two columns share the nightly commit and server settings, apart from `--monokernel` and the
+  patches. They ran on different halves of the host. Later starts on the opposite halves gave 216 / 779
+  (nightly) and 443 / 989 tok/s (stack, with prefill WS on) at 1 / 8 requests.
+- The first column also differs in runtime version, DSpark and thread settings.
+- The baseline ran without `OMP_NUM_THREADS`, and a CPU benchmark overlapped part of its first two rounds.
+- #71183 at TP4 (Observed; pass/fail only, no data file): tuned and generic kernels gave identical outputs for steps of 1, 6, 8 and 12 rows on
+  all four ranks. This is a kernel replay, not a server result.
+
+Data: [latency.csv](data/latency.csv), [natural-text.csv](data/natural-text.csv)
