@@ -32,18 +32,25 @@ defect on its own terms, whatever it does for latency.
 **The cost of an optimization includes the reusable state it creates, or fails
 to create.** This is the claim EXP-001 exists to support.
 
+## Models
+
+| model | hardware | outcome | status |
+|---|---|---|---|
+| [**DeepSeek-V4.1-Flash**](research-threads/deepseek-v41-amd/README.md) | 4x MI300X, vLLM | 32 requests: 1126 → 1986 tok/s, one request: 93 → 441 tok/s; mostly upstream work, text only (observed) | in progress |
+| [**Qwen4-35B-A3B**](research-threads/qwen4.md) | M4 Max, oMLX | SLO attainment on mixed traffic 0.04 → 0.91 with 8 concurrent requests | closed |
+| | MI300X, vLLM | about 1.4x on natural text, nearly all of it from AITER and MTP3 in the official recipe (derived) | closed |
+| Qwen3.6-35B-A3B | M4 Max, oMLX | [EXP-002](experiments/exp-002-speculative-decoding-economics/): fixed-depth speculation was slower than none on four of five workloads | complete |
+| Qwen3.8-27B | M4 Max, oMLX | [EXP-002](experiments/exp-002-speculative-decoding-economics/) and [EXP-003](experiments/exp-003-progressive-shadow-prefill/) | complete |
+
+An outcome is the whole stack against its first baseline, not this repository's own contribution.
+Each model page says which part came from upstream and which from here.
+
 ## Where things are
 
 | what | where |
 |---|---|
 | Three completed experiments | [`experiments/`](experiments/), described below |
 | Every research thread and its status | [`research-threads/README.md`](research-threads/README.md) |
-| Qwen4-35B-A3B on one M4 Max (oMLX) | [`research-threads/qwen4-mac/`](research-threads/qwen4-mac/README.md), [`qwen4-compression/`](research-threads/qwen4-compression/README.md) |
-| Qwen4-35B-A3B on MI300X (vLLM, AITER), closed | [`research-threads/qwen4-amd/`](research-threads/qwen4-amd/README.md) |
-| Multi-tenant serving of Qwen4-35B-A3B on one M4 Max, closed | [`research-threads/qwen4-serving/`](research-threads/qwen4-serving/README.md) |
-| An uncensored Qwen4-35B-A3B checkpoint, closed | [`research-threads/qwen4-uncensored/`](research-threads/qwen4-uncensored/README.md) |
-| What an outside Qwen4 MLX engine had to offer this stack, closed | [`research-threads/qwen4-mlxfast/`](research-threads/qwen4-mlxfast/README.md) |
-| DeepSeek-V4.1-Flash on MI300X (vLLM, AITER), in progress | [`research-threads/deepseek-v41-amd/`](research-threads/deepseek-v41-amd/README.md) |
 | Every upstream pull request and its state | [`UPSTREAM.md`](UPSTREAM.md) |
 | What is finished, open, or only a candidate | [`RESEARCH.md`](RESEARCH.md) |
 | How a claim is graded | [`EVIDENCE.md`](EVIDENCE.md) |
@@ -383,13 +390,16 @@ whether to open the data.
 
 ## Platform
 
-Everything here was run on one machine: Apple silicon, M4 Max, 64GB unified
-memory, a 27B-class dense model at 4-bit. Three exceptions, all on the same
-machine: the replication in EXP-001 is that same model on an older build of
-the server; the speculative-decoding thread uses two 35B-A3B models at 6-bit;
-and EXP-002 measures the 35B-A3B and the 27B side by side, which is the closest
-thing here to a second configuration and is still one machine. One vendor, one
-runtime. Read every result with that in front of you.
+Two platforms. The MI300X threads ([`qwen4-amd`](research-threads/qwen4-amd/README.md),
+[`deepseek-v41-amd`](research-threads/deepseek-v41-amd/README.md)) ran on one host with eight
+MI300X and vLLM, and describe their own setup.
+
+Everything else was run on one machine: Apple silicon, M4 Max, 64GB unified
+memory. EXP-001 and EXP-003 used a 27B-class dense model at 4-bit; the
+replication in EXP-001 is that same model on an older build of the server.
+EXP-002 measures a 35B-A3B model at 6-bit and the 27B side by side. The Qwen4 threads
+on this machine used a 35B-A3B model. One machine, one vendor and one runtime:
+read every experiment with that in front of you.
 
 ## Author and licence
 
