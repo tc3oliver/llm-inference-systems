@@ -45,6 +45,7 @@ PRs not cited by any page in this repository are not listed.
 | [#72424](https://github.com/vllm-project/vllm/pull/72424) | skip `num_warps=1` large-tile configs in MoE tuning | draft | [qwen4-amd](research-threads/qwen4-amd/fmoe-tune.md) |
 | [#72433](https://github.com/vllm-project/vllm/pull/72433) | Qwen4 FP8 MoE Triton config for MI300X | closed 2026-12-08, not the default path | [qwen4-amd](research-threads/qwen4-amd/fmoe-tune.md) (F49) |
 | [#72457](https://github.com/vllm-project/vllm/pull/72457) | verify the Qwen4-35B-A3B FP8 recipe on MI300X and MI325X | open, ready for review | [qwen4-amd](research-threads/qwen4-amd/FINDINGS.md) (F52, F53) |
+| [#77345](https://github.com/vllm-project/vllm/pull/77345) | DSv4.1: do not build mono decode kernels while serving | open on 2026-12-24 | [deepseek-v41-amd](research-threads/deepseek-v41-amd/FINDINGS.md) (F5, F10) |
 
 ## AITER (`ROCm/aiter`)
 
