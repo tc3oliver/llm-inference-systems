@@ -59,3 +59,27 @@ stack11+piecewise,esspw,essay2,384,25,20,35
 stack11+piecewise,esspw,essay2b,384,25,18,30
 stack11+piecewise,esspw,essay3,384,14,12,18
 stack11+piecewise,esspw,essay3b,384,32,26,39
+stack12+experts512+act32+ws513+limit128,ess13e,essay2,384,30,25,34
+stack12+experts512+act32+ws513+limit128,ess13e,essay2b,384,23,17,32
+stack12+experts512+act32+ws513+limit128,ess13e,essay2c,384,20,16,29
+stack12+experts512+act32+ws513+limit128,ess13e,essay2d,384,29,29,36
+stack12+experts512+act32+ws513+limit128,ess13e,essay3,384,21,20,25
+stack12+experts512+act32+ws513+limit128,ess13e,essay3b,384,24,21,31
+stack12+experts512+act32+ws513+limit128,ess13e,essay3c,384,16,15,20
+stack12+experts512+act32+ws513+limit128,ess13e,essay3d,384,16,10,21
+nightly without DSpark,essn,essay2,384,22,15,29
+nightly without DSpark,essn,essay2b,384,34,24,43
+nightly without DSpark,essn,essay2c,384,31,25,38
+nightly without DSpark,essn,essay2d,384,28,25,37
+nightly without DSpark,essn,essay3,384,21,16,28
+nightly without DSpark,essn,essay3b,384,23,19,30
+nightly without DSpark,essn,essay3c,384,15,13,20
+nightly without DSpark,essn,essay3d,384,21,14,29
+nightly without DSpark,essn2,essay2,384,28,24,38
+nightly without DSpark,essn2,essay2b,384,22,22,29
+nightly without DSpark,essn2,essay2c,384,24,20,34
+nightly without DSpark,essn2,essay2d,384,31,26,42
+nightly without DSpark,essn2,essay3,384,21,15,26
+nightly without DSpark,essn2,essay3b,384,15,11,24
+nightly without DSpark,essn2,essay3c,384,15,9,24
+nightly without DSpark,essn2,essay3d,384,19,11,23

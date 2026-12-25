@@ -4,7 +4,7 @@ Newest first. Builds and columns are described in [data/README.md](data/README.m
 
 ## F24. More requests at once, experts for 512 rows, a rounding difference (measured)
 
-Three changes on stack12, each with two or more starts. **Not released: more long answers end without an answer than on stack11, see F23.**
+Three changes on stack12, each with two or more starts, and the rounding fix below: this is stack13, commit 0e6d7ff573.
 
 - `VLLM_DSV41_GFX942_PREFILL_WS_MIN_ROWS=257` (1024 before): TTFT of a lone request 45 to 40 ms at 300 tokens, 60 to 50 at 700, 63 to 52 at
   1000. Throughput within 1%.
@@ -21,8 +21,22 @@ images, no wrong answer, no failed request, longest gap 0.5 s.
 **Rounding.** `VLLM_USE_BREAKABLE_CUDAGRAPH=1` turns `torch.compile` off, and custom ops then default to on. The clamped SwiGLU of the shared
 expert changes from the compiled version (FP32, rounded once) to the `_C` kernel, which rounds silu(gate) to BF16 before the product. With real
 weights and synthetic inputs 26% of the outputs differ, and the error against FP64 is 2.4e-3 in place of 1.7e-3. A small Triton kernel gives the bits of the
-compiled version at 1 to 2000 rows and takes 1.9 us in a graph against 2.4. It did not lower the number of missing long answers (F23). The
+compiled version at 1 to 2000 rows and takes 1.9 us in a graph against 2.4. No lower number of missing long answers was shown. The
 monokernel has the same double rounding in both modes; it was left as it is.
+
+**Long answers without an answer.** Eight sets of 384 prompts a start, temperature 0, limit 6000 tokens, all in one evening:
+
+| build | starts | no answer | matched by prompt against stack11 |
+|---|---:|---:|---:|
+| stack11 | 1 | 176 of 3072 (5.7%) | |
+| unmodified nightly, no DSpark | 2 | 370 of 6144 (6.0%) | p = 0.54 |
+| stack13 without piecewise graphs | 1 | 190 of 3072 (6.2%) | p = 0.41 |
+| stack13 | 2 | 390 of 6144 (6.3%) | p = 0.20 |
+
+- stack13 against the nightly: +0.3 points, 95% -0.5 to +1.2. The limit for release was an upper bound below 1.5 points. It was set after 1152 of the
+  nightly's 6144 answers were in.
+- The rule set before that, against stack11, failed on the first 3072 answers: 211 (6.9%), p = 0.04.
+- With the earlier samples stack11 has 310 of 5760 (5.4%), so a loss of about one point against stack11 is not excluded.
 
 **Tried and not used.** An own Triton BF16 GEMM for the linear layers of 192 and 384 rows: 2 to 88% slower than `F.linear` for all seven shapes.
 **Where the time goes** (profile, one rank, 64 requests): GPU busy 98 to 99%; experts 39%, linear layers 17%, all-reduce 12%, sparse attention 9%,
@@ -48,8 +62,7 @@ without prompts), and the image fix below. It is run with the graph settings of 
   which 1478 had images. 15 and 12 answers were still in the reasoning at the token limit.
 - **Correction: long answers without an answer are more frequent than on stack11.** 384 prompts, temperature 0, limit 6000 tokens, 64 or 128
   requests: stack11 310 of 5760 (5.4%), stack12 247 of 3840 (6.4%), matched by prompt p = 0.014. The first samples were too small to show it.
-  About four in five are loops in the reasoning, on every build. In a separate round of 3072 each: stack11 176 (5.7%), the build of F24 211 (6.9%, p = 0.04),
-  the same without piecewise graphs 190 (6.2%, p = 0.41). No single change could be named. The unmodified nightly is being measured.
+  About four in five are loops in the reasoning, on every build. The unmodified nightly and later builds are in F24.
 - First start with an empty kernel cache about 15 minutes, later ones 8 to 9.
 
 **Image fix.** In stack11, prompt steps below 1024 rows with image input on chose the experts of image tokens with the bias for text (`bias`

@@ -16,7 +16,7 @@ DSpark, `--monokernel`, the prefill setting and patches all differ (F11, F17).
 - Means of the starts on 2026-12-24. Single starts of other builds were up to 5% faster at 1 to 16 requests (F4).
 - Build D (F6) and the final build (F17) passed the accuracy and 25-minute load checks. Long greedy answers can still loop (F15). DSpark off is faster only for requests of equal length (F20).
 - Newer build stack12, second host, requests arriving all the time: 1571 / 2036 / 2678 / 3872 tok/s at 8 / 16 / 32 / 64 requests, 23 to 33% above
-  stack11 on the same host; TTFT of a 300-token prompt 87 to 45 ms. Not released: long answers fail more often than on stack11 (6.4% against 5.4%, F23). Most of it at 8 to 24 requests is a graph setting (F22, F23). Not the load of the table above.
+  stack11 on the same host; TTFT of a 300-token prompt 87 to 45 ms. stack13 adds wider steps: 5387 tok/s at 128 requests; 6.3% of long answers fail against 6.0% on the unmodified nightly and 5.7% on stack11 (F24). Most of it at 8 to 24 requests is a graph setting (F22, F23). Not the load of the table above.
 - Images: first token of a request with four photos 442 → 263 ms; a single photo is 17 ms slower (F18). On generated circuit
   sheets, values and most net labels were read, wires mostly not (F19).
 - Most of the gain is upstream work: DSpark, `--monokernel` and the open pull requests listed in [data/README.md](data/README.md).

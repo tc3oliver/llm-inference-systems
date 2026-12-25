@@ -25,7 +25,7 @@ is included. Unless a row says otherwise, runs are from 2026-12-23 and 2026-12-2
 | `image-pauses.csv` | 30 | `scripts/imgperf.py`; longest gap between tokens of eight decodes while such a request arrives | Measured |
 | `steady-load.csv` | 326 | starts on 2026-12-25 on a second host of the same type; `steady` = `scripts/steady.py`, `steady-mixed` = `scripts/steady2.py`, `steadyhi` = the same as `steady` with 32 to 128 requests and TTFT, `steadyhi2` 128 to 256, `batch` = `scripts/sweep.py` with levels 1 to 64 | Measured |
 | `lone-ttft.csv` | 133 | same host; one request at a time, 12 new prompts per cell, ms | Measured |
-| `long-answers-64.csv` | 60 | `scripts/essay*.py`: 64 requests at a time; `essay` has eight prompts 16 times, `essay2` and `essay3` 384 different ones each; a letter at the end is a repeat, `hi` the same with 128 requests | Measured |
+| `long-answers-64.csv` | 84 | `scripts/essay*.py`: 64 requests at a time; `essay` has eight prompts 16 times, `essay2` and `essay3` 384 different ones each; a letter at the end is a repeat, `hi` the same with 128 requests | Measured |
 | `image-answers-hard.csv` | 72 | `scripts/visionhard.py`, 552 questions per start | Measured |
 | `generated-schematics.csv` | 7 | `scripts/schem.py`; correct answers per question type on 16 generated circuit sheets | Observed |
 | `mixed-load-images.csv` | 1 | `scripts/soakvl.py`, 25 minutes, one request in five with images | Observed |
