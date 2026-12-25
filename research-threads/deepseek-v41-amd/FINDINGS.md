@@ -2,6 +2,34 @@
 
 Newest first. Builds and columns are described in [data/README.md](data/README.md).
 
+## F24. More requests at once, experts for 512 rows, a rounding difference (measured)
+
+Three changes on stack12, each with two or more starts. **Not released: more long answers end without an answer than on stack11, see F23.**
+
+- `VLLM_DSV41_GFX942_PREFILL_WS_MIN_ROWS=257` (1024 before): TTFT of a lone request 45 to 40 ms at 300 tokens, 60 to 50 at 700, 63 to 52 at
+  1000. Throughput within 1%.
+- `--max-num-seqs 128` in place of 64: with 96 and 128 requests 4604 and 4816 tok/s against 3901 and 3869, and a TTFT of 135 and 140 ms against
+  3.3 and 6.7 s, which was waiting time. Up to 64 requests nothing changes. Each request gets 65, 50 and 39 tok/s at 64, 96 and 128. The KV
+  cache is 0.4% smaller. A limit of 256, one start without quality checks: 5191 and 6029 tok/s at 192 and 256 requests, 29 and 25 each.
+- The large-step expert kernel up to 512 rows, 256 before. Microseconds a layer at 320 / 384 / 512 rows, one GPU: 520 / 549 / 650, against 971 /
+  1051 / 1151 and 770 / 825 / 944 for the two older ways. On the server, limit 128: 4700 and 5387 tok/s at 96 and 128 requests (+2 and +12%),
+  up to 64 requests +0 to +2%. TTFT at 96 and 128 requests rises to 155 and 175 ms.
+
+With all three: GSM8K, first 400, 97.0%; 222 image questions all right; 25 minutes with up to 128 requests, 12,746 requests of which 2,647 with
+images, no wrong answer, no failed request, longest gap 0.5 s.
+
+**Rounding.** `VLLM_USE_BREAKABLE_CUDAGRAPH=1` turns `torch.compile` off, and custom ops then default to on. The clamped SwiGLU of the shared
+expert changes from the compiled version (FP32, rounded once) to the `_C` kernel, which rounds silu(gate) to BF16 before the product. With real
+weights and synthetic inputs 26% of the outputs differ, and the error against FP64 is 2.4e-3 in place of 1.7e-3. A small Triton kernel gives the bits of the
+compiled version at 1 to 2000 rows and takes 1.9 us in a graph against 2.4. It did not lower the number of missing long answers (F23). The
+monokernel has the same double rounding in both modes; it was left as it is.
+
+**Tried and not used.** An own Triton BF16 GEMM for the linear layers of 192 and 384 rows: 2 to 88% slower than `F.linear` for all seven shapes.
+**Where the time goes** (profile, one rank, 64 requests): GPU busy 98 to 99%; experts 39%, linear layers 17%, all-reduce 12%, sparse attention 9%,
+hyper-connections 6%.
+
+Data: [steady-load.csv](data/steady-load.csv), [lone-ttft.csv](data/lone-ttft.csv), [long-answers-64.csv](data/long-answers-64.csv)
+
 ## F23. stack12: 23 to 33% more steady throughput than stack11, and a fix for image tokens (measured)
 
 stack12 is stack11 with the kernels of F22, the expert kernel also for steps that take in a prompt (8 to 256 rows, before 49 to 256 rows
@@ -18,9 +46,10 @@ without prompts), and the image fix below. It is run with the graph settings of 
 - GSM8K, first 400: 97.0% (stack11 97.0%). 222 image questions: all right.
 - 25 minutes of mixed load from the image, no wrong answer, no failed request, longest gap 0.6 s: 6668 text requests, and 7080 requests of
   which 1478 had images. 15 and 12 answers were still in the reasoning at the token limit.
-- Empty long answers at 64 requests, four starts each: stack11 72 of 1408, F22's build 88 of 1408 (Fisher exact p = 0.22); loops 57 and 76
-  (p = 0.11). A small increase is not excluded. stack12: 19 of 384, one start. With 384 different prompts, stack11 had 27 without
-  DSpark and 15 with it (p = 0.08), so DSpark is not the cause.
+- **Correction: long answers without an answer are more frequent than on stack11.** 384 prompts, temperature 0, limit 6000 tokens, 64 or 128
+  requests: stack11 310 of 5760 (5.4%), stack12 247 of 3840 (6.4%), matched by prompt p = 0.014. The first samples were too small to show it.
+  About four in five are loops in the reasoning, on every build. In a separate round of 3072 each: stack11 176 (5.7%), the build of F24 211 (6.9%, p = 0.04),
+  the same without piecewise graphs 190 (6.2%, p = 0.41). No single change could be named. The unmodified nightly is being measured.
 - First start with an empty kernel cache about 15 minutes, later ones 8 to 9.
 
 **Image fix.** In stack11, prompt steps below 1024 rows with image input on chose the experts of image tokens with the bias for text (`bias`

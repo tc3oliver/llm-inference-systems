@@ -14,3 +14,48 @@ stack11+piecewise+moe+sparse,e2cand,essay2,384,24,20,34
 stack11+piecewise+moe+sparse+image-fix,e3rc1,essay2,384,21,18,33
 stack11+piecewise+moe+sparse+image-fix,e3rc1,essay3,384,20,19,28
 stack12,lspwc,essay2,384,19,16,27
+stack12+ws257+limit128,seq128b,essayhi,384,28,22,35
+stack12+ws257+limit128,essq,essay2,384,31,25,40
+stack12+ws257+limit128,essq,essay2hi,384,19,14,32
+stack12+ws257+limit128,essq,essay3,384,21,16,27
+stack12+ws257+limit128,essq,essayhi,384,25,17,30
+stack12+limit128,essr,essay2,384,25,22,36
+stack12+limit128,essr,essay2hi,384,35,28,41
+stack12+limit128,essr,essay3,384,24,18,29
+stack12+limit128,essr,essayhi,384,20,16,26
+stack12+experts512+ws513+limit128,ls512b,essay2,384,28,24,34
+stack12+experts512+ws513+limit128,ls512b,essay2hi,384,22,20,31
+stack12+experts512+ws513+limit128,ls512b,essay3,384,23,23,24
+stack12+experts512+ws513+limit128,ls512b,essayhi,384,19,15,27
+stack12+experts512+act32+ws513+limit128,ess13,essay2,384,33,30,38
+stack12+experts512+act32+ws513+limit128,ess13,essay2b,384,25,22,31
+stack12+experts512+act32+ws513+limit128,ess13,essay2c,384,35,30,46
+stack12+experts512+act32+ws513+limit128,ess13,essay2d,384,27,25,36
+stack12+experts512+act32+ws513+limit128,ess13,essay3,384,25,19,31
+stack12+experts512+act32+ws513+limit128,ess13,essay3b,384,21,16,25
+stack12+experts512+act32+ws513+limit128,ess13,essay3c,384,26,19,33
+stack12+experts512+act32+ws513+limit128,ess13,essay3d,384,19,16,25
+stack12+experts512+act32+ws513+limit128 without piecewise,ess13d,essay2,384,31,25,39
+stack12+experts512+act32+ws513+limit128 without piecewise,ess13d,essay2b,384,28,24,36
+stack12+experts512+act32+ws513+limit128 without piecewise,ess13d,essay2c,384,29,22,35
+stack12+experts512+act32+ws513+limit128 without piecewise,ess13d,essay2d,384,21,15,29
+stack12+experts512+act32+ws513+limit128 without piecewise,ess13d,essay3,384,21,17,25
+stack12+experts512+act32+ws513+limit128 without piecewise,ess13d,essay3b,384,25,24,33
+stack12+experts512+act32+ws513+limit128 without piecewise,ess13d,essay3c,384,15,12,21
+stack12+experts512+act32+ws513+limit128 without piecewise,ess13d,essay3d,384,20,16,26
+stack11,ess11,essay2,384,23,19,32
+stack11,ess11,essay2b,384,25,21,29
+stack11,ess11,essay3,384,18,14,22
+stack11,ess11,essay3b,384,15,12,25
+stack11,ess11c,essay2,384,26,20,32
+stack11,ess11c,essay2b,384,27,22,32
+stack11,ess11c,essay2c,384,31,25,39
+stack11,ess11c,essay2d,384,25,20,37
+stack11,ess11c,essay3,384,16,14,20
+stack11,ess11c,essay3b,384,16,11,22
+stack11,ess11c,essay3c,384,18,16,26
+stack11,ess11c,essay3d,384,17,14,28
+stack11+piecewise,esspw,essay2,384,25,20,35
+stack11+piecewise,esspw,essay2b,384,25,18,30
+stack11+piecewise,esspw,essay3,384,14,12,18
+stack11+piecewise,esspw,essay3b,384,32,26,39

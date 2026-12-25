@@ -23,9 +23,9 @@ is included. Unless a row says otherwise, runs are from 2026-12-23 and 2026-12-2
 | `image-answers.csv` | 54 | `scripts/vision.py`; generated images with a known answer. `edge` puts the image across token 8192 (not in the build `D` row, see the token columns), `busy_` runs beside six decodes | Observed |
 | `image-latency.csv` | 220 | `scripts/imgperf.py`; TTFT and rate by content: `text`, `photo`, `page`, `photo4` (four photos) | Measured |
 | `image-pauses.csv` | 30 | `scripts/imgperf.py`; longest gap between tokens of eight decodes while such a request arrives | Measured |
-| `steady-load.csv` | 265 | starts on 2026-12-25 on a second host of the same type; `steady` = `scripts/steady.py`, `steady-mixed` = `scripts/steady2.py`, `batch` = `scripts/sweep.py` with levels 1 to 64 | Measured |
-| `lone-ttft.csv` | 77 | same host; one request at a time, 12 new prompts per cell, ms | Measured |
-| `long-answers-64.csv` | 15 | `scripts/essay*.py`: 64 requests at a time; `essay` has eight prompts 16 times, `essay2` and `essay3` 384 different ones each | Measured |
+| `steady-load.csv` | 326 | starts on 2026-12-25 on a second host of the same type; `steady` = `scripts/steady.py`, `steady-mixed` = `scripts/steady2.py`, `steadyhi` = the same as `steady` with 32 to 128 requests and TTFT, `steadyhi2` 128 to 256, `batch` = `scripts/sweep.py` with levels 1 to 64 | Measured |
+| `lone-ttft.csv` | 133 | same host; one request at a time, 12 new prompts per cell, ms | Measured |
+| `long-answers-64.csv` | 60 | `scripts/essay*.py`: 64 requests at a time; `essay` has eight prompts 16 times, `essay2` and `essay3` 384 different ones each; a letter at the end is a repeat, `hi` the same with 128 requests | Measured |
 | `image-answers-hard.csv` | 72 | `scripts/visionhard.py`, 552 questions per start | Measured |
 | `generated-schematics.csv` | 7 | `scripts/schem.py`; correct answers per question type on 16 generated circuit sheets | Observed |
 | `mixed-load-images.csv` | 1 | `scripts/soakvl.py`, 25 minutes, one request in five with images | Observed |
@@ -41,6 +41,9 @@ One server start is one `start_utc` on one set of `gpus`; the two halves sometim
 |---|---|
 | `v0.33.0` | vLLM v0.33.0 release image |
 | `nightly` | vLLM nightly c389fd6fa0, unmodified, without `--monokernel` |
+| `stack12+ws257`, `+ws513` | stack12 (F23) with `VLLM_DSV41_GFX942_PREFILL_WS_MIN_ROWS` at that value |
+| `+limit128`, `+limit256` | `--max-num-seqs` at that value, 64 otherwise |
+| `+experts512`, `+act32` | the large-step expert kernel up to 512 rows; the clamped SwiGLU rounded once (F24) |
 | `nightly-mono` | the same, TP8, with `--monokernel` |
 | `nightly-mono+pausefix` | the same with vllm-project/vllm#77345 |
 | `A` | nightly with vLLM #70294, #69290, #75800, #71704, #73473, #75980, #60076, part of #71183, and AITER v0.1.32 with ROCm/aiter#8454; `--monokernel` |
