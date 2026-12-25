@@ -1,0 +1,16 @@
+build,start,script,essays,no_answer,repeats,at_limit
+stack11 without DSpark,essay0,essay,128,4,3,9
+stack11 without DSpark,e2base,essay2,384,27,21,31
+stack11,c3b,essay,128,10,6,14
+stack11,refa,essay,128,9,6,17
+stack11,e2ds,essay2,384,15,13,28
+stack11,e3ds,essay2,384,21,18,31
+stack11,e3ds,essay3,384,17,14,23
+stack11+piecewise,pw2,essay,128,8,5,8
+stack11+moe,p2b,essay,128,12,10,16
+stack11+piecewise+moe+sparse,s12pwa,essay,128,14,11,20
+stack11+piecewise+moe+sparse,s12pwc,essay,128,9,8,12
+stack11+piecewise+moe+sparse,e2cand,essay2,384,24,20,34
+stack11+piecewise+moe+sparse+image-fix,e3rc1,essay2,384,21,18,33
+stack11+piecewise+moe+sparse+image-fix,e3rc1,essay3,384,20,19,28
+stack12,lspwc,essay2,384,19,16,27

@@ -2,6 +2,36 @@
 
 Newest first. Builds and columns are described in [data/README.md](data/README.md).
 
+## F23. stack12: 23 to 33% more steady throughput than stack11, and a fix for image tokens (measured)
+
+stack12 is stack11 with the kernels of F22, the expert kernel also for steps that take in a prompt (8 to 256 rows, before 49 to 256 rows
+without prompts), and the image fix below. It is run with the graph settings of F22. `steady.py`, tok/s:
+
+| requests | 8 | 16 | 24 | 32 | 48 | 64 |
+|---|---:|---:|---:|---:|---:|---:|
+| stack11 (4 starts) | 1275 | 1644 | 1837 | 2016 | 2528 | 2920 |
+| stack12 (3 starts, both GPU halves) | 1571 | 2036 | 2333 | 2678 | 3323 | 3872 |
+
+- The expert kernel on prompt steps adds 1 / 2 / 2 / 4 / 6 / 6% to F22 (two starts each on one half). It uses MXFP8 activations for prompt rows
+  too, so the numbers change slightly there.
+- Batches that start together: +1 to +3% at 8 to 24 requests, 8 / 16-17 / 18% at 32 / 48 / 64.
+- GSM8K, first 400: 97.0% (stack11 97.0%). 222 image questions: all right.
+- 25 minutes of mixed load from the image, no wrong answer, no failed request, longest gap 0.6 s: 6668 text requests, and 7080 requests of
+  which 1478 had images. 15 and 12 answers were still in the reasoning at the token limit.
+- Empty long answers at 64 requests, four starts each: stack11 72 of 1408, F22's build 88 of 1408 (Fisher exact p = 0.22); loops 57 and 76
+  (p = 0.11). A small increase is not excluded. stack12: 19 of 384, one start. With 384 different prompts, stack11 had 27 without
+  DSpark and 15 with it (p = 0.08), so DSpark is not the cause.
+- First start with an empty kernel cache about 15 minutes, later ones 8 to 9.
+
+**Image fix.** In stack11, prompt steps below 1024 rows with image input on chose the experts of image tokens with the bias for text (`bias`
+in place of `bias_vl`). With the real gate weights and synthetic inputs, 56-99% of image rows had at least one wrong expert of six, text rows none; after
+the fix none. On 432 hard image questions (`visionhard.py`) 77 answers changed, right 320 before and 327 after (McNemar p = 0.37), so a
+better score is not established. The control group above 1024 rows did not change. Two starts without the fix gave 432 equal answers.
+Speed is unchanged. Known gap, from the source only: a step that adds a single prompt token which is an image token can still use the text bias.
+
+Data: [steady-load.csv](data/steady-load.csv), [lone-ttft.csv](data/lone-ttft.csv), [long-answers-64.csv](data/long-answers-64.csv),
+[image-answers-hard.csv](data/image-answers-hard.csv)
+
 ## F22. Prefill graphs and two new kernels: 20 to 28% more steady throughput, half the TTFT of short prompts (measured)
 
 Three changes on stack11, image input on, five draft tokens, adaptive verification:
@@ -30,7 +60,7 @@ Three changes on stack11, image input on, five draft tokens, adaptive verificati
 - Empty long answers at 64 requests (F15): 19 of 256 before, 23 of 256 after. The test has eight prompts, 16 times each.
 - With the expert kernel alone, batches of 8 to 24 had a TTFT of 297-299 ms against 191-287. The cause was not found; it did not occur
   together with the graphs. One start.
-- Not yet tested: long mixed load.
+- Long mixed load: see F23.
 - Tried and not used: with image input on, skip the replay of the last 128 rows for the middle chunks of a long prompt. TTFT at 32000 tokens
   786 to 766 ms (-2.5%), nothing at other lengths, same answers. Below the 3% limit.
 

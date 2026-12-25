@@ -23,8 +23,10 @@ is included. Unless a row says otherwise, runs are from 2026-12-23 and 2026-12-2
 | `image-answers.csv` | 54 | `scripts/vision.py`; generated images with a known answer. `edge` puts the image across token 8192 (not in the build `D` row, see the token columns), `busy_` runs beside six decodes | Observed |
 | `image-latency.csv` | 220 | `scripts/imgperf.py`; TTFT and rate by content: `text`, `photo`, `page`, `photo4` (four photos) | Measured |
 | `image-pauses.csv` | 30 | `scripts/imgperf.py`; longest gap between tokens of eight decodes while such a request arrives | Measured |
-| `steady-load.csv` | 195 | starts on 2026-12-25 on a second host of the same type; `steady` = `scripts/steady.py`, `steady-mixed` = `scripts/steady2.py`, `batch` = `scripts/sweep.py` with levels 1 to 64 | Measured |
-| `lone-ttft.csv` | 42 | same host; one request at a time, 12 new prompts per cell, ms | Measured |
+| `steady-load.csv` | 265 | starts on 2026-12-25 on a second host of the same type; `steady` = `scripts/steady.py`, `steady-mixed` = `scripts/steady2.py`, `batch` = `scripts/sweep.py` with levels 1 to 64 | Measured |
+| `lone-ttft.csv` | 77 | same host; one request at a time, 12 new prompts per cell, ms | Measured |
+| `long-answers-64.csv` | 15 | `scripts/essay*.py`: 64 requests at a time; `essay` has eight prompts 16 times, `essay2` and `essay3` 384 different ones each | Measured |
+| `image-answers-hard.csv` | 72 | `scripts/visionhard.py`, 552 questions per start | Measured |
 | `generated-schematics.csv` | 7 | `scripts/schem.py`; correct answers per question type on 16 generated circuit sheets | Observed |
 | `mixed-load-images.csv` | 1 | `scripts/soakvl.py`, 25 minutes, one request in five with images | Observed |
 | `transcribed.csv` | 8 | eight numbers copied from profiler and kernel-timing output; the traces are not published | Observed |
