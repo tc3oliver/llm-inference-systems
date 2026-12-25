@@ -2,6 +2,32 @@
 
 Newest first. Builds and columns are described in [data/README.md](data/README.md).
 
+## F21. Two row blocks for monokernel steps of 49 to 72 rows: faster steps, no faster server (measured, one start)
+
+The step cost measured at startup fell from 23.5 to 20.8 ms at 56 rows and from 24.2 to 23.0 ms at 64 rows; output is bit-identical to the
+general path. Throughput did not follow: against two starts of stack11 the 13 cells differ by -3.1% to +0.4%, within the spread between
+starts. In the profile of stack11 at 32 requests, steps above 48 rows had 96 or 112 rows, where this path is not used. Not adopted.
+
+Data: [steady-load.csv](data/steady-load.csv), start `r1b`
+
+## F20. DSpark under steady load: slower at 16 to 48 requests with equal output lengths (measured; cause open)
+
+`steady.py` keeps exactly n requests running and counts the middle 30 s, 400 output tokens each, tok/s. With DSpark: mean of two starts, at
+most 2.4% apart. Without: one start.
+
+| requests | 8 | 16 | 24 | 32 | 48 | 64 |
+|---|---:|---:|---:|---:|---:|---:|
+| DSpark, adaptive verification | 1273 | 1644 | 1833 | 2021 | 2537 | 2937 |
+| no DSpark | 1143 | 1792 | 2172 | 2426 | 2834 | 2434 |
+
+- Do not switch DSpark off because of this table. With equal lengths and no drafts the requests finish together, so their successors enter in
+  one step; with drafts they enter one by one. A replay puts 32 requests of mixed length at about 2010 with and 1810 without DSpark. That is an
+  estimate, not a measurement.
+- The same replay needs about 60-72 ms for a step that takes in a new prompt. Not confirmed yet.
+- This corrects F11's reading for 32 requests, which came from batches that start together.
+
+Data: [steady-load.csv](data/steady-load.csv), starts `c1b`, `c2b`, `n1b`
+
 ## F19. Generated circuit sheets: text was read, wires mostly not (observed, one start per limit)
 
 Sixteen generated A3 sheets, 96 parts each; values in 1.8 mm text, net labels slightly smaller (size 26 against 30). Build

@@ -1,7 +1,7 @@
 # DeepSeek-V4.1-Flash on MI300X: data
 
 Nothing here is smoothed or back-filled. An empty cell was not measured. No prompt or model output
-is included. All runs are from 2026-12-23 and 2026-12-24 (UTC), checkpoint
+is included. Unless a row says otherwise, runs are from 2026-12-23 and 2026-12-24 (UTC), checkpoint
 `deepseek-ai/DeepSeek-V4.1-Flash-1214` at `1589ebaa`, one host with eight MI300X.
 
 | file | rows | what | evidence |
@@ -23,6 +23,7 @@ is included. All runs are from 2026-12-23 and 2026-12-24 (UTC), checkpoint
 | `image-answers.csv` | 54 | `scripts/vision.py`; generated images with a known answer. `edge` puts the image across token 8192 (not in the build `D` row, see the token columns), `busy_` runs beside six decodes | Observed |
 | `image-latency.csv` | 220 | `scripts/imgperf.py`; TTFT and rate by content: `text`, `photo`, `page`, `photo4` (four photos) | Measured |
 | `image-pauses.csv` | 30 | `scripts/imgperf.py`; longest gap between tokens of eight decodes while such a request arrives | Measured |
+| `steady-load.csv` | 52 | four starts on 2026-12-25 on a second host of the same type; `steady` = `scripts/steady.py`, `batch` = `scripts/sweep.py` with levels 1 to 64 | Measured |
 | `generated-schematics.csv` | 7 | `scripts/schem.py`; correct answers per question type on 16 generated circuit sheets | Observed |
 | `mixed-load-images.csv` | 1 | `scripts/soakvl.py`, 25 minutes, one request in five with images | Observed |
 | `transcribed.csv` | 8 | eight numbers copied from profiler and kernel-timing output; the traces are not published | Observed |
