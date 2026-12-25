@@ -2,6 +2,40 @@
 
 Newest first. Builds and columns are described in [data/README.md](data/README.md).
 
+## F22. Prefill graphs and two new kernels: 20 to 28% more steady throughput, half the TTFT of short prompts (measured)
+
+Three changes on stack11, image input on, five draft tokens, adaptive verification:
+
+- Piecewise graphs, settings only: `VLLM_USE_BREAKABLE_CUDAGRAPH=1` and `cudagraph_mode` `FULL_AND_PIECEWISE`, in place of `0` and
+  `FULL_DECODE_ONLY`. Steps that take in a prompt then run from graphs up to 512 rows.
+- A faster expert kernel for steps of 49 to 256 rows. Identical output in about 181,000 comparisons with the old one.
+- A sparse attention kernel, estimated at 1.3-4.5% of a 64 to 256-row step. Not measured alone on a server.
+
+`steady.py`, tok/s, mean of the starts:
+
+| requests | 8 | 16 | 24 | 32 | 48 | 64 |
+|---|---:|---:|---:|---:|---:|---:|
+| stack11 (4 starts) | 1275 | 1644 | 1837 | 2016 | 2528 | 2920 |
+| piecewise graphs (2) | 1524 | 1983 | 2221 | 2341 | 2762 | 3202 |
+| new expert kernel alone (1) | 1266 | 1633 | 1852 | 2188 | 2713 | 3225 |
+| all three (3) | 1539 | 1984 | 2259 | 2561 | 3113 | 3634 |
+
+- Starts on both GPU halves agree: against the baseline of the same half, all three together gave +20 to +25% and +21 to +28%. The graphs do
+  the work at 8 to 24 requests, the kernels add 10 to 14% from 32 up.
+- Batches that start together (`sweep.py`) gain only 1-2% at 8 to 24 requests and 7 / 16 / 18% at 32 / 48 / 64, and 7% for one request.
+- Median TTFT of a lone request, one start of stack11, three of all three together: 300 tokens 86.6 to 45 ms, 1000 tokens 89.6 to 63,
+  2000 tokens 84.9 to 75, 8000 tokens 200 to 197, 32000 tokens 794 to 782, 1500 new tokens after 20000 cached 108 to 92.
+- Cost: graphs take 7.75 GiB per GPU, before 2.60, and the KV cache is 0.5% smaller.
+- GSM8K, first 400: 97.0% before, 97.0 and 96.8% after. 222 image questions: all right before and after.
+- Empty long answers at 64 requests (F15): 19 of 256 before, 23 of 256 after. The test has eight prompts, 16 times each.
+- With the expert kernel alone, batches of 8 to 24 had a TTFT of 297-299 ms against 191-287. The cause was not found; it did not occur
+  together with the graphs. One start.
+- Not yet tested: long mixed load.
+- Tried and not used: with image input on, skip the replay of the last 128 rows for the middle chunks of a long prompt. TTFT at 32000 tokens
+  786 to 766 ms (-2.5%), nothing at other lengths, same answers. Below the 3% limit.
+
+Data: [steady-load.csv](data/steady-load.csv), [lone-ttft.csv](data/lone-ttft.csv)
+
 ## F21. Two row blocks for monokernel steps of 49 to 72 rows: faster steps, no faster server (measured, one start)
 
 The step cost measured at startup fell from 23.5 to 20.8 ms at 56 rows and from 24.2 to 23.0 ms at 64 rows; output is bit-identical to the
@@ -10,7 +44,7 @@ starts. In the profile of stack11 at 32 requests, steps above 48 rows had 96 or 
 
 Data: [steady-load.csv](data/steady-load.csv), start `r1b`
 
-## F20. DSpark under steady load: slower at 16 to 48 requests with equal output lengths (measured; cause open)
+## F20. DSpark under steady load: slower at 16 to 48 requests with equal output lengths, ahead with mixed lengths (measured)
 
 `steady.py` keeps exactly n requests running and counts the middle 30 s, 400 output tokens each, tok/s. With DSpark: mean of two starts, at
 most 2.4% apart. Without: one start.
@@ -21,9 +55,14 @@ most 2.4% apart. Without: one start.
 | no DSpark | 1143 | 1792 | 2172 | 2426 | 2834 | 2434 |
 
 - Do not switch DSpark off because of this table. With equal lengths and no drafts the requests finish together, so their successors enter in
-  one step; with drafts they enter one by one. A replay puts 32 requests of mixed length at about 2010 with and 1810 without DSpark. That is an
-  estimate, not a measurement.
-- The same replay needs about 60-72 ms for a step that takes in a new prompt. Not confirmed yet.
+  one step. With output lengths from 200 to 600 tokens (`steady2.py`, one start each) DSpark is ahead everywhere:
+
+| requests | 8 | 16 | 24 | 32 | 48 | 64 |
+|---|---:|---:|---:|---:|---:|---:|
+| DSpark, adaptive verification | 1252 | 1624 | 1832 | 1942 | 2516 | 2983 |
+| no DSpark | 1000 | 1296 | 1525 | 1718 | 1930 | 1885 |
+
+- What held DSpark back were the steps that take in a prompt: they ran without graphs. F22 fixes that.
 - This corrects F11's reading for 32 requests, which came from batches that start together.
 
 Data: [steady-load.csv](data/steady-load.csv), starts `c1b`, `c2b`, `n1b`
