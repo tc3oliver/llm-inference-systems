@@ -83,3 +83,11 @@ nightly without DSpark,essn2,essay3,384,21,15,26
 nightly without DSpark,essn2,essay3b,384,15,11,24
 nightly without DSpark,essn2,essay3c,384,15,9,24
 nightly without DSpark,essn2,essay3d,384,19,11,23
+stack12+experts512+act32+ws513+limit128 without piecewise,ng2,essay2,384,28,26,34
+stack12+experts512+act32+ws513+limit128 without piecewise,ng2,essay2b,384,31,25,41
+stack12+experts512+act32+ws513+limit128 without piecewise,ng2,essay2c,384,22,18,34
+stack12+experts512+act32+ws513+limit128 without piecewise,ng2,essay2d,384,26,22,32
+stack12+experts512+act32+ws513+limit128 without piecewise,ng2,essay3,384,13,11,17
+stack12+experts512+act32+ws513+limit128 without piecewise,ng2,essay3b,384,20,13,31
+stack12+experts512+act32+ws513+limit128 without piecewise,ng2,essay3c,384,17,14,19
+stack12+experts512+act32+ws513+limit128 without piecewise,ng2,essay3d,384,19,17,28

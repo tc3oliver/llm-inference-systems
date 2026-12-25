@@ -132,3 +132,31 @@ stack12+experts512+act32+ws513+limit128,fix2,cold-2000,2000,12,74.0,73.5,76.6
 stack12+experts512+act32+ws513+limit128,fix2,cold-8000,8017,12,195.3,195.0,196.3
 stack12+experts512+act32+ws513+limit128,fix2,cold-32000,32034,12,773.7,772.4,782.9
 stack12+experts512+act32+ws513+limit128,fix2,cached-20000+1500,21538,12,89.8,89.0,91.9
+stack13 without DSpark,nods,cold-300,300,12,47.3,47.1,47.9
+stack13 without DSpark,nods,cold-700,700,12,48.8,48.5,49.1
+stack13 without DSpark,nods,cold-1000,1002,12,50.7,50.4,51.2
+stack13 without DSpark,nods,cold-2000,2000,12,73.6,73.3,75.8
+stack13 without DSpark,nods,cold-8000,8017,12,196.3,195.9,198.8
+stack13 without DSpark,nods,cold-32000,32034,12,770.1,768.7,776.2
+stack13 without DSpark,nods,cached-20000+1500,21538,12,89.8,89.3,93.1
+stack12+experts512+act32+ws513+limit128,ds5,cold-300,300,12,36.6,36.2,41.2
+stack12+experts512+act32+ws513+limit128,ds5,cold-700,700,12,50.4,50.0,54.4
+stack12+experts512+act32+ws513+limit128,ds5,cold-1000,1002,12,51.4,51.0,55.1
+stack12+experts512+act32+ws513+limit128,ds5,cold-2000,2000,12,74.5,73.8,77.2
+stack12+experts512+act32+ws513+limit128,ds5,cold-8000,8017,12,196.5,195.5,197.0
+stack12+experts512+act32+ws513+limit128,ds5,cold-32000,32034,12,777.5,776.4,789.6
+stack12+experts512+act32+ws513+limit128,ds5,cached-20000+1500,21538,12,90.9,90.4,91.4
+stack12+experts512+act32+ws513+limit128,s13,cold-300,300,12,36.8,36.5,41.3
+stack12+experts512+act32+ws513+limit128,s13,cold-700,700,12,50.9,50.0,54.2
+stack12+experts512+act32+ws513+limit128,s13,cold-1000,1002,12,51.2,50.8,54.9
+stack12+experts512+act32+ws513+limit128,s13,cold-2000,2000,12,74.2,73.2,76.5
+stack12+experts512+act32+ws513+limit128,s13,cold-8000,8017,12,195.4,195.1,197.0
+stack12+experts512+act32+ws513+limit128,s13,cold-32000,32034,12,777.3,773.9,778.6
+stack12+experts512+act32+ws513+limit128,s13,cached-20000+1500,21538,12,91.5,90.0,93.6
+stack12+experts512+act32+ws513+limit128 without piecewise,ng2,cold-300,300,12,70.9,70.1,89.3
+stack12+experts512+act32+ws513+limit128 without piecewise,ng2,cold-700,700,12,73.7,73.2,77.4
+stack12+experts512+act32+ws513+limit128 without piecewise,ng2,cold-1000,1002,12,73.9,73.4,77.6
+stack12+experts512+act32+ws513+limit128 without piecewise,ng2,cold-2000,2000,12,76.0,75.5,78.9
+stack12+experts512+act32+ws513+limit128 without piecewise,ng2,cold-8000,8017,12,197.7,197.2,198.7
+stack12+experts512+act32+ws513+limit128 without piecewise,ng2,cold-32000,32034,12,786.6,784.5,815.3
+stack12+experts512+act32+ws513+limit128 without piecewise,ng2,cached-20000+1500,21538,12,99.0,97.7,100.0

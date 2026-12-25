@@ -325,3 +325,35 @@ stack12+experts512+act32+ws513+limit128,fix2,steadyhi,32,2671.0,96
 stack12+experts512+act32+ws513+limit128,fix2,steadyhi,64,3878.6,132
 stack12+experts512+act32+ws513+limit128,fix2,steadyhi,96,4705.9,155
 stack12+experts512+act32+ws513+limit128,fix2,steadyhi,128,5373.7,175
+stack13 without DSpark,nods,steady-mixed,8,1181.4,
+stack13 without DSpark,nods,steady-mixed,16,1632.7,
+stack13 without DSpark,nods,steady-mixed,32,2190.5,
+stack13 without DSpark,nods,steady-mixed,64,2664.8,
+stack13 without DSpark,nods,steady-mixed,96,3330.3,
+stack13 without DSpark,nods,steady-mixed,128,3935.3,
+stack12+experts512+act32+ws513+limit128,ds5,steady-mixed,8,1557.4,
+stack12+experts512+act32+ws513+limit128,ds5,steady-mixed,16,2008.0,
+stack12+experts512+act32+ws513+limit128,ds5,steady-mixed,32,2660.1,
+stack12+experts512+act32+ws513+limit128,ds5,steady-mixed,64,3876.7,
+stack12+experts512+act32+ws513+limit128,ds5,steady-mixed,96,4722.2,
+stack12+experts512+act32+ws513+limit128,ds5,steady-mixed,128,5363.5,
+stack12+experts512+act32+ws513+limit128,s13,steady,8,1573.1,
+stack12+experts512+act32+ws513+limit128,s13,steady,16,2037.3,
+stack12+experts512+act32+ws513+limit128,s13,steady,24,2337.4,
+stack12+experts512+act32+ws513+limit128,s13,steady,32,2654.6,
+stack12+experts512+act32+ws513+limit128,s13,steady,48,3325.4,
+stack12+experts512+act32+ws513+limit128,s13,steady,64,3888.5,
+stack12+experts512+act32+ws513+limit128,s13,steadyhi,32,2657.4,97
+stack12+experts512+act32+ws513+limit128,s13,steadyhi,64,3868.6,133
+stack12+experts512+act32+ws513+limit128,s13,steadyhi,96,4687.6,155
+stack12+experts512+act32+ws513+limit128,s13,steadyhi,128,5362.2,177
+stack12+experts512+act32+ws513+limit128 without piecewise,ng2,steady,8,1342.5,
+stack12+experts512+act32+ws513+limit128 without piecewise,ng2,steady,16,1772.6,
+stack12+experts512+act32+ws513+limit128 without piecewise,ng2,steady,24,2066.0,
+stack12+experts512+act32+ws513+limit128 without piecewise,ng2,steady,32,2438.7,
+stack12+experts512+act32+ws513+limit128 without piecewise,ng2,steady,48,3125.6,
+stack12+experts512+act32+ws513+limit128 without piecewise,ng2,steady,64,3612.6,
+stack12+experts512+act32+ws513+limit128 without piecewise,ng2,steadyhi,32,2425.5,109
+stack12+experts512+act32+ws513+limit128 without piecewise,ng2,steadyhi,64,3578.2,152
+stack12+experts512+act32+ws513+limit128 without piecewise,ng2,steadyhi,96,4381.2,170
+stack12+experts512+act32+ws513+limit128 without piecewise,ng2,steadyhi,128,5055.8,179

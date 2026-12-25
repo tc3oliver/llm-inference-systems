@@ -2,6 +2,26 @@
 
 Newest first. Builds and columns are described in [data/README.md](data/README.md).
 
+## F25. What is left on stack13: drafting stays on, all-reduce has less than 3% to give (measured)
+
+- **DSpark against none**, stack13, output lengths of 200 to 600 tokens, one start each, tok/s:
+
+  | requests | 8 | 16 | 32 | 64 | 96 | 128 |
+  |---|---:|---:|---:|---:|---:|---:|
+  | DSpark, adaptive verification | 1557 | 2008 | 2660 | 3877 | 4722 | 5364 |
+  | no DSpark | 1181 | 1633 | 2191 | 2665 | 3330 | 3935 |
+
+- **All-reduce** is 15% of GPU time at 96 and 128 requests. In a graph, 5120 wide BF16 on four GPUs, the kernel takes 40-44 / 58-60 / 75 us at 256 / 384 /
+  512 rows. Sending the same data one way without handshake or sum takes 30 / 43 / 56 us. That ceiling is 2.5 to 2.8% of a step. AITER's
+  two-shot kernel in two or three pieces would give 1.0 to 1.6%, estimated from the bench. Neither was built.
+- Profile at 128 requests, one rank: GPU busy 99%; experts 38%, linear layers 17%, all-reduce 15%, sparse attention 9%, hyper-connections 5%.
+- The image itself, one start: speed and answers as in F24; 25 minutes with up to 128 requests, 12,705 requests, no wrong answer, no failed
+  request, longest gap 0.6 s.
+- **Without piecewise graphs** stack13 reaches 1343 / 1773 / 2066 / 2439 / 3126 / 3613 tok/s at 8 / 16 / 24 / 32 / 48 / 64 requests (one start), and the TTFT of
+  300 tokens is 71 ms in place of 37. Long answers without an answer: 366 of 6144 against 390 of 6144 with the graphs (p = 0.31).
+
+Data: [steady-load.csv](data/steady-load.csv), starts `ds5`, `nods`, `ng2`, `s13`; [long-answers-64.csv](data/long-answers-64.csv)
+
 ## F24. More requests at once, experts for 512 rows, a rounding difference (measured)
 
 Three changes on stack12, each with two or more starts, and the rounding fix below: this is stack13, commit 0e6d7ff573.
@@ -24,19 +44,20 @@ weights and synthetic inputs 26% of the outputs differ, and the error against FP
 compiled version at 1 to 2000 rows and takes 1.9 us in a graph against 2.4. No lower number of missing long answers was shown. The
 monokernel has the same double rounding in both modes; it was left as it is.
 
-**Long answers without an answer.** Eight sets of 384 prompts a start, temperature 0, limit 6000 tokens, all in one evening:
+**Long answers without an answer.** Eight sets of 384 prompts a start, temperature 0, limit 6000 tokens, one evening and night:
 
 | build | starts | no answer | matched by prompt against stack11 |
 |---|---:|---:|---:|
 | stack11 | 1 | 176 of 3072 (5.7%) | |
 | unmodified nightly, no DSpark | 2 | 370 of 6144 (6.0%) | p = 0.54 |
-| stack13 without piecewise graphs | 1 | 190 of 3072 (6.2%) | p = 0.41 |
+| stack13 without piecewise graphs | 2 | 366 of 6144 (6.0%) | p = 0.63 |
 | stack13 | 2 | 390 of 6144 (6.3%) | p = 0.20 |
 
 - stack13 against the nightly: +0.3 points, 95% -0.5 to +1.2. The limit for release was an upper bound below 1.5 points. It was set after 1152 of the
   nightly's 6144 answers were in.
 - The rule set before that, against stack11, failed on the first 3072 answers: 211 (6.9%), p = 0.04.
-- With the earlier samples stack11 has 310 of 5760 (5.4%), so a loss of about one point against stack11 is not excluded.
+- With the earlier samples stack11 has 310 of 5760 (5.4%), and stack13 is
+  0.9 points higher, p = 0.009: a small loss against stack11 is likely. The nightly is 0.6 points higher than the same samples, p = 0.07.
 
 **Tried and not used.** An own Triton BF16 GEMM for the linear layers of 192 and 384 rows: 2 to 88% slower than `F.linear` for all seven shapes.
 **Where the time goes** (profile, one rank, 64 requests): GPU busy 98 to 99%; experts 39%, linear layers 17%, all-reduce 12%, sparse attention 9%,
