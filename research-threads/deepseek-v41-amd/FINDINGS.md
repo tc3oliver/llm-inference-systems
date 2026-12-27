@@ -2,6 +2,37 @@
 
 Newest first. Builds and columns are described in [data/README.md](data/README.md).
 
+## F26. stack13 against the first baseline (observed, not a matched pair)
+
+Same benchmark as F7 and the table in the README: `sweep.py` on the first host, `sweep7.py` on the second. They are the same file except the levels
+(1, 8, 16, 24, 32, 48, 64 requests in place of 1, 4, 7, 8, 10, 14, 16, 32, 64). Both: 64 natural-text prompts in the same order, 400 tokens with
+`ignore_eos`, temperature 0, three rounds a level, closed loop (every finished request is replaced at once), median of the rounds. The v0.33.0
+start of 2026-12-24 has no other server loaded on the host. stack13 is two starts of 2026-12-25 (the tag `s13`, and `fix2`, the same code mounted over the
+stack11 image). Output tok/s, mean of the starts:
+
+| requests | v0.33.0 | stack13 | ratio | stack13, the two starts |
+|---:|---:|---:|---:|---|
+| 1 | 93.0 | 491.1 | 5.28 | 490.3, 492.0 |
+| 8 | 470.1 | 1474.8 | 3.14 | 1436.8, 1512.8 |
+| 16 | 741.9 | 1936.4 | 2.61 | 1946.3, 1926.5 |
+| 24 | 890.7 | 2262.5 | 2.54 | 2258.1, 2266.9 |
+| 32 | 1125.6 | 2527.8 | 2.25 | 2518.8, 2536.8 |
+| 48 | 1337.9 | 3138.2 | 2.35 | 3133.1, 3143.4 |
+| 64 | 1611.9 | 3668.6 | 2.28 | 3676.6, 3660.5 |
+
+- **Not a matched pair.** They differ in vLLM version (v0.33.0 release image; a nightly with patches, F24), DSpark (off; five draft tokens with adaptive
+  verification), `--monokernel` (off; on), the patches and kernels of F22 to F24, `--max-num-seqs` (64; 128), graphs (decode only; full and piecewise),
+  image input (off with `--language-model-only`; on) and host (the first; the second, same type). The ratios are arithmetic over two runs of different
+  servers, not the effect of any one change. Evidence: observed; ratios derived. Whether the second host is as fast as the first is not established.
+- **Most of the gain is upstream work:** DSpark and `--monokernel` are not from this thread. What this thread adds is not separated here; F20 to F25 and
+  F12 give the parts that were measured against their own controls.
+- **TTFT of one request.** v0.33.0, `vllm bench serve`, 1024 random tokens, 128 output tokens: 111 ms (rounds 110.0, 111.1, 111.5; `latency.csv`). stack13,
+  `ttft.py`, 1002 random-word tokens, 12 prompts: 51.2 and 51.3 ms (`lone-ttft.csv`). The clients and prompt lengths differ slightly, so 2.2 times is
+  only a rough size.
+
+Data: [steady-load.csv](data/steady-load.csv) (client `batch`, starts `s13` and `fix2`), [concurrency.csv](data/concurrency.csv) (v0.33.0, start 20261224T025518Z),
+[latency.csv](data/latency.csv), [lone-ttft.csv](data/lone-ttft.csv)
+
 ## F25. What is left on stack13: drafting stays on, all-reduce has less than 3% to give (measured)
 
 - **DSpark against none**, stack13, output lengths of 200 to 600 tokens, one start each, tok/s:
@@ -91,6 +122,10 @@ in place of `bias_vl`). With the real gate weights and synthetic inputs, 56-99% 
 the fix none. On 432 hard image questions (`visionhard.py`) 77 answers changed, right 320 before and 327 after (McNemar p = 0.37), so a
 better score is not established. The control group above 1024 rows did not change. Two starts without the fix gave 432 equal answers.
 Speed is unchanged. Known gap, from the source only: a step that adds a single prompt token which is an image token can still use the text bias.
+Known limitation, read from the code and not measured: with `--language-model-only` the router of the V4.1 class keeps the `bias_vl` that the V4 base
+class gave it (the V4.1 class only replaces it when the server is not text-only), and that parameter is never loaded. The router then counts as having
+an image bias, and the monolithic expert path picks experts in a separate step instead of with the kernel's own routing (`moe_runner.py`). Only text-only servers
+are affected; the starts measured here had image input on.
 
 Data: [steady-load.csv](data/steady-load.csv), [lone-ttft.csv](data/lone-ttft.csv), [long-answers-64.csv](data/long-answers-64.csv),
 [image-answers-hard.csv](data/image-answers-hard.csv)

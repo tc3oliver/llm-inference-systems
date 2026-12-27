@@ -357,3 +357,17 @@ stack12+experts512+act32+ws513+limit128 without piecewise,ng2,steadyhi,32,2425.5
 stack12+experts512+act32+ws513+limit128 without piecewise,ng2,steadyhi,64,3578.2,152
 stack12+experts512+act32+ws513+limit128 without piecewise,ng2,steadyhi,96,4381.2,170
 stack12+experts512+act32+ws513+limit128 without piecewise,ng2,steadyhi,128,5055.8,179
+stack12+experts512+act32+ws513+limit128,s13,batch,1,490.3,27
+stack12+experts512+act32+ws513+limit128,s13,batch,8,1436.8,66
+stack12+experts512+act32+ws513+limit128,s13,batch,16,1946.3,107
+stack12+experts512+act32+ws513+limit128,s13,batch,24,2258.1,111
+stack12+experts512+act32+ws513+limit128,s13,batch,32,2518.8,123
+stack12+experts512+act32+ws513+limit128,s13,batch,48,3133.1,135
+stack12+experts512+act32+ws513+limit128,s13,batch,64,3676.6,251
+stack12+experts512+act32+ws513+limit128,fix2,batch,1,492.0,27
+stack12+experts512+act32+ws513+limit128,fix2,batch,8,1512.8,66
+stack12+experts512+act32+ws513+limit128,fix2,batch,16,1926.5,107
+stack12+experts512+act32+ws513+limit128,fix2,batch,24,2266.9,111
+stack12+experts512+act32+ws513+limit128,fix2,batch,32,2536.8,121
+stack12+experts512+act32+ws513+limit128,fix2,batch,48,3143.4,153
+stack12+experts512+act32+ws513+limit128,fix2,batch,64,3660.5,222

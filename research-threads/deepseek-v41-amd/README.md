@@ -3,18 +3,22 @@
 ## Result so far
 
 TP4 on four MI300X, natural text, output tok/s. The first column is the starting point, not a matched control: runtime version,
-DSpark, `--monokernel`, the prefill setting and patches all differ (F11, F17).
+DSpark, `--monokernel`, the prefill setting and patches all differ (F11, F17). The same holds for stack13 against it, which also ran on a
+second host of the same type (F26).
 
-| requests | v0.33.0, no DSpark | build D | final, also takes images |
-|---:|---:|---:|---:|
-| 1 | 93 | 441 | 443 |
-| 8 | 470 | 1381 | 1336 |
-| 16 | 742 | 1630 | 1791 |
-| 32 | 1126 | 1986 | 2222 |
-| 64 | 1612 | 2889 | 2946 |
+| requests | v0.33.0, no DSpark | build D | final, also takes images | stack13 |
+|---:|---:|---:|---:|---:|
+| 1 | 93 | 441 | 443 | 491 |
+| 8 | 470 | 1381 | 1336 | 1475 |
+| 16 | 742 | 1630 | 1791 | 1936 |
+| 32 | 1126 | 1986 | 2222 | 2528 |
+| 64 | 1612 | 2889 | 2946 | 3669 |
 
-- Means of the starts on 2026-12-24. Single starts of other builds were up to 5% faster at 1 to 16 requests (F4).
+- Means of the starts on 2026-12-24; stack13 is the mean of two starts on 2026-12-25 (8 requests: 1437 and 1513). Single starts of other
+  builds were up to 5% faster at 1 to 16 requests (F4).
 - Build D (F6) and the final build (F17) passed the accuracy and 25-minute load checks. Long greedy answers can still loop (F15). DSpark off is faster only for requests of equal length (F20).
+- stack13 against v0.33.0: 5.3 / 3.1 / 2.6 / 2.2 / 2.3 times at 1 / 8 / 16 / 32 / 64 requests (derived; observed, not a matched pair, F26). TTFT of one
+  request of about 1000 tokens 111 → 51 ms, from different clients and prompt lengths. Most of the gain is upstream work (below).
 - Newer build stack12, second host, requests arriving all the time: 1571 / 2036 / 2678 / 3872 tok/s at 8 / 16 / 32 / 64 requests, 23 to 33% above
   stack11 on the same host; TTFT of a 300-token prompt 87 to 45 ms. stack13 adds wider steps: 5387 tok/s at 128 requests; 6.3% of long answers fail against 6.0% on the unmodified nightly and 5.7% on stack11 (F24). Most of it at 8 to 24 requests is a graph setting (F22, F23). Not the load of the table above.
 - Images: first token of a request with four photos 442 → 263 ms; a single photo is 17 ms slower (F18). On generated circuit
@@ -26,7 +30,7 @@ DSpark, `--monokernel`, the prefill setting and patches all differ (F11, F17).
 
 ## Plan and setup
 
-- Status: in progress; results in [FINDINGS.md](FINDINGS.md) (F1-F25), data in [data/](data/README.md), measurement
+- Status: in progress; results in [FINDINGS.md](FINDINGS.md) (F1-F26), data in [data/](data/README.md), measurement
   scripts in `scripts/`. Server starts per arm are stated with each result.
 - Model ID, immutable revision, license: `deepseek-ai/DeepSeek-V4.1-Flash-1214`, revision `1589ebaa`, MIT.
 - Primary sources and date checked: model config and tensor index, the vLLM recipe for
