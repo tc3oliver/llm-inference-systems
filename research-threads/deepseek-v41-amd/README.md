@@ -30,7 +30,8 @@ second host of the same type (F26).
 
 ## Plan and setup
 
-- Status: in progress; results in [FINDINGS.md](FINDINGS.md) (F1-F26), data in [data/](data/README.md), measurement
+- Status: in progress; results in [FINDINGS.md](FINDINGS.md) (F1-F26), data in [data/](data/README.md), article outline in
+  [article-notes.md](article-notes.md), measurement
   scripts in `scripts/`. Server starts per arm are stated with each result.
 - Model ID, immutable revision, license: `deepseek-ai/DeepSeek-V4.1-Flash-1214`, revision `1589ebaa`, MIT.
 - Primary sources and date checked: model config and tensor index, the vLLM recipe for

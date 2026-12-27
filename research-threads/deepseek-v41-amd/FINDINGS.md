@@ -6,7 +6,7 @@ Newest first. Builds and columns are described in [data/README.md](data/README.m
 
 Same benchmark as F7 and the table in the README: `sweep.py` on the first host, `sweep7.py` on the second. They are the same file except the levels
 (1, 8, 16, 24, 32, 48, 64 requests in place of 1, 4, 7, 8, 10, 14, 16, 32, 64). Both: 64 natural-text prompts in the same order, 400 tokens with
-`ignore_eos`, temperature 0, three rounds a level, closed loop (every finished request is replaced at once), median of the rounds. The v0.33.0
+`ignore_eos`, temperature 0, three rounds a level, each a batch of that many requests that start together (four in a row for one request), median of the rounds. The v0.33.0
 start of 2026-12-24 has no other server loaded on the host. stack13 is two starts of 2026-12-25 (the tag `s13`, and `fix2`, the same code mounted over the
 stack11 image). Output tok/s, mean of the starts:
 
@@ -26,12 +26,35 @@ stack11 image). Output tok/s, mean of the starts:
   servers, not the effect of any one change. Evidence: observed; ratios derived. Whether the second host is as fast as the first is not established.
 - **Most of the gain is upstream work:** DSpark and `--monokernel` are not from this thread. What this thread adds is not separated here; F20 to F25 and
   F12 give the parts that were measured against their own controls.
-- **TTFT of one request.** v0.33.0, `vllm bench serve`, 1024 random tokens, 128 output tokens: 111 ms (rounds 110.0, 111.1, 111.5; `latency.csv`). stack13,
-  `ttft.py`, 1002 random-word tokens, 12 prompts: 51.2 and 51.3 ms (`lone-ttft.csv`). The clients and prompt lengths differ slightly, so 2.2 times is
-  only a rough size.
+- **TTFT of one request**, ms. v0.33.0: `vllm bench serve`, random tokens, median of three rounds (`latency.csv`). stack13: `ttft.py`, random words,
+  12 prompts, two starts (`lone-ttft.csv`). Clients and prompt lengths differ slightly, so the ratios are rough:
+
+  | prompt tokens, v0.33.0 / stack13 | v0.33.0 | stack13 |
+  |---|---:|---:|
+  | 1024 / 1002 | 111 | 51, 51 |
+  | 8192 / 8017 | 388 | 195, 195 |
+  | 32000 / 32034 | 1510 | 774, 777 |
+
+**Step by step, one and eight requests.** Output tok/s. The first four rows are `checks.py` on the first host (`natural-text.csv`), the last two
+`sweep7.py` on the second. DSpark rows of the first host draft five tokens without adaptive verification.
+
+| build | 1 | 8 |
+|---|---:|---:|
+| v0.33.0, no DSpark | 93 | 474 |
+| nightly c389fd6fa0, no DSpark (5 starts) | 102 | 523 |
+| the same nightly, DSpark (2 starts) | 216 | 779 |
+| build `A`: open pull requests and `--monokernel`, DSpark (4 starts) | 442 | 982 |
+| stack11, adaptive verification (3 starts) | 470 | 1395 |
+| stack13 (2 starts) | 491 | 1475 |
+
+Rows of the same host differ in more than one thing except the second and third. Observed.
+
+**stack13 against stack11 in this benchmark** (same host, 3 and 2 starts): +5 / +6 / +2 / +2 / +8 / +17 / +18% at 1 / 8 / 16 / 24 / 32 / 48 / 64 requests.
+With requests arriving all the time it is +24 to +33% (`steady.py`: F23 has stack12, the data file stack13). In `sweep.py` the prompts of a batch arrive together, so
+fewer steps take in a prompt; that this explains the difference is Inferred.
 
 Data: [steady-load.csv](data/steady-load.csv) (client `batch`, starts `s13` and `fix2`), [concurrency.csv](data/concurrency.csv) (v0.33.0, start 20261224T025518Z),
-[latency.csv](data/latency.csv), [lone-ttft.csv](data/lone-ttft.csv)
+[latency.csv](data/latency.csv), [lone-ttft.csv](data/lone-ttft.csv), [natural-text.csv](data/natural-text.csv)
 
 ## F25. What is left on stack13: drafting stays on, all-reduce has less than 3% to give (measured)
 
