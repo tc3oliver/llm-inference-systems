@@ -65,4 +65,5 @@ First token of a lone request, about 1K / 8K / 32K tokens: 111 / 388 / 1510 ms t
   vllm#78336, both open.
 - vllm#78336 is the image-token fix of F23 written again for upstream, on another code path. It makes that path slower, most at low request counts; its numbers are in the pull request
   and not in this thread's data. Do not mix them with F23, where speed did not change.
-- Our branches and images are not public. Do not promise readers a download.
+- The branches `deploy/dsv41-stack6`, `deploy/dsv41-stack11` and `deploy/dsv41-stack13` of `tc3oliver/vllm` are public. The images are not: do not promise
+  readers a download.
