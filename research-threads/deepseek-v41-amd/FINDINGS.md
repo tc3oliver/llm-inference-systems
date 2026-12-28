@@ -20,6 +20,7 @@ stack11 image). Output tok/s, mean of the starts:
 | 48 | 1337.9 | 3138.2 | 2.35 | 3133.1, 3143.4 |
 | 64 | 1611.9 | 3668.6 | 2.28 | 3676.6, 3660.5 |
 
+- **Server commands:** [config/server-commands.md](config/server-commands.md).
 - **Not a matched pair.** They differ in vLLM version (v0.33.0 release image; a nightly with patches, F24), DSpark (off; five draft tokens with adaptive
   verification), `--monokernel` (off; on), the patches and kernels of F22 to F24, `--max-num-seqs` (64; 128), graphs (decode only; full and piecewise),
   image input (off with `--language-model-only`; on) and host (the first; the second, same type). The ratios are arithmetic over two runs of different

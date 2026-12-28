@@ -24,7 +24,7 @@ is included. Unless a row says otherwise, runs are from 2026-12-23 and 2026-12-2
 | `image-latency.csv` | 220 | `scripts/imgperf.py`; TTFT and rate by content: `text`, `photo`, `page`, `photo4` (four photos) | Measured |
 | `image-pauses.csv` | 30 | `scripts/imgperf.py`; longest gap between tokens of eight decodes while such a request arrives | Measured |
 | `steady-load.csv` | 372 | starts on 2026-12-25 and 26 on a second host of the same type; `steady` = `scripts/steady.py`, `steady-mixed` = `scripts/steady2.py`, `steadyhi` = the same as `steady` with 32 to 128 requests and TTFT, `steadyhi2` 128 to 256, `batch` = `scripts/sweep.py` with levels 1 to 64 (the stack13 starts `s13` and `fix2` ran `sweep7.py`, the same file with levels 1, 8, 16, 24, 32, 48, 64; `fix2` is the same code mounted over the stack11 image) | Measured |
-| `lone-ttft.csv` | 161 | same host; one request at a time, 12 new prompts per cell, ms | Measured |
+| `lone-ttft.csv` | 161 | `scripts/ttft.py`, same host; one request at a time, 12 new prompts per cell, ms | Measured |
 | `long-answers-64.csv` | 92 | `scripts/essay*.py`: 64 requests at a time; `essay` has eight prompts 16 times, `essay2` and `essay3` 384 different ones each; a letter at the end is a repeat, `hi` the same with 128 requests | Measured |
 | `image-answers-hard.csv` | 72 | `scripts/visionhard.py`, 552 questions per start | Measured |
 | `generated-schematics.csv` | 7 | `scripts/schem.py`; correct answers per question type on 16 generated circuit sheets | Observed |
