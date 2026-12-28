@@ -144,7 +144,8 @@ without prompts), and the image fix below. It is run with the graph settings of 
 in place of `bias_vl`). With the real gate weights and synthetic inputs, 56-99% of image rows had at least one wrong expert of six, text rows none; after
 the fix none. On 432 hard image questions (`visionhard.py`) 77 answers changed, right 320 before and 327 after (McNemar p = 0.37), so a
 better score is not established. The control group above 1024 rows did not change. Two starts without the fix gave 432 equal answers.
-Speed is unchanged. Known gap, from the source only: a step that adds a single prompt token which is an image token can still use the text bias.
+Speed is unchanged. A version for unmodified vLLM is submitted as vllm-project/vllm#78336 (open on 2026-12-28).
+Known gap, from the source only: a step that adds a single prompt token which is an image token can still use the text bias.
 Known limitation, read from the code and not measured: with `--language-model-only` the router of the V4.1 class keeps the `bias_vl` that the V4 base
 class gave it (the V4.1 class only replaces it when the server is not text-only), and that parameter is never loaded. The router then counts as having
 an image bias, and the monolithic expert path picks experts in a separate step instead of with the kernel's own routing (`moe_runner.py`). Only text-only servers

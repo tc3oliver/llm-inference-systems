@@ -61,6 +61,8 @@ First token of a lone request, about 1K / 8K / 32K tokens: 111 / 388 / 1510 ms t
 
 ## Check again before publishing
 
-- The state of every pull request named; none of builds `A` and `B` was merged on 2026-12-28. Own: vllm#77345, open.
-- The image-token fix has no pull request yet. When it has one, add it to [UPSTREAM.md](../../UPSTREAM.md) and here.
+- The state of every pull request named; none of builds `A` and `B` was merged on 2026-12-28. Own: vllm#77345 and
+  vllm#78336, both open.
+- vllm#78336 is the image-token fix of F23 written again for upstream, on another code path. It makes that path slower; its numbers are in the pull request
+  and not in this thread's data. Do not mix them with F23, where speed did not change.
 - Our branches and images are not public. Do not promise readers a download.

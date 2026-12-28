@@ -5,7 +5,7 @@ heading. Pages that discuss a PR keep their own wording, including "open at the 
 writing"; where they disagree with this table about the current state, the table is the
 later check.
 
-Last checked: **2026-12-11**, with `gh pr view`.
+Last checked: **2026-12-28**, with `gh pr view`.
 
 When a state changes, update the row here and the date above, then search the pages in the
 last column for the PR number and fix their wording in the same commit
@@ -45,7 +45,8 @@ PRs not cited by any page in this repository are not listed.
 | [#72424](https://github.com/vllm-project/vllm/pull/72424) | skip `num_warps=1` large-tile configs in MoE tuning | draft | [qwen4-amd](research-threads/qwen4-amd/fmoe-tune.md) |
 | [#72433](https://github.com/vllm-project/vllm/pull/72433) | Qwen4 FP8 MoE Triton config for MI300X | closed 2026-12-08, not the default path | [qwen4-amd](research-threads/qwen4-amd/fmoe-tune.md) (F49) |
 | [#72457](https://github.com/vllm-project/vllm/pull/72457) | verify the Qwen4-35B-A3B FP8 recipe on MI300X and MI325X | open, ready for review | [qwen4-amd](research-threads/qwen4-amd/FINDINGS.md) (F52, F53) |
-| [#77345](https://github.com/vllm-project/vllm/pull/77345) | DSv4.1: do not build mono decode kernels while serving | open on 2026-12-24 | [deepseek-v41-amd](research-threads/deepseek-v41-amd/FINDINGS.md) (F5, F10) |
+| [#77345](https://github.com/vllm-project/vllm/pull/77345) | DSv4.1: do not build mono decode kernels while serving | open | [deepseek-v41-amd](research-threads/deepseek-v41-amd/FINDINGS.md) (F5, F10) |
+| [#78336](https://github.com/vllm-project/vllm/pull/78336) | route DeepSeek-V4.1 image tokens with `bias_vl` in the AITER W4A16 MoE | open | [deepseek-v41-amd](research-threads/deepseek-v41-amd/FINDINGS.md) (F23) |
 
 ## AITER (`ROCm/aiter`)
 

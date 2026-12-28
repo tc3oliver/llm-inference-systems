@@ -25,7 +25,8 @@ second host of the same type (F26).
   sheets, values and most net labels were read, wires mostly not (F19).
 - Most of the gain is upstream work: DSpark, `--monokernel` and the open pull requests listed in [data/README.md](data/README.md).
   From this thread: the serving-pause fix (F5, F10, F12), small kernel changes (+2% for one request, F3), 48-row steps (F11) and the settings.
-- Submitted: [vllm-project/vllm#77345](https://github.com/vllm-project/vllm/pull/77345), the serving pause, open on 2026-12-24.
+- Submitted: [vllm-project/vllm#77345](https://github.com/vllm-project/vllm/pull/77345), the serving pause, and
+  [#78336](https://github.com/vllm-project/vllm/pull/78336), the image-token fix; both open on 2026-12-28.
 - Article (Traditional Chinese): [why a long prompt pauses every running request](https://meowcoder.com/study/261224-vllm-long-prompt-pause/).
 
 ## Plan and setup
