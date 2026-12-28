@@ -1,12 +1,13 @@
 # Server commands: v0.33.0 baseline and stack13
 
 The commands behind F26, taken from the recorded start of each server. Changed for this page: the path of the checkpoint, the port, the container
-name and the key file are placeholders, the kernel caches are one mount in place of four, and CPU pinning, group ids, the usage-statistics switch and the
-mounts of the measurement scripts are left out. The shortened commands themselves were not run.
+name and the key file are placeholders, the kernel caches are one mount in place of four, and `FLYDSL_RUNTIME_CACHE_DIR` (a path inside that cache),
+CPU pinning, group ids, the usage-statistics switch and the mounts of the measurement scripts, their data and output are left out. The shortened
+commands themselves were not run.
 
 Placeholders: `MODEL_DIR` is `deepseek-ai/DeepSeek-V4.1-Flash-1214` at revision `1589ebaa`. `GPU_DEVICES` is `--device /dev/kfd` and the
 `--device /dev/dri/...` pair of each of four MI300X on one NUMA node. `CACHE_DIR` is an empty directory, one per image. `KEY_FILE` holds
-`VLLM_API_KEY=...`.
+`VLLM_API_KEY=...`. The commands are for bash; zsh does not split `$GPU_DEVICES`.
 
 ## v0.33.0 (start 20261224T025518Z, `concurrency.csv`)
 
@@ -31,7 +32,8 @@ full command is not included.
 
 The image is a local build and is not published: a vLLM nightly with the patches listed in [data/README.md](../data/README.md) and F22 to F24. So readers
 can check the settings but cannot repeat this arm. The release image knows `--monokernel` and adaptive verification, but not
-`VLLM_DSV41_GFX942_PREFILL_WS`; this command was not tried on it.
+`VLLM_DSV41_GFX942_PREFILL_WS`; this command was not tried on it, and at TP4 on 192 GB
+`--monokernel` does not fit without the patches named in the [README](../README.md).
 
 ```
 docker run -d --name stack13 --ipc host --memory 400g --ulimit memlock=-1 --security-opt seccomp=unconfined $GPU_DEVICES \
@@ -51,10 +53,10 @@ The second start, `fix2`, has the same flags; it runs the same code mounted over
 
 ## Clients
 
-Run with the server's `VLLM_API_KEY` set. `sweep7.py` is `sweep.py` with other default levels.
+Run with the server's `VLLM_API_KEY` set. The recorded runs were made inside the server container. `sweep7.py` is `sweep.py` with other default levels.
 
 ```
-python3 scripts/sweep.py     # v0.33.0
+LEVELS=1,8,16,24,32,48,64 python3 scripts/sweep.py    # v0.33.0
 python3 scripts/sweep7.py    # stack13
 python3 scripts/ttft.py      # stack13, first token of one request
 ```
