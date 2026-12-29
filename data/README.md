@@ -23,8 +23,9 @@ being in a CSV does not raise a number's evidence level.
 
 Threads that run as directories keep their data beside their pages instead of here, each
 with its own README under the same rules: [qwen4-mac](../research-threads/qwen4-mac/data/README.md),
-[qwen4-compression](../research-threads/qwen4-compression/data/README.md) and
-[qwen4-amd](../research-threads/qwen4-amd/data/README.md). The counts above cover this
+[qwen4-compression](../research-threads/qwen4-compression/data/README.md),
+[qwen4-amd](../research-threads/qwen4-amd/data/README.md) and
+[deepseek-v41-amd](../research-threads/deepseek-v41-amd/data/README.md). The counts above cover this
 directory only.
 
 ## exp-001

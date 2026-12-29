@@ -5,7 +5,7 @@ heading. Pages that discuss a PR keep their own wording, including "open at the 
 writing"; where they disagree with this table about the current state, the table is the
 later check.
 
-Last checked: **2026-12-11**, with `gh pr view`.
+Last checked: **2026-12-28**, with `gh pr view`.
 
 When a state changes, update the row here and the date above, then search the pages in the
 last column for the PR number and fix their wording in the same commit
@@ -32,8 +32,8 @@ PRs not cited by any page in this repository are not listed.
 | [#4461](https://github.com/jundot/omlx/pull/4461) | keep `manual_rope` output in the input dtype | open | [qwen4-mac](research-threads/qwen4-mac/FINDINGS.md) |
 | [#5930](https://github.com/jundot/omlx/pull/5930) | `trust_remote_code` for the streamed oQe refine tokenizer | merged 2026-12-06 | [qwen4-mac](research-threads/qwen4-mac/README.md) |
 | [#5998](https://github.com/jundot/omlx/pull/5998) | fused one-token and verify-window experts for grouped oQh | open | [qwen4-mac](research-threads/qwen4-mac/README.md) |
-| [#6376](https://github.com/jundot/omlx/pull/6376) | drop stale decode pads after the batch rows change (Qwen4 MTP batch join) | open | [qwen4-serving](research-threads/qwen4-serving/upstream-prs.md) |
-| [#6377](https://github.com/jundot/omlx/pull/6377) | wait for an in-flight prefill instead of prefilling the same prompt head again | open | [qwen4-serving](research-threads/qwen4-serving/upstream-prs.md) |
+| [#6376](https://github.com/jundot/omlx/pull/6376) | drop stale decode pads after the batch rows change (Qwen4 MTP batch join) | closed 2026-12-14, not merged: the maintainer landed an equivalent fix (#6410, clears the stored pads on every layer at the start of each forward) and named us as co-author in the PR thread | [qwen4-serving](research-threads/qwen4-serving/upstream-prs.md) |
+| [#6377](https://github.com/jundot/omlx/pull/6377) | wait for an in-flight prefill instead of prefilling the same prompt head again | closed by us 2026-12-16: #6465 (the maintainer's, merged 2026-12-15) covers it; our workload was not re-run on it | [qwen4-serving](research-threads/qwen4-serving/upstream-prs.md) |
 | [#6382](https://github.com/jundot/omlx/pull/6382) | let fixed-depth batches park MTP when ordinary decode is faster | closed by us: `mtp_adaptive_max_depth` already gives batch parking; the change broke the fixed-depth contract | [qwen4-serving](research-threads/qwen4-serving/upstream-prs.md) |
 | [#6000](https://github.com/jundot/omlx/pull/6000) | pin Qwen4 hyper-connection projections to a fused-kernel width | merged 2026-12-06 | [qwen4-compression](research-threads/qwen4-compression/gdn-uniform.md) |
 
@@ -45,6 +45,8 @@ PRs not cited by any page in this repository are not listed.
 | [#72424](https://github.com/vllm-project/vllm/pull/72424) | skip `num_warps=1` large-tile configs in MoE tuning | draft | [qwen4-amd](research-threads/qwen4-amd/fmoe-tune.md) |
 | [#72433](https://github.com/vllm-project/vllm/pull/72433) | Qwen4 FP8 MoE Triton config for MI300X | closed 2026-12-08, not the default path | [qwen4-amd](research-threads/qwen4-amd/fmoe-tune.md) (F49) |
 | [#72457](https://github.com/vllm-project/vllm/pull/72457) | verify the Qwen4-35B-A3B FP8 recipe on MI300X and MI325X | open, ready for review | [qwen4-amd](research-threads/qwen4-amd/FINDINGS.md) (F52, F53) |
+| [#77345](https://github.com/vllm-project/vllm/pull/77345) | DSv4.1: do not build mono decode kernels while serving | open | [deepseek-v41-amd](research-threads/deepseek-v41-amd/FINDINGS.md) (F5, F10) |
+| [#78336](https://github.com/vllm-project/vllm/pull/78336) | route DeepSeek-V4.1 image tokens with `bias_vl` in the AITER W4A16 MoE | open | [deepseek-v41-amd](research-threads/deepseek-v41-amd/FINDINGS.md) (F23) |
 
 ## AITER (`ROCm/aiter`)
 

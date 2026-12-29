@@ -1,0 +1,12 @@
+session,order,arm,load_s,stopped_at_s,shards_loaded
+1,1,default,,240,23/48
+1,2,OMP_WAIT_POLICY=PASSIVE patch,32.52,,48/48
+1,3,OMP_NUM_THREADS=1,29.09,,48/48
+1,4,OMP_WAIT_POLICY=PASSIVE patch,27.37,,48/48
+1,5,default,,240,23/48
+2,1,numactl installed,29.75,,48/48
+2,2,OMP_NUM_THREADS=32,29.59,,48/48
+2,3,default,462.13,,48/48
+2,4,OMP_WAIT_POLICY=PASSIVE patch,24.28,,48/48
+2,5,numactl installed,26.04,,48/48
+2,6,OMP_NUM_THREADS=32,31.30,,48/48

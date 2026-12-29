@@ -9,6 +9,8 @@ A thread is a single page until it has data of its own. From then on it is a dir
 the layout described in [the playbook](../docs/new-model-optimization-playbook.md#8-keeping-the-record-cumulative).
 Paths are never renamed, so a page that grew into a directory keeps its page.
 
+By model: [Qwen4-35B-A3B](qwen4.md) (six threads), [DeepSeek-V4.1-Flash](deepseek-v41-amd/README.md) (one).
+
 ## Thread directories
 
 | thread | platform | status | results log | data |
@@ -18,6 +20,8 @@ Paths are never renamed, so a page that grew into a directory keeps its page.
 | [qwen4-amd/](qwen4-amd/README.md) | MI300X (gfx942), vLLM + AITER | closed 2026-12-08 (F59); F1–F59 | [FINDINGS.md](qwen4-amd/FINDINGS.md) | [data/](qwen4-amd/data/README.md) |
 | [qwen4-uncensored/](qwen4-uncensored/README.md) | M4 Max, oMLX | closed 2026-12-11 (section 12); model released 2026-12-11 ([HF](https://huggingface.co/tc3oliver/Qwen4-35B-A3B-Uncensored-oQ4e-d5g32)) | [FINDINGS.md](qwen4-uncensored/FINDINGS.md) | [data/](qwen4-uncensored/data/README.md) |
 | [qwen4-serving/](qwen4-serving/README.md) | M4 Max, oMLX | closed 2026-12-13; deployed concurrency 8 with jundot/omlx#6376 and #6377 | [final-report.md](qwen4-serving/reports/final-report.md) | [results/raw/](qwen4-serving/results/raw/README.md) |
+| [qwen4-mlxfast/](qwen4-mlxfast/README.md) | M4 Max, oMLX | closed 2026-12-23; nothing adopted | [README.md](qwen4-mlxfast/README.md), [CLASSIFICATION.md](qwen4-mlxfast/CLASSIFICATION.md) | [data/](qwen4-mlxfast/data/README.md) |
+| [deepseek-v41-amd/](deepseek-v41-amd/README.md) | MI300X (gfx942), vLLM + AITER | in progress; F1–F26, TP4 and TP8 | [FINDINGS.md](deepseek-v41-amd/FINDINGS.md) | [data/](deepseek-v41-amd/data/README.md) |
 | [qwen4-quant-selection/](qwen4-quant-selection/README.md) | M4 Max, oMLX | closed 2026-12-29; deployed oMLX `v0.8.10.dev1` and the retrained MTP head, kept oQ4e | [README.md](qwen4-quant-selection/README.md#decision) | [data/](qwen4-quant-selection/data/README.md) |
 
 Finding numbers restart in each results log. Cite a finding from another thread with the

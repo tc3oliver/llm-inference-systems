@@ -14,6 +14,10 @@ carry their own provenance in their `env` record.
 | `mtpab-{M,F}-r{1,2}.jsonl` | 4 | 276 | 363 | 16 | MTP on (M) / off (F) on base-next, mc=8, order M F F M |
 | `baseline-mc8.jsonl` | 1 | 87 | 205 | 6 | `max_concurrent_requests=8`; mixes, agent, Poisson, burst, sustained. The 4K sweep steps of this label failed to launch (a shell bug, fixed) and are not in the file; the sweep is in `baseline-mc8-sweep.jsonl` |
 
+`pads-check-cost.txt` (added 2026-12-13) is not a loadgen record: it is the console output of the three scripts in
+`scripts/pads-check/`, on random-weight models, for the cost of the stale-pads check in jundot/omlx#6376. See
+`experiments/rollback-keyerror.md`. The scripts run from an oMLX checkout with its test directory on `PYTHONPATH`.
+
 Counts were taken from the files on 2026-12-12.
 
 Provenance: oMLX 0.8.5 (upstream `546aa681` + jundot/omlx#5998), `Qwen4-35B-A3B-oQ4e-mtp` at revision

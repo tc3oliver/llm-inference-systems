@@ -1,0 +1,340 @@
+diff --git a/omlx/patches/mlx_lm_mtp/batch_generator.py b/omlx/patches/mlx_lm_mtp/batch_generator.py
+index 2193ab95..1ff66f05 100644
+--- a/omlx/patches/mlx_lm_mtp/batch_generator.py
++++ b/omlx/patches/mlx_lm_mtp/batch_generator.py
+@@ -819,6 +819,12 @@ class _MtpStats:
+     copy_cycles: int = 0
+     copy_drafted: int = 0
+     copy_accepted: int = 0
++    # Head-gated short copies, and the host time spent waiting for the head's
++    # first draft to decide on them.
++    short_cycles: int = 0
++    short_drafted: int = 0
++    short_accepted: int = 0
++    short_wait_ms: float = 0.0
+     # Component-level timings. Help diagnose where MTP overhead comes from
+     # when accept rate is healthy but wall-clock throughput isn't.
+     backbone_ms: float = 0.0  # cumulative time inside the 2-token verify forward
+@@ -912,6 +918,10 @@ class _MtpState:
+     # the window's).
+     context_copy: Optional[Any] = None
+     copy_drafts: bool = False
++    # Short-copy tokens awaiting the head's first draft, and whether the
++    # pending drafts are such a copy.
++    short_candidate: Optional[List[int]] = None
++    short_copy: bool = False
+     depth_sizer: Any = None
+     live_depth: Any = None
+     verifies_alone: bool = True
+@@ -4312,6 +4322,11 @@ def _log_mtp_stats(uid: Any, stats: "_MtpStats", finish_reason: str) -> None:
+             f" copy={stats.copy_accepted}/{stats.copy_drafted}"
+             f" in {stats.copy_cycles}"
+         )
++    if stats.short_cycles or stats.short_wait_ms:
++        depth_str += (
++            f" short={stats.short_accepted}/{stats.short_drafted}"
++            f" in {stats.short_cycles} wait={stats.short_wait_ms:.1f}ms"
++        )
+     tpc = total_emits / stats.cycles if stats.cycles else 0.0
+     logger.info(
+         "MTP[%s] finish=%s tokens=%d cycles=%d tok/cycle=%.2f accept=%d/%d (%s)%s "
+@@ -4745,7 +4760,10 @@ def _context_copy_drafts(
+         # the block replaces it: DSpark already drafts repeated text accurately.
+         block = state.depth
+     if block is None:
+-        return copier.propose(room)
++        copied = copier.propose(room)
++        if not copied and copier.short_enabled:
++            state.short_candidate = copier.propose_short(room)
++        return copied
+     if copier.wide_window:
+         copied = copier.propose(min(room, block), wide_limit=room)
+         if len(copied) > block:
+@@ -4856,10 +4874,35 @@ def _run_verify_cycle_chain(
+     elif state.depth_sizer is not None:
+         state.depth_sizer.interrupt()
+         state.earlier_conf = None
++    candidate, state.short_candidate = state.short_candidate, None
++    # Greedy only: swapping the head's drafts conditional on the head's own
++    # sample would bias sampled acceptance on the branch that keeps them.
++    if (
++        candidate
++        and is_greedy
++        and drafter is None
++        and sync is None
++        and verify_result is None
++        and draft_jobs is None
++        and commit_cache is None
++        and not defer_commit
++        and int(state.drafts.shape[0])
++    ):
++        # The head's chain was async-dispatched last cycle and may still be
++        # running: this is a host wait, taken only when a candidate exists.
++        t0 = time.perf_counter()
++        head_first = int(state.drafts[0].item())
++        state.stats.short_wait_ms += (time.perf_counter() - t0) * 1000
++        if head_first == candidate[0]:
++            state.drafts = mx.array(candidate, dtype=mx.uint32)
++            state.draft_lps = []
++            state.draft_accept_lps = []
++            state.copy_drafts = state.short_copy = True
+     # Adaptive depth: the chain may have drafted fewer than state.depth
+     # tokens this cycle — the verify window follows the actual drafts.
+     k = int(state.drafts.shape[0])
+     copy_cycle = state.copy_drafts
++    short_cycle = state.short_copy
+     cycle_t0 = time.perf_counter()
+ 
+     inputs = mx.concatenate([state.next_main, state.drafts])  # (k+1,)
+@@ -5153,7 +5196,12 @@ def _run_verify_cycle_chain(
+ 
+     # --- stats ---
+     state.stats.cycles += 1
+-    if copy_cycle:
++    if short_cycle:
++        state.stats.short_cycles += 1
++        state.stats.short_drafted += k
++        state.stats.short_accepted += m
++        state.context_copy.observe_short(m)
++    elif copy_cycle:
+         state.stats.copy_cycles += 1
+         state.stats.copy_drafted += k
+         state.stats.copy_accepted += m
+@@ -5194,7 +5242,8 @@ def _run_verify_cycle_chain(
+         prev_buf = None
+         if procs is not None:
+             prev_buf = gen_batch._token_context[0].tokens
+-        state.copy_drafts = False
++        state.copy_drafts = state.short_copy = False
++        state.short_candidate = None
+         # A block drafter's row may verify a copy of a repeated stretch of the
+         # context instead of its block; only a copy that fills the block does.
+         copied = []
+@@ -5372,7 +5421,8 @@ def _materialize_mtp_boundary_emit(gen_batch: Any, state: _MtpState) -> None:
+     state.stats.backbone_ms += (time.perf_counter() - t0) * 1000
+ 
+     # The drafts below replace any copied window.
+-    state.copy_drafts = False
++    state.copy_drafts = state.short_copy = False
++    state.short_candidate = None
+     t0 = time.perf_counter()
+     sync = _cluster_mtp(gen_batch.model)
+     if drafter is not None:
+diff --git a/omlx/patches/mlx_lm_mtp/context_copy.py b/omlx/patches/mlx_lm_mtp/context_copy.py
+index 1171326d..d891010a 100644
+--- a/omlx/patches/mlx_lm_mtp/context_copy.py
++++ b/omlx/patches/mlx_lm_mtp/context_copy.py
+@@ -24,6 +24,7 @@ whose details change every few lines).
+ 
+ from __future__ import annotations
+ 
++import os
+ from typing import Dict, List, Sequence
+ 
+ import numpy as np
+@@ -44,6 +45,12 @@ _MIN_COPY = 2
+ _CANDIDATES = 32
+ _MISSES_BEFORE_QUIET = 4
+ _QUIET_CYCLES = 8
++# Head-gated short copy (opt-in, OMLX_MTP_SHORT_COPY=1): a 6-11 token match is
++# too weak to replace the head on its own, so it is used only when the token
++# after it equals the head's first draft. Its back-off is separate.
++_SHORT_MATCH = 6
++_SHORT_MISSES = 2
++_SHORT_QUIET = 16
+ # Token ids fit in 20 bits (Qwen vocabularies are ~250K), so a 3-gram packs
+ # into one int.
+ _KEY_BITS = 20
+@@ -74,6 +81,9 @@ class ContextCopy:
+         self._misses = 0
+         self._quiet = 0
+         self._wide = False
++        self.short_enabled = os.environ.get("OMLX_MTP_SHORT_COPY") == "1"
++        self._short_misses = 0
++        self._short_quiet = 0
+ 
+     @property
+     def wide_window(self) -> bool:
+@@ -129,9 +139,45 @@ class ContextCopy:
+             self._quiet -= 1
+             return []
+         ids = self._ids
+-        n = len(ids)
+-        if limit < _MIN_COPY or n <= _ENTER_MATCH:
++        if limit < _MIN_COPY or len(ids) <= _ENTER_MATCH:
++            return []
++        best_end, best_len = self._longest_match()
++        if best_len < _ENTER_MATCH:
+             return []
++        verbatim = self._wide_window and self._wide and best_len >= self._wide_match
++        if verbatim:
++            take = min(limit if wide_limit is None else wide_limit, MAX_COPY)
++        else:
++            take = min(limit, _NARROW_COPY)
++        copied = ids[best_end + 1 : best_end + 1 + take]
++        return copied if len(copied) >= _MIN_COPY else []
++
++    def propose_short(self, limit: int) -> List[int]:
++        """The head-gated candidate: what followed a 6-11 token match."""
++        if self._short_quiet:
++            self._short_quiet -= 1
++            return []
++        if limit < _MIN_COPY or len(self._ids) <= _SHORT_MATCH:
++            return []
++        best_end, best_len = self._longest_match()
++        if not _SHORT_MATCH <= best_len < _ENTER_MATCH:
++            return []
++        copied = self._ids[best_end + 1 : best_end + 1 + min(limit, _NARROW_COPY)]
++        return copied if len(copied) >= _MIN_COPY else []
++
++    def observe_short(self, accepted: int) -> None:
++        if accepted:
++            self._short_misses = 0
++            return
++        self._short_misses += 1
++        if self._short_misses >= _SHORT_MISSES:
++            self._short_misses = 0
++            self._short_quiet = _SHORT_QUIET
++
++    def _longest_match(self) -> tuple[int, int]:
++        """(end, length) of the longest earlier match of the tail."""
++        ids = self._ids
++        n = len(ids)
+         key = _key(ids[-3], ids[-2], ids[-1])
+         # Newest first; the tail's own entry is skipped below.
+         candidates = list(reversed(self._recent.get(key, ())[-_CANDIDATES:]))
+@@ -153,15 +199,7 @@ class ContextCopy:
+                 best_end, best_len = end, length
+                 if length == _MAX_MATCH:
+                     break
+-        if best_len < _ENTER_MATCH:
+-            return []
+-        verbatim = self._wide_window and self._wide and best_len >= self._wide_match
+-        if verbatim:
+-            take = min(limit if wide_limit is None else wide_limit, MAX_COPY)
+-        else:
+-            take = min(limit, _NARROW_COPY)
+-        copied = ids[best_end + 1 : best_end + 1 + take]
+-        return copied if len(copied) >= _MIN_COPY else []
++        return best_end, best_len
+ 
+     def observe(self, accepted: int, drafted: int) -> None:
+         """Allow a wide copy after one accepted whole; pause copies after
+diff --git a/tests/test_mlx_lm_mtp_patch.py b/tests/test_mlx_lm_mtp_patch.py
+index 2faab9bd..2341e4fb 100644
+--- a/tests/test_mlx_lm_mtp_patch.py
++++ b/tests/test_mlx_lm_mtp_patch.py
+@@ -107,6 +107,8 @@ class TestMtpBoundaryCommit:
+         prepare=None,
+         draft_calls=None,
+         commit_align=4,
++        short=None,
++        temp=0.0,
+     ):
+         import mlx.core as mx
+ 
+@@ -135,6 +137,11 @@ class TestMtpBoundaryCommit:
+         )
+         if context_copy is not None:
+             state.context_copy = context_copy
++        state.short_candidate = short
++        if temp:
++            state.draft_accept_lps = [
++                mx.where(mx.arange(32) == token, 0.0, -100.0) for token in draft_ids
++            ]
+ 
+         def logits_for(targets):
+             rows = []
+@@ -147,7 +154,7 @@ class TestMtpBoundaryCommit:
+         def fake_backbone(_model, inputs, _cache, **_kwargs):
+             width = int(inputs.shape[1])
+             cache.offset += width
+-            targets = draft_ids + [20] if width > 1 else [21]
++            targets = list(range(1, width)) + [20] if width > 1 else [21]
+             return (
+                 logits_for(targets),
+                 mx.zeros((1, width, 8), dtype=mx.float32),
+@@ -161,6 +168,8 @@ class TestMtpBoundaryCommit:
+         def greedy(logprobs):
+             return mx.argmax(logprobs, axis=-1).astype(mx.uint32)
+ 
++        greedy.temp = temp
++
+         batch = SimpleNamespace(
+             model=model,
+             prompt_cache=[cache],
+@@ -304,6 +313,74 @@ class TestMtpBoundaryCommit:
+         assert copy_labels == [True]
+         assert state.copy_drafts is False
+ 
++    @pytest.mark.parametrize(
++        "head_first,temp,fires", [(1, 0.0, True), (9, 0.0, False), (1, 1.0, False)]
++    )
++    def test_short_copy_replaces_only_agreeing_greedy_head_drafts(
++        self, monkeypatch, head_first, temp, fires
++    ):
++        observed = []
++        copier = SimpleNamespace(
++            extend=lambda history, committed: False,
++            propose=lambda limit: [],
++            observe=lambda accepted, drafted: observed.append("long"),
++            short_enabled=True,
++            propose_short=lambda limit: [5, 6],
++            observe_short=observed.append,
++        )
++        _, state, _ = self._run_full_accept_cycle(
++            monkeypatch,
++            emitted=2,
++            drafts=2,
++            commit_align=0,
++            context_copy=copier,
++            short=[head_first, 2, 3, 4, 5, 6, 7],
++            temp=temp,
++        )
++        stats = state.stats
++        if fires:
++            assert observed == [7]
++            assert (stats.short_cycles, stats.short_drafted, stats.short_accepted) == (
++                1,
++                7,
++                7,
++            )
++            assert not stats.depth_drafted and not stats.copy_cycles
++        else:
++            assert observed == []
++            assert not stats.short_cycles and stats.depth_drafted == [1, 1]
++        # The next cycle's candidate is queued beside the fresh head drafts.
++        assert state.short_candidate == [5, 6]
++        assert not state.short_copy
++
++
++def test_short_copy_match_window_and_back_off(monkeypatch):
++    from omlx.patches.mlx_lm_mtp.context_copy import ContextCopy
++
++    monkeypatch.delenv("OMLX_MTP_SHORT_COPY", raising=False)
++    assert not ContextCopy().short_enabled
++    monkeypatch.setenv("OMLX_MTP_SHORT_COPY", "1")
++
++    def indexed(match):
++        run = list(range(100, 100 + match))
++        copier = ContextCopy()
++        copier.extend([1] * 8 + run + list(range(200, 212)) + run[:-1], run[-1:])
++        return copier
++
++    for match, short in [(5, False), (6, True), (11, True), (12, False)]:
++        copier = indexed(match)
++        assert copier.propose_short(15) == (list(range(200, 207)) if short else [])
++        assert bool(copier.propose(15)) == (match >= 12)
++
++    copier = indexed(8)
++    copier.observe_short(0)
++    copier.observe_short(1)
++    copier.observe_short(0)
++    assert copier.propose_short(7)
++    copier.observe_short(0)
++    assert [bool(copier.propose_short(7)) for _ in range(17)] == [False] * 16 + [True]
++    assert not copier._quiet and not copier._misses
++
+ 
+ class _RecordedControlPlane:
+     """Rank zero's broadcasts, replayed in order to a rank run after it."""

@@ -1,0 +1,2 @@
+first,until,completions,prompt_p50,prompt_p99,output_p50,wall_s,long_completions,long_wall_s,mtp_requests,mtp_tokens,mtp_cycles,mtp_accepted,mtp_drafted,copy_accepted,copy_drafted,copy_cycles,activations,activations_batch_1,long_restores,long_cached_tokens,long_uncached_tokens,backbone_ms,mtp_ms,sample_ms,cache_ms
+2026-12-16 23:09,2026-12-23 22:00,13286,1008,79082,65,28385.6,588,7523.8,12918,1666948,739448,802640,1268903,99529,143888,21254,12796,12796,587,31806236,1014275,11020417.0,1298849.7,67245.6,284449.3

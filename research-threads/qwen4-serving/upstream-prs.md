@@ -2,8 +2,8 @@
 
 | PR | change | evidence | state (as of writing) |
 |---|---|---|---|
-| [jundot/omlx#6376](https://github.com/jundot/omlx/pull/6376) | drop stale decode pads after the batch rows change (Qwen4 MTP `KeyError` on a batch join; silent wrong pads on a same-size swap) | `experiments/rollback-keyerror.md` | open |
-| [jundot/omlx#6377](https://github.com/jundot/omlx/pull/6377) | wait for an in-flight prefill instead of prefilling the same prompt head again (duplicate head prefill between concurrent agents) | `experiments/r12-inflight-prefix.md` | open |
+| [jundot/omlx#6376](https://github.com/jundot/omlx/pull/6376) | drop stale decode pads after the batch rows change (Qwen4 MTP `KeyError` on a batch join; silent wrong pads on a same-size swap) | `experiments/rollback-keyerror.md` | closed 2026-12-14, not merged: the maintainer landed an equivalent fix (#6410, clears the stored pads on every layer at the start of each forward) and named us as co-author in the PR thread |
+| [jundot/omlx#6377](https://github.com/jundot/omlx/pull/6377) | wait for an in-flight prefill instead of prefilling the same prompt head again (duplicate head prefill between concurrent agents) | `experiments/r12-inflight-prefix.md` | closed by us 2026-12-16: #6465 (the maintainer's, merged 2026-12-15) covers it; our workload was not re-run on it |
 | [jundot/omlx#6382](https://github.com/jundot/omlx/pull/6382) | let fixed-depth batches park MTP when ordinary decode is faster (batched MTP verify slower than ordinary decode at ≥4 rows) | `experiments/decode-batch-profile.md` | closed by us (existing `mtp_adaptive_max_depth` covers the batch case; the change broke the `mtp_fixed_depth` contract) |
 
 ## Local full-suite notes (2026-12-13)
