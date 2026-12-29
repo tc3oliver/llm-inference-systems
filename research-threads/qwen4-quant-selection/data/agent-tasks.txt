@@ -1,0 +1,7 @@
+arm | task | pass/n | wall s median [min-max] | output tokens median | turns median
+qs-OQP-r1 | S-bugfix | 5/5 | 50.7 [42-55] | 3509 | 15
+qs-OQP-r1 | F-feature | 5/5 | 81.6 [50-101] | 6574 | 18
+qs-NQM-r1 | S-bugfix | 5/5 | 45.0 [37-61] | 3412 | 13
+qs-NQM-r1 | F-feature | 5/5 | 48.8 [44-123] | 4971 | 17
+qs-NQMple-r1 | S-bugfix | 5/5 | 56.3 [52-66] | 5304 | 15
+qs-NQMple-r1 | F-feature | 5/5 | 51.3 [38-108] | 5066 | 15

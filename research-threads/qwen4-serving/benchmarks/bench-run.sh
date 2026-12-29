@@ -22,7 +22,7 @@ LABEL=${1:?label}; shift
 PORT=${BENCH_PORT:-18000}
 [ "$PORT" = 8000 ] && { echo "refusing :8000" >&2; exit 64; }
 # machine layout lives in the untracked local.env (DATA_POLICY: no machine paths in the repo)
-[ -f $HERE/local.env ] && source $HERE/local.env
+_mp=${BENCH_MODEL_PATH:-}; [ -f $HERE/local.env ] && source $HERE/local.env; [ -n "$_mp" ] && BENCH_MODEL_PATH=$_mp  # a caller's model wins over local.env
 PROD=${BENCH_PROD_ROOT:?set BENCH_PROD_ROOT (production oMLX root) in benchmarks/local.env}
 SCRATCH=${BENCH_SCRATCH:?set BENCH_SCRATCH in benchmarks/local.env}
 HOLD=${BENCH_HOLD_MARKER:-}
