@@ -87,7 +87,7 @@ def main():
     os.write(fd, json.dumps(s, indent=1).encode()); os.close(fd)
 
     ms = json.load(open(state / "model_settings.json"))
-    keep = ms["models"][mp.name]
+    keep = ms["models"].get(mp.name) or next(v for v in ms["models"].values() if v.get("is_default"))  # a new checkpoint takes the served model's settings
     for kv in a.model_set:
         k, v = kv.split("=", 1)
         keep[k] = coerce(v, k)

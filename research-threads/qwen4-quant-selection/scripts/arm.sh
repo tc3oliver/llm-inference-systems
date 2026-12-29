@@ -2,6 +2,7 @@
 # One arm of the quantization A/B: serving steps (qwen4-serving bench-run.sh), then, on a fresh server with the
 # same settings, the quality evals and the agent tasks. Run it under the GPU job wrapper.
 #   arm.sh <label> <model-dir> <round> [evals, comma list or ""] [agent repeats]
+# BENCH_OMLX_BIN / BENCH_PYTHON / BENCH_OMLX_SRC select another oMLX build (settings still come from production).
 # Machine layout: qwen4-serving/benchmarks/local.env (untracked), plus QS_WORKTASK (agent task driver:
 # <label> <task> <base-url> <model> <keyfile> <server-log>) set there or in the environment.
 set -u
@@ -14,8 +15,9 @@ $B/bench-run.sh $LABEL $STEPS; echo "[$LABEL] serving rc=$?"
 
 REL=$BENCH_PROD_ROOT/$(/usr/bin/readlink $BENCH_PROD_ROOT/current); PY=$REL/.venv/bin/python
 BASE=$BENCH_SCRATCH/base-$LABEL-q; PORT=18000; MODEL=${BENCH_MODEL_PATH:t}
-$PY $B/prep_base.py $BASE --release-dir $REL --model-path $BENCH_MODEL_PATH --port $PORT || exit 1
-OMLX_BASE_PATH=$BASE $REL/.venv/bin/omlx serve --port $PORT > $BASE/logs/stdout.log 2>&1 & pid=$!
+MSETS=(); for kv in ${=BENCH_MODEL_SET:-}; do MSETS+=(--model-set $kv); done
+$PY $B/prep_base.py $BASE --release-dir $REL --model-path $BENCH_MODEL_PATH --port $PORT $MSETS || exit 1
+OMLX_BASE_PATH=$BASE ${BENCH_OMLX_BIN:-$REL/.venv/bin/omlx} serve --port $PORT > $BASE/logs/stdout.log 2>&1 & pid=$!
 trap '/bin/kill $pid 2>/dev/null; wait $pid 2>/dev/null; /bin/rm -rf $BASE/ssd-cache' EXIT INT TERM
 for i in {1..300}; do
   [ "$(/usr/bin/curl -s -o /dev/null -w '%{http_code}' --max-time 3 http://127.0.0.1:$PORT/health)" = 200 ] && break
@@ -28,7 +30,7 @@ for t in ${(s:,:)EVALS}; do
     --tasks $t --n $n --seed 0 --no-thinking $extra --out $OUT/evals-$t-$LABEL.jsonl || echo "[$LABEL] eval $t failed"
 done
 # agent tasks: 20 min cap each, so a looping model costs a failed task and not the night
-for i in $(seq 1 $REPS); do for task in S-bugfix F-feature; do
+for ((i=1; i<=REPS; i++)); do for task in S-bugfix F-feature; do
   /usr/bin/perl -e 'alarm shift; exec @ARGV' 1200 ${QS_WORKTASK:?set QS_WORKTASK} $LABEL-$task-$i $task \
     http://127.0.0.1:$PORT $MODEL $BASE/api-key $BASE/logs/server.log || echo "[$LABEL] $task-$i rc=$?"
 done; done
