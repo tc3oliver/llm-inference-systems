@@ -267,14 +267,20 @@ was dropped; the workload it was kept for (agent-tools) is faster on the new tag
 
 **Observed** in four days of production logs (counts and sizes only): about 12,400 requests a day, prompts of about
 1,000 tokens of which 58 come from cache, output 72 tokens at the median and 310 at the 99th percentile, generation
-1.6 s at the median, requests one at a time (no batched MTP decode was ever started), about 6.6 busy hours a day.
+1.6 s at the median, about 6.6 busy hours a day.
+
+**Corrected 2026-12-29, after promotion.** This paragraph first said requests arrive one at a time, inferred from the
+absence of any batched-MTP line in the logs. That inference was wrong: a multi-row batch never starts MTP, so the line
+cannot appear. Counted directly, about 32% of requests overlap another one in generation time (seven days, 17% to 40%
+by day). Section 12 re-checks the decision against that.
 
 This is why three results weigh as they do:
 
 - Single-request decode on short prompts is the number that reaches the user. The new build and the retrained head
   both raise it; the table on SSD lowers it by about 20%.
-- The new build's lower SLO goodput for eight simultaneous cold 4K requests (section 2) describes traffic that does
-  not occur. It is recorded as the condition to re-measure under.
+- The new build's lower SLO goodput for eight simultaneous cold 4K requests (section 2) is further from the traffic
+  than the steps where it is ahead: real overlap is mostly two requests of about 1K tokens. It was first dismissed as
+  traffic that does not occur, which was wrong (above); section 12 measures the overlapping traffic itself.
 - Memory is not the binding constraint while swap I/O is near zero (0.07 MB/s median during the stability run), so
   3-bit weights and the table on SSD buy headroom that is not being used.
 
@@ -283,10 +289,35 @@ This is why three results weigh as they do:
 On the production port with live traffic: the 11 checks passed in 3 of 4 runs. The first run failed `determinism`
 (two identical temperature-0 requests returned different text). Twenty identical requests were then sent to each
 build under live traffic: the new build returned 4 distinct texts (17 the same), the previous production build 3
-(17 the same), batch width 1 throughout, the count of primed draft tokens differing in the odd runs. **Measured:**
-greedy output is not bit-stable on either build under live traffic. **Not established:** the cause, and whether the
-two builds differ in rate (20 requests each cannot tell). The isolated benchmark server passed `determinism` in every
-round on both builds.
+(17 the same). **Measured:** greedy output is not bit-stable on either build under live traffic. The isolated
+benchmark server passed `determinism` in every round on both builds.
+
+**Cause, measured the same day:** a second request in flight. Sixty identical temperature-0 requests were sent to
+production and each reply's hash was joined with the server's counters for that request. Of the 42 usual replies, 41
+ran alone. Of the 18 different ones, 17 had a live request overlapping them; in those the server reports MTP inactive
+for the multi-row batch and resumes it when the other request ends, or never starts it. **Observed** in the source:
+rows that share a decode step take the standard multi-row decode, and MTP is engaged for single-row batches only.
+**Inferred:** that path's arithmetic differs from the single-request path in the last bits, a near-tied token flips,
+and the text diverges from there. **Not established:** which kernel differs, and whether the two builds differ in
+rate. This is not the single-request verify-width dependence of jundot/omlx#4214; this model verifies row-exact, and
+a request running alone is repeatable.
+
+### 12. Real traffic after promotion
+
+One half hour of production traffic with no test requests in it, against the same half hour on two earlier days on
+the previous build (a third day had 2 overlapping requests and is left out). Requests with prompts of 600–1400 tokens
+and 40 or more output tokens; server-side decode speed, median.
+
+| | previous build, day 1 | previous build, day 2 | new build |
+|---|---|---|---|
+| requests | 255 | 221 | 143 |
+| running alone, tok/s | 132.3 | 132.1 | 137.8 |
+| overlapping another request, share | 44% | 37% | 21% |
+| overlapping another request, tok/s | 75.9 | 78.4 | 80.9 (n=30) |
+
+**Measured:** no regression on overlapping traffic, on one half hour. **Measured:** the gain for real single requests
+is about 4%, not the 15% of the 4K benchmark step: real replies are 72 tokens at the median and the benchmark's are
+longer. Not a controlled comparison: the days differ in load and in what was asked.
 
 ## Decision
 
@@ -318,9 +349,11 @@ and forward again was run once during the promotion.
 
 Open, in order of value:
 
-1. Why greedy output varies under live traffic (section 11).
-2. More than one hour under load on the new build.
-3. Eight simultaneous cold 4K requests on the new build, if such traffic appears.
+1. More than one hour under load on the new build.
+2. Two overlapping 1K requests, old build against new, as a controlled step: the traffic's real concurrent shape was
+   only checked on live traffic (section 12).
+3. Which kernel makes multi-row decode differ from single-row (section 11), if repeatable greedy output under load is
+   ever needed.
 
 ## Errors in the run
 
